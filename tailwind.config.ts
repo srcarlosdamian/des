@@ -1,0 +1,116 @@
+import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
+
+function scaleVars(prefix: string) {
+  return {
+    50: `hsl(var(--${prefix}-50))`,
+    100: `hsl(var(--${prefix}-100))`,
+    200: `hsl(var(--${prefix}-200))`,
+    300: `hsl(var(--${prefix}-300))`,
+    400: `hsl(var(--${prefix}-400))`,
+    500: `hsl(var(--${prefix}-500))`,
+    600: `hsl(var(--${prefix}-600))`,
+    700: `hsl(var(--${prefix}-700))`,
+    800: `hsl(var(--${prefix}-800))`,
+    900: `hsl(var(--${prefix}-900))`,
+    950: `hsl(var(--${prefix}-950))`,
+  };
+}
+
+export default {
+  darkMode: ["class"],
+  content: ["./index.html", "./src/**/*.{ts,tsx}"],
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ["var(--font-display)", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+      },
+      colors: {
+        border: "hsl(var(--border))",
+        input: "hsl(var(--input))",
+        ring: "hsl(var(--ring))",
+        background: "hsl(var(--background))",
+        foreground: "hsl(var(--foreground))",
+        shell: "hsl(var(--shell))",
+        stone: "hsl(var(--stone))",
+        primary: {
+          DEFAULT: "hsl(var(--primary))",
+          hover: "hsl(var(--primary-hover))",
+          soft: "hsl(var(--primary-soft))",
+          foreground: "hsl(var(--primary-foreground))",
+          ...scaleVars("primary"),
+        },
+        secondary: {
+          DEFAULT: "hsl(var(--secondary))",
+          hover: "hsl(var(--secondary-hover))",
+          soft: "hsl(var(--secondary-soft))",
+          foreground: "hsl(var(--secondary-foreground))",
+          ...scaleVars("secondary"),
+        },
+        coffee: scaleVars("neutral"),
+        dsneutral: scaleVars("neutral"),
+        accent: {
+          DEFAULT: "hsl(var(--accent))",
+          foreground: "hsl(var(--accent-foreground))",
+          ...scaleVars("accent"),
+        },
+        destructive: {
+          DEFAULT: "hsl(var(--destructive))",
+          foreground: "hsl(var(--destructive-foreground))",
+        },
+        muted: {
+          DEFAULT: "hsl(var(--muted))",
+          foreground: "hsl(var(--muted-foreground))",
+        },
+        popover: {
+          DEFAULT: "hsl(var(--popover))",
+          foreground: "hsl(var(--popover-foreground))",
+        },
+        card: {
+          DEFAULT: "hsl(var(--card))",
+          foreground: "hsl(var(--card-foreground))",
+        },
+        success: {
+          DEFAULT: "hsl(var(--success))",
+          foreground: "hsl(var(--success-foreground))",
+        },
+        warning: {
+          DEFAULT: "hsl(var(--warning))",
+          foreground: "hsl(var(--warning-foreground))",
+        },
+      },
+      borderRadius: {
+        lg: "var(--radius)",
+        md: "var(--radius)",
+        sm: "max(0px, calc(var(--radius) - 2px))",
+        control: "var(--radius)",
+        card: "var(--radius-card)",
+        tile: "var(--radius-card)",
+        m: "calc(var(--radius-card) + 4px)",
+      },
+      boxShadow: {
+        "ds-control": "var(--shadow-control)",
+        "ds-card": "var(--shadow-card)",
+        "ds-elevated": "var(--shadow-elevated)",
+        "ds-modal": "var(--shadow-modal)",
+      },
+      keyframes: {
+        "accordion-down": {
+          from: { height: "0" },
+          to: { height: "var(--radix-accordion-content-height)" },
+        },
+        "accordion-up": {
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: "0" },
+        },
+      },
+      animation: {
+        "accordion-down": "accordion-down 0.2s ease-out",
+        "accordion-up": "accordion-up 0.2s ease-out",
+      },
+    },
+  },
+  plugins: [tailwindcssAnimate],
+} satisfies Config;

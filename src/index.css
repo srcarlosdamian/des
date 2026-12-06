@@ -1,0 +1,183 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 16% 24%;
+    --shell: 38 26% 94%;
+    --stone: 38 22% 90%;
+    --card: 38 26% 94%;
+    --card-foreground: 0 16% 24%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 16% 24%;
+    --primary: 314 92% 80%;
+    --primary-hover: 322 93% 75%;
+    --primary-soft: 303 88% 91%;
+    --primary-foreground: 0 16% 24%;
+    --secondary: 67 82% 65%;
+    --secondary-hover: 67 74% 57%;
+    --secondary-soft: 64 89% 77%;
+    --secondary-foreground: 0 16% 24%;
+    --muted: 38 26% 94%;
+    --muted-foreground: 24 12% 43%;
+    --accent: 38 22% 90%;
+    --accent-foreground: 0 16% 24%;
+    --destructive: 0 76% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 158 55% 38%;
+    --success-foreground: 0 0% 100%;
+    --warning: 40 90% 48%;
+    --warning-foreground: 0 16% 24%;
+    --border: 36 18% 83%;
+    --input: 36 18% 83%;
+    --ring: 322 93% 75%;
+    --radius: 8px;
+    --radius-card: 16px;
+    --border-width: 1px;
+    --shadow-control: 0 0 #0000;
+    --shadow-card: 0 0 #0000;
+    --shadow-elevated: 0 2px 28px rgba(0, 0, 0, 0.05);
+    --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.10);
+    --font-display: 'Sora', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --heading-weight: 300;
+    --heading-tracking: -0.02em;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: var(--font-sans);
+  }
+
+  .ds-heading {
+    font-family: var(--font-display);
+    font-weight: var(--heading-weight);
+    letter-spacing: var(--heading-tracking);
+  }
+
+  ::selection {
+    background-color: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
+  }
+}
+
+/* Dynamic Surface Card Helper */
+.ds-card-surface {
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  background-color: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  border-width: var(--border-width);
+  border-color: hsl(var(--border));
+}
+
+.ds-control-surface {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-control);
+}
+
+/* Material Design 3 / Technical Canvas Background Grids (used strictly in Backgrounds section) */
+.bg-m3-dot-grid {
+  background-image: radial-gradient(hsl(var(--neutral-300)) 1.15px, transparent 1.15px);
+  background-size: 16px 16px;
+}
+.dark .bg-m3-dot-grid {
+  background-image: radial-gradient(hsl(var(--neutral-700)) 1.15px, transparent 1.15px);
+}
+
+.bg-m3-line-grid {
+  background-size: 24px 24px;
+  background-image:
+    linear-gradient(to right, hsl(var(--neutral-200) / 0.65) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--neutral-200) / 0.65) 1px, transparent 1px);
+}
+.dark .bg-m3-line-grid {
+  background-image:
+    linear-gradient(to right, hsl(var(--neutral-800) / 0.65) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--neutral-800) / 0.65) 1px, transparent 1px);
+}
+
+.bg-m3-blueprint {
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+  background-image:
+    linear-gradient(to right, hsl(var(--primary) / 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--primary) / 0.22) 1px, transparent 1px),
+    linear-gradient(to right, hsl(var(--neutral-200) / 0.5) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--neutral-200) / 0.5) 1px, transparent 1px);
+}
+.dark .bg-m3-blueprint {
+  background-image:
+    linear-gradient(to right, hsl(var(--primary) / 0.25) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--primary) / 0.25) 1px, transparent 1px),
+    linear-gradient(to right, hsl(var(--neutral-800) / 0.55) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--neutral-800) / 0.55) 1px, transparent 1px);
+}
+
+.bg-m3-diagonal {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    hsl(var(--neutral-200) / 0.45),
+    hsl(var(--neutral-200) / 0.45) 1px,
+    transparent 1px,
+    transparent 12px
+  );
+}
+.dark .bg-m3-diagonal {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    hsl(var(--neutral-800) / 0.55),
+    hsl(var(--neutral-800) / 0.55) 1px,
+    transparent 1px,
+    transparent 12px
+  );
+}
+
+.mask-radial-fade {
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 58%, transparent 100%);
+}
+
+/* Global Minimalist Scrollbars (Folio4 Design System) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--neutral-300) / 0.5) transparent;
+}
+.dark * {
+  scrollbar-color: hsl(var(--neutral-600) / 0.5) transparent;
+}
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--neutral-300) / 0.5);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--neutral-400) / 0.8);
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: hsl(var(--neutral-600) / 0.5);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
