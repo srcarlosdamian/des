@@ -376,23 +376,6 @@ export const IntroView: React.FC = () => {
           ))}
         </div>
       </section>
-
-      <section className="space-y-4">
-        <h2 className="ds-heading text-lg text-foreground">Backgrounds</h2>
-        <div className="grid sm:grid-cols-3 gap-4">
-          <Card className="h-28 flex items-center justify-center text-xs text-muted-foreground">
-            Muted Surface
-          </Card>
-          <div className="relative h-28 rounded-card border border-border/60 overflow-hidden flex items-center justify-center text-xs text-muted-foreground">
-            <div className="absolute inset-0 bg-dot-grid mask-radial-fade pointer-events-none" />
-            <span className="relative z-10">Dot Grid</span>
-          </div>
-          <div className="relative h-28 rounded-card border border-border/60 overflow-hidden flex items-center justify-center text-xs text-muted-foreground">
-            <div className="absolute inset-0 bg-line-grid mask-radial-fade pointer-events-none" />
-            <span className="relative z-10">Line Grid</span>
-          </div>
-        </div>
-      </section>
     </div>
   );
 };
