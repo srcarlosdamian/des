@@ -1,32 +1,96 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import {
   ALL_COLOR_SCALES,
+  clampNeutralHex,
+  deriveHarmonyHexes,
   generateScaleFromHex,
   hexToHslCss,
-  isLightHex,
+  hexToHslTuple,
+  hslToHex,
+  resolveAccessiblePair,
+  type ColorHarmonyMode,
   type ShadeEntry,
   type ShadeStep,
 } from "@/lib/colorEngine";
 import { ensureFontLoaded, getCssFontFamilyValue } from "@/lib/fontCatalog";
+import type { IconCategoryKey } from "@/components/ds/LiveIcon";
 
-export type ShadowStyle = "none" | "subtle" | "medium" | "elevated" | "inset" | "brutal";
-export type IconLibraryChoice = "phosphor" | "tabler" | "lucide";
-export type PrimaryInkMode = "auto" | "dark" | "light";
-export type SurfaceStyle = "folio-flat" | "bordered" | "elevated";
+export type ShadowSize = "xs" | "sm" | "md" | "lg" | "xl" | "inset" | "hard";
+export type ShadowStrength = "soft" | "normal" | "medium" | "strong";
+export type IconLibraryChoice =
+  | "phosphor"
+  | "lucide"
+  | "heroicons"
+  | "radix"
+  | "material"
+  | "carbon"
+  | "remix"
+  | "tabler"
+  | "iconoir"
+  | "ionicons"
+  | "octicons"
+  | "bootstrap";
+export type IconVariantStyle = "outline" | "solid";
+export type IconContainerStyle = "none" | "soft" | "tonal" | "circle" | "outline";
+export type PrimaryInkMode = "dark" | "auto" | "light";
+export type SurfaceStyle = "flat" | "outline" | "tonal";
+export type BorderMode = "none" | "subtle" | "controls" | "surfaces" | "all";
+export type ColorCount = 1 | 2 | 3;
+export type MaterialMode = "matte" | "glass" | "liquid";
+export type GlassOpacity = "dense" | "balanced" | "sheer";
+export type ButtonFillStyle =
+  | "solid"
+  | "glossy"
+  | "gradient-tonal"
+  | "gradient-blend"
+  | "ai-aurora"
+  | "gradient-border"
+  | "gradient-soft"
+  | "glass";
+export type ButtonGlow = "none" | "soft" | "vivid";
+export type GradientAngle = "135deg" | "90deg" | "180deg" | "25deg";
+export type SpecularRim = "off" | "subtle" | "crisp";
+export type AmbientGlow = "none" | "subtle" | "aurora";
+
+export type ThemeMode = "system" | "light" | "dark";
+export type AppLanguage = "en" | "es";
 
 export interface DesignSystemConfig {
   systemName: string;
   presetId: string;
-  mode: "light" | "dark";
+  mode: ThemeMode;
+  language: AppLanguage;
   direction: "ltr" | "rtl";
 
-  // Colors
+  // Color Roles & Harmony (1, 2, or 3 chromatic scales)
+  colorCount: ColorCount;
+  harmonyMode: ColorHarmonyMode;
+  primaryScaleKey: string;
   primaryHex: string;
-  primaryStepUsed: ShadeStep; // e.g., "300" for Folio pastel CTA or "600" for high-contrast SaaS
+  primaryStepUsed: ShadeStep;
   primaryInkMode: PrimaryInkMode;
+  secondaryScaleKey: string;
   secondaryHex: string;
   secondaryStepUsed: ShadeStep;
-  neutralScaleKey: string; // e.g., "folio-coffee", "zinc", "slate", "neutral", "stone"
+  secondaryInkMode: PrimaryInkMode;
+  tertiaryScaleKey: string;
+  tertiaryHex: string;
+  tertiaryStepUsed: ShadeStep;
+  tertiaryInkMode: PrimaryInkMode;
+  neutralScaleKey: string;
+  neutralHex: string;
+  neutralTone:
+    | "oled"
+    | "carbon"
+    | "onyx"
+    | "obsidian"
+    | "charcoal"
+    | "graphite"
+    | "deep"
+    | "balanced"
+    | "elevated"
+    | "soft"
+    | "mist";
   accentHex: string;
   canvasPureWhite: boolean;
 
@@ -38,40 +102,69 @@ export interface DesignSystemConfig {
   headingTracking: "-0.04em" | "-0.03em" | "-0.02em" | "-0.01em" | "0em";
   baseFontSizePx: number;
 
-  // Geometry, Borders & Shadows
-  controlRadiusPx: number; // 0, 4, 6, 8, 10, 12, 16, 9999
-  cardRadiusPx: number; // 0, 8, 12, 16, 20, 24
-  borderWidthPx: number; // 0, 1, 1.5, 2
+  // Borders & Surfaces
+  borderMode: BorderMode;
+  controlRadiusPx: number;
+  cardRadiusPx: number;
+  borderWidthPx: number;
   surfaceStyle: SurfaceStyle;
-  shadowStyle: ShadowStyle;
 
-  // Iconography & Vibe Coding
+  // Shadows
+  hasShadow: boolean;
+  shadowSize: ShadowSize;
+  shadowStrength: ShadowStrength;
+
+  // Materials, Glass & Gradients
+  materialMode: MaterialMode;
+  glassBlurPx: 8 | 14 | 22 | 32;
+  glassOpacity: GlassOpacity;
+  buttonFillStyle: ButtonFillStyle;
+  buttonGlow: ButtonGlow;
+  gradientAngle: GradientAngle;
+  specularRim: SpecularRim;
+  ambientGlow: AmbientGlow;
+
+  // Iconography
   iconLibrary: IconLibraryChoice;
-  iconStrokeWidth: number; // 1.25, 1.5, 1.75, 2, 2.25
+  iconStyle: IconVariantStyle;
+  iconStrokeWidth: number;
   phosphorWeight: "thin" | "light" | "regular" | "bold" | "fill" | "duotone";
+  iconSizePx: number;
+  iconCategory: IconCategoryKey;
+  iconContainerStyle: IconContainerStyle;
 }
 
 export interface DesignSystemPreset {
   id: string;
   name: string;
-  badge: string;
-  description: string;
-  previewSwatches: [string, string, string, string];
+  group: string;
   config: Partial<DesignSystemConfig>;
 }
 
 export const DEFAULT_CONFIG: DesignSystemConfig = {
-  systemName: "Des · Folio4 Edition",
-  presetId: "folio-classic",
-  mode: "light",
+  systemName: "Des",
+  presetId: "custom",
+  mode: "system",
+  language: "en",
   direction: "ltr",
 
-  primaryHex: "#FB9BE4", // Folio Rose 300
-  primaryStepUsed: "300",
-  primaryInkMode: "dark",
-  secondaryHex: "#DEEF5D", // Folio Lime 300
-  secondaryStepUsed: "300",
-  neutralScaleKey: "folio-coffee",
+  colorCount: 2,
+  harmonyMode: "manual",
+  primaryScaleKey: "custom",
+  primaryHex: "#5B5DF1",
+  primaryStepUsed: "500",
+  primaryInkMode: "light",
+  secondaryScaleKey: "custom",
+  secondaryHex: "#308266",
+  secondaryStepUsed: "500",
+  secondaryInkMode: "light",
+  tertiaryScaleKey: "custom",
+  tertiaryHex: "#E9D272",
+  tertiaryStepUsed: "300",
+  tertiaryInkMode: "auto",
+  neutralScaleKey: "custom",
+  neutralHex: "#858585",
+  neutralTone: "balanced",
   accentHex: "#A9ADE2",
   canvasPureWhite: true,
 
@@ -82,353 +175,1095 @@ export const DEFAULT_CONFIG: DesignSystemConfig = {
   headingTracking: "-0.02em",
   baseFontSizePx: 16,
 
+  borderMode: "none",
   controlRadiusPx: 8,
   cardRadiusPx: 16,
-  borderWidthPx: 1,
-  surfaceStyle: "folio-flat",
-  shadowStyle: "none",
+  borderWidthPx: 0,
+  surfaceStyle: "flat",
 
-  iconLibrary: "phosphor",
+  hasShadow: false,
+  shadowSize: "sm",
+  shadowStrength: "soft",
+
+  materialMode: "matte",
+  glassBlurPx: 14,
+  glassOpacity: "balanced",
+  buttonFillStyle: "solid",
+  buttonGlow: "none",
+  gradientAngle: "135deg",
+  specularRim: "off",
+  ambientGlow: "none",
+
+  iconLibrary: "lucide",
+  iconStyle: "outline",
   iconStrokeWidth: 1.75,
   phosphorWeight: "regular",
+  iconSizePx: 16,
+  iconCategory: "all",
+  iconContainerStyle: "soft",
 };
 
 export const DESIGN_PRESETS: DesignSystemPreset[] = [
+  // === AI COMPANIES ===
   {
-    id: "folio-classic",
-    name: "Folio4 Editorial Rose",
-    badge: "Base Folio",
-    description: "Minimalismo nórdico sin sombras: Coffee 950 (#483434), Rose 300 (#FB9BE4), Lime 300 y Sora Light + Archivo.",
-    previewSwatches: ["#FFFFFF", "#F4F1EC", "#FB9BE4", "#DEEF5D"],
+    id: "openai",
+    name: "OpenAI",
+    group: "AI",
     config: {
-      presetId: "folio-classic",
-      mode: "light",
-      primaryHex: "#FB9BE4",
-      primaryStepUsed: "300",
-      primaryInkMode: "dark",
-      secondaryHex: "#DEEF5D",
-      secondaryStepUsed: "300",
-      neutralScaleKey: "folio-coffee",
-      accentHex: "#A9ADE2",
-      canvasPureWhite: true,
-      displayFont: "Sora",
-      bodyFont: "Archivo",
-      monoFont: "JetBrains Mono",
-      headingWeight: "300",
-      headingTracking: "-0.02em",
-      controlRadiusPx: 8,
-      cardRadiusPx: 16,
-      borderWidthPx: 1,
-      surfaceStyle: "folio-flat",
-      shadowStyle: "none",
-      iconLibrary: "phosphor",
-      phosphorWeight: "regular",
-    },
-  },
-  {
-    id: "folio-lavender",
-    name: "Folio4 Studio Lavender",
-    badge: "Folio v2",
-    description: "Variante estudio de Folio con Lavender Purple 300 (#A9ADE2), Sage Mint 300 (#97D2BD) y superficies planas.",
-    previewSwatches: ["#FFFFFF", "#F5F5F5", "#A9ADE2", "#97D2BD"],
-    config: {
-      presetId: "folio-lavender",
-      mode: "light",
-      primaryHex: "#A9ADE2",
-      primaryStepUsed: "300",
-      primaryInkMode: "dark",
-      secondaryHex: "#97D2BD",
-      secondaryStepUsed: "300",
-      neutralScaleKey: "neutral",
-      accentHex: "#E9D272",
-      canvasPureWhite: true,
-      displayFont: "Sora",
-      bodyFont: "Archivo",
-      monoFont: "JetBrains Mono",
-      headingWeight: "300",
-      headingTracking: "-0.02em",
-      controlRadiusPx: 8,
-      cardRadiusPx: 16,
-      borderWidthPx: 1,
-      surfaceStyle: "folio-flat",
-      shadowStyle: "none",
-      iconLibrary: "phosphor",
-    },
-  },
-  {
-    id: "notem-mindful",
-    name: "Notem Mindful Reader",
-    badge: "Notem",
-    description: "Lectura limpia libre de ruido: tinta carbón (#2E3538), azul sereno (#3E65B9), Satoshi + General Sans y micro-inset.",
-    previewSwatches: ["#FFFFFF", "#F3F4F6", "#2E3538", "#3E65B9"],
-    config: {
-      presetId: "notem-mindful",
-      mode: "light",
-      primaryHex: "#2E3538",
-      primaryStepUsed: "800",
+      neutralTone: "carbon",
+      mode: "system",
+      colorCount: 2,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#10A37F",
+      primaryStepUsed: "600",
       primaryInkMode: "light",
-      secondaryHex: "#3E65B9",
-      secondaryStepUsed: "600",
-      neutralScaleKey: "slate",
-      accentHex: "#3E65B9",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#171717",
+      secondaryStepUsed: "900",
+      neutralScaleKey: "custom",
       canvasPureWhite: true,
-      displayFont: "Satoshi",
-      bodyFont: "General Sans",
+      displayFont: "Inter",
+      bodyFont: "Inter",
       monoFont: "JetBrains Mono",
-      headingWeight: "600",
+      headingWeight: "500",
       headingTracking: "-0.02em",
-      controlRadiusPx: 10,
+      baseFontSizePx: 15,
+      borderMode: "controls",
+      controlRadiusPx: 9999,
       cardRadiusPx: 16,
       borderWidthPx: 1,
-      surfaceStyle: "bordered",
-      shadowStyle: "inset",
-      iconLibrary: "phosphor",
+      surfaceStyle: "flat",
+      hasShadow: false,
+      iconLibrary: "lucide",
+      iconSizePx: 16,
+      iconContainerStyle: "soft",
     },
   },
   {
-    id: "shadcn-zinc",
-    name: "Shadcn Crisp Zinc",
-    badge: "Shadcn",
-    description: "Arquitectura canónica de shadcn/ui mejorada con Geist + Geist Mono, bordes Zinc 200 y radios de 8px.",
-    previewSwatches: ["#FFFFFF", "#F4F4F5", "#18181B", "#71717A"],
+    id: "anthropic",
+    name: "Anthropic",
+    group: "AI",
     config: {
-      presetId: "shadcn-zinc",
-      mode: "light",
+      neutralTone: "charcoal",
+      neutralHex: "#7A746E",
+      mode: "system",
+      colorCount: 2,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#D97757",
+      primaryStepUsed: "500",
+      primaryInkMode: "light",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#D4A27F",
+      secondaryStepUsed: "400",
+      neutralScaleKey: "custom",
+      canvasPureWhite: false,
+      displayFont: "Newsreader",
+      bodyFont: "Inter",
+      monoFont: "JetBrains Mono",
+      headingWeight: "400",
+      headingTracking: "-0.02em",
+      baseFontSizePx: 16,
+      borderMode: "controls",
+      controlRadiusPx: 10,
+      cardRadiusPx: 14,
+      borderWidthPx: 1,
+      surfaceStyle: "flat",
+      hasShadow: false,
+      iconLibrary: "lucide",
+      phosphorWeight: "regular",
+      iconSizePx: 16,
+      iconContainerStyle: "soft",
+    },
+  },
+  // === TECH & DESIGN SYSTEMS ===
+  {
+    id: "satzien",
+    name: "Satzien",
+    group: "Studio",
+    config: {
+      mode: "system",
+      colorCount: 2,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
       primaryHex: "#18181B",
       primaryStepUsed: "900",
       primaryInkMode: "light",
-      secondaryHex: "#3B82F6",
-      secondaryStepUsed: "100",
-      neutralScaleKey: "zinc",
-      accentHex: "#6366F1",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#6366F1",
+      secondaryStepUsed: "500",
+      neutralScaleKey: "custom",
       canvasPureWhite: true,
-      displayFont: "Geist",
-      bodyFont: "Geist",
-      monoFont: "Geist Mono",
-      headingWeight: "600",
+      displayFont: "Satoshi",
+      bodyFont: "Inter",
+      monoFont: "JetBrains Mono",
+      headingWeight: "500",
       headingTracking: "-0.03em",
-      controlRadiusPx: 8,
-      cardRadiusPx: 12,
-      borderWidthPx: 1,
-      surfaceStyle: "bordered",
-      shadowStyle: "subtle",
-      iconLibrary: "lucide",
-    },
-  },
-  {
-    id: "material-tonal",
-    name: "Material 3 Expressive",
-    badge: "M3 Hybrid",
-    description: "Jerarquía tonal de Material Design 3 (#6750A4) pero manteniendo las alturas compactas y limpias de shadcn.",
-    previewSwatches: ["#FEF7FF", "#EADDFF", "#6750A4", "#7D5260"],
-    config: {
-      presetId: "material-tonal",
-      mode: "light",
-      primaryHex: "#6750A4",
-      primaryStepUsed: "600",
-      primaryInkMode: "light",
-      secondaryHex: "#A855F7",
-      secondaryStepUsed: "200",
-      neutralScaleKey: "stone",
-      accentHex: "#EC4899",
-      canvasPureWhite: false,
-      displayFont: "Plus Jakarta Sans",
-      bodyFont: "DM Sans",
-      monoFont: "Roboto Mono",
-      headingWeight: "600",
-      headingTracking: "-0.02em",
-      controlRadiusPx: 9999,
-      cardRadiusPx: 20,
-      borderWidthPx: 1,
-      surfaceStyle: "elevated",
-      shadowStyle: "elevated",
-      iconLibrary: "phosphor",
-      phosphorWeight: "duotone",
-    },
-  },
-  {
-    id: "claude-editorial",
-    name: "Editorial Warm Paper",
-    badge: "Editorial AI",
-    description: "Papel marfil cálido, Instrument Serif en titulares + Switzer en UI y terracota artesanal (#C95B3C).",
-    previewSwatches: ["#FAF8F5", "#F0ECE3", "#C95B3C", "#2D2A26"],
-    config: {
-      presetId: "claude-editorial",
-      mode: "light",
-      primaryHex: "#C95B3C",
-      primaryStepUsed: "600",
-      primaryInkMode: "light",
-      secondaryHex: "#D97706",
-      secondaryStepUsed: "200",
-      neutralScaleKey: "folio-coffee",
-      accentHex: "#059669",
-      canvasPureWhite: false,
-      displayFont: "Instrument Serif",
-      bodyFont: "Switzer",
-      monoFont: "Commit Mono",
-      headingWeight: "400",
-      headingTracking: "-0.02em",
+      baseFontSizePx: 15,
+      borderMode: "controls",
       controlRadiusPx: 8,
       cardRadiusPx: 14,
       borderWidthPx: 1,
-      surfaceStyle: "bordered",
-      shadowStyle: "subtle",
-      iconLibrary: "phosphor",
+      surfaceStyle: "flat",
+      hasShadow: false,
+      iconLibrary: "lucide",
+      iconSizePx: 16,
+      iconContainerStyle: "soft",
     },
   },
   {
-    id: "linear-dark",
-    name: "Linear Obsidian Dark",
-    badge: "Dark SaaS",
-    description: "Modo oscuro de precisión técnica con Indigo 500 (#6366F1), Inter Tight + Tabler Icons para herramientas dev.",
-    previewSwatches: ["#09090B", "#18181B", "#6366F1", "#22D3EE"],
+    id: "ibm-carbon",
+    name: "IBM Carbon",
+    group: "Enterprise",
     config: {
-      presetId: "linear-dark",
-      mode: "dark",
-      primaryHex: "#6366F1",
+      mode: "system",
+      colorCount: 1,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#0F62FE",
+      primaryStepUsed: "600",
+      primaryInkMode: "light",
+      neutralScaleKey: "custom",
+      neutralHex: "#6F6F6F",
+      neutralTone: "deep",
+      canvasPureWhite: false,
+      displayFont: "IBM Plex Sans",
+      bodyFont: "IBM Plex Sans",
+      monoFont: "IBM Plex Mono",
+      headingWeight: "400",
+      headingTracking: "0em",
+      baseFontSizePx: 15,
+      borderMode: "all",
+      controlRadiusPx: 0,
+      cardRadiusPx: 0,
+      borderWidthPx: 1,
+      surfaceStyle: "outline",
+      hasShadow: false,
+      iconLibrary: "carbon",
+      iconSizePx: 16,
+      iconContainerStyle: "none",
+    },
+  },
+  {
+    id: "linear",
+    name: "Linear",
+    group: "Developer",
+    config: {
+      mode: "system",
+      colorCount: 2,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#5E6AD2",
       primaryStepUsed: "500",
       primaryInkMode: "light",
-      secondaryHex: "#06B6D4",
-      secondaryStepUsed: "400",
-      neutralScaleKey: "zinc",
-      accentHex: "#8B5CF6",
-      canvasPureWhite: false,
-      displayFont: "Inter Tight",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#8B5CF6",
+      secondaryStepUsed: "500",
+      neutralScaleKey: "custom",
+      neutralHex: "#6B6F76",
+      neutralTone: "obsidian",
+      displayFont: "Inter",
       bodyFont: "Inter",
-      monoFont: "Fira Code",
+      monoFont: "JetBrains Mono",
       headingWeight: "500",
       headingTracking: "-0.03em",
+      baseFontSizePx: 14,
+      borderMode: "all",
+      controlRadiusPx: 8,
+      cardRadiusPx: 12,
+      borderWidthPx: 1,
+      surfaceStyle: "flat",
+      hasShadow: true,
+      shadowSize: "sm",
+      shadowStrength: "soft",
+      iconLibrary: "lucide",
+      iconSizePx: 15,
+      iconContainerStyle: "none",
+    },
+  },
+  {
+    id: "material-3",
+    name: "Material 3",
+    group: "System",
+    config: {
+      mode: "system",
+      colorCount: 3,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#715BAE",
+      primaryStepUsed: "500",
+      primaryInkMode: "light",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#7B718E",
+      secondaryStepUsed: "500",
+      tertiaryScaleKey: "custom",
+      tertiaryHex: "#9E6B7C",
+      tertiaryStepUsed: "500",
+      neutralScaleKey: "custom",
+      neutralHex: "#837891",
+      neutralTone: "elevated",
+      canvasPureWhite: false,
+      displayFont: "Roboto",
+      bodyFont: "Roboto",
+      monoFont: "Roboto Mono",
+      headingWeight: "400",
+      headingTracking: "0em",
+      baseFontSizePx: 16,
+      borderMode: "controls",
+      controlRadiusPx: 12,
+      cardRadiusPx: 16,
+      borderWidthPx: 1,
+      surfaceStyle: "tonal",
+      hasShadow: true,
+      shadowSize: "xs",
+      shadowStrength: "soft",
+      iconLibrary: "material",
+      iconSizePx: 18,
+      iconContainerStyle: "circle",
+    },
+  },
+  {
+    id: "apple-hig",
+    name: "Apple",
+    group: "System",
+    config: {
+      mode: "system",
+      colorCount: 1,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#007AFF",
+      primaryStepUsed: "500",
+      primaryInkMode: "light",
+      neutralScaleKey: "custom",
+      neutralHex: "#8E8E93",
+      neutralTone: "oled",
+      canvasPureWhite: true,
+      displayFont: "Apple SF Pro",
+      bodyFont: "Apple SF Pro",
+      monoFont: "System Mono",
+      headingWeight: "600",
+      headingTracking: "-0.02em",
+      baseFontSizePx: 15,
+      borderMode: "none",
+      controlRadiusPx: 10,
+      cardRadiusPx: 16,
+      borderWidthPx: 0,
+      surfaceStyle: "flat",
+      hasShadow: true,
+      shadowSize: "sm",
+      shadowStrength: "soft",
+      iconLibrary: "ionicons",
+      iconSizePx: 16,
+      iconContainerStyle: "soft",
+    },
+  },
+  {
+    id: "microsoft-fluent",
+    name: "Microsoft Fluent",
+    group: "System",
+    config: {
+      mode: "system",
+      colorCount: 2,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#0078D4",
+      primaryStepUsed: "600",
+      primaryInkMode: "light",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#00B7C3",
+      secondaryStepUsed: "500",
+      neutralScaleKey: "custom",
+      canvasPureWhite: true,
+      displayFont: "Segoe UI",
+      bodyFont: "Segoe UI",
+      monoFont: "IBM Plex Mono",
+      headingWeight: "600",
+      headingTracking: "-0.01em",
+      baseFontSizePx: 14,
+      borderMode: "all",
+      controlRadiusPx: 4,
+      cardRadiusPx: 8,
+      borderWidthPx: 1,
+      surfaceStyle: "outline",
+      hasShadow: true,
+      shadowSize: "sm",
+      shadowStrength: "soft",
+      iconLibrary: "remix",
+      iconSizePx: 16,
+      iconContainerStyle: "none",
+    },
+  },
+  {
+    id: "stripe",
+    name: "Stripe",
+    group: "Fintech",
+    config: {
+      mode: "system",
+      colorCount: 2,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#635BFF",
+      primaryStepUsed: "500",
+      primaryInkMode: "light",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#00D4B6",
+      secondaryStepUsed: "500",
+      neutralScaleKey: "custom",
+      neutralHex: "#697386",
+      neutralTone: "deep",
+      canvasPureWhite: true,
+      displayFont: "Plus Jakarta Sans",
+      bodyFont: "Inter",
+      monoFont: "JetBrains Mono",
+      headingWeight: "600",
+      headingTracking: "-0.02em",
+      baseFontSizePx: 15,
+      borderMode: "controls",
+      controlRadiusPx: 8,
+      cardRadiusPx: 12,
+      borderWidthPx: 1,
+      surfaceStyle: "flat",
+      hasShadow: false,
+      iconLibrary: "heroicons",
+      iconSizePx: 16,
+      iconContainerStyle: "soft",
+    },
+  },
+  {
+    id: "supabase",
+    name: "Supabase",
+    group: "Developer",
+    config: {
+      mode: "system",
+      colorCount: 2,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#3ECF8E",
+      primaryStepUsed: "500",
+      primaryInkMode: "dark",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#14B8A6",
+      secondaryStepUsed: "500",
+      neutralScaleKey: "custom",
+      displayFont: "Inter",
+      bodyFont: "Inter",
+      monoFont: "JetBrains Mono",
+      headingWeight: "500",
+      headingTracking: "-0.02em",
+      baseFontSizePx: 15,
+      borderMode: "all",
       controlRadiusPx: 6,
       cardRadiusPx: 10,
       borderWidthPx: 1,
-      surfaceStyle: "bordered",
-      shadowStyle: "subtle",
-      iconLibrary: "tabler",
+      surfaceStyle: "outline",
+      hasShadow: false,
+      iconLibrary: "lucide",
+      iconSizePx: 16,
+      iconContainerStyle: "soft",
     },
   },
   {
-    id: "neo-brutal",
-    name: "Swiss Neo-Brutalist",
-    badge: "Brutal",
-    description: "Bordes nítidos de 2px, sombras duras desplazadas (4px 4px 0), Clash Display + Space Mono y alto contraste.",
-    previewSwatches: ["#FFFFFF", "#FEF08A", "#F97316", "#0A0A0A"],
+    id: "notion",
+    name: "Notion",
+    group: "Productivity",
     config: {
-      presetId: "neo-brutal",
-      mode: "light",
-      primaryHex: "#F97316",
-      primaryStepUsed: "400",
-      primaryInkMode: "dark",
-      secondaryHex: "#FACC15",
-      secondaryStepUsed: "300",
-      neutralScaleKey: "neutral",
-      accentHex: "#3B82F6",
+      mode: "system",
+      colorCount: 1,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#2383E2",
+      primaryStepUsed: "500",
+      primaryInkMode: "light",
+      neutralScaleKey: "custom",
+      neutralHex: "#787774",
+      neutralTone: "graphite",
       canvasPureWhite: true,
-      displayFont: "Clash Display",
-      bodyFont: "Space Grotesk",
-      monoFont: "Space Mono",
+      displayFont: "Inter",
+      bodyFont: "Inter",
+      monoFont: "JetBrains Mono",
       headingWeight: "700",
       headingTracking: "-0.02em",
-      controlRadiusPx: 4,
+      baseFontSizePx: 15,
+      borderMode: "subtle",
+      controlRadiusPx: 6,
       cardRadiusPx: 8,
-      borderWidthPx: 2,
-      surfaceStyle: "bordered",
-      shadowStyle: "brutal",
-      iconLibrary: "tabler",
-      iconStrokeWidth: 2,
+      borderWidthPx: 1,
+      surfaceStyle: "flat",
+      hasShadow: false,
+      iconLibrary: "lucide",
+      iconSizePx: 15,
+      iconContainerStyle: "none",
+    },
+  },
+  {
+    id: "figma",
+    name: "Figma",
+    group: "Design",
+    config: {
+      mode: "system",
+      colorCount: 3,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#0D99FF",
+      primaryStepUsed: "500",
+      primaryInkMode: "light",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#9747FF",
+      secondaryStepUsed: "500",
+      tertiaryScaleKey: "custom",
+      tertiaryHex: "#14AE5C",
+      tertiaryStepUsed: "500",
+      neutralScaleKey: "custom",
+      canvasPureWhite: true,
+      displayFont: "Inter",
+      bodyFont: "Inter",
+      monoFont: "JetBrains Mono",
+      headingWeight: "600",
+      headingTracking: "-0.02em",
+      baseFontSizePx: 14,
+      borderMode: "all",
+      controlRadiusPx: 6,
+      cardRadiusPx: 10,
+      borderWidthPx: 1,
+      surfaceStyle: "outline",
+      hasShadow: true,
+      shadowSize: "sm",
+      shadowStrength: "soft",
+      iconLibrary: "radix",
+      iconSizePx: 15,
+      iconContainerStyle: "none",
+    },
+  },
+  {
+    id: "coca-cola",
+    name: "Coca-Cola",
+    group: "Brand",
+    config: {
+      mode: "system",
+      colorCount: 2,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#F40009",
+      primaryStepUsed: "600",
+      primaryInkMode: "light",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#1E1E1E",
+      secondaryStepUsed: "900",
+      neutralScaleKey: "custom",
+      canvasPureWhite: true,
+      displayFont: "Plus Jakarta Sans",
+      bodyFont: "Inter",
+      monoFont: "JetBrains Mono",
+      headingWeight: "700",
+      headingTracking: "-0.03em",
+      baseFontSizePx: 16,
+      borderMode: "none",
+      controlRadiusPx: 9999,
+      cardRadiusPx: 20,
+      borderWidthPx: 0,
+      surfaceStyle: "flat",
+      hasShadow: true,
+      shadowSize: "md",
+      shadowStrength: "soft",
+      iconLibrary: "lucide",
+      phosphorWeight: "bold",
+      iconSizePx: 16,
+      iconContainerStyle: "circle",
+    },
+  },
+  {
+    id: "spotify",
+    name: "Spotify",
+    group: "Brand",
+    config: {
+      mode: "system",
+      colorCount: 1,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#1DB954",
+      primaryStepUsed: "500",
+      primaryInkMode: "dark",
+      neutralScaleKey: "custom",
+      neutralHex: "#727272",
+      neutralTone: "charcoal",
+      displayFont: "Plus Jakarta Sans",
+      bodyFont: "Inter",
+      monoFont: "JetBrains Mono",
+      headingWeight: "700",
+      headingTracking: "-0.03em",
+      baseFontSizePx: 15,
+      borderMode: "none",
+      controlRadiusPx: 9999,
+      cardRadiusPx: 8,
+      borderWidthPx: 0,
+      surfaceStyle: "flat",
+      hasShadow: false,
+      iconLibrary: "lucide",
+      iconSizePx: 16,
+      iconContainerStyle: "none",
+    },
+  },
+  {
+    id: "airbnb",
+    name: "Airbnb",
+    group: "Brand",
+    config: {
+      mode: "system",
+      colorCount: 1,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#FF385C",
+      primaryStepUsed: "500",
+      primaryInkMode: "light",
+      neutralScaleKey: "custom",
+      neutralHex: "#717171",
+      neutralTone: "deep",
+      canvasPureWhite: true,
+      displayFont: "Plus Jakarta Sans",
+      bodyFont: "Inter",
+      monoFont: "JetBrains Mono",
+      headingWeight: "600",
+      headingTracking: "-0.02em",
+      baseFontSizePx: 15,
+      borderMode: "controls",
+      controlRadiusPx: 8,
+      cardRadiusPx: 12,
+      borderWidthPx: 1,
+      surfaceStyle: "flat",
+      hasShadow: false,
+      iconLibrary: "lucide",
+      iconSizePx: 16,
+      iconContainerStyle: "none",
+    },
+  },
+  {
+    id: "instagram",
+    name: "Instagram",
+    group: "Brand",
+    config: {
+      mode: "system",
+      colorCount: 3,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#D62976",
+      primaryStepUsed: "500",
+      primaryInkMode: "light",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#FA7E1E",
+      secondaryStepUsed: "500",
+      tertiaryScaleKey: "custom",
+      tertiaryHex: "#FEDA75",
+      tertiaryStepUsed: "400",
+      neutralScaleKey: "custom",
+      neutralHex: "#737373",
+      neutralTone: "oled",
+      canvasPureWhite: true,
+      displayFont: "Plus Jakarta Sans",
+      bodyFont: "Inter",
+      monoFont: "JetBrains Mono",
+      headingWeight: "700",
+      headingTracking: "-0.02em",
+      baseFontSizePx: 15,
+      borderMode: "none",
+      controlRadiusPx: 12,
+      cardRadiusPx: 18,
+      borderWidthPx: 0,
+      surfaceStyle: "flat",
+      hasShadow: true,
+      shadowSize: "sm",
+      shadowStrength: "soft",
+      buttonFillStyle: "gradient-blend",
+      gradientAngle: "135deg",
+      iconLibrary: "lucide",
+      phosphorWeight: "regular",
+      iconSizePx: 16,
+      iconContainerStyle: "soft",
+    },
+  },
+  {
+    id: "framer",
+    name: "Framer",
+    group: "Design",
+    config: {
+      mode: "system",
+      colorCount: 3,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#0055FF",
+      primaryStepUsed: "600",
+      primaryInkMode: "light",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#0099FF",
+      secondaryStepUsed: "500",
+      tertiaryScaleKey: "custom",
+      tertiaryHex: "#8855FF",
+      tertiaryStepUsed: "500",
+      neutralScaleKey: "custom",
+      displayFont: "Inter",
+      bodyFont: "Inter",
+      monoFont: "JetBrains Mono",
+      headingWeight: "600",
+      headingTracking: "-0.03em",
+      baseFontSizePx: 15,
+      borderMode: "none",
+      controlRadiusPx: 10,
+      cardRadiusPx: 16,
+      borderWidthPx: 0,
+      surfaceStyle: "flat",
+      hasShadow: true,
+      shadowSize: "md",
+      shadowStrength: "soft",
+      buttonFillStyle: "ai-aurora",
+      buttonGlow: "soft",
+      gradientAngle: "135deg",
+      iconLibrary: "lucide",
+      iconSizePx: 15,
+      iconContainerStyle: "soft",
+    },
+  },
+  {
+    id: "nothing",
+    name: "Nothing",
+    group: "Minimal",
+    config: {
+      mode: "system",
+      colorCount: 1,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#171717",
+      primaryStepUsed: "900",
+      primaryInkMode: "auto",
+      neutralScaleKey: "custom",
+      canvasPureWhite: true,
+      displayFont: "Space Mono",
+      bodyFont: "Inter",
+      monoFont: "Space Mono",
+      headingWeight: "400",
+      headingTracking: "0em",
+      baseFontSizePx: 14,
+      borderMode: "all",
+      controlRadiusPx: 9999,
+      cardRadiusPx: 16,
+      borderWidthPx: 1,
+      surfaceStyle: "outline",
+      hasShadow: false,
+      iconLibrary: "lucide",
+      iconSizePx: 15,
+      iconContainerStyle: "none",
+    },
+  },
+  {
+    id: "wikipedia",
+    name: "Wikipedia",
+    group: "Knowledge",
+    config: {
+      mode: "system",
+      colorCount: 1,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#3366CC",
+      primaryStepUsed: "600",
+      primaryInkMode: "light",
+      neutralScaleKey: "custom",
+      neutralHex: "#54595D",
+      neutralTone: "deep",
+      canvasPureWhite: true,
+      displayFont: "Source Serif 4",
+      bodyFont: "Inter",
+      monoFont: "JetBrains Mono",
+      headingWeight: "400",
+      headingTracking: "0em",
+      baseFontSizePx: 15,
+      borderMode: "all",
+      controlRadiusPx: 2,
+      cardRadiusPx: 2,
+      borderWidthPx: 1,
+      surfaceStyle: "outline",
+      hasShadow: false,
+      iconLibrary: "lucide",
+      iconSizePx: 15,
+      iconContainerStyle: "none",
+    },
+  },
+  {
+    id: "visionos",
+    name: "visionOS",
+    group: "Glass",
+    config: {
+      mode: "system",
+      colorCount: 1,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#007AFF",
+      primaryStepUsed: "500",
+      primaryInkMode: "light",
+      neutralScaleKey: "custom",
+      neutralHex: "#8E8E93",
+      neutralTone: "graphite",
+      displayFont: "Apple SF Pro",
+      bodyFont: "Apple SF Pro",
+      monoFont: "System Mono",
+      headingWeight: "500",
+      headingTracking: "-0.02em",
+      baseFontSizePx: 16,
+      borderMode: "none",
+      controlRadiusPx: 9999,
+      cardRadiusPx: 24,
+      borderWidthPx: 0,
+      surfaceStyle: "flat",
+      hasShadow: true,
+      shadowSize: "lg",
+      shadowStrength: "soft",
+      materialMode: "glass",
+      glassBlurPx: 32,
+      glassOpacity: "balanced",
+      buttonFillStyle: "glass",
+      specularRim: "crisp",
+      ambientGlow: "none",
+      iconLibrary: "ionicons",
+      iconSizePx: 17,
+      iconContainerStyle: "circle",
     },
   },
 ];
 
 export interface ComputedScales {
-  primary: ShadeEntry[];
-  secondary: ShadeEntry[];
-  neutral: ShadeEntry[];
-  accent: ShadeEntry[];
+  primary: ShadeEntry[
+];
+  secondary: ShadeEntry[
+];
+  tertiary: ShadeEntry[
+];
+  neutral: ShadeEntry[
+];
+  accent: ShadeEntry[
+];
   primaryActiveHex: string;
   primaryForegroundHex: string;
+  primaryContrastRatio: number;
   secondaryActiveHex: string;
   secondaryForegroundHex: string;
+  secondaryContrastRatio: number;
+  tertiaryActiveHex: string;
+  tertiaryForegroundHex: string;
+  tertiaryContrastRatio: number;
 }
 
 interface DesignSystemContextValue {
   config: DesignSystemConfig;
+  resolvedMode: "light" | "dark";
   scales: ComputedScales;
   updateConfig: (partial: Partial<DesignSystemConfig>) => void;
   applyPreset: (presetId: string) => void;
+  revolveColors: () => void;
   resetConfig: () => void;
 }
 
-const STORAGE_KEY = "des_vibe_design_system_v1";
+const STORAGE_KEY = "des_studio_system_v8";
 
 const DesignSystemContext = createContext<DesignSystemContextValue | null>(null);
 
-function getShadowTokens(style: ShadowStyle, isDark: boolean) {
-  switch (style) {
-    case "none":
-      return {
-        control: "0 0 #0000",
-        card: "0 0 #0000",
-        elevated: isDark ? "0 2px 24px rgba(0,0,0,0.35)" : "0 2px 28px rgba(0,0,0,0.05)",
-        modal: isDark ? "0 16px 48px rgba(0,0,0,0.6)" : "0 16px 48px rgba(0,0,0,0.10)",
-      };
-    case "subtle":
-      return {
-        control: isDark ? "0 1px 2px rgba(0,0,0,0.4)" : "0 1px 2px rgba(0,0,0,0.05)",
-        card: isDark ? "0 1px 3px rgba(0,0,0,0.4)" : "0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03)",
-        elevated: isDark ? "0 6px 20px rgba(0,0,0,0.5)" : "0 6px 20px rgba(0,0,0,0.07)",
-        modal: isDark ? "0 20px 50px rgba(0,0,0,0.65)" : "0 20px 50px rgba(0,0,0,0.12)",
-      };
-    case "medium":
-      return {
-        control: isDark ? "0 2px 4px rgba(0,0,0,0.45)" : "0 2px 4px rgba(0,0,0,0.08)",
-        card: isDark ? "0 4px 12px rgba(0,0,0,0.45)" : "0 4px 12px -2px rgba(0,0,0,0.08), 0 2px 4px -2px rgba(0,0,0,0.04)",
-        elevated: isDark ? "0 10px 28px rgba(0,0,0,0.55)" : "0 10px 25px -4px rgba(0,0,0,0.12)",
-        modal: isDark ? "0 24px 60px rgba(0,0,0,0.7)" : "0 24px 60px -12px rgba(0,0,0,0.18)",
-      };
-    case "elevated":
-      return {
-        control: isDark ? "0 2px 6px rgba(0,0,0,0.5)" : "0 1px 3px rgba(0,0,0,0.12), 0 2px 6px rgba(0,0,0,0.06)",
-        card: isDark ? "0 6px 18px rgba(0,0,0,0.5)" : "0 6px 20px -3px rgba(0,0,0,0.10), 0 2px 6px -2px rgba(0,0,0,0.05)",
-        elevated: isDark ? "0 12px 32px rgba(0,0,0,0.6)" : "0 12px 32px -4px rgba(0,0,0,0.15)",
-        modal: isDark ? "0 28px 64px rgba(0,0,0,0.75)" : "0 28px 64px -12px rgba(0,0,0,0.22)",
-      };
-    case "inset":
-      return {
-        control: isDark
-          ? "inset 0 1px 0 rgba(255,255,255,0.08), 0 1px 2px rgba(0,0,0,0.45)"
-          : "inset 0 -1px 0 rgba(15,23,42,0.10), inset 0 1px 0 rgba(255,255,255,0.25), 0 1px 2px rgba(15,23,42,0.05)",
-        card: isDark
-          ? "inset 0 1px 0 rgba(255,255,255,0.05), 0 1px 3px rgba(0,0,0,0.35)"
-          : "0 1px 2px rgba(15,23,42,0.04)",
-        elevated: isDark ? "0 8px 24px rgba(0,0,0,0.55)" : "0 8px 24px rgba(15,23,42,0.08)",
-        modal: isDark ? "0 24px 56px rgba(0,0,0,0.7)" : "0 24px 56px rgba(15,23,42,0.14)",
-      };
-    case "brutal":
-      return {
-        control: isDark ? "3px 3px 0px #FAFAFA" : "3px 3px 0px #0A0A0A",
-        card: isDark ? "4px 4px 0px #FAFAFA" : "4px 4px 0px #0A0A0A",
-        elevated: isDark ? "6px 6px 0px #FAFAFA" : "6px 6px 0px #0A0A0A",
-        modal: isDark ? "8px 8px 0px #FAFAFA" : "8px 8px 0px #0A0A0A",
-      };
-  }
+export interface ElevationScaleTokens {
+  input: string;
+  control: string;
+  card: string;
+  raised: string;
+  elevated: string;
+  floating: string;
+  modal: string;
 }
 
-export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+/**
+ * Computes a calibrated 6-tier z-axis elevation scale (Level 1 Input -> Level 6 Modal)
+ * using dual-layer key + ambient shadow physics and dark-mode specular top highlights.
+ */
+export function computeShadows(
+  hasShadow: boolean,
+  size: ShadowSize,
+  strength: ShadowStrength,
+  isDark: boolean,
+  hasSurfaceBorder = false
+): ElevationScaleTokens {
+  const safeFloating = hasSurfaceBorder
+    ? "0 0 #0000"
+    : isDark
+    ? "0 10px 28px rgba(0,0,0,0.48), inset 0 0 0 1px rgba(255,255,255,0.06)"
+    : "0 8px 24px rgba(0,0,0,0.07), 0 0 0 1px rgba(0,0,0,0.03)";
+
+  if (!hasShadow) {
+    return {
+      input: "0 0 #0000",
+      control: "0 0 #0000",
+      card: "0 0 #0000",
+      raised: "0 0 #0000",
+      elevated: "0 0 #0000",
+      floating: safeFloating,
+      modal: "0 0 #0000",
+    };
+  }
+
+  const fmt = (n: number) => Number(Math.min(0.92, Math.max(0, n)).toFixed(3));
+
+  // Calibrated intensity multipliers (Subtle / Balanced / Pronounced / High Contrast)
+  const keyBaseMap: Record<ShadowStrength, number> = isDark
+    ? { soft: 0.2, normal: 0.34, medium: 0.48, strong: 0.64 }
+    : { soft: 0.03, normal: 0.06, medium: 0.1, strong: 0.16 };
+
+  const ambBaseMap: Record<ShadowStrength, number> = isDark
+    ? { soft: 0.26, normal: 0.42, medium: 0.58, strong: 0.76 }
+    : { soft: 0.04, normal: 0.08, medium: 0.13, strong: 0.21 };
+
+  const rimBaseMap: Record<ShadowStrength, number> = isDark
+    ? { soft: 0.04, normal: 0.065, medium: 0.095, strong: 0.13 }
+    : { soft: 0, normal: 0, medium: 0, strong: 0 };
+
+  const k = keyBaseMap[strength
+];
+  const amb = ambBaseMap[strength
+];
+  const rim = rimBaseMap[strength
+];
+  const darkRim = (mult = 1) =>
+    isDark && rim > 0 ? `, inset 0 1px 0 rgba(255,255,255,${fmt(rim * mult)})` : "";
+
+  if (size === "inset") {
+    const hi = isDark ? fmt(0.08 + rim) : 0.22;
+    return {
+      input: `inset 0 1px 2px rgba(0,0,0,${fmt(k * 0.85)})`,
+      control: `inset 0 -1px 0 rgba(0,0,0,${fmt(k * 1.3)}), inset 0 1px 0 rgba(255,255,255,${hi}), 0 1px 2px rgba(0,0,0,${fmt(amb * 0.55)})`,
+      card: `inset 0 1px 0 rgba(255,255,255,${hi}), 0 2px 5px -1px rgba(0,0,0,${fmt(amb)}), 0 1px 2px rgba(0,0,0,${fmt(k * 0.8)})`,
+      raised: `inset 0 1px 0 rgba(255,255,255,${hi}), 0 6px 14px -2px rgba(0,0,0,${fmt(amb * 1.25)}), 0 2px 4px rgba(0,0,0,${fmt(k)})`,
+      elevated: `0 12px 28px -4px rgba(0,0,0,${fmt(amb * 1.5)}), 0 4px 10px rgba(0,0,0,${fmt(k * 1.1)})${darkRim(1.2)}`,
+      floating: `0 12px 28px -4px rgba(0,0,0,${fmt(amb * 1.5)}), 0 4px 10px rgba(0,0,0,${fmt(k * 1.1)})${darkRim(1.2)}`,
+      modal: `0 24px 56px -8px rgba(0,0,0,${fmt(amb * 2.1)}), 0 8px 20px rgba(0,0,0,${fmt(k * 1.4)})${darkRim(1.4)}`,
+    };
+  }
+
+  if (size === "hard") {
+    const hardAlpha = isDark
+      ? fmt(0.35 + k * 0.75)
+      : fmt(Math.min(1, 0.35 + amb * 3.1));
+    const color = isDark
+      ? `rgba(255,255,255,${hardAlpha})`
+      : `rgba(24,24,27,${hardAlpha})`;
+    return {
+      input: `1px 1px 0px ${color}`,
+      control: `2px 2px 0px ${color}`,
+      card: `4px 4px 0px ${color}`,
+      raised: `5px 5px 0px ${color}`,
+      elevated: `6px 6px 0px ${color}`,
+      floating: `6px 6px 0px ${color}`,
+      modal: `9px 9px 0px ${color}`,
+    };
+  }
+
+  // Z-altitude geometry profiles (inputs & controls stay tight across all profiles; surfaces scale progressively)
+  const profileMap: Record<
+    Exclude<ShadowSize, "inset" | "hard">,
+    {
+      ctrlY: number;
+      ctrlBlur: number;
+      card: [number, number, number, number
+]; // [ambY, ambBlur, keyY, keyBlur]
+      raised: [number, number, number, number
+];
+      elevated: [number, number, number, number
+];
+      modal: [number, number, number, number
+];
+    }
+  > = {
+    xs: {
+      ctrlY: 1,
+      ctrlBlur: 2,
+      card: [2, 5, 1, 2],
+      raised: [5, 12, 2, 4],
+      elevated: [10, 22, 3, 8],
+      modal: [18, 42, 6, 14],
+    },
+    sm: {
+      ctrlY: 1,
+      ctrlBlur: 2,
+      card: [4, 10, 1, 3],
+      raised: [8, 18, 2, 5],
+      elevated: [14, 30, 4, 10],
+      modal: [24, 52, 8, 18],
+    },
+    md: {
+      ctrlY: 1,
+      ctrlBlur: 3,
+      card: [8, 20, 2, 5],
+      raised: [12, 26, 4, 8],
+      elevated: [18, 38, 6, 12],
+      modal: [30, 64, 10, 22],
+    },
+    lg: {
+      ctrlY: 2,
+      ctrlBlur: 4,
+      card: [12, 28, 4, 8],
+      raised: [18, 36, 6, 12],
+      elevated: [24, 48, 8, 16],
+      modal: [36, 76, 12, 26],
+    },
+    xl: {
+      ctrlY: 2,
+      ctrlBlur: 5,
+      card: [18, 40, 6, 12],
+      raised: [24, 48, 8, 16],
+      elevated: [30, 60, 10, 20],
+      modal: [44, 90, 16, 32],
+    },
+  };
+
+  const g = profileMap[size
+];
+  const dual = (
+    [ay, ab, ky, kb]: [number, number, number, number],
+    mult: number,
+    rimMult = 1
+  ) =>
+    `0 ${ay}px ${ab}px -2px rgba(0,0,0,${fmt(amb * mult)}), 0 ${ky}px ${kb}px -1px rgba(0,0,0,${fmt(
+      k * mult
+    )})${darkRim(rimMult)}`;
+
+  const elevatedVal = dual(g.elevated, 1.6, 1.3);
+
+  return {
+    input: `0 1px 1.5px 0 rgba(0,0,0,${fmt(k * 0.45)})`,
+    control: `0 ${g.ctrlY}px ${g.ctrlBlur}px 0 rgba(0,0,0,${fmt(k * 0.72)}), 0 1px 1px 0 rgba(0,0,0,${fmt(
+      amb * 0.42
+    )})${darkRim(0.65)}`,
+    card: dual(g.card, 1.0, 1.0),
+    raised: dual(g.raised, 1.3, 1.15),
+    elevated: elevatedVal,
+    floating: elevatedVal,
+    modal: dual(g.modal, 2.1, 1.45),
+  };
+}
+
+export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const [config, setConfig] = useState<DesignSystemConfig>(() => {
     try {
+      for (const k of Object.keys(localStorage)) {
+        if (k.startsWith("des_") && k !== STORAGE_KEY) {
+          localStorage.removeItem(k);
+        }
+      }
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        return { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        if (parsed.presetId === "carlosdamian.com-preset") {
+          parsed.presetId = "des-preset";
+        }
+        return { ...DEFAULT_CONFIG, ...parsed };
       }
     } catch {
-      // ignore storage errors
+      // ignore
     }
     return DEFAULT_CONFIG;
   });
 
+  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return true;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = (e: MediaQueryListEvent) => setSystemPrefersDark(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  const resolvedMode: "light" | "dark" =
+    config.mode === "system" ? (systemPrefersDark ? "dark" : "light") : config.mode;
+
   const updateConfig = (partial: Partial<DesignSystemConfig>) => {
     setConfig((prev) => {
-      const next = { ...prev, ...partial };
+      const next: DesignSystemConfig = {
+        ...prev,
+        presetId: partial.presetId ?? "custom",
+        ...partial,
+      };
+
+      if (partial.neutralHex !== undefined) {
+        next.neutralHex = clampNeutralHex(partial.neutralHex, 18);
+      }
+
+      // Auto-bump to at least 2 active colors when selecting a multi-color gradient
+      if (
+        partial.buttonFillStyle !== undefined &&
+        (partial.buttonFillStyle === "gradient-blend" ||
+          partial.buttonFillStyle === "ai-aurora" ||
+          partial.buttonFillStyle === "gradient-border" ||
+          partial.buttonFillStyle === "gradient-soft") &&
+        next.colorCount < 2
+      ) {
+        next.colorCount = 2;
+      }
+
+      // Auto-pair sensible optical defaults when toggling materialMode so glass refracts immediately
+      if (partial.materialMode !== undefined) {
+        if (partial.materialMode !== "matte" && prev.materialMode === "matte") {
+          if (partial.specularRim === undefined && next.specularRim === "off") {
+            next.specularRim = partial.materialMode === "liquid" ? "crisp" : "subtle";
+          }
+          if (partial.ambientGlow === undefined && next.ambientGlow === "none") {
+            next.ambientGlow = partial.materialMode === "liquid" ? "aurora" : "subtle";
+          }
+        } else if (partial.materialMode === "matte" && prev.materialMode !== "matte") {
+          if (partial.specularRim === undefined) next.specularRim = "off";
+          if (partial.ambientGlow === undefined) next.ambientGlow = "none";
+        }
+      }
+
+      // Sync borderMode & borderWidthPx so setting width=0 disables borders and enabling borders restores >=1px
+      if (
+        partial.borderWidthPx !== undefined &&
+        partial.borderWidthPx === 0 &&
+        partial.borderMode === undefined
+      ) {
+        next.borderMode = "none";
+      } else if (
+        partial.borderMode !== undefined &&
+        partial.borderMode !== "none" &&
+        next.borderWidthPx === 0
+      ) {
+        next.borderWidthPx = 1;
+      }
+
+      // If user explicitly edited secondary or tertiary scale/hex manually, switch harmony to manual
+      const editedSecondaryOrTertiaryManually =
+        (partial.secondaryScaleKey !== undefined ||
+          partial.secondaryHex !== undefined ||
+          partial.tertiaryScaleKey !== undefined ||
+          partial.tertiaryHex !== undefined) &&
+        partial.harmonyMode === undefined;
+
+      if (editedSecondaryOrTertiaryManually) {
+        next.harmonyMode = "manual";
+      }
+
+      // Auto-harmonize Secondary & Tertiary whenever harmonyMode is non-manual and Primary or Harmony changes
+      const shouldDeriveHarmony =
+        next.harmonyMode !== "manual" &&
+        (partial.harmonyMode !== undefined ||
+          partial.primaryHex !== undefined ||
+          partial.primaryScaleKey !== undefined ||
+          partial.colorCount !== undefined);
+
+      if (shouldDeriveHarmony && next.harmonyMode !== "manual") {
+        const derived = deriveHarmonyHexes(next.primaryHex, next.harmonyMode);
+        next.secondaryScaleKey = "custom";
+        next.secondaryHex = derived.secondaryHex;
+        next.tertiaryScaleKey = "custom";
+        next.tertiaryHex = derived.tertiaryHex;
+      }
+
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       } catch {
@@ -443,10 +1278,56 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({ 
     if (!preset) return;
     setConfig((prev) => {
       const next: DesignSystemConfig = {
-        ...prev,
+        ...DEFAULT_CONFIG,
+        systemName: prev.systemName,
+        language: prev.language,
         ...preset.config,
+        mode: prev.mode,
         presetId: preset.id,
       };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const revolveColors = () => {
+    setConfig((prev) => {
+      if (prev.colorCount === 1) return prev;
+
+      let next: DesignSystemConfig;
+      if (prev.colorCount === 2) {
+        next = {
+          ...prev,
+          presetId: "custom",
+          harmonyMode: "manual",
+          primaryScaleKey: prev.secondaryScaleKey,
+          primaryHex: prev.secondaryHex,
+          primaryStepUsed: prev.secondaryStepUsed,
+          secondaryScaleKey: prev.primaryScaleKey,
+          secondaryHex: prev.primaryHex,
+          secondaryStepUsed: prev.primaryStepUsed,
+        };
+      } else {
+        next = {
+          ...prev,
+          presetId: "custom",
+          harmonyMode: "manual",
+          primaryScaleKey: prev.secondaryScaleKey,
+          primaryHex: prev.secondaryHex,
+          primaryStepUsed: prev.secondaryStepUsed,
+          secondaryScaleKey: prev.tertiaryScaleKey,
+          secondaryHex: prev.tertiaryHex,
+          secondaryStepUsed: prev.tertiaryStepUsed,
+          tertiaryScaleKey: prev.primaryScaleKey,
+          tertiaryHex: prev.primaryHex,
+          tertiaryStepUsed: prev.primaryStepUsed,
+        };
+      }
+
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       } catch {
@@ -466,55 +1347,154 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({ 
   };
 
   const scales = useMemo<ComputedScales>(() => {
-    const neutralPreset = ALL_COLOR_SCALES.find((s) => s.key === config.neutralScaleKey)?.shades;
-    const neutral = generateScaleFromHex("#737373", neutralPreset);
-    const primary = generateScaleFromHex(config.primaryHex);
-    const secondary = generateScaleFromHex(config.secondaryHex);
+    const neutralPreset = ALL_COLOR_SCALES.find(
+      (s) => s.key === config.neutralScaleKey
+    )?.shades;
+    const primaryPreset = ALL_COLOR_SCALES.find(
+      (s) => s.key === config.primaryScaleKey
+    )?.shades;
+    const secondaryPreset = ALL_COLOR_SCALES.find(
+      (s) => s.key === config.secondaryScaleKey
+    )?.shades;
+    const tertiaryPreset = ALL_COLOR_SCALES.find(
+      (s) => s.key === config.tertiaryScaleKey
+    )?.shades;
+
+    const clampedNeutral = clampNeutralHex(config.neutralHex || "#737373", 18);
+    const neutral = generateScaleFromHex(
+      clampedNeutral,
+      config.neutralScaleKey !== "custom" ? neutralPreset : undefined
+    );
+    if (config.neutralScaleKey === "custom") {
+      const { l: neutralL } = hexToHslTuple(clampedNeutral);
+      if (neutralL < 45) {
+        const darkness = (45 - neutralL) / 45;
+        const minL: Record<string, number> = {
+          "700": 14,
+          "800": 8,
+          "900": 4,
+          "950": 1,
+        };
+        for (const step of ["700", "800", "900", "950"] as const) {
+          const idx = neutral.findIndex((s) => s.step === step);
+          if (idx === -1) continue;
+          const entry = neutral[idx];
+          const { h, s, l } = hexToHslTuple(entry.hex);
+          const targetL = Math.max(minL[step], l - darkness * (l - minL[step]));
+          const newHex = hslToHex(h, s, targetL);
+          neutral[idx] = {
+            ...entry,
+            hex: newHex,
+            hsl: `${Math.round(h)} ${Math.round(s)}% ${Math.round(targetL)}%`,
+          };
+        }
+      }
+    }
+    const primary = generateScaleFromHex(
+      config.primaryHex,
+      config.primaryScaleKey !== "custom" ? primaryPreset : undefined
+    );
+    const rawSecondary = generateScaleFromHex(
+      config.secondaryHex,
+      config.secondaryScaleKey !== "custom" ? secondaryPreset : undefined
+    );
+    const rawTertiary = generateScaleFromHex(
+      config.tertiaryHex,
+      config.tertiaryScaleKey !== "custom" ? tertiaryPreset : undefined
+    );
     const accent = generateScaleFromHex(config.accentHex);
 
+    // Resolve active role scales according to colorCount (1, 2, or 3)
+    const secondary = config.colorCount >= 2 ? rawSecondary : neutral;
+    const tertiary =
+      config.colorCount === 3
+        ? rawTertiary
+        : config.colorCount === 2
+        ? rawSecondary
+        : primary;
+
     const byStep = (arr: ShadeEntry[], step: ShadeStep) =>
-      arr.find((s) => s.step === step) ?? arr[5];
+      arr.find((s) => s.step === step) ?? arr[5
+];
 
     const primaryActive = byStep(primary, config.primaryStepUsed);
     const darkInk = byStep(neutral, "950").hex;
-    const lightInk = "#FFFFFF";
 
-    let primaryForegroundHex = darkInk;
-    if (config.primaryInkMode === "light") primaryForegroundHex = lightInk;
-    else if (config.primaryInkMode === "dark") primaryForegroundHex = darkInk;
-    else primaryForegroundHex = isLightHex(primaryActive.hex) ? darkInk : lightInk;
+    const primaryPair = resolveAccessiblePair(
+      primaryActive.hex,
+      darkInk,
+      config.primaryInkMode
+    );
 
-    const secondaryActive = byStep(secondary, config.secondaryStepUsed);
-    const secondaryForegroundHex = isLightHex(secondaryActive.hex) ? darkInk : lightInk;
+    const effectiveSecondaryStep: ShadeStep =
+      config.colorCount >= 2
+        ? config.secondaryStepUsed
+        : resolvedMode === "dark"
+        ? "800"
+        : "200";
+    const secondaryActive = byStep(secondary, effectiveSecondaryStep);
+    const secondaryPair = resolveAccessiblePair(
+      secondaryActive.hex,
+      darkInk,
+      config.secondaryInkMode
+    );
+
+    const effectiveTertiaryStep: ShadeStep =
+      config.colorCount === 3
+        ? config.tertiaryStepUsed
+        : config.colorCount === 2
+        ? config.secondaryStepUsed
+        : config.primaryStepUsed;
+    const tertiaryActive = byStep(tertiary, effectiveTertiaryStep);
+    const tertiaryPair = resolveAccessiblePair(
+      tertiaryActive.hex,
+      darkInk,
+      config.tertiaryInkMode
+    );
 
     return {
       primary,
       secondary,
+      tertiary,
       neutral,
       accent,
-      primaryActiveHex: primaryActive.hex,
-      primaryForegroundHex,
-      secondaryActiveHex: secondaryActive.hex,
-      secondaryForegroundHex,
+      primaryActiveHex: primaryPair.bgHex,
+      primaryForegroundHex: primaryPair.fgHex,
+      primaryContrastRatio: primaryPair.ratio,
+      secondaryActiveHex: secondaryPair.bgHex,
+      secondaryForegroundHex: secondaryPair.fgHex,
+      secondaryContrastRatio: secondaryPair.ratio,
+      tertiaryActiveHex: tertiaryPair.bgHex,
+      tertiaryForegroundHex: tertiaryPair.fgHex,
+      tertiaryContrastRatio: tertiaryPair.ratio,
     };
   }, [
+    config.colorCount,
+    resolvedMode,
     config.neutralScaleKey,
+    config.neutralHex,
+    config.primaryScaleKey,
     config.primaryHex,
     config.primaryStepUsed,
     config.primaryInkMode,
+    config.secondaryScaleKey,
     config.secondaryHex,
     config.secondaryStepUsed,
+    config.secondaryInkMode,
+    config.tertiaryScaleKey,
+    config.tertiaryHex,
+    config.tertiaryStepUsed,
+    config.tertiaryInkMode,
     config.accentHex,
   ]);
 
-  // Dynamically load fonts and inject CSS custom properties
   useEffect(() => {
     ensureFontLoaded(config.displayFont);
     ensureFontLoaded(config.bodyFont);
     ensureFontLoaded(config.monoFont);
 
     const root = document.documentElement;
-    const isDark = config.mode === "dark";
+    const isDark = resolvedMode === "dark";
     root.classList.toggle("dark", isDark);
     root.dir = config.direction;
 
@@ -526,12 +1506,14 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
     setScaleVars("primary", scales.primary);
     setScaleVars("secondary", scales.secondary);
+    setScaleVars("tertiary", scales.tertiary);
     setScaleVars("neutral", scales.neutral);
     setScaleVars("accent", scales.accent);
 
     const n = (step: ShadeStep) => scales.neutral.find((s) => s.step === step)!.hsl;
     const p = (step: ShadeStep) => scales.primary.find((s) => s.step === step)!.hsl;
     const sec = (step: ShadeStep) => scales.secondary.find((s) => s.step === step)!.hsl;
+    const ter = (step: ShadeStep) => scales.tertiary.find((s) => s.step === step)!.hsl;
 
     const nextStepMap: Record<ShadeStep, ShadeStep> = {
       "50": "100",
@@ -548,14 +1530,36 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({ 
     };
 
     if (!isDark) {
-      root.style.setProperty("--background", config.canvasPureWhite ? "0 0% 100%" : n("50"));
+      const lightBg =
+        config.neutralTone === "mist"
+          ? n("200")
+          : config.neutralTone === "soft"
+          ? n("100")
+          : config.neutralTone === "elevated"
+          ? n("50")
+          : config.neutralTone === "deep"
+          ? "0 0% 100%"
+          : config.canvasPureWhite
+          ? "0 0% 100%"
+          : n("50");
+      const lightSidebar =
+        config.neutralTone === "mist" || config.neutralTone === "elevated"
+          ? n("100")
+          : config.neutralTone === "soft"
+          ? n("50")
+          : "0 0% 97.6%";
+      const lightCard =
+        config.surfaceStyle === "tonal"
+          ? p("50")
+          : config.neutralTone === "elevated"
+          ? "0 0% 100%"
+          : config.surfaceStyle === "flat"
+          ? n("50")
+          : "0 0% 100%";
+      root.style.setProperty("--background", lightBg);
+      root.style.setProperty("--sidebar-bg", lightSidebar);
       root.style.setProperty("--foreground", n("950"));
-      root.style.setProperty("--shell", n("50"));
-      root.style.setProperty("--stone", n("100"));
-      root.style.setProperty(
-        "--card",
-        config.surfaceStyle === "folio-flat" ? n("50") : "0 0% 100%"
-      );
+      root.style.setProperty("--card", lightCard);
       root.style.setProperty("--card-foreground", n("950"));
       root.style.setProperty("--popover", "0 0% 100%");
       root.style.setProperty("--popover-foreground", n("950"));
@@ -566,61 +1570,420 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({ 
       root.style.setProperty("--border", n("200"));
       root.style.setProperty("--input", n("200"));
     } else {
-      root.style.setProperty("--background", "0 0% 7%");
+      const [nHue = "0", nSat = "0%"] = n("950").split(" ");
+      const darkBg =
+        config.neutralTone === "oled"
+          ? `${nHue} ${nSat} 0%`
+          : config.neutralTone === "carbon"
+          ? `${nHue} ${nSat} 1%`
+          : config.neutralTone === "onyx"
+          ? `${nHue} ${nSat} 2%`
+          : config.neutralTone === "obsidian"
+          ? `${nHue} ${nSat} 3%`
+          : config.neutralTone === "charcoal"
+          ? `${nHue} ${nSat} 5%`
+          : config.neutralTone === "graphite"
+          ? `${nHue} ${nSat} 7%`
+          : config.neutralTone === "mist"
+          ? n("800")
+          : config.neutralTone === "soft"
+          ? n("900")
+          : n("950");
+      const darkSidebar =
+        config.neutralTone === "oled"
+          ? `${nHue} ${nSat} 4%`
+          : config.neutralTone === "carbon" || config.neutralTone === "onyx"
+          ? `${nHue} ${nSat} 5%`
+          : config.neutralTone === "obsidian"
+          ? `${nHue} ${nSat} 6%`
+          : config.neutralTone === "charcoal"
+          ? `${nHue} ${nSat} 8%`
+          : config.neutralTone === "graphite"
+          ? `${nHue} ${nSat} 10%`
+          : config.neutralTone === "mist"
+          ? n("700")
+          : config.neutralTone === "soft"
+          ? n("800")
+          : config.neutralTone === "deep"
+          ? n("950")
+          : n("900");
+      const darkCard =
+        config.surfaceStyle === "tonal"
+          ? p("950")
+          : config.neutralTone === "oled"
+          ? `${nHue} ${nSat} 7%`
+          : config.neutralTone === "carbon"
+          ? `${nHue} ${nSat} 8%`
+          : config.neutralTone === "onyx"
+          ? `${nHue} ${nSat} 9%`
+          : config.neutralTone === "obsidian"
+          ? `${nHue} ${nSat} 10%`
+          : config.neutralTone === "charcoal"
+          ? `${nHue} ${nSat} 12%`
+          : config.neutralTone === "graphite"
+          ? `${nHue} ${nSat} 14%`
+          : config.neutralTone === "mist"
+          ? n("700")
+          : config.neutralTone === "elevated" || config.neutralTone === "soft"
+          ? n("800")
+          : n("900");
+      const darkInteractive =
+        config.neutralTone === "oled"
+          ? `${nHue} ${nSat} 12%`
+          : config.neutralTone === "carbon"
+          ? `${nHue} ${nSat} 13%`
+          : config.neutralTone === "onyx"
+          ? `${nHue} ${nSat} 14%`
+          : config.neutralTone === "obsidian"
+          ? `${nHue} ${nSat} 15%`
+          : config.neutralTone === "charcoal"
+          ? `${nHue} ${nSat} 17%`
+          : config.neutralTone === "graphite"
+          ? `${nHue} ${nSat} 19%`
+          : config.neutralTone === "mist"
+          ? n("600")
+          : config.neutralTone === "soft" || config.neutralTone === "elevated"
+          ? n("700")
+          : n("800");
+      root.style.setProperty("--background", darkBg);
+      root.style.setProperty("--sidebar-bg", darkSidebar);
       root.style.setProperty("--foreground", n("50"));
-      root.style.setProperty("--shell", "0 0% 11%");
-      root.style.setProperty("--stone", "0 0% 15%");
-      root.style.setProperty("--card", "0 0% 10%");
+      root.style.setProperty("--card", darkCard);
       root.style.setProperty("--card-foreground", n("50"));
-      root.style.setProperty("--popover", "0 0% 11%");
+      root.style.setProperty("--popover", darkCard);
       root.style.setProperty("--popover-foreground", n("50"));
-      root.style.setProperty("--muted", "0 0% 14%");
+      root.style.setProperty("--muted", darkInteractive);
       root.style.setProperty("--muted-foreground", n("400"));
-      root.style.setProperty("--accent", "0 0% 16%");
+      root.style.setProperty("--accent", darkInteractive);
       root.style.setProperty("--accent-foreground", n("50"));
-      root.style.setProperty("--border", "0 0% 19%");
-      root.style.setProperty("--input", "0 0% 19%");
+      root.style.setProperty("--border", darkInteractive);
+      root.style.setProperty("--input", darkInteractive);
     }
 
-    root.style.setProperty("--primary", p(config.primaryStepUsed));
+    root.style.setProperty("--primary", hexToHslCss(scales.primaryActiveHex));
     root.style.setProperty("--primary-hover", p(nextStepMap[config.primaryStepUsed]));
     root.style.setProperty("--primary-soft", isDark ? p("900") : p("100"));
     root.style.setProperty("--primary-foreground", hexToHslCss(scales.primaryForegroundHex));
 
-    root.style.setProperty("--secondary", sec(config.secondaryStepUsed));
-    root.style.setProperty("--secondary-hover", sec(nextStepMap[config.secondaryStepUsed]));
-    root.style.setProperty("--secondary-soft", isDark ? sec("900") : sec("100"));
-    root.style.setProperty("--secondary-foreground", hexToHslCss(scales.secondaryForegroundHex));
+    if (config.colorCount >= 2) {
+      root.style.setProperty("--secondary", hexToHslCss(scales.secondaryActiveHex));
+      root.style.setProperty("--secondary-hover", sec(nextStepMap[config.secondaryStepUsed]));
+      root.style.setProperty("--secondary-soft", isDark ? sec("900") : sec("100"));
+      root.style.setProperty("--secondary-foreground", hexToHslCss(scales.secondaryForegroundHex));
+    } else {
+      root.style.setProperty("--secondary", isDark ? n("800") : n("200"));
+      root.style.setProperty("--secondary-hover", isDark ? n("700") : n("300"));
+      root.style.setProperty("--secondary-soft", isDark ? n("900") : n("100"));
+      root.style.setProperty("--secondary-foreground", isDark ? n("50") : n("950"));
+    }
+
+    if (config.colorCount === 3) {
+      root.style.setProperty("--tertiary", hexToHslCss(scales.tertiaryActiveHex));
+      root.style.setProperty("--tertiary-hover", ter(nextStepMap[config.tertiaryStepUsed]));
+      root.style.setProperty("--tertiary-soft", isDark ? ter("900") : ter("100"));
+      root.style.setProperty("--tertiary-foreground", hexToHslCss(scales.tertiaryForegroundHex));
+    } else if (config.colorCount === 2) {
+      root.style.setProperty("--tertiary", hexToHslCss(scales.secondaryActiveHex));
+      root.style.setProperty("--tertiary-hover", sec(nextStepMap[config.secondaryStepUsed]));
+      root.style.setProperty("--tertiary-soft", isDark ? sec("900") : sec("100"));
+      root.style.setProperty("--tertiary-foreground", hexToHslCss(scales.secondaryForegroundHex));
+    } else {
+      root.style.setProperty("--tertiary", hexToHslCss(scales.primaryActiveHex));
+      root.style.setProperty("--tertiary-hover", p(nextStepMap[config.primaryStepUsed]));
+      root.style.setProperty("--tertiary-soft", isDark ? p("900") : p("100"));
+      root.style.setProperty("--tertiary-foreground", hexToHslCss(scales.primaryForegroundHex));
+    }
 
     root.style.setProperty("--ring", p("400"));
-    root.style.setProperty("--destructive", "0 76% 52%");
+    root.style.setProperty("--destructive", "4 74% 49%");
     root.style.setProperty("--destructive-foreground", "0 0% 100%");
-    root.style.setProperty("--success", "158 55% 38%");
+    root.style.setProperty("--success", "158 52% 36%");
     root.style.setProperty("--success-foreground", "0 0% 100%");
-    root.style.setProperty("--warning", "40 90% 48%");
+    root.style.setProperty("--warning", "42 82% 49%");
     root.style.setProperty("--warning-foreground", n("950"));
 
     root.style.setProperty("--radius", `${config.controlRadiusPx}px`);
+    root.style.setProperty(
+      "--radius-box",
+      `${config.controlRadiusPx >= 999 ? 20 : Math.min(config.controlRadiusPx, 16)}px`
+    );
+    root.style.setProperty(
+      "--radius-item",
+      `${config.controlRadiusPx >= 999 ? 9999 : Math.min(config.controlRadiusPx, 14)}px`
+    );
     root.style.setProperty("--radius-card", `${config.cardRadiusPx}px`);
-    root.style.setProperty("--border-width", `${config.borderWidthPx}px`);
 
-    const shadows = getShadowTokens(config.shadowStyle, isDark);
+    const effectiveMode: BorderMode =
+      config.borderMode === "none" || config.borderWidthPx === 0
+        ? "none"
+        : config.borderMode;
+    const widthPx = config.borderWidthPx > 0 ? config.borderWidthPx : 1;
+    const surfaceBorderPx =
+      effectiveMode === "all" || effectiveMode === "surfaces"
+        ? widthPx
+        : effectiveMode === "subtle"
+        ? 0.5
+        : 0;
+    const controlBorderPx =
+      effectiveMode === "none" || effectiveMode === "surfaces"
+        ? 0
+        : effectiveMode === "subtle"
+        ? 0.5
+        : widthPx;
+
+    root.dataset.borders = effectiveMode;
+    root.style.setProperty("--border-width", `${surfaceBorderPx}px`);
+    root.style.setProperty("--control-border-width", `${controlBorderPx}px`);
+
+    const shadows = computeShadows(
+      config.hasShadow,
+      config.shadowSize,
+      config.shadowStrength,
+      isDark,
+      surfaceBorderPx > 0
+    );
+    root.style.setProperty("--shadow-input", shadows.input);
     root.style.setProperty("--shadow-control", shadows.control);
     root.style.setProperty("--shadow-card", shadows.card);
+    root.style.setProperty("--shadow-raised", shadows.raised);
     root.style.setProperty("--shadow-elevated", shadows.elevated);
+    root.style.setProperty("--shadow-floating", shadows.floating);
     root.style.setProperty("--shadow-modal", shadows.modal);
+
+    // Materials, Glassmorphism, Specular Rims & Button Gradients
+    root.dataset.material = config.materialMode;
+    root.dataset.btnFill = config.buttonFillStyle;
+    root.dataset.btnGlow = config.buttonGlow;
+    root.dataset.specular = config.specularRim;
+    root.dataset.ambient = config.ambientGlow;
+
+    const alphaByOpacity: Record<
+      GlassOpacity,
+      { surface: number; popover: number; sidebar: number }
+    > = isDark
+      ? {
+          dense: { surface: 0.72, popover: 0.82, sidebar: 0.76 },
+          balanced: { surface: 0.52, popover: 0.68, sidebar: 0.62 },
+          sheer: { surface: 0.34, popover: 0.54, sidebar: 0.48 },
+        }
+      : {
+          dense: { surface: 0.82, popover: 0.88, sidebar: 0.84 },
+          balanced: { surface: 0.64, popover: 0.76, sidebar: 0.72 },
+          sheer: { surface: 0.46, popover: 0.64, sidebar: 0.58 },
+        };
+
+    const gAlpha = alphaByOpacity[config.glassOpacity
+];
+    root.style.setProperty("--glass-blur", `${config.glassBlurPx}px`);
+    root.style.setProperty(
+      "--glass-saturation",
+      config.materialMode === "liquid" ? "185%" : "145%"
+    );
+    root.style.setProperty("--glass-surface-alpha", String(gAlpha.surface));
+    root.style.setProperty("--glass-popover-alpha", String(gAlpha.popover));
+    root.style.setProperty("--glass-sidebar-alpha", String(gAlpha.sidebar));
+
+    const rimShadow =
+      config.specularRim === "off"
+        ? "0 0 #0000"
+        : config.specularRim === "subtle"
+        ? isDark
+          ? "inset 0 1px 0 0 rgba(255,255,255,0.12), inset 0 0 0 1px rgba(255,255,255,0.06)"
+          : "inset 0 1px 0 0 rgba(255,255,255,0.65), inset 0 0 0 1px rgba(255,255,255,0.38)"
+        : isDark
+        ? "inset 0 1px 0 0 rgba(255,255,255,0.24), inset 0 -1px 0 0 rgba(255,255,255,0.05), inset 0 0 0 1px rgba(255,255,255,0.11)"
+        : "inset 0 1px 0 0 rgba(255,255,255,0.92), inset 0 -1px 0 0 rgba(15,23,42,0.04), inset 0 0 0 1px rgba(255,255,255,0.62)";
+    root.style.setProperty("--glass-rim", rimShadow);
+
+    const btnRimShadow =
+      config.specularRim === "crisp" || config.buttonFillStyle !== "solid"
+        ? isDark
+          ? "inset 0 1px 0 0 rgba(255,255,255,0.26), inset 0 -1px 0 0 rgba(0,0,0,0.22)"
+          : "inset 0 1px 0 0 rgba(255,255,255,0.34), inset 0 -1px 0 0 rgba(0,0,0,0.08)"
+        : "0 0 #0000";
+    root.style.setProperty("--btn-specular-rim", btnRimShadow);
+
+    const angle = config.gradientAngle;
+    root.style.setProperty("--gradient-angle", angle);
+
+    const prevStepMap: Record<ShadeStep, ShadeStep> = {
+      "50": "50",
+      "100": "50",
+      "200": "100",
+      "300": "200",
+      "400": "300",
+      "500": "400",
+      "600": "500",
+      "700": "600",
+      "800": "700",
+      "900": "800",
+      "950": "800",
+    };
+
+    const pLight = p(prevStepMap[config.primaryStepUsed]);
+    const pDeep = p(nextStepMap[config.primaryStepUsed]);
+    const sLight =
+      config.colorCount >= 2
+        ? sec(prevStepMap[config.secondaryStepUsed])
+        : isDark
+        ? n("700")
+        : n("100");
+    const sDeep =
+      config.colorCount >= 2
+        ? sec(nextStepMap[config.secondaryStepUsed])
+        : isDark
+        ? n("900")
+        : n("300");
+    const tLight =
+      config.colorCount === 3
+        ? ter(prevStepMap[config.tertiaryStepUsed])
+        : sLight;
+    const tDeep =
+      config.colorCount === 3
+        ? ter(nextStepMap[config.tertiaryStepUsed])
+        : sDeep;
+
+    // Semantic Tonal Depth Gradients
+    root.style.setProperty(
+      "--btn-tonal-grad-primary",
+      `linear-gradient(${angle}, hsl(${pLight}) 0%, hsl(var(--primary)) 48%, hsl(${pDeep}) 100%)`
+    );
+    root.style.setProperty(
+      "--btn-tonal-grad-secondary",
+      `linear-gradient(${angle}, hsl(${sLight}) 0%, hsl(var(--secondary)) 48%, hsl(${sDeep}) 100%)`
+    );
+    root.style.setProperty(
+      "--btn-tonal-grad-tertiary",
+      `linear-gradient(${angle}, hsl(${tLight}) 0%, hsl(var(--tertiary)) 48%, hsl(${tDeep}) 100%)`
+    );
+    root.style.setProperty(
+      "--btn-tonal-grad-destructive",
+      `linear-gradient(${angle}, #f87171 0%, hsl(var(--destructive)) 50%, #b91c1c 100%)`
+    );
+
+    // Chromatic Multi-Role Blend Gradients
+    const primaryBlend =
+      config.colorCount === 3
+        ? `linear-gradient(${angle}, hsl(var(--primary)) 0%, hsl(var(--secondary)) 52%, hsl(var(--tertiary)) 100%)`
+        : config.colorCount === 2
+        ? `linear-gradient(${angle}, hsl(var(--primary)) 0%, hsl(var(--secondary)) 100%)`
+        : `linear-gradient(${angle}, hsl(${pLight}) 0%, hsl(${pDeep}) 100%)`;
+    const secondaryBlend =
+      config.colorCount === 3
+        ? `linear-gradient(${angle}, hsl(var(--secondary)) 0%, hsl(var(--tertiary)) 100%)`
+        : `linear-gradient(${angle}, hsl(${sLight}) 0%, hsl(${sDeep}) 100%)`;
+    const tertiaryBlend =
+      config.colorCount === 3
+        ? `linear-gradient(${angle}, hsl(var(--tertiary)) 0%, hsl(var(--primary)) 100%)`
+        : `linear-gradient(${angle}, hsl(${tLight}) 0%, hsl(${tDeep}) 100%)`;
+
+    root.style.setProperty("--btn-blend-grad-primary", primaryBlend);
+    root.style.setProperty("--btn-blend-grad-secondary", secondaryBlend);
+    root.style.setProperty("--btn-blend-grad-tertiary", tertiaryBlend);
+
+    // AI Aurora Luminous Multi-Layer Gradients (top specular bloom + chromatic flow)
+    const auroraBloom =
+      "radial-gradient(120% 140% at 18% 0%, rgba(255,255,255,0.36) 0%, rgba(255,255,255,0) 54%)";
+    root.style.setProperty(
+      "--btn-aurora-grad-primary",
+      `${auroraBloom}, ${primaryBlend}`
+    );
+    root.style.setProperty(
+      "--btn-aurora-grad-secondary",
+      `${auroraBloom}, ${secondaryBlend}`
+    );
+    root.style.setProperty(
+      "--btn-aurora-grad-tertiary",
+      `${auroraBloom}, ${tertiaryBlend}`
+    );
+
+    // AI Soft Iridescent Shimmer Gradients
+    const softAlpha = isDark ? "0.2" : "0.14";
+    const softAlphaEnd = isDark ? "0.24" : "0.18";
+    root.style.setProperty(
+      "--btn-soft-grad-primary",
+      `linear-gradient(${angle}, hsl(var(--primary) / ${softAlpha}) 0%, hsl(var(--secondary) / ${softAlpha}) 50%, hsl(var(--tertiary) / ${softAlphaEnd}) 100%)`
+    );
+    root.style.setProperty(
+      "--btn-soft-grad-secondary",
+      `linear-gradient(${angle}, hsl(var(--secondary) / ${softAlpha}) 0%, hsl(var(--tertiary) / ${softAlphaEnd}) 100%)`
+    );
+    root.style.setProperty(
+      "--btn-soft-grad-tertiary",
+      `linear-gradient(${angle}, hsl(var(--tertiary) / ${softAlpha}) 0%, hsl(var(--primary) / ${softAlphaEnd}) 100%)`
+    );
+
+    // Chromatic Button Glow Shadows
+    const glowAlpha1 =
+      config.buttonGlow === "vivid"
+        ? isDark
+          ? "0.52"
+          : "0.38"
+        : config.buttonGlow === "soft"
+        ? isDark
+          ? "0.34"
+          : "0.24"
+        : "0";
+    const glowAlpha2 =
+      config.buttonGlow === "vivid"
+        ? isDark
+          ? "0.38"
+          : "0.28"
+        : config.buttonGlow === "soft"
+        ? isDark
+          ? "0.22"
+          : "0.15"
+        : "0";
+
+    const makeRoleGlow = (v1: string, v2: string) =>
+      config.buttonGlow === "none"
+        ? "0 0 #0000"
+        : `0 6px 22px -4px hsl(var(${v1}) / ${glowAlpha1}), 0 2px 10px -2px hsl(var(${v2}) / ${glowAlpha2})`;
+
+    root.style.setProperty(
+      "--btn-glow-primary",
+      makeRoleGlow(
+        "--primary",
+        config.colorCount >= 2 ? "--secondary" : "--primary"
+      )
+    );
+    root.style.setProperty(
+      "--btn-glow-secondary",
+      makeRoleGlow(
+        "--secondary",
+        config.colorCount === 3 ? "--tertiary" : "--secondary"
+      )
+    );
+    root.style.setProperty(
+      "--btn-glow-tertiary",
+      makeRoleGlow("--tertiary", "--primary")
+    );
+    root.style.setProperty(
+      "--btn-glow-destructive",
+      config.buttonGlow === "none"
+        ? "0 0 #0000"
+        : `0 6px 20px -4px rgba(239, 68, 68, ${glowAlpha1})`
+    );
 
     root.style.setProperty("--font-display", getCssFontFamilyValue(config.displayFont, "sans"));
     root.style.setProperty("--font-sans", getCssFontFamilyValue(config.bodyFont, "sans"));
     root.style.setProperty("--font-mono", getCssFontFamilyValue(config.monoFont, "mono"));
     root.style.setProperty("--heading-weight", config.headingWeight);
     root.style.setProperty("--heading-tracking", config.headingTracking);
-    root.style.fontSize = `${config.baseFontSizePx}px`;
-  }, [config, scales]);
+    root.style.setProperty("--base-font-size", `${config.baseFontSizePx}px`);
+  }, [config, resolvedMode, scales]);
 
   return (
     <DesignSystemContext.Provider
-      value={{ config, scales, updateConfig, applyPreset, resetConfig }}
+      value={{
+        config,
+        resolvedMode,
+        scales,
+        updateConfig,
+        applyPreset,
+        revolveColors,
+        resetConfig,
+      }}
     >
       {children}
     </DesignSystemContext.Provider>

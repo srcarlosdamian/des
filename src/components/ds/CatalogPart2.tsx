@@ -1,29 +1,10 @@
 import React, { useState } from "react";
-import {
-  ArrowUpDown,
-  Calendar as CalendarIcon,
-  Check,
-  ChevronsUpDown,
-  Command as CommandIcon,
-  Copy,
-  Eye,
-  FolderOpen,
-  Inbox,
-  Link2,
-  MoreHorizontal,
-  Plus,
-  Search,
-  Send,
-  Settings,
-  Sparkles,
-  Trash2,
-  User,
-  X,
-} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useDesignSystem } from "@/context/DesignSystemContext";
-import { ComponentDocCard, EditorialPill } from "./DSShared";
+import { cn } from "@/lib/utils";
+import { Badge, ComponentDocCard, PlaygroundCheck, PlaygroundSelect } from "./DSShared";
+import { LiveIcon } from "./LiveIcon";
 
 const FRAMEWORKS = [
   "Next.js App Router",
@@ -37,39 +18,44 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const show = (id: string) => visibleIds.has(id);
   const { config, updateConfig } = useDesignSystem();
 
-  // 18 Collapsible
   const [collapsibleOpen, setCollapsibleOpen] = useState(false);
-  // 19 Combobox
+  const [collapsibleType, setCollapsibleType] = useState<"list" | "text" | "media">("list");
   const [comboOpen, setComboOpen] = useState(false);
   const [comboSearch, setComboSearch] = useState("");
   const [comboVal, setComboVal] = useState(FRAMEWORKS[1]);
-  // 20 Command
   const [cmdQuery, setCmdQuery] = useState("");
-  // 21 Context Menu
   const [ctxPos, setCtxPos] = useState<{ x: number; y: number } | null>(null);
-  // 22 Data Table
   const [sortAsc, setSortAsc] = useState(true);
   const [tableFilter, setTableFilter] = useState("");
-  // 23 Date Picker
-  const [pickedDate, setPickedDate] = useState("2026-12-05");
-  // 24 Dialog (Modals complete doc)
-  const [dialogVariant, setDialogVariant] = useState<null | "form" | "editorial">(null);
-  // 26 Drawer
+  const [pickedDate, setPickedDate] = useState("2026-12-09");
+  const [dateOpen, setDateOpen] = useState(false);
+  const [dialogVariant, setDialogVariant] = useState<null | "form" | "quick">(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  // 27 Dropdown Menu
   const [ddOpen, setDdOpen] = useState(false);
-  // 30 Hover Card
   const [hoverOpen, setHoverOpen] = useState(false);
-  // 33 Input OTP
   const [otp, setOtp] = useState(["4", "8", "2", "9", "", ""]);
+  const [comboDisabled, setComboDisabled] = useState(false);
+  const [comboInvalid, setComboInvalid] = useState(false);
+  const [dateDisabled, setDateDisabled] = useState(false);
+  const [fieldStatus, setFieldStatus] = useState<"default" | "focus" | "invalid" | "disabled">("default");
+  const [fieldRequired, setFieldRequired] = useState(true);
+  const [inputStatus, setInputStatus] = useState<"default" | "focus" | "invalid" | "disabled">("default");
+  const [inputWithIcon, setInputWithIcon] = useState(true);
+  const [inputWithLabel, setInputWithLabel] = useState(false);
+  const [inputWithHelper, setInputWithHelper] = useState(false);
+  const [inputInlineButton, setInputInlineButton] = useState(false);
+  const [groupInvalid, setGroupInvalid] = useState(false);
+  const [groupDisabled, setGroupDisabled] = useState(false);
+  const [otpInvalid, setOtpInvalid] = useState(false);
+  const [otpDisabled, setOtpDisabled] = useState(false);
 
   const tableRows = [
-    { id: "BRD-01", client: "Acme Corp", status: "Activo", amount: 4200 },
-    { id: "BRD-02", client: "Folio Studio", status: "Revisión", amount: 8950 },
-    { id: "BRD-03", client: "Notem Labs", status: "Activo", amount: 2600 },
-    { id: "BRD-04", client: "Asbtro Cloud", status: "Completado", amount: 12400 },
+    { id: "DES-01", workspace: "Des Core", status: "Active", amount: 4200 },
+    { id: "DES-02", workspace: "Des Cloud", status: "In Review", amount: 8950 },
+    { id: "DES-03", workspace: "Des Labs", status: "Active", amount: 2600 },
+    { id: "DES-04", workspace: "Des Systems", status: "Completed", amount: 12400 },
   ]
-    .filter((r) => r.client.toLowerCase().includes(tableFilter.toLowerCase()))
+    .filter((r) => r.workspace.toLowerCase().includes(tableFilter.toLowerCase()))
     .sort((a, b) => (sortAsc ? a.amount - b.amount : b.amount - a.amount));
 
   return (
@@ -77,71 +63,169 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       {/* #18 COLLAPSIBLE */}
       {show("collapsible") && (
         <ComponentDocCard
-          index={18}
           id="collapsible"
           name="Collapsible"
-          group="Disclosure"
-          description="Primitiva interactiva para mostrar u ocultar metadatos adicionales o variables secundarias sin cambiar de vista."
-          vibeRule="Muestra siempre los 1–2 elementos clave visibles y esconde el resto bajo un botón compacto."
-          importSnippet="<Collapsible open={open} onOpenChange={setOpen} />"
-        >
-          <div className="space-y-2 text-xs">
-            <div className="flex items-center justify-between px-3 py-2 rounded-control bg-shell">
-              <span className="font-medium">@srcarlosdamian/des tiene 3 tokens ocultos</span>
-              <Button
-                size="icon-xs"
-                variant="ghost"
-                onClick={() => setCollapsibleOpen((v) => !v)}
-                aria-label="Expandir"
-              >
-                <ChevronsUpDown className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-            <div className="px-3 py-1.5 rounded-control border border-border font-mono text-[11px]">
-              --primary: hsl(var(--primary))
-            </div>
-            {collapsibleOpen && (
-              <div className="space-y-1.5">
-                <div className="px-3 py-1.5 rounded-control border border-border font-mono text-[11px]">
-                  --secondary: hsl(var(--secondary))
-                </div>
-                <div className="px-3 py-1.5 rounded-control border border-border font-mono text-[11px]">
-                  --radius: var(--radius)
-                </div>
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Type"
+                value={collapsibleType}
+                options={[
+                  { value: "list", label: "List" },
+                  { value: "text", label: "Text · Show more" },
+                  { value: "media", label: "Media · Image" },
+                ]}
+                onChange={(v) => setCollapsibleType(v as typeof collapsibleType)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+                <PlaygroundCheck
+                  label="Open"
+                  checked={collapsibleOpen}
+                  onChange={setCollapsibleOpen}
+                />
               </div>
-            )}
-          </div>
+            </>
+          }
+        >
+          {collapsibleType === "list" && (
+            <div className="space-y-2 text-xs w-full max-w-sm">
+              <div className="flex items-center justify-between px-3 py-2 rounded-control bg-muted">
+                <span className="font-medium">@des/core exports 3 tokens</span>
+                <Button
+                  size="icon-xs"
+                  variant="ghost"
+                  onClick={() => setCollapsibleOpen((v) => !v)}
+                  aria-label="Toggle collapsible"
+                >
+                  <LiveIcon name="chevrons-up-down" size={14} />
+                </Button>
+              </div>
+              <div
+                style={{ borderWidth: "var(--border-width)" }}
+                className="px-3 py-1.5 rounded-control border-solid border-foreground/15 bg-card font-mono text-[11px]"
+              >
+                --primary: hsl(var(--primary))
+              </div>
+              {collapsibleOpen && (
+                <div className="space-y-1.5">
+                  <div
+                    style={{ borderWidth: "var(--border-width)" }}
+                    className="px-3 py-1.5 rounded-control border-solid border-foreground/15 bg-card font-mono text-[11px]"
+                  >
+                    --secondary: hsl(var(--secondary))
+                  </div>
+                  <div
+                    style={{ borderWidth: "var(--border-width)" }}
+                    className="px-3 py-1.5 rounded-control border-solid border-foreground/15 bg-card font-mono text-[11px]"
+                  >
+                    --radius: var(--radius)
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {collapsibleType === "text" && (
+            <div
+              style={{ borderWidth: "var(--border-width)" }}
+              className="w-full max-w-sm rounded-box bg-card border-solid border-foreground/15 p-4 text-xs space-y-2"
+            >
+              <div className="font-semibold text-foreground">Design System Tokens</div>
+              <p className="text-muted-foreground leading-relaxed">
+                Semantic CSS variables keep colors, borders, and typography consistent across light and dark surfaces.
+                {collapsibleOpen &&
+                  " When exported to DESIGN.md, all 11 chromatic stops and radius rules are preserved for your team."}
+              </p>
+              <button
+                type="button"
+                onClick={() => setCollapsibleOpen((v) => !v)}
+                className="text-[11px] font-medium text-primary hover:underline cursor-pointer inline-flex items-center gap-1"
+              >
+                <span>{collapsibleOpen ? "Show less" : "Show more"}</span>
+                <LiveIcon
+                  name="chevron-down"
+                  size={12}
+                  className={cn("transition-transform", collapsibleOpen && "rotate-180")}
+                />
+              </button>
+            </div>
+          )}
+
+          {collapsibleType === "media" && (
+            <div
+              style={{ borderWidth: "var(--border-width)" }}
+              className="w-full max-w-sm rounded-box bg-card border-solid border-foreground/15 p-3.5 text-xs space-y-2.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <div className="font-semibold text-foreground">Preview attachment</div>
+                  <div className="text-[11px] text-muted-foreground">
+                    Click to expand or collapse media.
+                  </div>
+                </div>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setCollapsibleOpen((v) => !v)}
+                >
+                  {collapsibleOpen ? "Hide" : "Show"}
+                </Button>
+              </div>
+              {collapsibleOpen && (
+                <div className="h-28 w-full rounded-control bg-muted flex items-center justify-center">
+                  <LiveIcon name="image" size={20} className="text-muted-foreground/60" />
+                </div>
+              )}
+            </div>
+          )}
         </ComponentDocCard>
       )}
 
       {/* #19 COMBOBOX */}
       {show("combobox") && (
         <ComponentDocCard
-          index={19}
           id="combobox"
           name="Combobox"
-          group="Forms"
-          description="Selector desplegable con búsqueda instantánea autocompletable para listas de más de 8 opciones."
-          vibeRule="Úsalo en lugar de <Select> cuando el usuario necesite filtrar entre decenas de ítems (proyectos, fuentes, países)."
-          importSnippet="<Popover><Command /></Popover>"
+          toolbar={
+            <div className="flex flex-wrap items-center gap-3.5">
+              <PlaygroundCheck label="Invalid" checked={comboInvalid} onChange={setComboInvalid} />
+              <PlaygroundCheck
+                label="Disabled"
+                checked={comboDisabled}
+                onChange={(next) => {
+                  setComboDisabled(next);
+                  if (next) setComboOpen(false);
+                }}
+              />
+            </div>
+          }
         >
-          <div className="relative max-w-xs">
+          <div className={cn("relative w-full max-w-xs", comboDisabled && "opacity-45 pointer-events-none")}>
             <button
               type="button"
+              disabled={comboDisabled}
               onClick={() => setComboOpen((o) => !o)}
-              className="w-full h-10 px-3.5 rounded-control border border-input bg-background flex items-center justify-between text-xs font-medium cursor-pointer"
+              className={cn(
+                "w-full h-10 px-3.5 rounded-control border border-input bg-background shadow-input flex items-center justify-between text-xs font-medium cursor-pointer",
+                comboInvalid && "border-red-500 ring-2 ring-red-500/20"
+              )}
             >
               <span>{comboVal}</span>
-              <ChevronsUpDown className="h-3.5 w-3.5 text-muted-foreground" />
+              <LiveIcon name="chevrons-up-down" size={14} className="text-muted-foreground" />
             </button>
-            {comboOpen && (
-              <div className="mt-1.5 rounded-control border border-border bg-popover text-popover-foreground shadow-ds-elevated p-1.5 space-y-1 z-20 relative">
+            {comboInvalid && (
+              <p className="mt-1.5 text-[11px] text-red-600 dark:text-red-400">
+                Please choose a supported target framework.
+              </p>
+            )}
+            {comboOpen && !comboDisabled && (
+              <div className="absolute left-0 right-0 top-full mt-1.5 rounded-box border border-border bg-popover text-popover-foreground shadow-floating p-1.5 space-y-1 z-30">
                 <input
                   type="text"
                   value={comboSearch}
                   onChange={(e) => setComboSearch(e.target.value)}
-                  placeholder="Filtrar stack..."
-                  className="w-full h-8 px-2.5 text-xs rounded bg-shell border-0 outline-none"
+                  placeholder="Filter framework..."
+                  className="w-full h-8 px-2.5 text-xs rounded bg-muted border-0 outline-none"
                 />
                 {FRAMEWORKS.filter((f) =>
                   f.toLowerCase().includes(comboSearch.toLowerCase())
@@ -153,10 +237,10 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                       setComboVal(fw);
                       setComboOpen(false);
                     }}
-                    className="w-full px-2.5 py-1.5 rounded text-xs flex items-center justify-between hover:bg-shell cursor-pointer"
+                    className="w-full px-2.5 py-1.5 rounded text-xs flex items-center justify-between hover:bg-muted cursor-pointer"
                   >
                     <span>{fw}</span>
-                    {comboVal === fw && <Check className="h-3.5 w-3.5 text-primary-600" />}
+                    {comboVal === fw && <LiveIcon name="check" size={14} className="text-primary-600" />}
                   </button>
                 ))}
               </div>
@@ -167,55 +251,44 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #20 COMMAND */}
       {show("command") && (
-        <ComponentDocCard
-          index={20}
-          id="command"
-          name="Command"
-          group="Overlays"
-          description="Paleta de comandos rápida (⌘K) para ejecutar acciones globales, saltar entre rutas o buscar tokens con teclado."
-          vibeRule="Incluye siempre atajos Kbd alineados a la derecha y categorías en texto monoespaciado de 10px."
-          importSnippet="<Command><CommandInput /><CommandList /></Command>"
-        >
-          <div className="rounded-card border border-border bg-popover overflow-hidden text-xs">
+        <ComponentDocCard id="command" name="Command">
+          <div className="w-full max-w-md rounded-card border border-border bg-popover shadow-card overflow-hidden text-xs">
             <div className="flex items-center gap-2 px-3 h-9 border-b border-border/70">
-              <Search className="h-3.5 w-3.5 text-muted-foreground" />
+              <LiveIcon name="search" size={14} className="text-muted-foreground" />
               <input
                 type="text"
                 value={cmdQuery}
                 onChange={(e) => setCmdQuery(e.target.value)}
-                placeholder="Escribe un comando o busca..."
+                placeholder="Type a command or search..."
                 className="w-full bg-transparent outline-none text-xs"
               />
-              <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-shell text-muted-foreground">
+              <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
                 ⌘K
               </kbd>
             </div>
             <div className="p-1.5 space-y-0.5">
               {[
-                { label: "Exportar DESIGN.md para IA", shortcut: "⌘E", icon: Sparkles },
-                { label: "Alternar modo Claro / Oscuro", shortcut: "⌘D", icon: Settings },
-                { label: "Buscar en 215+ tipografías", shortcut: "⌘F", icon: CommandIcon },
+                { label: "Export DESIGN.md spec", shortcut: "⌘E", icon: "sparkles" },
+                { label: "Toggle Light / Dark theme", shortcut: "⌘D", icon: "settings" },
+                { label: "Browse 2,200+ typefaces", shortcut: "⌘F", icon: "command" },
               ]
                 .filter((i) => i.label.toLowerCase().includes(cmdQuery.toLowerCase()))
-                .map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <button
-                      key={item.label}
-                      type="button"
-                      onClick={() => toast.info(`Comando ejecutado: ${item.label}`)}
-                      className="w-full px-2.5 py-1.5 rounded-md hover:bg-shell flex items-center justify-between cursor-pointer"
-                    >
-                      <span className="flex items-center gap-2">
-                        <Icon className="h-3.5 w-3.5 text-muted-foreground" />
-                        <span>{item.label}</span>
-                      </span>
-                      <kbd className="font-mono text-[10px] text-muted-foreground">
-                        {item.shortcut}
-                      </kbd>
-                    </button>
-                  );
-                })}
+                .map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => toast.info(`Executed: ${item.label}`)}
+                    className="w-full px-2.5 py-1.5 rounded-md hover:bg-muted flex items-center justify-between cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2">
+                      <LiveIcon name={item.icon} size={14} className="text-muted-foreground" />
+                      <span>{item.label}</span>
+                    </span>
+                    <kbd className="font-mono text-[10px] text-muted-foreground">
+                      {item.shortcut}
+                    </kbd>
+                  </button>
+                ))}
             </div>
           </div>
         </ComponentDocCard>
@@ -223,15 +296,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #21 CONTEXT MENU */}
       {show("context-menu") && (
-        <ComponentDocCard
-          index={21}
-          id="context-menu"
-          name="Context Menu"
-          group="Overlays"
-          description="Menú emergente activado con clic derecho (o pulsación larga) sobre lienzos, tarjetas o filas."
-          vibeRule="Haz clic derecho en el área punteada inferior para probar el menú contextual en vivo."
-          importSnippet="<ContextMenu><ContextMenuTrigger /></ContextMenu>"
-        >
+        <ComponentDocCard id="context-menu" name="Context Menu">
           <div
             onContextMenu={(e) => {
               e.preventDefault();
@@ -239,28 +304,28 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               setCtxPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
             }}
             onClick={() => setCtxPos(null)}
-            className="relative h-24 rounded-control border border-dashed border-border bg-shell/50 flex items-center justify-center text-xs text-muted-foreground select-none cursor-context-menu"
+            className="relative h-28 w-full max-w-md rounded-box border border-dashed border-border bg-muted/50 flex items-center justify-center text-xs text-muted-foreground select-none cursor-context-menu"
           >
-            Haz clic derecho aquí (o clic normal para cerrar)
+            Right-click anywhere inside this area
             {ctxPos && (
               <div
                 style={{ left: Math.min(ctxPos.x, 160), top: Math.min(ctxPos.y, 20) }}
-                className="absolute z-30 w-44 rounded-lg border border-border bg-popover p-1 shadow-ds-elevated text-xs text-foreground"
+                className="absolute z-30 w-44 rounded-lg border border-border bg-popover p-1 shadow-floating text-xs text-foreground"
               >
                 <button
                   type="button"
-                  onClick={() => toast.success("Token copiado")}
-                  className="w-full px-2.5 py-1.5 rounded hover:bg-shell flex items-center justify-between cursor-pointer"
+                  onClick={() => toast.success("Copied CSS classes")}
+                  className="w-full px-2.5 py-1.5 rounded hover:bg-muted flex items-center justify-between cursor-pointer"
                 >
-                  <span>Copiar clases CSS</span>
+                  <span>Copy CSS tokens</span>
                   <span className="font-mono text-[10px] text-muted-foreground">⌘C</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => toast.info("Elemento duplicado")}
-                  className="w-full px-2.5 py-1.5 rounded hover:bg-shell flex items-center justify-between cursor-pointer"
+                  onClick={() => toast.info("Duplicated node")}
+                  className="w-full px-2.5 py-1.5 rounded hover:bg-muted flex items-center justify-between cursor-pointer"
                 >
-                  <span>Duplicar nodo</span>
+                  <span>Duplicate item</span>
                   <span className="font-mono text-[10px] text-muted-foreground">⌘D</span>
                 </button>
               </div>
@@ -271,66 +336,57 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #22 DATA TABLE */}
       {show("data-table") && (
-        <ComponentDocCard
-          index={22}
-          id="data-table"
-          name="Data Table"
-          group="Data Display"
-          fullWidth
-          description="Tabla enriquecida con filtrado instantáneo, ordenamiento por columnas, badges de estado y montos tabulares."
-          vibeRule="Alinea siempre montos y métricas a la derecha con font-mono tabular-nums y usa altura compacta py-2.5."
-          importSnippet="<DataTable columns={columns} data={data} />"
-        >
-          <div className="space-y-3 text-xs">
+        <ComponentDocCard id="data-table" name="Data Table">
+          <div className="space-y-3 text-xs w-full max-w-xl">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <input
                 type="search"
                 value={tableFilter}
                 onChange={(e) => setTableFilter(e.target.value)}
-                placeholder="Filtrar cliente..."
+                placeholder="Filter Des team..."
                 className="h-8 px-3 rounded-control border border-input bg-background text-xs w-52"
               />
               <Button
                 size="xs"
-                variant="filter"
+                variant="outline"
                 onClick={() => setSortAsc((s) => !s)}
               >
-                <ArrowUpDown className="h-3.5 w-3.5" />
-                Ordenar monto ({sortAsc ? "Asc" : "Desc"})
+                <LiveIcon name="arrow-up-down" size={14} />
+                Usage ({sortAsc ? "Asc" : "Desc"})
               </Button>
             </div>
-            <div className="rounded-control border border-border overflow-x-auto">
+            <div className="rounded-box border border-border overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-border bg-shell/70 text-[11px] text-muted-foreground">
-                    <th className="py-2 px-3 font-medium">Código</th>
-                    <th className="py-2 px-3 font-medium">Cliente</th>
-                    <th className="py-2 px-3 font-medium">Estado</th>
-                    <th className="py-2 px-3 font-medium text-right">Presupuesto</th>
+                  <tr className="border-b border-border bg-muted/70 text-[11px] text-muted-foreground">
+                    <th className="py-2 px-3 font-medium">ID</th>
+                    <th className="py-2 px-3 font-medium">Workspace</th>
+                    <th className="py-2 px-3 font-medium">Status</th>
+                    <th className="py-2 px-3 font-medium text-right">Tokens</th>
                     <th className="py-2 px-3 w-8" />
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60">
                   {tableRows.map((row) => (
-                    <tr key={row.id} className="hover:bg-shell/40 transition-colors">
+                    <tr key={row.id} className="hover:bg-muted/40 transition-colors">
                       <td className="py-2.5 px-3 font-mono text-[11px] text-muted-foreground">
                         {row.id}
                       </td>
                       <td className="py-2.5 px-3 font-medium text-foreground">
-                        {row.client}
+                        {row.workspace}
                       </td>
                       <td className="py-2.5 px-3">
-                        <EditorialPill
-                          variant={row.status === "Activo" ? "secondary" : "shell"}
+                        <Badge
+                          variant={row.status === "Active" ? "secondary" : "muted"}
                         >
                           {row.status}
-                        </EditorialPill>
+                        </Badge>
                       </td>
                       <td className="py-2.5 px-3 text-right font-mono tabular-nums font-medium">
-                        ${row.amount.toLocaleString("en-US")}.00
+                        {row.amount.toLocaleString("en-US")}
                       </td>
                       <td className="py-2.5 px-3 text-right">
-                        <MoreHorizontal className="h-3.5 w-3.5 text-muted-foreground inline" />
+                        <LiveIcon name="more-horizontal" size={14} className="text-muted-foreground inline" />
                       </td>
                     </tr>
                   ))}
@@ -344,50 +400,103 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       {/* #23 DATE PICKER */}
       {show("date-picker") && (
         <ComponentDocCard
-          index={23}
           id="date-picker"
           name="Date Picker"
-          group="Date & Time"
-          description="Control combinando un botón disparador formateado y selección rápida de fecha."
-          vibeRule="Usa icono Calendar discreto a la izquierda y formato legible (ej. 05 dic 2026)."
-          importSnippet="<DatePicker date={date} onSelect={setDate} />"
+          toolbar={
+            <PlaygroundCheck
+              label="Disabled"
+              checked={dateDisabled}
+              onChange={(next) => {
+                setDateDisabled(next);
+                if (next) setDateOpen(false);
+              }}
+            />
+          }
         >
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-2 h-10 px-3.5 rounded-control border border-input bg-background text-xs">
-              <CalendarIcon className="h-3.5 w-3.5 text-muted-foreground" />
-              <input
-                type="date"
-                value={pickedDate}
-                onChange={(e) => setPickedDate(e.target.value)}
-                className="bg-transparent outline-none font-mono text-xs text-foreground cursor-pointer"
-              />
-            </div>
-            <EditorialPill variant="primary">Entrega: {pickedDate}</EditorialPill>
+          <div
+            className={cn(
+              "relative inline-flex items-center gap-2",
+              dateDisabled && "opacity-45 pointer-events-none"
+            )}
+          >
+            <button
+              type="button"
+              disabled={dateDisabled}
+              onClick={() => setDateOpen((o) => !o)}
+              className="inline-flex items-center justify-between gap-2.5 h-10 min-w-[200px] px-3.5 rounded-control border border-input bg-background shadow-input text-xs font-medium text-foreground hover:bg-muted/50 transition-colors cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-2">
+                <LiveIcon name="calendar" size={14} className="text-muted-foreground" />
+                <span>{pickedDate}</span>
+              </span>
+              <LiveIcon name="chevron-down" size={13} className="text-muted-foreground" />
+            </button>
+
+            <Badge variant="soft">Due: {pickedDate}</Badge>
+
+            {dateOpen && !dateDisabled && (
+              <div className="absolute left-0 top-full mt-1.5 w-64 rounded-box border border-border bg-popover text-popover-foreground shadow-floating p-3 z-30 space-y-2.5">
+                <div className="flex items-center justify-between text-xs font-medium">
+                  <span>December 2026</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPickedDate("2026-12-09");
+                      setDateOpen(false);
+                    }}
+                    className="text-[11px] text-primary-600 dark:text-primary-300 hover:underline cursor-pointer"
+                  >
+                    Today
+                  </button>
+                </div>
+                <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-mono text-muted-foreground">
+                  {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
+                    <span key={d}>{d}</span>
+                  ))}
+                </div>
+                <div className="grid grid-cols-7 gap-1 text-center text-xs">
+                  {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => {
+                    const iso = `2026-12-${String(day).padStart(2, "0")}`;
+                    const selected = pickedDate === iso;
+                    return (
+                      <button
+                        key={day}
+                        type="button"
+                        onClick={() => {
+                          setPickedDate(iso);
+                          setDateOpen(false);
+                        }}
+                        className={cn(
+                          "h-7 w-7 rounded-item font-mono text-[11px] flex items-center justify-center transition-colors cursor-pointer",
+                          selected
+                            ? "bg-primary text-primary-foreground font-semibold"
+                            : "hover:bg-muted text-foreground"
+                        )}
+                      >
+                        {day}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </ComponentDocCard>
       )}
 
-      {/* #24 DIALOG (MODALS COMPLETE DOCUMENTATION) */}
+      {/* #24 DIALOG */}
       {show("dialog") && (
-        <ComponentDocCard
-          index={24}
-          id="dialog"
-          name="Dialog (Modales Documentados)"
-          group="Modals"
-          description="Sistema estándar de ventanas modales para creación de entidades, edición rápida y vistas de detalle sin perder el contexto."
-          vibeRule="Fondo bg-popover (#FFF en claro), radio --radius-card, padding p-6, backdrop bg-black/45 backdrop-blur-[2px] y cierre con ESC o botón X."
-          importSnippet="<Dialog><DialogContent className='sm:max-w-md' /></Dialog>"
-        >
+        <ComponentDocCard id="dialog" name="Dialog">
           <div className="flex flex-wrap items-center gap-2.5">
             <Button size="sm" onClick={() => setDialogVariant("form")}>
-              Abrir Modal de Formulario
+              Open Form Dialog
             </Button>
             <Button
               size="sm"
               variant="outline"
-              onClick={() => setDialogVariant("editorial")}
+              onClick={() => setDialogVariant("quick")}
             >
-              Abrir Modal Estilo Folio4 (Chips)
+              Open Quick Task Modal
             </Button>
           </div>
 
@@ -398,41 +507,42 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-md rounded-card bg-popover text-popover-foreground border border-border p-6 shadow-ds-modal space-y-4"
+                className="w-full max-w-md rounded-card bg-popover text-popover-foreground border border-border p-6 shadow-modal space-y-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h4 className="ds-heading text-lg font-medium">
                       {dialogVariant === "form"
-                        ? "Editar Perfil del Sistema"
-                        : "Nueva Tarea · Patrón Folio4"}
+                        ? "Edit System Profile"
+                        : "New Task"}
                     </h4>
                     <p className="text-xs text-muted-foreground mt-0.5">
                       {dialogVariant === "form"
-                        ? "Modal estándar de shadcn con campos alineados y footer de acciones."
-                        : "Modal minimalista sin bordes internos pesados y chips rápidos."}
+                        ? "Update workspace metadata and save changes."
+                        : "Minimalist task modal with quick metadata chips."}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setDialogVariant(null)}
-                    className="h-7 w-7 rounded-md hover:bg-shell flex items-center justify-center text-muted-foreground cursor-pointer"
+                    aria-label="Close"
+                    className="h-7 w-7 rounded-md hover:bg-muted flex items-center justify-center text-muted-foreground cursor-pointer"
                   >
-                    <X className="h-4 w-4" />
+                    <LiveIcon name="x" size={16} />
                   </button>
                 </div>
 
                 {dialogVariant === "form" ? (
                   <div className="space-y-3 text-xs">
                     <div className="space-y-1">
-                      <label className="font-medium">Nombre del proyecto</label>
+                      <label className="font-medium">System name</label>
                       <input
                         defaultValue={config.systemName}
                         className="w-full h-9 px-3 rounded-control border border-input bg-background"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="font-medium">Repositorio GitHub</label>
+                      <label className="font-medium">Repository URL</label>
                       <input
                         defaultValue="https://github.com/srcarlosdamian/des"
                         className="w-full h-9 px-3 rounded-control border border-input bg-background font-mono text-[11px]"
@@ -442,13 +552,13 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ) : (
                   <div className="space-y-3 text-xs">
                     <input
-                      placeholder="¿Qué vamos a diseñar hoy?"
+                      placeholder="What needs to get done?"
                       className="w-full text-base font-medium bg-transparent border-0 outline-none placeholder:text-muted-foreground"
                     />
                     <div className="flex flex-wrap gap-1.5 pt-1">
-                      <EditorialPill variant="primary">Alta Prioridad</EditorialPill>
-                      <EditorialPill variant="secondary">Hoy · 18:00</EditorialPill>
-                      <EditorialPill variant="shell">Folio4 · Des</EditorialPill>
+                      <Badge variant="soft">High Priority</Badge>
+                      <Badge variant="secondary">Release v2</Badge>
+                      <Badge variant="muted">Des Core</Badge>
                     </div>
                   </div>
                 )}
@@ -459,16 +569,16 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     size="sm"
                     onClick={() => setDialogVariant(null)}
                   >
-                    Cancelar
+                    Cancel
                   </Button>
                   <Button
                     size="sm"
                     onClick={() => {
                       setDialogVariant(null);
-                      toast.success("Guardado desde el modal");
+                      toast.success("Saved changes");
                     }}
                   >
-                    Guardar
+                    Save
                   </Button>
                 </div>
               </div>
@@ -479,24 +589,23 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #25 DIRECTION */}
       {show("direction") && (
-        <ComponentDocCard
-          index={25}
-          id="direction"
-          name="Direction"
-          group="Foundations"
-          description="Proveedor global de direccionalidad de escritura (LTR izquierda-a-derecha y RTL derecha-a-izquierda) para internacionalización."
-          vibeRule="Usa propiedades lógicas de Tailwind (ps-3, pe-3, text-start) para soportar RTL automáticamente."
-          importSnippet="<DirectionProvider dir='ltr | rtl' />"
-        >
-          <div className="flex items-center justify-between gap-3 text-xs">
-            <div
-              dir={config.direction}
-              className="flex-1 p-2.5 rounded-control bg-shell flex items-center gap-2"
-            >
-              <span className="h-6 w-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-mono text-[10px]">
-                1
+        <ComponentDocCard id="direction" name="Direction">
+          <div
+            dir={config.direction}
+            className="w-full max-w-sm flex items-center justify-between gap-3 text-xs"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="h-7 w-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-mono text-[10px]">
+                DS
               </span>
-              <span>Dirección activa: <strong>{config.direction.toUpperCase()}</strong></span>
+              <div>
+                <div className="font-medium text-foreground">
+                  {config.direction.toUpperCase()} Layout
+                </div>
+                <div className="text-[11px] text-muted-foreground">
+                  {config.direction === "ltr" ? "Left-to-right flow" : "Right-to-left flow"}
+                </div>
+              </div>
             </div>
             <Button
               size="xs"
@@ -507,7 +616,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 })
               }
             >
-              Alternar LTR / RTL
+              Switch to {config.direction === "ltr" ? "RTL" : "LTR"}
             </Button>
           </div>
         </ComponentDocCard>
@@ -515,23 +624,10 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #26 DRAWER */}
       {show("drawer") && (
-        <ComponentDocCard
-          index={26}
-          id="drawer"
-          name="Drawer"
-          group="Modals"
-          description="Hoja inferior deslizable con indicador táctil superior ('grabber bar'), ideal para acciones rápidas en móvil."
-          vibeRule="En pantallas móviles reemplaza Dialogs complejos por un Drawer anclado abajo con padding cómodo."
-          importSnippet="<Drawer><DrawerContent /></Drawer>"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">
-              Bandeja inferior deslizable con handle
-            </span>
-            <Button size="sm" variant="secondary" onClick={() => setDrawerOpen(true)}>
-              Abrir Bottom Drawer
-            </Button>
-          </div>
+        <ComponentDocCard id="drawer" name="Drawer">
+          <Button size="sm" variant="outline" onClick={() => setDrawerOpen(true)}>
+            Open Drawer
+          </Button>
 
           {drawerOpen && (
             <div
@@ -540,23 +636,23 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-lg rounded-t-2xl bg-popover border-t border-x border-border p-6 space-y-4 shadow-ds-modal"
+                className="w-full max-w-lg rounded-t-2xl bg-popover border-t border-x border-border p-6 space-y-4 shadow-modal"
               >
-                <div className="w-10 h-1.5 rounded-full bg-stone mx-auto" />
+                <div className="w-10 h-1.5 rounded-full bg-accent mx-auto" />
                 <div className="text-center space-y-1">
                   <h4 className="ds-heading text-lg font-medium">
-                    Ajuste Rápido de Meta Diaria
+                    Des Token Sync
                   </h4>
                   <p className="text-xs text-muted-foreground">
-                    Componente Drawer optimizado para interacción con pulgar en móvil.
+                    Thumb-friendly bottom drawer for quick mobile actions.
                   </p>
                 </div>
                 <div className="flex justify-center gap-2">
-                  <Button variant="stone" size="sm" onClick={() => setDrawerOpen(false)}>
-                    Cerrar
+                  <Button variant="outline" size="sm" onClick={() => setDrawerOpen(false)}>
+                    Close
                   </Button>
                   <Button size="sm" onClick={() => setDrawerOpen(false)}>
-                    Aplicar meta
+                    Sync Now
                   </Button>
                 </div>
               </div>
@@ -567,47 +663,39 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #27 DROPDOWN MENU */}
       {show("dropdown-menu") && (
-        <ComponentDocCard
-          index={27}
-          id="dropdown-menu"
-          name="Dropdown Menu"
-          group="Overlays"
-          description="Menú flotante de acciones contextuales, subgrupos y atajos disparado por un botón."
-          vibeRule="Usa padding interno compacto p-1.5, ítems rounded-md y separadores hairline sutiles."
-          importSnippet="<DropdownMenu><DropdownMenuContent /></DropdownMenu>"
-        >
+        <ComponentDocCard id="dropdown-menu" name="Dropdown Menu">
           <div className="relative inline-block">
             <Button
               size="sm"
-              variant="filter"
+              variant="outline"
               onClick={() => setDdOpen((o) => !o)}
             >
-              <span>Acciones del archivo</span>
-              <ChevronsUpDown className="h-3.5 w-3.5 text-muted-foreground" />
+              <span>File actions</span>
+              <LiveIcon name="chevrons-up-down" size={14} className="text-muted-foreground" />
             </Button>
             {ddOpen && (
-              <div className="mt-1.5 w-48 rounded-xl border border-border bg-popover p-1.5 shadow-ds-elevated text-xs space-y-0.5 z-20 relative">
+              <div className="absolute left-0 top-full mt-1.5 w-48 rounded-xl border border-border bg-popover p-1.5 shadow-floating text-xs space-y-0.5 z-30">
                 <button
                   type="button"
                   onClick={() => {
                     setDdOpen(false);
-                    toast.success("Enlace copiado");
+                    toast.success("Duplicated preset");
                   }}
-                  className="w-full px-2.5 py-1.5 rounded-md hover:bg-shell flex items-center gap-2 cursor-pointer"
+                  className="w-full px-2.5 py-1.5 rounded-md hover:bg-muted flex items-center gap-2 cursor-pointer"
                 >
-                  <Copy className="h-3.5 w-3.5 text-muted-foreground" />
-                  <span>Duplicar preset</span>
+                  <LiveIcon name="copy" size={14} className="text-muted-foreground" />
+                  <span>Duplicate preset</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => {
                     setDdOpen(false);
-                    toast.info("Vista previa abierta");
+                    toast.info("Opened contrast audit");
                   }}
-                  className="w-full px-2.5 py-1.5 rounded-md hover:bg-shell flex items-center gap-2 cursor-pointer"
+                  className="w-full px-2.5 py-1.5 rounded-md hover:bg-muted flex items-center gap-2 cursor-pointer"
                 >
-                  <Eye className="h-3.5 w-3.5 text-muted-foreground" />
-                  <span>Auditar contraste</span>
+                  <LiveIcon name="eye" size={14} className="text-muted-foreground" />
+                  <span>Audit contrast</span>
                 </button>
                 <div className="my-1 border-t border-border/60" />
                 <button
@@ -615,8 +703,8 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   onClick={() => setDdOpen(false)}
                   className="w-full px-2.5 py-1.5 rounded-md hover:bg-red-500/10 text-red-600 flex items-center gap-2 cursor-pointer"
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  <span>Archivar</span>
+                  <LiveIcon name="trash" size={14} />
+                  <span>Archive</span>
                 </button>
               </div>
             )}
@@ -626,29 +714,21 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #28 EMPTY */}
       {show("empty") && (
-        <ComponentDocCard
-          index={28}
-          id="empty"
-          name="Empty"
-          group="Feedback"
-          description="Estado vacío constructivo cuando una lista, búsqueda o bandeja aún no contiene registros."
-          vibeRule="Nunca muestres solo 'Sin datos': ofrece un ícono en contenedor stone de 36px, explicación breve y CTA primario."
-          importSnippet="<Empty title='Sin tareas' action={<Button />} />"
-        >
+        <ComponentDocCard id="empty" name="Empty">
           <div className="py-3 text-center space-y-2.5">
-            <div className="h-9 w-9 rounded-control bg-shell mx-auto flex items-center justify-center text-muted-foreground">
-              <Inbox className="h-4 w-4" />
+            <div className="h-9 w-9 rounded-item bg-muted mx-auto flex items-center justify-center text-muted-foreground">
+              <LiveIcon name="inbox" size={16} />
             </div>
             <div className="space-y-0.5">
               <h4 className="text-xs font-semibold text-foreground">
-                No hay componentes archivados
+                No archived items
               </h4>
               <p className="text-[11px] text-muted-foreground">
-                Crea tu primer bloque reutilizable o importa desde DESIGN.md.
+                Create your first reusable block to populate this list.
               </p>
             </div>
-            <Button size="xs" onClick={() => toast.success("Flujo de creación iniciado")}>
-              <Plus className="h-3.5 w-3.5" /> Crear elemento
+            <Button size="xs" onClick={() => toast.success("Started creation flow")}>
+              <LiveIcon name="plus" size={14} /> Create item
             </Button>
           </div>
         </ComponentDocCard>
@@ -657,41 +737,73 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       {/* #29 FIELD */}
       {show("field") && (
         <ComponentDocCard
-          index={29}
           id="field"
           name="Field"
-          group="Forms"
-          description="Composición semántica que vincula Label, Input/Control, texto de ayuda (FieldDescription) y validación de error."
-          vibeRule="Mantén espacio vertical consistente (space-y-1.5) y mensajes de error en 11px debajo del input."
-          importSnippet="<Field><FieldLabel /><Input /><FieldDescription /></Field>"
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Status"
+                value={fieldStatus}
+                options={[
+                  { value: "default", label: "Default" },
+                  { value: "focus", label: "Focus" },
+                  { value: "invalid", label: "Invalid" },
+                  { value: "disabled", label: "Disabled" },
+                ]}
+                onChange={(v) => setFieldStatus(v as typeof fieldStatus)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5">
+                <PlaygroundCheck label="Required" checked={fieldRequired} onChange={setFieldRequired} />
+                <PlaygroundCheck
+                  label="Invalid"
+                  checked={fieldStatus === "invalid"}
+                  onChange={(next) => setFieldStatus(next ? "invalid" : "default")}
+                />
+                <PlaygroundCheck
+                  label="Disabled"
+                  checked={fieldStatus === "disabled"}
+                  onChange={(next) => setFieldStatus(next ? "disabled" : "default")}
+                />
+              </div>
+            </>
+          }
         >
-          <div className="space-y-1.5 text-xs max-w-sm">
+          <div
+            className={cn(
+              "space-y-1.5 text-xs w-full max-w-sm",
+              fieldStatus === "disabled" && "opacity-45 pointer-events-none"
+            )}
+          >
             <label htmlFor="demo-field" className="font-medium text-foreground block">
-              Slug del sistema <span className="text-red-500">*</span>
+              System slug {fieldRequired && <span className="text-red-500">*</span>}
             </label>
             <input
               id="demo-field"
-              defaultValue="des-vibe-system"
-              className="w-full h-10 px-3.5 rounded-control border border-input bg-background font-mono text-xs focus:outline-none focus:ring-2 focus:ring-ring"
+              disabled={fieldStatus === "disabled"}
+              defaultValue="des-design-system"
+              aria-invalid={fieldStatus === "invalid"}
+              className={cn(
+                "w-full h-10 px-3.5 rounded-control border border-input bg-background font-mono text-xs focus:outline-none focus:ring-2 focus:ring-ring",
+                fieldStatus === "focus" && "ring-2 ring-ring",
+                fieldStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20"
+              )}
             />
-            <p className="text-[11px] text-muted-foreground">
-              Se usará como identificador en el encabezado YAML de <code className="font-mono">DESIGN.md</code>.
-            </p>
+            {fieldStatus === "invalid" ? (
+              <p className="text-[11px] text-red-600 dark:text-red-400">
+                Slug must contain only lowercase letters, numbers, and hyphens.
+              </p>
+            ) : (
+              <p className="text-[11px] text-muted-foreground">
+                Used as the canonical identifier in <code className="font-mono">DESIGN.md</code>.
+              </p>
+            )}
           </div>
         </ComponentDocCard>
       )}
 
       {/* #30 HOVER CARD */}
       {show("hover-card") && (
-        <ComponentDocCard
-          index={30}
-          id="hover-card"
-          name="Hover Card"
-          group="Overlays"
-          description="Tarjeta de previsualización rica al pasar el cursor sobre menciones de usuarios, repositorios o enlaces."
-          vibeRule="Pasa el cursor sobre el handle inferior para ver la previsualización contextual."
-          importSnippet="<HoverCard><HoverCardTrigger /></HoverCard>"
-        >
+        <ComponentDocCard id="hover-card" name="Hover Card">
           <div
             className="relative inline-block"
             onMouseEnter={() => setHoverOpen(true)}
@@ -702,21 +814,21 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               onClick={() => setHoverOpen((v) => !v)}
               className="text-xs font-semibold underline underline-offset-4 cursor-pointer"
             >
-              @srcarlosdamian/des
+              @des/core
             </button>
             {hoverOpen && (
-              <div className="mt-2 w-64 rounded-card border border-border bg-popover p-3.5 shadow-ds-elevated text-xs space-y-1.5 z-20 relative">
+              <div className="absolute left-0 top-full mt-2 w-64 rounded-card border border-border bg-popover p-3.5 shadow-floating text-xs space-y-1.5 z-30">
                 <div className="flex items-center gap-2">
                   <div className="h-7 w-7 rounded-md bg-primary text-primary-foreground flex items-center justify-center font-mono font-bold text-[10px]">
                     Des
                   </div>
                   <div>
                     <div className="font-semibold">Des Design System</div>
-                    <div className="text-[10px] text-muted-foreground">Actualizado dic 2026</div>
+                    <div className="text-[10px] text-muted-foreground">Updated Dec 2026</div>
                   </div>
                 </div>
                 <p className="text-[11px] text-muted-foreground">
-                  66 componentes listos para Vibe Coding con soporte nativo de DESIGN.md.
+                  Configurable design system with native DESIGN.md export.
                 </p>
               </div>
             )}
@@ -727,21 +839,99 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       {/* #31 INPUT */}
       {show("input") && (
         <ComponentDocCard
-          index={31}
           id="input"
           name="Input"
-          group="Forms"
-          description="Campo de entrada de texto de una línea con altura h-10, radio sincronizado y anillo de foco limpio."
-          vibeRule="Misma altura exacta (h-10 / 40px) que el botón default para alineación horizontal perfecta."
-          importSnippet="<Input type='email' placeholder='tu@dominio.com' />"
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Status"
+                value={inputStatus}
+                options={[
+                  { value: "default", label: "Default" },
+                  { value: "focus", label: "Focus" },
+                  { value: "invalid", label: "Invalid" },
+                  { value: "disabled", label: "Disabled" },
+                ]}
+                onChange={(v) => setInputStatus(v as typeof inputStatus)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5">
+                <PlaygroundCheck label="Label" checked={inputWithLabel} onChange={setInputWithLabel} />
+                <PlaygroundCheck label="Helper text" checked={inputWithHelper} onChange={setInputWithHelper} />
+                <PlaygroundCheck label="Leading icon" checked={inputWithIcon} onChange={setInputWithIcon} />
+                <PlaygroundCheck label="Inline button" checked={inputInlineButton} onChange={setInputInlineButton} />
+                <PlaygroundCheck
+                  label="Invalid"
+                  checked={inputStatus === "invalid"}
+                  onChange={(next) => setInputStatus(next ? "invalid" : "default")}
+                />
+                <PlaygroundCheck
+                  label="Disabled"
+                  checked={inputStatus === "disabled"}
+                  onChange={(next) => setInputStatus(next ? "disabled" : "default")}
+                />
+              </div>
+            </>
+          }
         >
-          <div className="flex flex-col sm:flex-row gap-2">
-            <input
-              type="email"
-              placeholder="carlos@estudio.design"
-              className="flex-1 h-10 px-3.5 rounded-control border border-input bg-background text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-            />
-            <Button>Suscribir</Button>
+          <div className="w-full max-w-md space-y-1.5">
+            {inputWithLabel && (
+              <label
+                htmlFor="input-playground"
+                className="text-xs font-medium text-foreground block"
+              >
+                Email
+              </label>
+            )}
+            <div className="flex flex-col sm:flex-row gap-2 w-full">
+              <div
+                className={cn(
+                  "relative flex-1 flex items-center",
+                  inputStatus === "disabled" && "opacity-45 pointer-events-none"
+                )}
+              >
+                {inputWithIcon && (
+                  <LiveIcon
+                    name="mail"
+                    size={15}
+                    className="text-muted-foreground absolute left-3 pointer-events-none"
+                  />
+                )}
+                <input
+                  id="input-playground"
+                  type="email"
+                  disabled={inputStatus === "disabled"}
+                  aria-invalid={inputStatus === "invalid"}
+                  placeholder="team@des.system"
+                  style={{ borderWidth: "var(--control-border-width)" }}
+                  className={cn(
+                    "w-full h-9 pr-3 rounded-control border-solid border-foreground/15 text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors",
+                    config.borderMode === "none" || config.borderMode === "surfaces"
+                      ? "bg-foreground/[0.045] dark:bg-white/[0.06]"
+                      : config.borderMode === "all"
+                      ? "bg-foreground/[0.03] dark:bg-white/[0.04]"
+                      : "bg-background",
+                    inputWithIcon ? "pl-9" : "pl-3",
+                    inputStatus === "focus" && "border-primary ring-2 ring-primary/25",
+                    inputStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20"
+                  )}
+                />
+              </div>
+              {inputInlineButton && (
+                <Button disabled={inputStatus === "disabled"}>Subscribe</Button>
+              )}
+            </div>
+            {inputWithHelper && (
+              <p
+                className={cn(
+                  "text-[11px]",
+                  inputStatus === "invalid" ? "text-red-500" : "text-muted-foreground"
+                )}
+              >
+                {inputStatus === "invalid"
+                  ? "Please enter a valid email address."
+                  : "We will never share your email with anyone else."}
+              </p>
+            )}
           </div>
         </ComponentDocCard>
       )}
@@ -749,30 +939,43 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       {/* #32 INPUT GROUP */}
       {show("input-group") && (
         <ComponentDocCard
-          index={32}
           id="input-group"
           name="Input Group"
-          group="Forms"
-          description="Inputs compuestos con prefijos fijos (https://, $), íconos integrados y botones de envío adheridos."
-          vibeRule="Une visualmente el addon y el input dentro de un solo borde focus-within:ring-2."
-          importSnippet="<InputGroup><InputGroupAddon /><Input /></InputGroup>"
+          toolbar={
+            <div className="flex flex-wrap items-center gap-3.5">
+              <PlaygroundCheck label="Invalid" checked={groupInvalid} onChange={setGroupInvalid} />
+              <PlaygroundCheck label="Disabled" checked={groupDisabled} onChange={setGroupDisabled} />
+            </div>
+          }
         >
-          <div className="space-y-2.5 text-xs">
-            <div className="flex items-center h-10 rounded-control border border-input bg-background overflow-hidden focus-within:ring-2 focus-within:ring-ring">
-              <span className="px-3 h-full flex items-center bg-shell border-r border-border font-mono text-[11px] text-muted-foreground">
+          <div
+            className={cn(
+              "space-y-2.5 text-xs w-full max-w-md",
+              groupDisabled && "opacity-45 pointer-events-none"
+            )}
+          >
+            <div
+              className={cn(
+                "input-group-shell flex items-center h-10 rounded-control border border-input bg-background overflow-hidden focus-within:ring-2 focus-within:ring-ring",
+                groupInvalid && "border-red-500 ring-2 ring-red-500/20"
+              )}
+            >
+              <span className="px-3 h-full flex items-center bg-muted border-r border-border font-mono text-[11px] text-muted-foreground">
                 https://
               </span>
               <input
-                defaultValue="github.com/srcarlosdamian/des"
+                disabled={groupDisabled}
+                defaultValue="des.system/tokens"
                 className="flex-1 px-3 bg-transparent outline-none text-xs"
               />
               <button
                 type="button"
-                onClick={() => toast.success("URL verificada")}
-                className="px-2.5 h-full hover:bg-shell text-muted-foreground hover:text-foreground cursor-pointer"
-                aria-label="Copiar enlace"
+                disabled={groupDisabled}
+                onClick={() => toast.success("Copied URL")}
+                className="px-2.5 h-full hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer flex items-center justify-center"
+                aria-label="Copy URL"
               >
-                <Link2 className="h-3.5 w-3.5" />
+                <LiveIcon name="link" size={14} />
               </button>
             </div>
           </div>
@@ -782,20 +985,27 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       {/* #33 INPUT OTP */}
       {show("input-otp") && (
         <ComponentDocCard
-          index={33}
           id="input-otp"
           name="Input OTP"
-          group="Forms"
-          description=" Celdas individuales monoespaciadas para códigos de verificación de un solo uso (2FA / Magic Code)."
-          vibeRule="Usa font-mono tabular-nums en celdas h-10 w-9 con separador visual a la mitad (3 - 3)."
-          importSnippet="<InputOTP maxLength={6}><InputOTPGroup /></InputOTP>"
+          toolbar={
+            <div className="flex flex-wrap items-center gap-3.5">
+              <PlaygroundCheck label="Invalid" checked={otpInvalid} onChange={setOtpInvalid} />
+              <PlaygroundCheck label="Disabled" checked={otpDisabled} onChange={setOtpDisabled} />
+            </div>
+          }
         >
-          <div className="flex items-center justify-center gap-1.5">
+          <div
+            className={cn(
+              "flex items-center justify-center gap-1.5",
+              otpDisabled && "opacity-45 pointer-events-none"
+            )}
+          >
             {otp.map((digit, i) => (
               <React.Fragment key={i}>
                 {i === 3 && <span className="text-muted-foreground font-mono px-0.5">—</span>}
                 <input
                   type="text"
+                  disabled={otpDisabled}
                   inputMode="numeric"
                   maxLength={1}
                   value={digit}
@@ -803,8 +1013,11 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     const val = e.target.value.replace(/\D/g, "").slice(0, 1);
                     setOtp((prev) => prev.map((d, idx) => (idx === i ? val : d)));
                   }}
-                  aria-label={`Dígito ${i + 1}`}
-                  className="h-10 w-9 text-center font-mono text-sm font-semibold rounded-control border border-input bg-background focus:outline-none focus:ring-2 focus:ring-ring"
+                  aria-label={`Digit ${i + 1}`}
+                  className={cn(
+                    "h-10 w-9 text-center font-mono text-sm font-semibold rounded-item border border-input bg-background focus:outline-none focus:ring-2 focus:ring-ring",
+                    otpInvalid && "border-red-500 ring-2 ring-red-500/20 text-red-600 dark:text-red-400"
+                  )}
                 />
               </React.Fragment>
             ))}
@@ -814,31 +1027,23 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #34 ITEM */}
       {show("item") && (
-        <ComponentDocCard
-          index={34}
-          id="item"
-          name="Item"
-          group="Lists"
-          description="Fila estructurada universal (ícono/avatar + título + descripción + acción derecha) al estilo de las listas de Folio4."
-          vibeRule="Usa bloques de ícono de 32×32px (bg-shell rounded-control) en lugar de envolver cada ítem en bordes pesados."
-          importSnippet="<Item><ItemMedia /><ItemContent /><ItemActions /></Item>"
-        >
-          <div className="divide-y divide-border/60 text-xs">
+        <ComponentDocCard id="item" name="Item">
+          <div className="divide-y divide-border/60 text-xs w-full max-w-md">
             {[
-              { title: "Exportador DESIGN.md", sub: "Esquema v2 compatible con agentes", badge: "Listo" },
-              { title: "Motor Tipográfico", sub: "Google Fonts + Fontshare ITF + CDN", badge: "215+" },
+              { title: "DESIGN.md Exporter", sub: "Schema v2 ready for AI coding agents", badge: "Ready" },
+              { title: "Typography Engine", sub: "Google Fonts + Fontshare ITF + Open Foundries", badge: "2,200+" },
             ].map((it) => (
               <div key={it.title} className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="h-8 w-8 rounded-control bg-shell flex items-center justify-center shrink-0">
-                    <FolderOpen className="h-3.5 w-3.5 text-foreground" />
+                  <div className="h-8 w-8 rounded-item bg-muted flex items-center justify-center shrink-0">
+                    <LiveIcon name="folder" size={14} className="text-foreground" />
                   </div>
                   <div className="min-w-0">
                     <div className="font-medium text-foreground truncate">{it.title}</div>
                     <div className="text-[11px] text-muted-foreground truncate">{it.sub}</div>
                   </div>
                 </div>
-                <EditorialPill variant="secondary">{it.badge}</EditorialPill>
+                <Badge variant="secondary">{it.badge}</Badge>
               </div>
             ))}
           </div>

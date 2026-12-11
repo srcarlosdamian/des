@@ -1,62 +1,114 @@
 import React, { useState } from "react";
-import {
-  AlertCircle,
-  AlertTriangle,
-  Bold,
-  Check,
-  CheckCircle2,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Copy,
-  Download,
-  FileText,
-  Image as ImageIcon,
-  Italic,
-  Layers,
-  Paperclip,
-  Pin,
-  Play,
-  Plus,
-  Sparkles,
-  ThumbsUp,
-  Underline,
-  X,
-} from "lucide-react";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import {
+  Button,
+  type ButtonProps,
+  type SimulatedControlState,
+} from "@/components/ui/button";
+import {
+  useDesignSystem,
+  type ButtonFillStyle,
+} from "@/context/DesignSystemContext";
 import { copyToClipboard } from "@/lib/utils";
-import { ComponentDocCard, EditorialPill } from "./DSShared";
+import {
+  Badge,
+  ComponentDocCard,
+  PlaygroundCheck,
+  PlaygroundSelect,
+} from "./DSShared";
+import { LiveIcon } from "./LiveIcon";
 
 export const CatalogPart1: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds }) => {
   const show = (id: string) => visibleIds.has(id);
+  const { config, updateConfig } = useDesignSystem();
 
-  // 01 Accordion
   const [openAcc, setOpenAcc] = useState<string | null>("item-1");
-  // 03 Alert Dialog
   const [alertDialogOpen, setAlertDialogOpen] = useState(false);
-  // 11 Button Group
+  const [alertDialogStatus, setAlertDialogStatus] = useState<"default" | "destructive">("destructive");
+  const [alertDialogIcon, setAlertDialogIcon] = useState(true);
+  const [aspectRatio, setAspectRatio] = useState<
+    "21/9" | "16/9" | "3/2" | "4/3" | "1/1" | "4/5" | "3/4" | "9/16"
+  >("16/9");
+  const [attachStatus, setAttachStatus] = useState<
+    "idle" | "uploading" | "processing" | "uploaded" | "error"
+  >("uploaded");
+  const [attachSize, setAttachSize] = useState<"default" | "sm" | "xs">("default");
+  const [attachWithImage, setAttachWithImage] = useState(false);
+  const [attachWithDesc, setAttachWithDesc] = useState(true);
+  const [attachRemovable, setAttachRemovable] = useState(true);
+  const [avatarTone, setAvatarTone] = useState<"neutral" | "primary" | "secondary">("primary");
+  const [avatarSize, setAvatarSize] = useState<"sm" | "default" | "lg">("default");
+  const [avatarGroup, setAvatarGroup] = useState(false);
+  const [avatarBadge, setAvatarBadge] = useState(false);
+  const [breadcrumbExpanded, setBreadcrumbExpanded] = useState(false);
+  const [breadcrumbSep, setBreadcrumbSep] = useState<"chevron" | "slash" | "dot">("chevron");
+  const [breadcrumbIcons, setBreadcrumbIcons] = useState(false);
+  const [bubbleTone, setBubbleTone] = useState<"soft" | "contrast">("soft");
+  const [bubbleLiked, setBubbleLiked] = useState(false);
+  const [bubbleDirection, setBubbleDirection] = useState<"incoming" | "outgoing">("incoming");
+  const [bubbleStatus, setBubbleStatus] = useState<"sent" | "sending" | "error">("sent");
+  const [bubbleReactions, setBubbleReactions] = useState(true);
+  const [bubbleLinks, setBubbleLinks] = useState(true);
+  const [bubbleGroup, setBubbleGroup] = useState(true);
+
+  // Interactive playground states (Part 1)
+  const [alertIcon, setAlertIcon] = useState(true);
+  const [alertDismissible, setAlertDismissible] = useState(false);
+  const [alertStatus, setAlertStatus] = useState<
+    "default" | "success" | "warning" | "destructive"
+  >("default");
+  const [badgeDot, setBadgeDot] = useState(true);
+  const [badgeIcon, setBadgeIcon] = useState(false);
+  const [badgeTrailingIcon, setBadgeTrailingIcon] = useState(false);
+  const [badgeLoading, setBadgeLoading] = useState(false);
+  const [badgeDisabled, setBadgeDisabled] = useState(false);
+
+  const [btnState, setBtnState] = useState<SimulatedControlState>("default");
+  const [btnSize, setBtnSize] = useState<"xs" | "sm" | "default" | "lg">("default");
+  const [btnLeadingIcon, setBtnLeadingIcon] = useState(true);
+  const [btnTrailingIcon, setBtnTrailingIcon] = useState(false);
+
+  const [btnGroupIcons, setBtnGroupIcons] = useState(false);
+  const [btnGroupDisabled, setBtnGroupDisabled] = useState(false);
+  const [btnGroupType, setBtnGroupType] = useState<"default" | "split" | "nested" | "input">("default");
+  const [btnGroupOrientation, setBtnGroupOrientation] = useState<"horizontal" | "vertical">("horizontal");
+  const [btnGroupSize, setBtnGroupSize] = useState<"sm" | "default" | "lg">("default");
+  const [calMode, setCalMode] = useState<"single" | "range" | "presets" | "time">("single");
+  const [calHeader, setCalHeader] = useState<"split" | "centered">("split");
+  const [calDropdowns, setCalDropdowns] = useState(true);
+  const [calWeekNums, setCalWeekNums] = useState(false);
+  const [calBooked, setCalBooked] = useState(false);
+  const [calMonth, setCalMonth] = useState(11);
+  const [calYear, setCalYear] = useState(2026);
+  const [cardType, setCardType] = useState<"basic" | "login" | "list" | "media">("basic");
+  const [cardSize, setCardSize] = useState<"sm" | "default" | "lg">("default");
+  const [cardHeader, setCardHeader] = useState(true);
+  const [cardFooter, setCardFooter] = useState(true);
+  const [checkboxDisabled, setCheckboxDisabled] = useState(false);
+  const [checkboxStatus, setCheckboxStatus] = useState<"default" | "invalid">("default");
+  const [checkboxGroup, setCheckboxGroup] = useState(true);
+  const [checkboxDesc, setCheckboxDesc] = useState(false);
+  const [checkboxRadius, setCheckboxRadius] = useState<"system" | "0px" | "4px" | "9999px">("system");
   const [btnGroupAlign, setBtnGroupAlign] = useState<"left" | "center" | "right">("left");
-  // 12 Calendar
   const [selectedDay, setSelectedDay] = useState<number>(18);
-  // 14 Carousel
   const [slideIdx, setSlideIdx] = useState(0);
-  // 15 Chart
-  const [chartType, setChartType] = useState<"bar" | "line">("bar");
-  // 16 Checkbox
+  const [chartType, setChartType] = useState<"area" | "bar" | "line" | "step">("area");
+  const [chartLegend, setChartLegend] = useState(true);
+  const [chartStacked, setChartStacked] = useState(false);
+  const [chartTooltip, setChartTooltip] = useState(true);
+  const [chartHoverIdx, setChartHoverIdx] = useState<number | null>(null);
   const [checks, setChecks] = useState({ terms: true, sync: false, ai: true });
-  // 17 Code Block
   const [copiedCode, setCopiedCode] = useState(false);
 
   const codeSample = `import { Button } from "@/components/ui/button"
 
-export function VibeAction() {
+export function QuickActions() {
   return (
     <div className="flex items-center gap-2">
-      <Button variant="default">Guardar cambios</Button>
-      <Button variant="m3-tonal">Vista previa</Button>
-      <Button variant="notem">Modo Lectura</Button>
+      <Button variant="default">Save changes</Button>
+      <Button variant="tonal">Preview</Button>
+      <Button variant="outline">Cancel</Button>
     </div>
   )
 }`;
@@ -65,31 +117,23 @@ export function VibeAction() {
     <>
       {/* #01 ACCORDION */}
       {show("accordion") && (
-        <ComponentDocCard
-          index={1}
-          id="accordion"
-          name="Accordion"
-          group="Disclosure"
-          description="Secciones apiladas verticalmente que expanden y contraen información detallada con divisores hairline limpios."
-          vibeRule="Usa divisores 1px sutiles (border-border) sin cajas anidadas pesadas ni sombras dobles."
-          importSnippet="<Accordion type='single' collapsible />"
-        >
-          <div className="divide-y divide-border w-full">
+        <ComponentDocCard id="accordion" name="Accordion">
+          <div className="divide-y divide-border w-full max-w-md">
             {[
               {
                 id: "item-1",
-                q: "¿Por qué Des evita el aspecto genérico de IA?",
-                a: "Porque sustituye los grises fríos y sombras por defecto con escalas curadas 50–950 estilo Folio4, tipografía expresiva y reglas estrictas exportadas en DESIGN.md.",
+                q: "Is it accessible?",
+                a: "Yes. It adheres to the WAI-ARIA disclosure design pattern with clean hairline dividers.",
               },
               {
                 id: "item-2",
-                q: "¿Puedo exportar tokens para Cursor, Claude Code y v0?",
-                a: "Sí. El botón Exportar genera tanto DESIGN.md (YAML + reglas para agentes) como una guía HTML autocontenida.",
+                q: "Does it react to live tokens?",
+                a: "Every color, font, border radius, and elevation updates immediately as you adjust settings.",
               },
               {
                 id: "item-3",
-                q: "¿Los tamaños de botones siguen Material o shadcn?",
-                a: "Mantienen estrictamente las alturas ergonómicas de shadcn (h-8, h-9, h-10, h-11) adoptando solo las variantes cromáticas de Material 3 y Notem.",
+                q: "Can I export this specification?",
+                a: "Yes. Open the bottom-right Export tab to download or copy DESIGN.md, HTML, CSS, or JSON tokens.",
               },
             ].map((it) => {
               const isOpen = openAcc === it.id;
@@ -101,8 +145,10 @@ export function VibeAction() {
                     className="w-full flex items-center justify-between text-left text-sm font-medium text-foreground hover:opacity-80 cursor-pointer py-1"
                   >
                     <span>{it.q}</span>
-                    <ChevronDown
-                      className={`h-4 w-4 text-muted-foreground transition-transform duration-200 shrink-0 ${
+                    <LiveIcon
+                      name="chevron-down"
+                      size={16}
+                      className={`text-muted-foreground transition-transform duration-200 ${
                         isOpen ? "rotate-180" : ""
                       }`}
                     />
@@ -122,65 +168,135 @@ export function VibeAction() {
       {/* #02 ALERT */}
       {show("alert") && (
         <ComponentDocCard
-          index={2}
           id="alert"
           name="Alert"
-          group="Feedback"
-          description="Llamados contextuales inline para estados informativos, éxito, advertencias y errores críticos."
-          vibeRule="Prefiere superficies tonales suaves (primary-soft / shell) en lugar de bordes rojos o amarillos saturados de 2px."
-          importSnippet="<Alert variant='default | destructive' />"
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Status"
+                value={alertStatus}
+                options={[
+                  { value: "default", label: "Default" },
+                  { value: "success", label: "Success" },
+                  { value: "warning", label: "Warning" },
+                  { value: "destructive", label: "Destructive" },
+                ]}
+                onChange={(v) => setAlertStatus(v as typeof alertStatus)}
+              />
+              <div className="flex flex-wrap items-center gap-4 ml-auto">
+                <PlaygroundCheck
+                  label="Icon"
+                  checked={alertIcon}
+                  onChange={setAlertIcon}
+                />
+                <PlaygroundCheck
+                  label="Dismissible"
+                  checked={alertDismissible}
+                  onChange={setAlertDismissible}
+                />
+              </div>
+            </>
+          }
         >
-          <div className="space-y-2.5 w-full text-xs">
-            <div className="flex items-start gap-2.5 p-3 rounded-control bg-shell border border-border/70">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-              <div>
-                <div className="font-semibold text-foreground">Tokens sincronizados</div>
-                <p className="text-muted-foreground">
-                  Las 11 paradas cromáticas (50–950) están activas en todo el documento.
-                </p>
+          {(() => {
+            const meta = {
+              default: {
+                box: "bg-muted border-foreground/15 text-foreground",
+                icon: "info" as const,
+                iconClass: "text-muted-foreground",
+                title: "Heads up!",
+                desc: "All 11 chromatic stops (50–950) are active across the workspace.",
+                descClass: "text-muted-foreground",
+              },
+              success: {
+                box: "bg-emerald-500/10 border-[length:var(--border-width)] border-solid border-emerald-500/25 text-emerald-700 dark:text-emerald-300",
+                icon: "check-circle" as const,
+                iconClass: "",
+                title: "Tokens synced",
+                desc: "Your design tokens were exported and verified successfully.",
+                descClass: "opacity-85",
+              },
+              warning: {
+                box: "bg-amber-500/10 border-[length:var(--border-width)] border-solid border-amber-500/25 text-amber-700 dark:text-amber-300",
+                icon: "alert" as const,
+                iconClass: "",
+                title: "Contrast warning",
+                desc: "Some secondary text pairs are close to the WCAG AA threshold.",
+                descClass: "opacity-85",
+              },
+              destructive: {
+                box: "bg-red-500/10 border-[length:var(--border-width)] border-solid border-red-500/25 text-red-700 dark:text-red-300",
+                icon: "alert" as const,
+                iconClass: "",
+                title: "Destructive warning",
+                desc: "Verify your production API credentials before deploying.",
+                descClass: "opacity-85",
+              },
+            }[alertStatus];
+
+            return (
+              <div className="w-full max-w-lg text-xs">
+                <div
+                  style={{ borderWidth: "var(--border-width)" }}
+                  className={`flex items-start gap-2.5 p-3 rounded-box border-solid ${meta.box}`}
+                >
+                  {alertIcon && (
+                    <LiveIcon name={meta.icon} size={16} className={`mt-0.5 shrink-0 ${meta.iconClass}`} />
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold">{meta.title}</div>
+                    <p className={meta.descClass}>{meta.desc}</p>
+                  </div>
+                  {alertDismissible && (
+                    <button
+                      type="button"
+                      onClick={() => toast.info("Dismissed alert")}
+                      className="opacity-70 hover:opacity-100 cursor-pointer p-0.5"
+                      aria-label="Dismiss"
+                    >
+                      <LiveIcon name="x" size={13} />
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
-            <div className="flex items-start gap-2.5 p-3 rounded-control bg-red-500/10 border border-red-500/25 text-red-700 dark:text-red-300">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-              <div>
-                <div className="font-semibold">Acción restringida (Destructive)</div>
-                <p className="opacity-85">
-                  Revisa la llave API antes de desplegar en producción.
-                </p>
-              </div>
-            </div>
-          </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
       {/* #03 ALERT DIALOG */}
       {show("alert-dialog") && (
         <ComponentDocCard
-          index={3}
           id="alert-dialog"
           name="Alert Dialog"
-          group="Modals"
-          description="Modal de interrupción obligatoria que exige confirmación explícita del usuario antes de una acción irreversible."
-          vibeRule="El foco inicial va en 'Cancelar' (outline/stone) y el botón destructivo se alinea a la derecha."
-          importSnippet="<AlertDialog><AlertDialogContent /></AlertDialog>"
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Status"
+                value={alertDialogStatus}
+                options={[
+                  { value: "default", label: "Default" },
+                  { value: "destructive", label: "Destructive" },
+                ]}
+                onChange={(v) => setAlertDialogStatus(v as typeof alertDialogStatus)}
+              />
+              <div className="flex flex-wrap items-center gap-4 ml-auto">
+                <PlaygroundCheck
+                  label="Icon"
+                  checked={alertDialogIcon}
+                  onChange={setAlertDialogIcon}
+                />
+              </div>
+            </>
+          }
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="space-y-0.5">
-              <span className="text-xs font-medium text-foreground block">
-                Confirmación destructiva modal
-              </span>
-              <span className="text-[11px] text-muted-foreground">
-                Bloquea interacción exterior hasta confirmar o cancelar.
-              </span>
-            </div>
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={() => setAlertDialogOpen(true)}
-            >
-              Eliminar proyecto…
-            </Button>
-          </div>
+          <Button
+            variant={alertDialogStatus === "destructive" ? "destructive" : "outline"}
+            size="sm"
+            onClick={() => setAlertDialogOpen(true)}
+          >
+            {alertDialogStatus === "destructive" ? "Delete workspace" : "Show dialog"}
+          </Button>
 
           {alertDialogOpen && (
             <div
@@ -188,35 +304,58 @@ export function VibeAction() {
               role="alertdialog"
               aria-modal="true"
             >
-              <div className="w-full max-w-md rounded-card bg-popover text-popover-foreground border border-border p-6 shadow-ds-modal space-y-4">
+              <div className="w-full max-w-md rounded-card bg-popover text-popover-foreground border border-border p-6 shadow-modal space-y-4">
                 <div className="space-y-1.5">
-                  <div className="inline-flex h-9 w-9 items-center justify-center rounded-control bg-red-500/10 text-red-600 mb-1">
-                    <AlertTriangle className="h-4 w-4" />
-                  </div>
+                  {alertDialogIcon && (
+                    <div
+                      className={
+                        alertDialogStatus === "destructive"
+                          ? "inline-flex h-9 w-9 items-center justify-center rounded-item bg-red-500/10 text-red-600 mb-1"
+                          : "inline-flex h-9 w-9 items-center justify-center rounded-item bg-muted text-muted-foreground mb-1"
+                      }
+                    >
+                      <LiveIcon
+                        name={alertDialogStatus === "destructive" ? "alert-triangle" : "info"}
+                        size={16}
+                      />
+                    </div>
+                  )}
                   <h4 className="ds-heading text-lg font-semibold">
-                    ¿Eliminar permanentemente este workspace?
+                    {alertDialogStatus === "destructive"
+                      ? "Are you absolutely sure?"
+                      : "Confirm changes"}
                   </h4>
                   <p className="text-xs text-muted-foreground leading-relaxed">
-                    Esta acción no se puede deshacer. Se borrarán todas las tareas, notas y tokens asociados al proyecto <strong>Folio4 · Acme</strong>.
+                    {alertDialogStatus === "destructive" ? (
+                      <>
+                        This action cannot be undone. This will permanently delete the{" "}
+                        <strong>Des Core</strong> workspace and remove all associated records.
+                      </>
+                    ) : (
+                      <>
+                        Your updated design tokens will be applied across all active components
+                        in <strong>Des Core</strong>.
+                      </>
+                    )}
                   </p>
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
                   <Button
-                    variant="stone"
+                    variant="outline"
                     size="sm"
                     onClick={() => setAlertDialogOpen(false)}
                   >
-                    Cancelar
+                    Cancel
                   </Button>
                   <Button
-                    variant="destructive"
+                    variant={alertDialogStatus === "destructive" ? "destructive" : "default"}
                     size="sm"
                     onClick={() => {
                       setAlertDialogOpen(false);
-                      toast.success("Confirmado en demo de Alert Dialog");
+                      toast.success("Confirmed action");
                     }}
                   >
-                    Sí, eliminar
+                    {alertDialogStatus === "destructive" ? "Delete" : "Continue"}
                   </Button>
                 </div>
               </div>
@@ -228,23 +367,32 @@ export function VibeAction() {
       {/* #04 ASPECT RATIO */}
       {show("aspect-ratio") && (
         <ComponentDocCard
-          index={4}
           id="aspect-ratio"
           name="Aspect Ratio"
-          group="Layout"
-          description="Mantiene proporciones geométricas exactas (16:9, 4:3, 1:1) para portadas, videos y previews responsivos sin saltos CLS."
-          vibeRule="Envuelve siempre imágenes hero y embeds en contenedores aspect-video o aspect-[4/3] con overflow-hidden."
-          importSnippet="<AspectRatio ratio={16 / 9} />"
+          toolbar={
+            <PlaygroundSelect
+              label="Ratio"
+              value={aspectRatio}
+              options={[
+                { value: "21/9", label: "21 : 9 · Ultrawide" },
+                { value: "16/9", label: "16 : 9 · Video" },
+                { value: "3/2", label: "3 : 2 · Photo" },
+                { value: "4/3", label: "4 : 3 · Classic" },
+                { value: "1/1", label: "1 : 1 · Square" },
+                { value: "4/5", label: "4 : 5 · Portrait" },
+                { value: "3/4", label: "3 : 4 · Vertical" },
+                { value: "9/16", label: "9 : 16 · Story" },
+              ]}
+              onChange={(v) => setAspectRatio(v as typeof aspectRatio)}
+            />
+          }
         >
-          <div className="grid grid-cols-3 gap-2.5 items-end">
-            <div className="aspect-video rounded-control bg-primary-soft border border-border/60 flex items-center justify-center font-mono text-[11px] font-medium text-foreground">
-              16 : 9
-            </div>
-            <div className="aspect-[4/3] rounded-control bg-secondary-soft border border-border/60 flex items-center justify-center font-mono text-[11px] font-medium text-foreground">
-              4 : 3
-            </div>
-            <div className="aspect-square max-h-20 mx-auto w-20 rounded-control bg-shell border border-border/60 flex items-center justify-center font-mono text-[11px] font-medium text-foreground">
-              1 : 1
+          <div className="w-full max-w-xs flex items-center justify-center">
+            <div
+              style={{ aspectRatio, borderWidth: "var(--border-width)" }}
+              className="w-full max-h-56 rounded-box bg-muted border-solid border-border/70 flex items-center justify-center font-mono text-xs font-medium text-foreground transition-all"
+            >
+              {aspectRatio.replace("/", " : ")}
             </div>
           </div>
         </ComponentDocCard>
@@ -253,322 +401,897 @@ export function VibeAction() {
       {/* #05 ATTACHMENT */}
       {show("attachment") && (
         <ComponentDocCard
-          index={5}
           id="attachment"
           name="Attachment"
-          group="AI & Chat"
-          description="Tarjetas compactas para archivos adjuntos, imágenes y documentos cargados en prompts de IA, chats o formularios."
-          vibeRule="Muestra extensión monoespaciada, peso en KB/MB y botón de quitar discreto en hover."
-          importSnippet="<Attachment name='DESIGN.md' size='18 KB' />"
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Status"
+                value={attachStatus}
+                options={[
+                  { value: "idle", label: "Empty · Trigger" },
+                  { value: "uploading", label: "Uploading" },
+                  { value: "processing", label: "Processing" },
+                  { value: "uploaded", label: "Uploaded" },
+                  { value: "error", label: "Error · Retry" },
+                ]}
+                onChange={(v) => setAttachStatus(v as typeof attachStatus)}
+              />
+              <PlaygroundSelect
+                label="Size"
+                value={attachSize}
+                options={[
+                  { value: "default", label: "Default" },
+                  { value: "sm", label: "sm" },
+                  { value: "xs", label: "xs" },
+                ]}
+                onChange={(v) => setAttachSize(v as typeof attachSize)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+                <PlaygroundCheck
+                  label="Image"
+                  checked={attachWithImage}
+                  onChange={setAttachWithImage}
+                />
+                <PlaygroundCheck
+                  label="Description"
+                  checked={attachWithDesc}
+                  onChange={setAttachWithDesc}
+                />
+                <PlaygroundCheck
+                  label="Removable"
+                  checked={attachRemovable}
+                  onChange={setAttachRemovable}
+                />
+              </div>
+            </>
+          }
         >
-          <div className="flex flex-wrap gap-2">
-            {[
-              { name: "DESIGN.md", meta: "18 KB · Markdown", icon: FileText },
-              { name: "hero-mockup.webp", meta: "240 KB · Imagen", icon: ImageIcon },
-              { name: "tokens.json", meta: "6.4 KB · W3C Tokens", icon: Paperclip },
-            ].map((file) => {
-              const Icon = file.icon;
-              return (
-                <div
-                  key={file.name}
-                  className="group inline-flex items-center gap-2.5 pl-2.5 pr-2 py-1.5 rounded-control bg-shell border border-border/70 text-xs"
+          {attachStatus === "idle" ? (
+            <button
+              type="button"
+              onClick={() => setAttachStatus("uploading")}
+              style={{ borderWidth: "var(--border-width)" }}
+              className={cn(
+                "inline-flex items-center gap-2 rounded-box bg-muted border-dashed border-foreground/20 text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors cursor-pointer",
+                attachSize === "xs"
+                  ? "px-2.5 py-1 text-[11px]"
+                  : attachSize === "sm"
+                  ? "px-3 py-1.5 text-xs"
+                  : "px-3.5 py-2 text-xs"
+              )}
+            >
+              <LiveIcon name="paperclip" size={attachSize === "xs" ? 12 : 14} />
+              <span>Attach file</span>
+            </button>
+          ) : (
+            <div
+              style={{ borderWidth: "var(--border-width)" }}
+              className={cn(
+                "group inline-flex items-center rounded-box border-solid transition-colors w-full max-w-xs",
+                attachStatus === "error"
+                  ? "bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-300"
+                  : "bg-muted border-foreground/15 text-foreground",
+                attachSize === "xs"
+                  ? "gap-2 px-2 py-1 text-[11px]"
+                  : attachSize === "sm"
+                  ? "gap-2 px-2.5 py-1.5 text-xs"
+                  : "gap-2.5 p-2.5 text-xs"
+              )}
+            >
+              <div
+                className={cn(
+                  "rounded bg-foreground/[0.07] dark:bg-white/[0.08] flex items-center justify-center shrink-0 overflow-hidden",
+                  attachSize === "xs"
+                    ? "h-6 w-6"
+                    : attachSize === "sm"
+                    ? "h-7 w-7"
+                    : "h-9 w-9"
+                )}
+              >
+                {attachStatus === "uploading" || attachStatus === "processing" ? (
+                  <LiveIcon
+                    name="loader"
+                    size={attachSize === "xs" ? 12 : 15}
+                    className="animate-spin text-primary"
+                  />
+                ) : attachStatus === "error" ? (
+                  <LiveIcon
+                    name="alert-triangle"
+                    size={attachSize === "xs" ? 12 : 15}
+                    className="text-red-500"
+                  />
+                ) : attachWithImage ? (
+                  <div className="h-full w-full bg-gradient-to-br from-primary/30 via-secondary/30 to-muted flex items-center justify-center">
+                    <LiveIcon name="image" size={attachSize === "xs" ? 12 : 15} />
+                  </div>
+                ) : (
+                  <LiveIcon name="file" size={attachSize === "xs" ? 12 : 15} />
+                )}
+              </div>
+
+              <div className="flex-1 min-w-0">
+                <div className="font-medium truncate">
+                  {attachWithImage ? "hero-preview.webp" : "DESIGN.md"}
+                </div>
+                {attachWithDesc && (
+                  <div className="font-mono text-[10px] opacity-75 truncate">
+                    {attachStatus === "uploading"
+                      ? "Uploading · 64%"
+                      : attachStatus === "processing"
+                      ? "Processing..."
+                      : attachStatus === "error"
+                      ? "Upload failed · Tap retry"
+                      : attachWithImage
+                      ? "240 KB · Image"
+                      : "18 KB · Markdown"}
+                  </div>
+                )}
+                {attachStatus === "uploading" && (
+                  <div className="mt-1 h-1 w-full rounded-full bg-background overflow-hidden">
+                    <div className="h-full w-2/3 bg-primary rounded-full" />
+                  </div>
+                )}
+              </div>
+
+              {attachStatus === "error" ? (
+                <button
+                  type="button"
+                  onClick={() => setAttachStatus("uploading")}
+                  className="text-xs font-medium px-2 py-0.5 rounded bg-background/70 hover:bg-background cursor-pointer shrink-0"
                 >
-                  <div className="h-7 w-7 rounded bg-background flex items-center justify-center text-foreground shrink-0">
-                    <Icon className="h-3.5 w-3.5" />
-                  </div>
-                  <div className="min-w-0 pr-1">
-                    <div className="font-medium text-foreground truncate text-[12px]">
-                      {file.name}
-                    </div>
-                    <div className="font-mono text-[10px] text-muted-foreground">
-                      {file.meta}
-                    </div>
-                  </div>
+                  Retry
+                </button>
+              ) : (
+                attachRemovable && (
                   <button
                     type="button"
-                    onClick={() => toast.info(`Adjunto ${file.name} removido (demo)`)}
-                    className="h-5 w-5 rounded hover:bg-stone flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
-                    aria-label={`Quitar ${file.name}`}
+                    onClick={() => setAttachStatus("idle")}
+                    className="text-muted-foreground hover:text-foreground cursor-pointer p-0.5 shrink-0"
+                    aria-label="Remove attachment"
                   >
-                    <X className="h-3 w-3" />
+                    <LiveIcon name="x" size={13} />
                   </button>
-                </div>
-              );
-            })}
-          </div>
+                )
+              )}
+            </div>
+          )}
         </ComponentDocCard>
       )}
 
       {/* #06 AVATAR */}
       {show("avatar") && (
         <ComponentDocCard
-          index={6}
           id="avatar"
           name="Avatar"
-          group="Data Display"
-          description="Representación visual de usuarios, agentes IA o clientes con fallback tipográfico en tonos pastel de la paleta."
-          vibeRule="Usa iniciales con fondos tonales (primary-soft, secondary-soft, stone) y anillo ring-2 ring-background en grupos apilados."
-          importSnippet="<Avatar><AvatarFallback>CD</AvatarFallback></Avatar>"
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Tone"
+                value={avatarTone}
+                options={[
+                  { value: "neutral", label: "Neutral" },
+                  { value: "primary", label: "Primary" },
+                  ...(config.colorCount >= 2
+                    ? [{ value: "secondary", label: "Secondary" }]
+                    : []),
+                ]}
+                onChange={(v) => setAvatarTone(v as typeof avatarTone)}
+              />
+              <PlaygroundSelect
+                label="Size"
+                value={avatarSize}
+                options={[
+                  { value: "sm", label: "sm" },
+                  { value: "default", label: "Default" },
+                  { value: "lg", label: "lg" },
+                ]}
+                onChange={(v) => setAvatarSize(v as typeof avatarSize)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+                <PlaygroundCheck
+                  label="Group"
+                  checked={avatarGroup}
+                  onChange={setAvatarGroup}
+                />
+                <PlaygroundCheck
+                  label="Status dot"
+                  checked={avatarBadge}
+                  onChange={setAvatarBadge}
+                />
+              </div>
+            </>
+          }
         >
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-semibold text-xs">
-                CD
-              </div>
-              <div className="h-9 w-9 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center font-semibold text-xs">
-                AI
-              </div>
-              <div className="h-8 w-8 rounded-control bg-stone text-foreground flex items-center justify-center font-mono text-[11px]">
-                AC
-              </div>
-            </div>
+          {(() => {
+            const sizeCls =
+              avatarSize === "sm"
+                ? "h-7 w-7 text-[10px]"
+                : avatarSize === "lg"
+                ? "h-11 w-11 text-sm"
+                : "h-9 w-9 text-xs";
+            const toneCls =
+              avatarTone === "primary"
+                ? "bg-primary text-primary-foreground"
+                : avatarTone === "secondary"
+                ? "bg-secondary text-secondary-foreground"
+                : "bg-accent text-foreground";
 
-            <div className="flex -space-x-2">
-              {["CD", "MK", "SL", "+4"].map((init, idx) => (
-                <div
-                  key={init}
-                  className={`h-8 w-8 rounded-full ring-2 ring-background flex items-center justify-center text-[11px] font-medium ${
-                    idx === 0
-                      ? "bg-primary-soft text-foreground"
-                      : idx === 1
-                      ? "bg-secondary-soft text-foreground"
-                      : "bg-stone text-foreground"
-                  }`}
-                >
-                  {init}
+            if (avatarGroup) {
+              return (
+                <div className="flex -space-x-2">
+                  {["DS", "DC", "DL", "+4"].map((init, idx) => (
+                    <div key={init} className="relative inline-flex">
+                      <div
+                        className={cn(
+                          sizeCls,
+                          "rounded-full ring-2 ring-background flex items-center justify-center font-medium",
+                          idx === 0
+                            ? toneCls
+                            : idx === 3
+                            ? "bg-muted text-muted-foreground font-mono"
+                            : "bg-accent text-foreground"
+                        )}
+                      >
+                        {init}
+                      </div>
+                      {avatarBadge && idx < 3 && (
+                        <span
+                          className={cn(
+                            "absolute bottom-0 right-0 z-10 rounded-full bg-emerald-500 ring-2 ring-background",
+                            avatarSize === "sm"
+                              ? "h-2 w-2"
+                              : avatarSize === "lg"
+                              ? "h-3 w-3"
+                              : "h-2.5 w-2.5"
+                          )}
+                        />
+                      )}
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </div>
+              );
+            }
+
+            return (
+              <div className="relative inline-flex">
+                <div
+                  className={cn(
+                    sizeCls,
+                    toneCls,
+                    "rounded-full flex items-center justify-center font-semibold"
+                  )}
+                >
+                  DS
+                </div>
+                {avatarBadge && (
+                  <span
+                    className={cn(
+                      "absolute bottom-0 right-0 rounded-full bg-emerald-500 ring-2 ring-background",
+                      avatarSize === "sm"
+                        ? "h-2 w-2"
+                        : avatarSize === "lg"
+                        ? "h-3 w-3"
+                        : "h-2.5 w-2.5"
+                    )}
+                  />
+                )}
+              </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
       {/* #07 BADGE */}
       {show("badge") && (
         <ComponentDocCard
-          index={7}
           id="badge"
           name="Badge"
-          group="Data Display"
-          description="Etiquetas semánticas compactas, Editorial Pills estilo Folio4 e identificadores Proyecto · Empresa."
-          vibeRule="Prefiere pills sin borde pesado (bg-secondary-soft, bg-primary-soft, bg-shell) con texto de alto contraste."
-          importSnippet="<Badge variant='default | secondary | outline' />"
+          toolbar={
+            <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+              <PlaygroundCheck
+                label="Dot"
+                checked={badgeDot}
+                onChange={setBadgeDot}
+              />
+              <PlaygroundCheck
+                label="Leading icon"
+                checked={badgeIcon}
+                onChange={setBadgeIcon}
+              />
+              <PlaygroundCheck
+                label="Trailing icon"
+                checked={badgeTrailingIcon}
+                onChange={setBadgeTrailingIcon}
+              />
+              <PlaygroundCheck
+                label="Loading"
+                checked={badgeLoading}
+                onChange={setBadgeLoading}
+              />
+              <PlaygroundCheck
+                label="Disabled"
+                checked={badgeDisabled}
+                onChange={setBadgeDisabled}
+              />
+            </div>
+          }
         >
-          <div className="flex flex-wrap items-center gap-2">
-            <EditorialPill variant="primary">Primary Soft</EditorialPill>
-            <EditorialPill variant="secondary">Editorial Lime</EditorialPill>
-            <EditorialPill variant="shell">SOC 2 · Neutral</EditorialPill>
-            <EditorialPill variant="ink">Ink 950</EditorialPill>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-control border border-border text-xs font-medium">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              Folio4 · Acme
-            </span>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-red-500/12 text-red-700 dark:text-red-300 text-[11px] font-medium">
-              Crítico
-            </span>
-          </div>
+          {(() => {
+            const renderBadgeContent = (label: string, dotCls: string) => (
+              <>
+                {badgeLoading && (
+                  <LiveIcon name="loader" size={11} className="animate-spin" />
+                )}
+                {!badgeLoading && badgeDot && (
+                  <span className={`w-1.5 h-1.5 rounded-full ${dotCls}`} />
+                )}
+                {!badgeLoading && badgeIcon && <LiveIcon name="sparkles" size={11} />}
+                <span>{label}</span>
+                {badgeTrailingIcon && <LiveIcon name="arrow-right" size={11} />}
+              </>
+            );
+
+            const rows: {
+              role: string;
+              items: { label: string; cls: string; dot: string }[];
+            }[] = [
+              {
+                role: "Primary",
+                items: [
+                  { label: "Solid", cls: "bg-primary text-primary-foreground", dot: "bg-primary-foreground" },
+                  { label: "Soft", cls: "bg-primary/15 text-primary-700 dark:text-primary-300", dot: "bg-primary" },
+                  { label: "Outline", cls: "border-solid border-[1px] border-primary/50 bg-transparent text-primary-700 dark:text-primary-300", dot: "bg-primary" },
+                ],
+              },
+              ...(config.colorCount >= 2
+                ? [
+                    {
+                      role: "Secondary",
+                      items: [
+                        { label: "Solid", cls: "bg-secondary text-secondary-foreground", dot: "bg-secondary-foreground" },
+                        { label: "Soft", cls: "bg-secondary/15 text-secondary-700 dark:text-secondary-300", dot: "bg-secondary" },
+                        { label: "Outline", cls: "border-solid border-[1px] border-secondary/50 bg-transparent text-secondary-700 dark:text-secondary-300", dot: "bg-secondary" },
+                      ],
+                    },
+                  ]
+                : []),
+              ...(config.colorCount === 3
+                ? [
+                    {
+                      role: "Tertiary",
+                      items: [
+                        { label: "Solid", cls: "bg-tertiary text-tertiary-foreground", dot: "bg-tertiary-foreground" },
+                        { label: "Soft", cls: "bg-tertiary/15 text-tertiary-700 dark:text-tertiary-300", dot: "bg-tertiary" },
+                        { label: "Outline", cls: "border-solid border-[1px] border-tertiary/50 bg-transparent text-tertiary-700 dark:text-tertiary-300", dot: "bg-tertiary" },
+                      ],
+                    },
+                  ]
+                : []),
+              {
+                role: "Neutral",
+                items: [
+                  { label: "Solid", cls: "bg-foreground text-background", dot: "bg-background" },
+                  { label: "Soft", cls: "bg-muted text-foreground", dot: "bg-foreground/60" },
+                  { label: "Outline", cls: "border-solid border-[1px] border-neutral-300 dark:border-neutral-700 bg-transparent text-foreground", dot: "bg-foreground/60" },
+                ],
+              },
+              {
+                role: "Status",
+                items: [
+                  { label: "Success", cls: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-solid border-[1px] border-emerald-500/30", dot: "bg-emerald-500" },
+                  { label: "Warning", cls: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-solid border-[1px] border-amber-500/30", dot: "bg-amber-500" },
+                  { label: "Destructive", cls: "bg-red-500/15 text-red-700 dark:text-red-300 border-solid border-[1px] border-red-500/30", dot: "bg-red-500" },
+                  { label: "Info", cls: "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-solid border-[1px] border-blue-500/30", dot: "bg-blue-500" },
+                ],
+              },
+            ];
+
+            return (
+              <div
+                className={cn(
+                  "space-y-3 w-full max-w-xl transition-opacity",
+                  badgeDisabled && "opacity-45 pointer-events-none"
+                )}
+              >
+                {rows.map((row) => (
+                  <div key={row.role} className="flex items-center gap-3">
+                    <span className="w-20 shrink-0 text-[11px] font-mono text-muted-foreground">
+                      {row.role}
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {row.items.map((item) => (
+                        <span
+                          key={`${row.role}-${item.label}`}
+                          className={cn(
+                            "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium leading-5",
+                            item.cls
+                          )}
+                        >
+                          {renderBadgeContent(item.label, item.dot)}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
       {/* #08 BREADCRUMB */}
       {show("breadcrumb") && (
         <ComponentDocCard
-          index={8}
           id="breadcrumb"
           name="Breadcrumb"
-          group="Navigation"
-          description="Ruta jerárquica secundaria que ubica al usuario dentro de workspaces, carpetas o documentación profunda."
-          vibeRule="Mantén en 12px–13px con texto muted-foreground y solo el nodo actual en text-foreground font-medium."
-          importSnippet="<Breadcrumb><BreadcrumbList /></Breadcrumb>"
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Separator"
+                value={breadcrumbSep}
+                options={[
+                  { value: "chevron", label: "Chevron (>)" },
+                  { value: "slash", label: "Slash (/)" },
+                  { value: "dot", label: "Dot (·)" },
+                ]}
+                onChange={(v) => setBreadcrumbSep(v as typeof breadcrumbSep)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+                <PlaygroundCheck
+                  label="Collapsed"
+                  checked={!breadcrumbExpanded}
+                  onChange={(next) => setBreadcrumbExpanded(!next)}
+                />
+                <PlaygroundCheck
+                  label="Icons"
+                  checked={breadcrumbIcons}
+                  onChange={setBreadcrumbIcons}
+                />
+              </div>
+            </>
+          }
         >
-          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-            <a href="#investigacion" className="hover:text-foreground transition-colors">
-              Workspace
-            </a>
-            <ChevronRight className="h-3.5 w-3.5 opacity-60" />
-            <a href="#colores" className="hover:text-foreground transition-colors">
-              Des System
-            </a>
-            <ChevronRight className="h-3.5 w-3.5 opacity-60" />
-            <span className="px-1.5 py-0.5 rounded bg-shell text-foreground font-medium">
-              Componentes (66)
-            </span>
-          </nav>
+          {(() => {
+            const sepEl =
+              breadcrumbSep === "slash" ? (
+                <span className="text-muted-foreground/45 font-mono text-[11px]">/</span>
+              ) : breadcrumbSep === "dot" ? (
+                <span className="text-muted-foreground/45 text-xs">·</span>
+              ) : (
+                <LiveIcon
+                  name="chevron-right"
+                  size={12}
+                  className="text-muted-foreground/45"
+                />
+              );
+
+            return (
+              <div className="space-y-4">
+                <nav aria-label="Breadcrumb">
+                  <ol className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <li className="inline-flex items-center gap-1.5">
+                      {breadcrumbIcons && <LiveIcon name="home" size={12} />}
+                      <button
+                        type="button"
+                        onClick={() => toast.info("Navigated to Des")}
+                        className="hover:text-foreground transition-colors cursor-pointer"
+                      >
+                        Des
+                      </button>
+                    </li>
+
+                    <li aria-hidden="true" className="inline-flex items-center">
+                      {sepEl}
+                    </li>
+
+                    {!breadcrumbExpanded ? (
+                      <>
+                        <li className="inline-flex items-center">
+                          <button
+                            type="button"
+                            onClick={() => setBreadcrumbExpanded(true)}
+                            title="Show full path"
+                            aria-label="Show full path"
+                            className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                          >
+                            <LiveIcon name="more-horizontal" size={14} />
+                          </button>
+                        </li>
+                        <li aria-hidden="true" className="inline-flex items-center">
+                          {sepEl}
+                        </li>
+                      </>
+                    ) : (
+                      <>
+                        <li className="inline-flex items-center gap-1.5">
+                          {breadcrumbIcons && <LiveIcon name="folder" size={12} />}
+                          <button
+                            type="button"
+                            onClick={() => setBreadcrumbExpanded(false)}
+                            className="hover:text-foreground transition-colors cursor-pointer"
+                          >
+                            Design System
+                          </button>
+                        </li>
+                        <li aria-hidden="true" className="inline-flex items-center">
+                          {sepEl}
+                        </li>
+                      </>
+                    )}
+
+                    <li className="inline-flex items-center gap-1.5">
+                      {breadcrumbIcons && <LiveIcon name="folder" size={12} />}
+                      <button
+                        type="button"
+                        onClick={() => toast.info("Navigated to Components")}
+                        className="hover:text-foreground transition-colors cursor-pointer"
+                      >
+                        Components
+                      </button>
+                    </li>
+
+                    <li aria-hidden="true" className="inline-flex items-center">
+                      {sepEl}
+                    </li>
+
+                    <li className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                      {breadcrumbIcons && <LiveIcon name="file" size={12} />}
+                      <span>Breadcrumb</span>
+                    </li>
+                  </ol>
+                </nav>
+              </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
       {/* #09 BUBBLE */}
       {show("bubble") && (
         <ComponentDocCard
-          index={9}
           id="bubble"
           name="Bubble"
-          group="AI & Chat"
-          description="Superficie conversacional individual para mensajes de usuario y respuestas de agentes IA con soporte de reacciones."
-          vibeRule="El turno del usuario usa bg-shell o bg-primary-soft alineado al final; el agente usa superficie limpia sin fondo chillón."
-          importSnippet="<Bubble variant='user | assistant' />"
-        >
-          <div className="space-y-2.5 text-xs">
-            <div className="flex justify-end">
-              <div className="max-w-[82%] rounded-2xl rounded-br-sm bg-primary text-primary-foreground px-3.5 py-2">
-                Genera un dashboard limpio usando nuestra escala Coffee y botones Notem.
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Direction"
+                value={bubbleDirection}
+                options={[
+                  { value: "incoming", label: "Incoming" },
+                  { value: "outgoing", label: "Outgoing" },
+                ]}
+                onChange={(v) => setBubbleDirection(v as typeof bubbleDirection)}
+              />
+              <PlaygroundSelect
+                label="Status"
+                value={bubbleStatus}
+                options={[
+                  { value: "sent", label: "Sent" },
+                  { value: "sending", label: "Sending" },
+                  { value: "error", label: "Error" },
+                ]}
+                onChange={(v) => setBubbleStatus(v as typeof bubbleStatus)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+                <PlaygroundCheck
+                  label="Reactions"
+                  checked={bubbleReactions}
+                  onChange={setBubbleReactions}
+                />
+                <PlaygroundCheck
+                  label="Links"
+                  checked={bubbleLinks}
+                  onChange={setBubbleLinks}
+                />
+                <PlaygroundCheck
+                  label="Group"
+                  checked={bubbleGroup}
+                  onChange={setBubbleGroup}
+                />
               </div>
-            </div>
-            <div className="flex justify-start">
-              <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-shell border border-border/60 text-foreground px-3.5 py-2 space-y-1.5">
-                <p>
-                  Listo. Leí <code className="font-mono text-[11px]">DESIGN.md</code>: apliqué tarjetas <code className="font-mono text-[11px]">bg-shell</code> sin sombras y tipografía activa.
-                </p>
-                <div className="flex items-center gap-1.5 pt-0.5 text-[10px] text-muted-foreground">
-                  <button
-                    type="button"
-                    onClick={() => toast.success("Reacción registrada")}
-                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-background hover:bg-stone cursor-pointer"
+            </>
+          }
+        >
+          {(() => {
+            const isOut = bubbleDirection === "outgoing";
+            const bubbleSurface =
+              bubbleStatus === "error"
+                ? "bg-red-500/10 border-solid border-[1px] border-red-500/30 text-foreground"
+                : isOut
+                ? "bg-muted text-foreground"
+                : "bg-card border-solid border-[1px] border-foreground/10 text-foreground";
+
+            return (
+              <div className="w-full max-w-md text-[13px] leading-[1.5]">
+                <div
+                  className={cn(
+                    "flex flex-col gap-1",
+                    isOut ? "items-end" : "items-start"
+                  )}
+                >
+                  <div
+                    className={cn(
+                      "max-w-[85%] rounded-[20px] px-4 py-2.5 transition-colors",
+                      isOut ? "rounded-br-[6px]" : "rounded-bl-[6px]",
+                      bubbleSurface
+                    )}
                   >
-                    <ThumbsUp className="h-2.5 w-2.5" /> Útil
-                  </button>
-                  <span>· 140ms</span>
+                    Updated the layout surfaces using{" "}
+                    {bubbleLinks ? (
+                      <a
+                        href="#tokens"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          toast.info("Opened DESIGN.md");
+                        }}
+                        className="underline decoration-primary/60 underline-offset-2 text-primary hover:opacity-80 transition-opacity"
+                      >
+                        DESIGN.md
+                      </a>
+                    ) : (
+                      <code className="font-mono text-[11.5px] px-1.5 py-0.5 rounded-md bg-foreground/[0.07] dark:bg-white/[0.08]">
+                        DESIGN.md
+                      </code>
+                    )}{" "}
+                    with soft neutral fills.
+                  </div>
+
+                  {bubbleGroup && (
+                    <div
+                      className={cn(
+                        "max-w-[78%] rounded-[20px] px-4 py-2 transition-colors",
+                        isOut ? "rounded-tr-[6px]" : "rounded-tl-[6px]",
+                        bubbleSurface
+                      )}
+                    >
+                      Ready to export whenever you need it.
+                    </div>
+                  )}
+
+                  {bubbleReactions && (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setBubbleLiked((v) => !v)}
+                        className={cn(
+                          "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] transition-colors cursor-pointer",
+                          bubbleLiked
+                            ? "bg-primary/15 text-primary border-solid border-[1px] border-primary/30"
+                            : "bg-muted hover:bg-accent text-foreground"
+                        )}
+                      >
+                        <span>👍</span>
+                        <span className="font-mono text-[10px]">{bubbleLiked ? 3 : 2}</span>
+                      </button>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-muted text-foreground">
+                        <span>❤️</span>
+                        <span className="font-mono text-[10px]">1</span>
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-2 px-1 pt-0.5 text-[10px] font-mono text-muted-foreground/80">
+                    <span>16:45</span>
+                    {bubbleStatus === "sent" && (
+                      <span className="inline-flex items-center gap-0.5 text-primary">
+                        <LiveIcon name="check" size={11} />
+                        <span>Sent</span>
+                      </span>
+                    )}
+                    {bubbleStatus === "sending" && (
+                      <span className="inline-flex items-center gap-1">
+                        <LiveIcon name="loader" size={10} className="animate-spin" />
+                        <span>Sending...</span>
+                      </span>
+                    )}
+                    {bubbleStatus === "error" && (
+                      <button
+                        type="button"
+                        onClick={() => setBubbleStatus("sending")}
+                        className="inline-flex items-center gap-1 text-red-500 hover:underline cursor-pointer"
+                      >
+                        <LiveIcon name="alert-triangle" size={10} />
+                        <span>Failed · Retry</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
-      {/* #10 BUTTON (FULL WIDTH MASTER SHOWCASE: SHADCN + FOLIO + M3 + NOTEM) */}
+      {/* #10 BUTTON */}
       {show("button") && (
         <ComponentDocCard
-          index={10}
           id="button"
-          name="Button (Shadcn + Folio4 + Material 3 + Notem)"
-          group="Actions"
-          fullWidth
-          description="Catálogo maestro de botones: incluye todas las variantes base de shadcn y Folio4, las 5 jerarquías de Material Design 3 (Filled, Tonal, Elevated, Outlined, Text) y los botones táctiles de Notem, manteniendo siempre los tamaños compactos de shadcn."
-          vibeRule="NUNCA uses alturas gigantes de Material (48–56px). Mantén h-8 (xs), h-9 (sm), h-10 (default) y h-11 (lg) con un único botón primario por vista."
-          importSnippet="<Button variant='default | m3-tonal | notem' size='sm' />"
+          name="Button"
+          toolbar={
+            <>
+              <div className="flex flex-wrap items-center gap-3">
+                <PlaygroundSelect
+                  label="Status"
+                  value={btnState}
+                  options={[
+                    { value: "default", label: "Default" },
+                    { value: "hover", label: "Hover" },
+                    { value: "pressed", label: "Pressed" },
+                    { value: "focus", label: "Focus" },
+                    { value: "loading", label: "Loading" },
+                    { value: "disabled", label: "Disabled" },
+                  ]}
+                  onChange={(v) => setBtnState(v as SimulatedControlState)}
+                />
+                <PlaygroundSelect
+                  label="Size"
+                  value={btnSize}
+                  options={[
+                    { value: "xs", label: "XS · 28px" },
+                    { value: "sm", label: "SM · 32px" },
+                    { value: "default", label: "Default · 36px" },
+                    { value: "lg", label: "LG · 40px" },
+                  ]}
+                  onChange={(v) => setBtnSize(v as typeof btnSize)}
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-3.5">
+                <PlaygroundCheck
+                  label="Leading icon"
+                  checked={btnLeadingIcon}
+                  onChange={setBtnLeadingIcon}
+                />
+                <PlaygroundCheck
+                  label="Trailing icon"
+                  checked={btnTrailingIcon}
+                  onChange={setBtnTrailingIcon}
+                />
+                <PlaygroundCheck
+                  label="Loading"
+                  checked={btnState === "loading"}
+                  onChange={(on) => setBtnState(on ? "loading" : "default")}
+                />
+                <PlaygroundCheck
+                  label="Disabled"
+                  checked={btnState === "disabled"}
+                  onChange={(on) => setBtnState(on ? "disabled" : "default")}
+                />
+              </div>
+            </>
+          }
         >
-          <div className="space-y-5">
-            {/* Group A: Shadcn + Folio4 */}
-            <div className="space-y-2">
-              <span className="font-mono text-[11px] text-muted-foreground block">
-                1. Variantes Shadcn + Folio4 (se adaptan en vivo al Primario/Secundario/Radio/Sombra del sidebar)
-              </span>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <Button variant="default">Primary (Default)</Button>
-                <Button variant="secondary">Secondary</Button>
-                <Button variant="stone">Stone (100)</Button>
-                <Button variant="shell">Shell (50)</Button>
-                <Button variant="outline">Outline</Button>
-                <Button variant="filter">Filter</Button>
-                <Button variant="ghost">Ghost</Button>
-                <Button variant="destructive">Destructive</Button>
-                <Button variant="link">Link inline</Button>
-              </div>
-            </div>
-
-            {/* Group B: Material Design 3 Variants (at Shadcn compact sizes!) */}
-            <div className="space-y-2 pt-3 border-t border-border/60">
-              <span className="font-mono text-[11px] text-muted-foreground block">
-                2. Jerarquía Material Design 3 (Filled, Filled Tonal, Elevated, Outlined, Text — con alturas compactas shadcn)
-              </span>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <Button variant="m3-filled">
-                  <Sparkles className="h-4 w-4" />
-                  M3 Filled
-                </Button>
-                <Button variant="m3-tonal">M3 Filled Tonal</Button>
-                <Button variant="m3-elevated">M3 Elevated</Button>
-                <Button variant="m3-outlined">M3 Outlined</Button>
-                <Button variant="m3-text">M3 Text</Button>
-              </div>
-            </div>
-
-            {/* Group C: Notem Variants + Ergonomic Shadcn Sizes */}
-            <div className="grid md:grid-cols-2 gap-4 pt-3 border-t border-border/60">
-              <div className="space-y-2">
-                <span className="font-mono text-[11px] text-muted-foreground block">
-                  3. Estilo Notem (Tinta enfocada #2E3538 + Soft Accent)
-                </span>
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <Button variant="notem">
-                    <Play className="h-3.5 w-3.5 fill-current" />
-                    Notem Primary
-                  </Button>
-                  <Button variant="notem-soft">
-                    <Plus className="h-4 w-4" />
-                    Notem Soft Action
-                  </Button>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <span className="font-mono text-[11px] text-muted-foreground block">
-                  4. Escala de Tamaños Shadcn (2xs → lg + Iconos)
-                </span>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button size="2xs" variant="stone">2xs (h-7)</Button>
-                  <Button size="xs" variant="stone">xs (h-8)</Button>
-                  <Button size="sm" variant="default">sm (h-9)</Button>
-                  <Button size="default" variant="default">default (h-10)</Button>
-                  <Button size="lg" variant="default">lg (h-11)</Button>
-                  <Button size="icon-sm" variant="outline" aria-label="Añadir">
-                    <Plus className="h-4 w-4" />
-                  </Button>
-                  <Button size="icon" variant="m3-tonal" aria-label="Descargar">
-                    <Download className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </ComponentDocCard>
-      )}
-
-      {/* #11 BUTTON GROUP */}
-      {show("button-group") && (
-        <ComponentDocCard
-          index={11}
-          id="button-group"
-          name="Button Group"
-          group="Actions"
-          description="Agrupa acciones relacionadas o botones divididos (split buttons) compartiendo un mismo contenedor y borde."
-          vibeRule="Elimina bordes duplicados entre botones contiguos (divide-x border-border) y redondea solo los extremos."
-          importSnippet="<ButtonGroup><Button /><Button /></ButtonGroup>"
-        >
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex rounded-control border border-border overflow-hidden divide-x divide-border bg-background">
-              {(["left", "center", "right"] as const).map((al) => (
-                <button
-                  key={al}
-                  type="button"
-                  onClick={() => setBtnGroupAlign(al)}
-                  className={`h-9 px-3 text-xs font-medium capitalize transition-colors cursor-pointer ${
-                    btnGroupAlign === al
-                      ? "bg-primary text-primary-foreground"
-                      : "hover:bg-shell text-foreground"
-                  }`}
+          <div className="w-full max-w-2xl space-y-6">
+            {/* Ordered Color Roles Matrix */}
+            <div className="space-y-3">
+              {(
+                [
+                  {
+                    role: "Primary",
+                    icon: "sparkles",
+                    items: [
+                      { label: "Solid", variant: "default" as ButtonProps["variant"] },
+                      { label: "Soft", variant: "tonal" as ButtonProps["variant"] },
+                      { label: "Outline", variant: "outline-primary" as ButtonProps["variant"] },
+                      { label: "Ghost", variant: "ghost-primary" as ButtonProps["variant"] },
+                      { label: "Link", variant: "link" as ButtonProps["variant"], isLink: true },
+                    ],
+                    iconOnlyVariant: "tonal" as ButtonProps["variant"],
+                  },
+                  ...(config.colorCount >= 2
+                    ? [
+                        {
+                          role: "Secondary",
+                          icon: "layers",
+                          items: [
+                            { label: "Solid", variant: "secondary" as ButtonProps["variant"] },
+                            { label: "Soft", variant: "soft" as ButtonProps["variant"] },
+                            { label: "Outline", variant: "outline-secondary" as ButtonProps["variant"] },
+                            { label: "Ghost", variant: "ghost-secondary" as ButtonProps["variant"] },
+                            { label: "Link", variant: "link-secondary" as ButtonProps["variant"], isLink: true },
+                          ],
+                          iconOnlyVariant: "soft" as ButtonProps["variant"],
+                        },
+                      ]
+                    : []),
+                  ...(config.colorCount === 3
+                    ? [
+                        {
+                          role: "Tertiary",
+                          icon: "compass",
+                          items: [
+                            { label: "Solid", variant: "tertiary" as ButtonProps["variant"] },
+                            { label: "Soft", variant: "tertiary-soft" as ButtonProps["variant"] },
+                            { label: "Outline", variant: "outline-tertiary" as ButtonProps["variant"] },
+                            { label: "Ghost", variant: "ghost-tertiary" as ButtonProps["variant"] },
+                            { label: "Link", variant: "link-tertiary" as ButtonProps["variant"], isLink: true },
+                          ],
+                          iconOnlyVariant: "tertiary-soft" as ButtonProps["variant"],
+                        },
+                      ]
+                    : []),
+                  {
+                    role: "Neutral",
+                    icon: "plus",
+                    items: [
+                      { label: "Solid", variant: "surface" as ButtonProps["variant"] },
+                      { label: "Soft", variant: "subtle" as ButtonProps["variant"] },
+                      { label: "Outline", variant: "outline" as ButtonProps["variant"] },
+                      { label: "Ghost", variant: "ghost" as ButtonProps["variant"] },
+                      { label: "Link", variant: "link-neutral" as ButtonProps["variant"], isLink: true },
+                    ],
+                    iconOnlyVariant: "subtle" as ButtonProps["variant"],
+                  },
+                  {
+                    role: "Destructive",
+                    icon: "trash",
+                    items: [
+                      { label: "Solid", variant: "destructive" as ButtonProps["variant"] },
+                      { label: "Soft", variant: "destructive-soft" as ButtonProps["variant"] },
+                      { label: "Outline", variant: "destructive-outline" as ButtonProps["variant"] },
+                      { label: "Ghost", variant: "destructive-ghost" as ButtonProps["variant"] },
+                      { label: "Link", variant: "link-destructive" as ButtonProps["variant"], isLink: true },
+                    ],
+                    iconOnlyVariant: "destructive-soft" as ButtonProps["variant"],
+                  },
+                ]
+              ).map((group) => (
+                <div
+                  key={group.role}
+                  className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4"
                 >
-                  {al}
-                </button>
-              ))}
-            </div>
+                  <span className="w-24 shrink-0 text-xs font-medium text-muted-foreground">
+                    {group.role}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {group.items.map((item) => (
+                      <Button
+                        key={item.label}
+                        size={btnSize}
+                        variant={item.variant}
+                        simulatedState={btnState}
+                      >
+                        {btnState === "loading" ? (
+                          <LiveIcon name="loader" size={14} className="animate-spin" />
+                        ) : (
+                          btnLeadingIcon &&
+                          !item.isLink && <LiveIcon name={group.icon} size={14} />
+                        )}
+                        <span>{item.label}</span>
+                        {btnTrailingIcon && !item.isLink && (
+                          <LiveIcon
+                            name="chevron-right"
+                            size={12}
+                            className="opacity-70"
+                          />
+                        )}
+                      </Button>
+                    ))}
 
-            <div className="inline-flex rounded-control overflow-hidden border border-border divide-x divide-border">
-              <button
-                type="button"
-                onClick={() => toast.success("Deploy iniciado")}
-                className="h-9 px-3.5 text-xs font-medium bg-shell hover:bg-stone text-foreground cursor-pointer"
-              >
-                Publicar v1.4
-              </button>
-              <button
-                type="button"
-                onClick={() => toast.info("Opciones de rama")}
-                className="h-9 px-2 bg-shell hover:bg-stone text-foreground cursor-pointer"
-                aria-label="Más opciones"
-              >
-                <ChevronDown className="h-3.5 w-3.5" />
-              </button>
+                    <Button
+                      size={
+                        btnSize === "xs"
+                          ? "icon-xs"
+                          : btnSize === "sm"
+                          ? "icon-sm"
+                          : btnSize === "lg"
+                          ? "icon-lg"
+                          : "icon"
+                      }
+                      variant={group.iconOnlyVariant}
+                      simulatedState={btnState}
+                      aria-label={`${group.role} icon action`}
+                      title={`${group.role} icon-only`}
+                    >
+                      <LiveIcon
+                        name={btnState === "loading" ? "loader" : group.icon}
+                        size={15}
+                        className={btnState === "loading" ? "animate-spin" : ""}
+                      />
+                    </Button>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </ComponentDocCard>
@@ -577,359 +1300,726 @@ export function VibeAction() {
       {/* #12 CALENDAR */}
       {show("calendar") && (
         <ComponentDocCard
-          index={12}
           id="calendar"
           name="Calendar"
-          group="Date & Time"
-          description=" Cuadrícula mensual interactiva con tipografía tabular para selección de fechas simples o rangos."
-          vibeRule="Usa tabular-nums, celdas cuadradas h-8 w-8 y estado seleccionado con bg-primary text-primary-foreground."
-          importSnippet="<Calendar mode='single' selected={date} />"
-        >
-          <div className="w-full max-w-[260px] mx-auto space-y-2 text-xs">
-            <div className="flex items-center justify-between px-1">
-              <span className="font-semibold text-foreground">Diciembre 2026</span>
-              <div className="flex gap-1">
-                <button type="button" className="h-6 w-6 rounded hover:bg-shell flex items-center justify-center cursor-pointer">
-                  <ChevronLeft className="h-3.5 w-3.5" />
-                </button>
-                <button type="button" className="h-6 w-6 rounded hover:bg-shell flex items-center justify-center cursor-pointer">
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </button>
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Mode"
+                value={calMode}
+                options={[
+                  { value: "single", label: "Single" },
+                  { value: "range", label: "Range" },
+                  { value: "presets", label: "Presets" },
+                  { value: "time", label: "With time" },
+                ]}
+                onChange={(v) => setCalMode(v as typeof calMode)}
+              />
+              <PlaygroundSelect
+                label="Header"
+                value={calHeader}
+                options={[
+                  { value: "split", label: "Split" },
+                  { value: "centered", label: "Centered" },
+                ]}
+                onChange={(v) => setCalHeader(v as typeof calHeader)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+                <PlaygroundCheck
+                  label="Month/Year"
+                  checked={calDropdowns}
+                  onChange={setCalDropdowns}
+                />
+                <PlaygroundCheck
+                  label="Weeks"
+                  checked={calWeekNums}
+                  onChange={setCalWeekNums}
+                />
+                <PlaygroundCheck
+                  label="Booked"
+                  checked={calBooked}
+                  onChange={setCalBooked}
+                />
               </div>
-            </div>
-            <div className="grid grid-cols-7 text-center text-[10px] font-mono text-muted-foreground">
-              {["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"].map((d) => (
-                <span key={d}>{d}</span>
-              ))}
-            </div>
-            <div className="grid grid-cols-7 gap-1 text-center font-mono text-[11px] tabular-nums">
-              {Array.from({ length: 28 }, (_, i) => i + 1).map((day) => {
-                const active = selectedDay === day;
-                const inRange = day > 18 && day <= 22;
-                return (
-                  <button
-                    key={day}
-                    type="button"
-                    onClick={() => setSelectedDay(day)}
-                    className={`h-7 rounded-md transition-colors cursor-pointer ${
-                      active
-                        ? "bg-primary text-primary-foreground font-semibold"
-                        : inRange
-                        ? "bg-primary-soft/70 text-foreground"
-                        : "hover:bg-shell text-foreground"
-                    }`}
+            </>
+          }
+        >
+          {(() => {
+            const months = [
+              "January", "February", "March", "April", "May", "June",
+              "July", "August", "September", "October", "November", "December",
+            ];
+            const bookedDays = new Set([5, 6, 14, 24]);
+
+            return (
+              <div
+                style={{ borderWidth: "var(--border-width)" }}
+                className="rounded-card bg-card border-solid border-foreground/15 p-3.5 text-xs flex flex-col sm:flex-row gap-3 w-fit mx-auto"
+              >
+                {calMode === "presets" && (
+                  <div className="flex sm:flex-col gap-1 sm:pr-3 sm:border-r border-border/60 text-[11px]">
+                    {[
+                      { label: "Today", day: 10 },
+                      { label: "In 3 days", day: 13 },
+                      { label: "In a week", day: 17 },
+                      { label: "End of month", day: 28 },
+                    ].map((p) => (
+                      <button
+                        key={p.label}
+                        type="button"
+                        onClick={() => setSelectedDay(p.day)}
+                        className={cn(
+                          "px-2.5 py-1 rounded-control text-left transition-colors cursor-pointer whitespace-nowrap",
+                          selectedDay === p.day
+                            ? "bg-primary/15 text-primary font-medium"
+                            : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                        )}
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <div className="w-[240px] space-y-2.5">
+                  <div className="flex items-center justify-between px-1">
+                    {calHeader === "centered" && (
+                      <button
+                        type="button"
+                        onClick={() => setCalMonth((m) => (m === 0 ? 11 : m - 1))}
+                        className="h-6 w-6 rounded hover:bg-muted flex items-center justify-center cursor-pointer"
+                        aria-label="Previous month"
+                      >
+                        <LiveIcon name="chevron-left" size={14} />
+                      </button>
+                    )}
+
+                    {calDropdowns ? (
+                      <div className="flex items-center gap-1">
+                        <select
+                          value={calMonth}
+                          onChange={(e) => setCalMonth(Number(e.target.value))}
+                          className="bg-transparent font-semibold text-foreground text-xs focus:outline-none cursor-pointer"
+                          aria-label="Month"
+                        >
+                          {months.map((m, i) => (
+                            <option key={m} value={i} className="bg-popover text-popover-foreground">
+                              {m}
+                            </option>
+                          ))}
+                        </select>
+                        <select
+                          value={calYear}
+                          onChange={(e) => setCalYear(Number(e.target.value))}
+                          className="bg-transparent font-semibold text-foreground text-xs focus:outline-none cursor-pointer"
+                          aria-label="Year"
+                        >
+                          {[2024, 2025, 2026, 2027, 2028].map((y) => (
+                            <option key={y} value={y} className="bg-popover text-popover-foreground">
+                              {y}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    ) : (
+                      <span className="font-semibold text-foreground">
+                        {months[calMonth]} {calYear}
+                      </span>
+                    )}
+
+                    {calHeader === "centered" ? (
+                      <button
+                        type="button"
+                        onClick={() => setCalMonth((m) => (m === 11 ? 0 : m + 1))}
+                        className="h-6 w-6 rounded hover:bg-muted flex items-center justify-center cursor-pointer"
+                        aria-label="Next month"
+                      >
+                        <LiveIcon name="chevron-right" size={14} />
+                      </button>
+                    ) : (
+                      <div className="flex gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setCalMonth((m) => (m === 0 ? 11 : m - 1))}
+                          className="h-6 w-6 rounded hover:bg-muted flex items-center justify-center cursor-pointer"
+                          aria-label="Previous month"
+                        >
+                          <LiveIcon name="chevron-left" size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setCalMonth((m) => (m === 11 ? 0 : m + 1))}
+                          className="h-6 w-6 rounded hover:bg-muted flex items-center justify-center cursor-pointer"
+                          aria-label="Next month"
+                        >
+                          <LiveIcon name="chevron-right" size={14} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <div
+                    className={cn(
+                      "grid text-center text-[10px] font-mono text-muted-foreground",
+                      calWeekNums ? "grid-cols-8" : "grid-cols-7"
+                    )}
                   >
-                    {day}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+                    {calWeekNums && <span className="opacity-60">Wk</span>}
+                    {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => (
+                      <span key={d}>{d}</span>
+                    ))}
+                  </div>
+
+                  <div className="space-y-1">
+                    {[0, 1, 2, 3].map((weekIdx) => (
+                      <div
+                        key={weekIdx}
+                        className={cn(
+                          "grid gap-1 text-center font-mono text-[11px] tabular-nums",
+                          calWeekNums ? "grid-cols-8" : "grid-cols-7"
+                        )}
+                      >
+                        {calWeekNums && (
+                          <span className="h-7 flex items-center justify-center text-[10px] text-muted-foreground/60">
+                            {49 + weekIdx}
+                          </span>
+                        )}
+                        {Array.from({ length: 7 }, (_, i) => weekIdx * 7 + i + 1).map((day) => {
+                          const isBooked = calBooked && bookedDays.has(day);
+                          const active = selectedDay === day;
+                          const inRange =
+                            calMode === "range" && day > Math.min(selectedDay, 22) && day <= Math.max(selectedDay, 22);
+                          const rangeEnd = calMode === "range" && day === 22;
+
+                          return (
+                            <button
+                              key={day}
+                              type="button"
+                              disabled={isBooked}
+                              onClick={() => setSelectedDay(day)}
+                              className={cn(
+                                "h-7 rounded-md transition-colors",
+                                isBooked
+                                  ? "text-muted-foreground/35 line-through cursor-not-allowed"
+                                  : active || rangeEnd
+                                  ? "bg-primary text-primary-foreground font-semibold cursor-pointer"
+                                  : inRange
+                                  ? "bg-primary-soft text-foreground cursor-pointer"
+                                  : "hover:bg-muted text-foreground cursor-pointer"
+                              )}
+                            >
+                              {day}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+
+                  {calMode === "time" && (
+                    <div className="pt-2 border-t border-border/60 grid grid-cols-2 gap-2 text-[11px]">
+                      <div className="space-y-1">
+                        <span className="text-muted-foreground block">Start time</span>
+                        <input
+                          type="time"
+                          defaultValue="09:00"
+                          style={{ borderWidth: "var(--control-border-width)" }}
+                          className="w-full h-7 px-2 rounded-control border-solid border-foreground/15 bg-foreground/[0.04] dark:bg-white/[0.06] text-foreground font-mono text-[11px] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <span className="text-muted-foreground block">End time</span>
+                        <input
+                          type="time"
+                          defaultValue="17:30"
+                          style={{ borderWidth: "var(--control-border-width)" }}
+                          className="w-full h-7 px-2 rounded-control border-solid border-foreground/15 bg-foreground/[0.04] dark:bg-white/[0.06] text-foreground font-mono text-[11px] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
-      {/* #13 CARD (FOLIO4 + SHADCN COMPARATIVE) */}
+      {/* #13 CARD */}
       {show("card") && (
         <ComponentDocCard
-          index={13}
           id="card"
-          name="Card (Folio4 KPI, Note & Shadcn)"
-          group="Surfaces"
-          fullWidth
-          description="Contenedores modulares que agrupan KPIs, notas, proyectos y formularios siguiendo las superficies activas del sistema."
-          vibeRule="Mantén padding uniforme (p-4 o p-5) y evita anidar tarjetas con borde dentro de tarjetas con borde."
-          importSnippet="<Card><CardHeader /><CardContent /><CardFooter /></Card>"
-        >
-          <div className="grid sm:grid-cols-3 gap-3">
-            {/* Folio KPI Primary */}
-            <div className="rounded-card bg-primary-soft p-4 flex items-center justify-between">
-              <div className="space-y-1">
-                <span className="text-xs font-medium text-foreground/80 block">
-                  Tiempo enfocado hoy
-                </span>
-                <span className="ds-heading text-2xl text-foreground font-mono tabular-nums">
-                  04h 25m
-                </span>
-              </div>
-              <div className="p-2 rounded-control bg-background/80 text-foreground">
-                <Clock className="h-4 w-4" />
-              </div>
-            </div>
-
-            {/* Folio Pinned Note */}
-            <div className="rounded-card bg-shell p-4 flex flex-col justify-between min-h-[108px] relative">
-              <Pin className="h-3.5 w-3.5 text-primary-600 absolute top-3.5 right-3.5" />
-              <div>
-                <h4 className="text-xs font-semibold text-foreground pr-5">
-                  Nota Editorial Folio4
-                </h4>
-                <p className="text-[11px] text-muted-foreground mt-1 line-clamp-2">
-                  Superficie limpia sin divisores internos ni sombras pesadas.
-                </p>
-              </div>
-              <div className="flex justify-between text-[10px] font-mono text-muted-foreground pt-2">
-                <span>05 dic</span>
-                <span>Des · v1</span>
-              </div>
-            </div>
-
-            {/* Project Progress Card */}
-            <div className="rounded-card border border-border bg-card p-4 flex flex-col justify-between gap-2.5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-md bg-secondary inline-flex items-center justify-center text-[10px] font-mono font-bold text-secondary-foreground">
-                    DS
-                  </span>
-                  <span className="text-xs font-semibold text-foreground">
-                    Sistema Des
-                  </span>
-                </div>
-                <Layers className="h-3.5 w-3.5 text-muted-foreground" />
-              </div>
-              <div className="h-1.5 rounded-full bg-stone overflow-hidden">
-                <div className="h-full w-[84%] rounded-full bg-primary" />
-              </div>
-              <div className="flex justify-between text-[10px] font-mono text-muted-foreground tabular-nums">
-                <span>66/66 UI</span>
-                <span>84% sprint</span>
-              </div>
-            </div>
-          </div>
-        </ComponentDocCard>
-      )}
-
-      {/* #14 CAROUSEL */}
-      {show("carousel") && (
-        <ComponentDocCard
-          index={14}
-          id="carousel"
-          name="Carousel"
-          group="Media"
-          description="Deslizador secuencial controlado con indicadores de progreso y botones anteriores/siguientes accesibles."
-          vibeRule="Muestra siempre controles claros e indicador numérico o puntos activos tipo píldora."
-          importSnippet="<Carousel><CarouselContent /><CarouselNext /></Carousel>"
-        >
-          <div className="space-y-3">
-            <div className="p-4 rounded-control bg-shell border border-border/60 flex items-center justify-between gap-3">
-              <Button
-                size="icon-sm"
-                variant="outline"
-                onClick={() => setSlideIdx((p) => (p === 0 ? 2 : p - 1))}
-                aria-label="Anterior"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-              <div className="text-center space-y-0.5 flex-1">
-                <span className="font-mono text-[10px] text-muted-foreground">
-                  SLIDE 0{slideIdx + 1} / 03
-                </span>
-                <p className="text-xs font-medium text-foreground">
-                  {
-                    [
-                      "01 · Tokens HSL dinámicos conectados a Tailwind 50–950",
-                      "02 · Más de 215 tipografías listas para previsualizar en vivo",
-                      "03 · Exportación instantánea a DESIGN.md para agentes IA",
-                    ][slideIdx]
-                  }
-                </p>
-              </div>
-              <Button
-                size="icon-sm"
-                variant="outline"
-                onClick={() => setSlideIdx((p) => (p === 2 ? 0 : p + 1))}
-                aria-label="Siguiente"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            </div>
-            <div className="flex justify-center gap-1.5">
-              {[0, 1, 2].map((i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => setSlideIdx(i)}
-                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                    slideIdx === i ? "w-6 bg-primary" : "w-1.5 bg-stone"
-                  }`}
-                  aria-label={`Ir al slide ${i + 1}`}
+          name="Card"
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Type"
+                value={cardType}
+                options={[
+                  { value: "basic", label: "Basic" },
+                  { value: "login", label: "Login" },
+                  { value: "list", label: "List" },
+                  { value: "media", label: "Media · Image" },
+                ]}
+                onChange={(v) => setCardType(v as typeof cardType)}
+              />
+              <PlaygroundSelect
+                label="Size"
+                value={cardSize}
+                options={[
+                  { value: "sm", label: "sm" },
+                  { value: "default", label: "Default" },
+                  { value: "lg", label: "lg" },
+                ]}
+                onChange={(v) => setCardSize(v as typeof cardSize)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+                <PlaygroundCheck
+                  label="Header"
+                  checked={cardHeader}
+                  onChange={setCardHeader}
                 />
-              ))}
-            </div>
-          </div>
+                <PlaygroundCheck
+                  label="Footer"
+                  checked={cardFooter}
+                  onChange={setCardFooter}
+                />
+              </div>
+            </>
+          }
+        >
+          {(() => {
+            const padCls =
+              cardSize === "sm"
+                ? "p-3.5 gap-2.5"
+                : cardSize === "lg"
+                ? "p-6 gap-5"
+                : "p-5 gap-4";
+
+            return (
+              <div
+                style={{ borderWidth: "var(--border-width)" }}
+                className={cn(
+                  "w-full max-w-sm rounded-card bg-card border-solid border-foreground/15 shadow-card flex flex-col overflow-hidden",
+                  cardType !== "media" && padCls
+                )}
+              >
+                {cardType === "media" && (
+                  <div className="h-32 w-full bg-muted flex items-center justify-center">
+                    <LiveIcon name="image" size={24} className="text-muted-foreground/60" />
+                  </div>
+                )}
+
+                <div className={cn("flex flex-col", cardType === "media" ? padCls : "gap-4")}>
+                  {cardHeader && (
+                    <div className="space-y-1">
+                      <h4 className="ds-heading text-sm font-semibold text-foreground">
+                        {cardType === "login"
+                          ? "Sign in to Des"
+                          : cardType === "list"
+                          ? "Workspace tokens"
+                          : cardType === "media"
+                          ? "Design System v2"
+                          : "Create project"}
+                      </h4>
+                      <p className="text-xs text-muted-foreground">
+                        {cardType === "login"
+                          ? "Enter your email below to access your studio."
+                          : cardType === "list"
+                          ? "Active scales and typography presets."
+                          : cardType === "media"
+                          ? "Explore 67 tokens across matte and glass surfaces."
+                          : "Deploy your new design system in one click."}
+                      </p>
+                    </div>
+                  )}
+
+                  {cardType === "basic" && (
+                    <div className="rounded-control bg-muted p-3 text-xs text-muted-foreground">
+                      Includes 50–950 chromatic stops, border rules, and live export.
+                    </div>
+                  )}
+
+                  {cardType === "login" && (
+                    <div className="space-y-2.5 text-xs">
+                      <div className="space-y-1">
+                        <label className="font-medium text-foreground block">Email</label>
+                        <input
+                          type="email"
+                          placeholder="team@des.system"
+                          style={{ borderWidth: "var(--control-border-width)" }}
+                          className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 bg-foreground/[0.04] dark:bg-white/[0.06] text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="font-medium text-foreground block">Password</label>
+                        <input
+                          type="password"
+                          defaultValue="••••••••"
+                          style={{ borderWidth: "var(--control-border-width)" }}
+                          className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 bg-foreground/[0.04] dark:bg-white/[0.06] text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {cardType === "list" && (
+                    <div className="divide-y divide-border/60 text-xs">
+                      {[
+                        { label: "Primary scale", val: "11 stops", icon: "palette" },
+                        { label: "Typography", val: "Sora · Archivo", icon: "type" },
+                        { label: "Surface mode", val: "Matte", icon: "layers" },
+                      ].map((row) => (
+                        <div key={row.label} className="py-2 flex items-center justify-between">
+                          <span className="inline-flex items-center gap-2 text-foreground">
+                            <LiveIcon name={row.icon} size={13} className="text-muted-foreground" />
+                            <span>{row.label}</span>
+                          </span>
+                          <span className="font-mono text-[11px] text-muted-foreground">
+                            {row.val}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {cardFooter && (
+                    <div className="flex items-center justify-end gap-2 pt-1">
+                      {cardType === "login" ? (
+                        <Button size="sm" className="w-full" onClick={() => toast.success("Signed in")}>
+                          Sign in
+                        </Button>
+                      ) : (
+                        <>
+                          <Button variant="outline" size="sm" onClick={() => toast.info("Cancelled")}>
+                            Cancel
+                          </Button>
+                          <Button size="sm" onClick={() => toast.success("Saved")}>
+                            {cardType === "media" ? "Explore" : "Continue"}
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
       {/* #15 CHART */}
       {show("chart") && (
         <ComponentDocCard
-          index={15}
           id="chart"
           name="Chart"
-          group="Data Viz"
-          description="Visualizaciones SVG reactivas a los tokens --primary y --secondary activos con tooltips y ejes limpios."
-          vibeRule="Elimina rejillas pesadas: usa máximo 3 líneas horizontales punteadas y colores de la paleta activa."
-          importSnippet="<ChartContainer config={chartConfig} />"
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Type"
+                value={chartType}
+                options={[
+                  { value: "area", label: "Area" },
+                  { value: "bar", label: "Bar" },
+                  { value: "line", label: "Line" },
+                  { value: "step", label: "Step" },
+                ]}
+                onChange={(v) => setChartType(v as typeof chartType)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+                <PlaygroundCheck
+                  label="Legend"
+                  checked={chartLegend}
+                  onChange={setChartLegend}
+                />
+                <PlaygroundCheck
+                  label="Stacked"
+                  checked={chartStacked}
+                  onChange={setChartStacked}
+                />
+                <PlaygroundCheck
+                  label="Tooltip"
+                  checked={chartTooltip}
+                  onChange={setChartTooltip}
+                />
+              </div>
+            </>
+          }
         >
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-foreground">
-                Velocidad de entrega con DESIGN.md
-              </span>
-              <div className="inline-flex rounded-md bg-shell p-0.5 text-[10px] font-mono">
-                <button
-                  type="button"
-                  onClick={() => setChartType("bar")}
-                  className={`px-2 py-0.5 rounded cursor-pointer ${
-                    chartType === "bar" ? "bg-background font-semibold" : "text-muted-foreground"
-                  }`}
-                >
-                  Barras
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setChartType("line")}
-                  className={`px-2 py-0.5 rounded cursor-pointer ${
-                    chartType === "line" ? "bg-background font-semibold" : "text-muted-foreground"
-                  }`}
-                >
-                  Área
-                </button>
-              </div>
-            </div>
+          {(() => {
+            const bars = [
+              { m: "Jan", p: 38, s: 24 },
+              { m: "Feb", p: 52, s: 30 },
+              { m: "Mar", p: 64, s: 32 },
+              { m: "Apr", p: 58, s: 28 },
+              { m: "May", p: 82, s: 18 },
+              { m: "Jun", p: 72, s: 26 },
+            ];
 
-            {chartType === "bar" ? (
-              <div className="h-28 flex items-end gap-2 pt-2 px-1">
-                {[
-                  { m: "Ene", v: 38, s: 24 },
-                  { m: "Feb", v: 52, s: 32 },
-                  { m: "Mar", v: 64, s: 45 },
-                  { m: "Abr", v: 58, s: 40 },
-                  { m: "May", v: 82, s: 60 },
-                  { m: "Jun", v: 96, s: 74 },
-                ].map((d) => (
-                  <div key={d.m} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-                    <div className="w-full flex items-end justify-center gap-1 flex-1">
+            return (
+              <div className="space-y-3 w-full max-w-md relative">
+                {chartType === "bar" ? (
+                  <div
+                    className="h-28 flex items-end gap-2.5 pt-2 px-1"
+                    onMouseLeave={() => setChartHoverIdx(null)}
+                  >
+                    {bars.map((d, idx) => (
                       <div
-                        className="w-full rounded-t bg-primary transition-all"
-                        style={{ height: `${d.v}%` }}
-                        title={`Primary: ${d.v}%`}
-                      />
-                      <div
-                        className="w-full rounded-t bg-secondary transition-all"
-                        style={{ height: `${d.s}%` }}
-                        title={`Secondary: ${d.s}%`}
-                      />
-                    </div>
-                    <span className="text-[10px] font-mono text-muted-foreground">{d.m}</span>
+                        key={d.m}
+                        onMouseEnter={() => setChartHoverIdx(idx)}
+                        className="flex-1 flex flex-col items-center gap-1 h-full justify-end relative cursor-pointer"
+                      >
+                        {chartTooltip && chartHoverIdx === idx && (
+                          <div className="absolute -top-7 left-1/2 -translate-x-1/2 z-10 px-2 py-0.5 rounded-control bg-popover text-popover-foreground border border-border text-[10px] font-mono whitespace-nowrap shadow-sm">
+                            {d.m}
+                          </div>
+                        )}
+                        <div
+                          className={cn(
+                            "w-full flex flex-1",
+                            chartStacked ? "flex-col-reverse gap-0.5 justify-start" : "items-end gap-1"
+                          )}
+                        >
+                          <div
+                            className={cn(
+                              "w-full bg-primary transition-all",
+                              chartStacked ? "rounded-b" : "rounded-t"
+                            )}
+                            style={{ height: `${chartStacked ? Math.min(d.p, 65) : d.p}%` }}
+                          />
+                          {config.colorCount >= 2 && (
+                            <div
+                              className={cn(
+                                "w-full bg-secondary transition-all",
+                                chartStacked ? "rounded-t" : "rounded-t"
+                              )}
+                              style={{ height: `${d.s}%` }}
+                            />
+                          )}
+                        </div>
+                        <span className="font-mono text-[10px] text-muted-foreground">
+                          {d.m}
+                        </span>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                ) : (
+                  <div className="relative">
+                    <svg viewBox="0 0 300 96" className="w-full h-28 overflow-visible">
+                      {chartType === "area" && (
+                        <path
+                          d="M0,74 L55,58 L115,62 L175,38 L235,44 L300,18 L300,96 L0,96 Z"
+                          fill="hsl(var(--primary) / 0.14)"
+                        />
+                      )}
+                      <path
+                        d={
+                          chartType === "step"
+                            ? "M0,74 H55 V58 H115 V62 H175 V38 H235 V44 H300 V18"
+                            : "M0,74 L55,58 L115,62 L175,38 L235,44 L300,18"
+                        }
+                        fill="none"
+                        stroke="hsl(var(--primary))"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      {config.colorCount >= 2 && (
+                        <path
+                          d={
+                            chartType === "step"
+                              ? "M0,82 H55 V72 H115 V68 H175 V58 H235 V48 H300 V36"
+                              : "M0,82 L55,72 L115,68 L175,58 L235,48 L300,36"
+                          }
+                          fill="none"
+                          stroke="hsl(var(--secondary))"
+                          strokeWidth="1.75"
+                          strokeDasharray="4 3"
+                        />
+                      )}
+                      {chartTooltip && (
+                        <circle
+                          cx="175"
+                          cy="38"
+                          r="3.5"
+                          fill="hsl(var(--primary))"
+                          stroke="hsl(var(--background))"
+                          strokeWidth="1.5"
+                        />
+                      )}
+                    </svg>
+                    {chartTooltip && (
+                      <div className="absolute top-2 left-[58%] -translate-x-1/2 px-2 py-0.5 rounded-control bg-popover text-popover-foreground border border-border text-[10px] font-mono shadow-sm pointer-events-none">
+                        Apr
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {chartLegend && (
+                  <div className="flex items-center justify-center gap-4 text-[11px] text-muted-foreground pt-1">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-primary" />
+                      <span>Primary</span>
+                    </span>
+                    {config.colorCount >= 2 && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-2 w-2 rounded-full bg-secondary" />
+                        <span>Secondary</span>
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
-            ) : (
-              <svg viewBox="0 0 300 90" className="w-full h-28 overflow-visible">
-                <defs>
-                  <linearGradient id="desArea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.4" />
-                    <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0.0" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M0,72 L55,58 L115,44 L175,49 L235,24 L300,10 L300,88 L0,88 Z"
-                  fill="url(#desArea)"
-                />
-                <path
-                  d="M0,72 L55,58 L115,44 L175,49 L235,24 L300,10"
-                  fill="none"
-                  stroke="hsl(var(--primary))"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M0,80 L55,70 L115,62 L175,58 L235,44 L300,32"
-                  fill="none"
-                  stroke="hsl(var(--secondary))"
-                  strokeWidth="2"
-                  strokeDasharray="4 3"
-                />
-              </svg>
-            )}
-          </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
       {/* #16 CHECKBOX */}
       {show("checkbox") && (
         <ComponentDocCard
-          index={16}
           id="checkbox"
           name="Checkbox"
-          group="Forms"
-          description="Control booleano accesible para selección múltiple en formularios, filtros y listas de tareas."
-          vibeRule="Alinea siempre con el primer renglón del label y ofrece área clicable completa en toda la fila."
-          importSnippet="<Checkbox checked={checked} onCheckedChange={setChecked} />"
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Status"
+                value={checkboxStatus}
+                options={[
+                  { value: "default", label: "Default" },
+                  { value: "invalid", label: "Invalid · Error" },
+                ]}
+                onChange={(v) => setCheckboxStatus(v as typeof checkboxStatus)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+                <PlaygroundCheck
+                  label="Group"
+                  checked={checkboxGroup}
+                  onChange={setCheckboxGroup}
+                />
+                <PlaygroundCheck
+                  label="Description"
+                  checked={checkboxDesc}
+                  onChange={setCheckboxDesc}
+                />
+                <PlaygroundCheck
+                  label="Disabled"
+                  checked={checkboxDisabled}
+                  onChange={setCheckboxDisabled}
+                />
+              </div>
+            </>
+          }
         >
-          <div className="space-y-2 text-xs">
-            {[
-              { key: "terms" as const, label: "Incluir tokens HSL 50–950 en exportación" },
-              { key: "sync" as const, label: "Forzar modo oscuro por defecto" },
-              { key: "ai" as const, label: "Bloquear colores arbitrarios en agentes IA" },
-            ].map((item) => {
-              const checked = checks[item.key];
-              return (
-                <label
-                  key={item.key}
-                  onClick={() =>
-                    setChecks((prev) => ({ ...prev, [item.key]: !prev[item.key] }))
-                  }
-                  className="flex items-center gap-2.5 cursor-pointer select-none py-0.5"
-                >
-                  <span
-                    role="checkbox"
-                    aria-checked={checked}
-                    className={`h-4 w-4 rounded-[4px] border flex items-center justify-center transition-colors ${
-                      checked
-                        ? "bg-primary border-primary text-primary-foreground"
-                        : "border-border bg-background"
-                    }`}
-                  >
-                    {checked && <Check className="h-3 w-3 stroke-[2.5]" />}
-                  </span>
-                  <span className={checked ? "text-foreground font-medium" : "text-muted-foreground"}>
-                    {item.label}
-                  </span>
-                </label>
-              );
-            })}
-          </div>
+          {(() => {
+            const items = [
+              {
+                key: "terms" as const,
+                label: "Include 50–950 HSL scales in export",
+                desc: "Generates full chromatic ramps for primary, secondary, and neutral.",
+              },
+              {
+                key: "sync" as const,
+                label: "Enable dark mode by default",
+                desc: "Uses your active surface depth range on initial load.",
+              },
+              {
+                key: "ai" as const,
+                label: "Enforce strict token rules in DESIGN.md",
+                desc: "Validates contrast and border rules before exporting.",
+              },
+            ];
+            const visible = checkboxGroup ? items : [items[0]];
+            const isInvalid = checkboxStatus === "invalid";
+
+            return (
+              <div
+                className={cn(
+                  "space-y-3 text-xs w-full max-w-sm transition-opacity",
+                  checkboxDisabled && "opacity-45 pointer-events-none"
+                )}
+              >
+                {visible.map((item) => {
+                  const checked = checks[item.key];
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      role="checkbox"
+                      aria-checked={checked}
+                      aria-invalid={isInvalid}
+                      disabled={checkboxDisabled}
+                      onClick={() =>
+                        setChecks((prev) => ({ ...prev, [item.key]: !prev[item.key] }))
+                      }
+                      className="flex items-start gap-2.5 cursor-pointer select-none py-0.5 text-left w-full"
+                    >
+                      <span
+                        style={{
+                          borderRadius: `${Math.min(config.controlRadiusPx, 6)}px`,
+                        }}
+                        className={cn(
+                          "h-4 w-4 mt-0.5 shrink-0 flex items-center justify-center transition-all",
+                          isInvalid
+                            ? checked
+                              ? "bg-red-500 text-white ring-1 ring-inset ring-red-600"
+                              : "bg-red-500/10 ring-1 ring-inset ring-red-500"
+                            : checked
+                            ? "bg-primary text-primary-foreground ring-1 ring-inset ring-foreground/15 dark:ring-white/20"
+                            : config.borderMode === "none"
+                            ? "bg-accent ring-1 ring-inset ring-foreground/20 dark:ring-white/25"
+                            : "bg-background ring-1 ring-inset ring-foreground/25 dark:ring-white/25"
+                        )}
+                      >
+                        {checked && <LiveIcon name="check" size={12} scaleWithSystem={false} />}
+                      </span>
+                      <span className="space-y-0.5">
+                        <span
+                          className={cn(
+                            "block font-medium",
+                            isInvalid ? "text-red-500" : checked ? "text-foreground" : "text-muted-foreground"
+                          )}
+                        >
+                          {item.label}
+                        </span>
+                        {checkboxDesc && (
+                          <span className="block text-[11px] text-muted-foreground leading-snug">
+                            {item.desc}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
-      {/* #17 CODE BLOCK (NEW) */}
+      {/* #17 CODE BLOCK */}
       {show("code-block") && (
-        <ComponentDocCard
-          index={17}
-          id="code-block"
-          name="Code Block"
-          group="AI & Code"
-          isNew
-          description="Bloque de código formateado con cabecera de archivo, fuente monoespaciada activa, numeración y copiado en un clic."
-          vibeRule="Usa siempre la fuente --font-mono configurada, cabecera discreta h-9 y botón de copiar accesible."
-          importSnippet="<CodeBlock language='tsx' filename='action.tsx' />"
-        >
-          <div className="rounded-control border border-border overflow-hidden bg-neutral-950 text-neutral-100">
-            <div className="h-8 px-3 bg-neutral-900 border-b border-neutral-800 flex items-center justify-between text-[11px] font-mono text-neutral-400">
-              <span>components/vibe-action.tsx</span>
+        <ComponentDocCard id="code-block" name="Code Block">
+          <div className="w-full max-w-lg rounded-box border border-border/60 overflow-hidden bg-muted text-foreground">
+            <div className="h-8 px-3 bg-accent/60 border-b border-border/50 flex items-center justify-between text-[11px] font-mono text-muted-foreground">
+              <span>components/quick-actions.tsx</span>
               <button
                 type="button"
                 onClick={async () => {
                   await copyToClipboard(codeSample);
                   setCopiedCode(true);
-                  toast.success("Snippet copiado");
+                  toast.success("Copied snippet");
                   setTimeout(() => setCopiedCode(false), 1500);
                 }}
-                className="inline-flex items-center gap-1 text-neutral-300 hover:text-white cursor-pointer"
+                className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground cursor-pointer"
               >
-                {copiedCode ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
-                <span>{copiedCode ? "Copiado" : "Copiar"}</span>
+                {copiedCode ? (
+                  <LiveIcon name="check" size={12} className="text-emerald-600" />
+                ) : (
+                  <LiveIcon name="copy" size={12} />
+                )}
+                <span>{copiedCode ? "Copied" : "Copy"}</span>
               </button>
             </div>
             <pre className="p-3 text-[11px] font-mono leading-relaxed overflow-x-auto">

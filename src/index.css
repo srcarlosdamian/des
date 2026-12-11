@@ -5,41 +5,42 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 0 16% 24%;
-    --shell: 38 26% 94%;
-    --stone: 38 22% 90%;
-    --card: 38 26% 94%;
-    --card-foreground: 0 16% 24%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 16% 24%;
-    --primary: 314 92% 80%;
-    --primary-hover: 322 93% 75%;
-    --primary-soft: 303 88% 91%;
-    --primary-foreground: 0 16% 24%;
-    --secondary: 67 82% 65%;
-    --secondary-hover: 67 74% 57%;
-    --secondary-soft: 64 89% 77%;
-    --secondary-foreground: 0 16% 24%;
-    --muted: 38 26% 94%;
-    --muted-foreground: 24 12% 43%;
-    --accent: 38 22% 90%;
-    --accent-foreground: 0 16% 24%;
-    --destructive: 0 76% 52%;
+    --sidebar-bg: 0 0% 97.6%;
+    --foreground: 0 0% 11%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 42%;
+    --accent: 0 0% 92.5%;
+    --accent-foreground: 0 0% 11%;
+    --destructive: 4 74% 49%;
     --destructive-foreground: 0 0% 100%;
-    --success: 158 55% 38%;
+    --success: 159 52% 35%;
     --success-foreground: 0 0% 100%;
-    --warning: 40 90% 48%;
-    --warning-foreground: 0 16% 24%;
-    --border: 36 18% 83%;
-    --input: 36 18% 83%;
-    --ring: 322 93% 75%;
+    --warning: 42 82% 49%;
+    --warning-foreground: 0 0% 11%;
+    --border: 0 0% 88%;
+    --input: 0 0% 86%;
+    --ring: 240 42% 67%;
     --radius: 8px;
+    --radius-box: 8px;
+    --radius-item: 8px;
     --radius-card: 16px;
-    --border-width: 1px;
+    --border-width: 0px;
+    --control-border-width: 0px;
+    --shadow-input: 0 0 #0000;
     --shadow-control: 0 0 #0000;
     --shadow-card: 0 0 #0000;
-    --shadow-elevated: 0 2px 28px rgba(0, 0, 0, 0.05);
-    --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.10);
+    --shadow-raised: 0 0 #0000;
+    --shadow-elevated: 0 0 #0000;
+    --shadow-floating: 0 6px 20px rgba(0, 0, 0, 0.08);
+    --shadow-modal: 0 0 #0000;
+    --glass-blur: 14px;
+    --glass-saturation: 145%;
+    --glass-surface-alpha: 0.64;
+    --glass-popover-alpha: 0.76;
+    --glass-sidebar-alpha: 0.72;
+    --glass-rim: 0 0 #0000;
+    --btn-specular-rim: 0 0 #0000;
+    --gradient-angle: 135deg;
     --font-display: 'Sora', ui-sans-serif, system-ui, sans-serif;
     --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -47,8 +48,20 @@
     --heading-tracking: -0.02em;
   }
 
+  .dark {
+    --sidebar-bg: 0 0% 6.5%;
+  }
+
   * {
     @apply border-border;
+  }
+
+  a:focus,
+  button:focus,
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
   }
 
   html {
@@ -66,49 +79,76 @@
     letter-spacing: var(--heading-tracking);
   }
 
+  .bg-sidebar {
+    background-color: hsl(var(--sidebar-bg));
+  }
+
+  /* Route interactive form & outline controls to --control-border-width and --shadow-input */
+  .border.border-input,
+  .border-control {
+    border-width: var(--control-border-width);
+  }
+
+  input.border-input,
+  select.border-input,
+  textarea.border-input,
+  .input-group-shell.border-input {
+    --tw-shadow: var(--shadow-input);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  }
+
+  /* When Borders = None (0px everywhere), ensure inputs & outline controls remain legible via soft surface fill */
+  html[data-borders="none"] input.border-input,
+  html[data-borders="none"] select.border-input,
+  html[data-borders="none"] textarea.border-input,
+  html[data-borders="none"] button.border-input,
+  html[data-borders="none"] span.border-input,
+  html[data-borders="none"] .input-group-shell.border-input {
+    background-color: hsl(var(--muted));
+  }
+
+  html[data-borders="none"] .bg-sidebar button.border-input,
+  html[data-borders="none"] .bg-sidebar input.border-input,
+  html[data-borders="none"] .bg-muted button.border-input,
+  html[data-borders="none"] .bg-muted input.border-input,
+  html[data-borders="none"] .bg-muted select.border-input,
+  html[data-borders="none"] .bg-muted textarea.border-input,
+  html[data-borders="none"] .bg-card button.border-input,
+  html[data-borders="none"] .bg-card input.border-input,
+  html[data-borders="none"] .bg-card select.border-input,
+  html[data-borders="none"] .bg-card textarea.border-input {
+    background-color: hsl(var(--background));
+    box-shadow: var(--shadow-input);
+  }
+
   ::selection {
     background-color: hsl(var(--secondary));
     color: hsl(var(--secondary-foreground));
   }
 }
 
-/* Dynamic Surface Card Helper */
-.ds-card-surface {
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  background-color: hsl(var(--card));
-  color: hsl(var(--card-foreground));
-  border-width: var(--border-width);
-  border-color: hsl(var(--border));
-}
-
-.ds-control-surface {
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-control);
-}
-
-/* Material Design 3 / Technical Canvas Background Grids (used strictly in Backgrounds section) */
-.bg-m3-dot-grid {
+/* Backgrounds Section Only */
+.bg-dot-grid {
   background-image: radial-gradient(hsl(var(--neutral-300)) 1.15px, transparent 1.15px);
   background-size: 16px 16px;
 }
-.dark .bg-m3-dot-grid {
+.dark .bg-dot-grid {
   background-image: radial-gradient(hsl(var(--neutral-700)) 1.15px, transparent 1.15px);
 }
 
-.bg-m3-line-grid {
+.bg-line-grid {
   background-size: 24px 24px;
   background-image:
     linear-gradient(to right, hsl(var(--neutral-200) / 0.65) 1px, transparent 1px),
     linear-gradient(to bottom, hsl(var(--neutral-200) / 0.65) 1px, transparent 1px);
 }
-.dark .bg-m3-line-grid {
+.dark .bg-line-grid {
   background-image:
     linear-gradient(to right, hsl(var(--neutral-800) / 0.65) 1px, transparent 1px),
     linear-gradient(to bottom, hsl(var(--neutral-800) / 0.65) 1px, transparent 1px);
 }
 
-.bg-m3-blueprint {
+.bg-blueprint-grid {
   background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
   background-image:
     linear-gradient(to right, hsl(var(--primary) / 0.22) 1px, transparent 1px),
@@ -116,45 +156,22 @@
     linear-gradient(to right, hsl(var(--neutral-200) / 0.5) 1px, transparent 1px),
     linear-gradient(to bottom, hsl(var(--neutral-200) / 0.5) 1px, transparent 1px);
 }
-.dark .bg-m3-blueprint {
-  background-image:
-    linear-gradient(to right, hsl(var(--primary) / 0.25) 1px, transparent 1px),
-    linear-gradient(to bottom, hsl(var(--primary) / 0.25) 1px, transparent 1px),
-    linear-gradient(to right, hsl(var(--neutral-800) / 0.55) 1px, transparent 1px),
-    linear-gradient(to bottom, hsl(var(--neutral-800) / 0.55) 1px, transparent 1px);
-}
-
-.bg-m3-diagonal {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    hsl(var(--neutral-200) / 0.45),
-    hsl(var(--neutral-200) / 0.45) 1px,
-    transparent 1px,
-    transparent 12px
-  );
-}
-.dark .bg-m3-diagonal {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    hsl(var(--neutral-800) / 0.55),
-    hsl(var(--neutral-800) / 0.55) 1px,
-    transparent 1px,
-    transparent 12px
-  );
-}
 
 .mask-radial-fade {
   -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 58%, transparent 100%);
   mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 58%, transparent 100%);
 }
 
-/* Global Minimalist Scrollbars (Folio4 Design System) */
+/* Minimalist 5px Scrollbars (hidden when idle, visible on hover) */
 * {
   scrollbar-width: thin;
-  scrollbar-color: hsl(var(--neutral-300) / 0.5) transparent;
+  scrollbar-color: transparent transparent;
 }
-.dark * {
-  scrollbar-color: hsl(var(--neutral-600) / 0.5) transparent;
+*:hover {
+  scrollbar-color: hsl(var(--neutral-300) / 0.45) transparent;
+}
+.dark *:hover {
+  scrollbar-color: hsl(var(--neutral-600) / 0.45) transparent;
 }
 ::-webkit-scrollbar {
   width: 5px;
@@ -164,14 +181,17 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--neutral-300) / 0.5);
+  background: transparent;
   border-radius: 9999px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--neutral-400) / 0.8);
+*:hover::-webkit-scrollbar-thumb {
+  background: hsl(var(--neutral-300) / 0.45);
 }
-.dark ::-webkit-scrollbar-thumb {
-  background: hsl(var(--neutral-600) / 0.5);
+*:hover::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--neutral-400) / 0.75);
+}
+.dark *:hover::-webkit-scrollbar-thumb {
+  background: hsl(var(--neutral-600) / 0.45);
 }
 
 .no-scrollbar {
@@ -180,4 +200,375 @@
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* ==========================================================================
+   PREMIUM MATERIALS: GLASSMORPHISM, LIQUID CRYSTAL, SPECULAR RIMS & GRADIENTS
+   ========================================================================== */
+
+/* 1. Ambient Chromatic Light Fields (enables genuine optical refraction through glass) */
+.ds-ambient-backdrop {
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+html[data-ambient="subtle"] .ds-ambient-backdrop {
+  opacity: 0.55;
+}
+
+html[data-ambient="aurora"] .ds-ambient-backdrop {
+  opacity: 1;
+}
+
+.ds-stage-ambient {
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+html[data-ambient="subtle"] .ds-stage-ambient {
+  opacity: 0.6;
+}
+
+html[data-ambient="aurora"] .ds-stage-ambient {
+  opacity: 1;
+}
+
+/* 2. Specular Rim Highlights (works on both Glass and Matte surfaces when enabled) */
+html[data-specular="subtle"] .ds-surface,
+html[data-specular="crisp"] .ds-surface {
+  box-shadow: var(--glass-rim), var(--shadow-card);
+}
+
+html[data-specular="subtle"] .bg-popover,
+html[data-specular="crisp"] .bg-popover {
+  box-shadow: var(--glass-rim), var(--shadow-floating);
+}
+
+/* 3. Frosted Glass & Liquid Crystal Surface Physics */
+html[data-material="glass"] .bg-sidebar,
+html[data-material="liquid"] .bg-sidebar {
+  background-color: hsl(var(--sidebar-bg) / var(--glass-sidebar-alpha));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+}
+
+html[data-material="glass"] .ds-surface,
+.ds-glass-panel {
+  background-color: hsl(var(--card) / var(--glass-surface-alpha)) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-rim), var(--shadow-card);
+}
+
+html[data-material="liquid"] .ds-surface {
+  background-color: hsl(var(--card) / var(--glass-surface-alpha)) !important;
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.04) 48%,
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-rim), var(--shadow-card);
+}
+
+html.dark[data-material="liquid"] .ds-surface {
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(255, 255, 255, 0.015) 48%,
+    rgba(255, 255, 255, 0.055) 100%
+  );
+}
+
+html[data-material="glass"] .bg-popover,
+html[data-material="liquid"] .bg-popover {
+  background-color: hsl(var(--popover) / var(--glass-popover-alpha)) !important;
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.15)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(calc(var(--glass-blur) * 1.15)) saturate(var(--glass-saturation));
+  box-shadow: var(--glass-rim), var(--shadow-floating);
+}
+
+html[data-material="liquid"] .bg-popover {
+  background-image: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.02) 60%
+  );
+}
+
+html.dark[data-material="liquid"] .bg-popover {
+  background-image: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.01) 60%
+  );
+}
+
+/* Translucent inputs & controls inside Glass / Liquid Crystal mode */
+html[data-material="glass"] input.border-input,
+html[data-material="glass"] textarea.border-input,
+html[data-material="glass"] select.border-input,
+html[data-material="liquid"] input.border-input,
+html[data-material="liquid"] textarea.border-input,
+html[data-material="liquid"] select.border-input {
+  background-color: hsl(var(--background) / 0.52) !important;
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.65));
+  backdrop-filter: blur(calc(var(--glass-blur) * 0.65));
+  box-shadow: var(--glass-rim), var(--shadow-input);
+}
+
+/* 4. Button Finishes: Glossy Sheen, Tonal Depth Gradients, Chromatic Blend & Crystal Glass */
+html[data-btn-fill="glossy"] .ds-btn-primary,
+html[data-btn-fill="glossy"] .ds-btn-secondary,
+html[data-btn-fill="glossy"] .ds-btn-tertiary,
+html[data-btn-fill="glossy"] .ds-btn-destructive,
+.ds-btn-explicit-glossy {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.03) 54%,
+    rgba(0, 0, 0, 0.09) 100%
+  );
+  box-shadow: var(--btn-specular-rim), var(--shadow-control);
+}
+
+html[data-btn-fill="glossy"] .ds-btn-surface {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(0, 0, 0, 0.05) 100%
+  );
+  box-shadow: var(--btn-specular-rim), var(--shadow-control);
+}
+
+/* Tonal Depth Gradients */
+html[data-btn-fill="gradient-tonal"] .ds-btn-primary {
+  background-image: var(--btn-tonal-grad-primary);
+  box-shadow: var(--btn-specular-rim), var(--shadow-control);
+}
+html[data-btn-fill="gradient-tonal"] .ds-btn-secondary {
+  background-image: var(--btn-tonal-grad-secondary);
+  box-shadow: var(--btn-specular-rim), var(--shadow-control);
+}
+html[data-btn-fill="gradient-tonal"] .ds-btn-tertiary {
+  background-image: var(--btn-tonal-grad-tertiary);
+  box-shadow: var(--btn-specular-rim), var(--shadow-control);
+}
+html[data-btn-fill="gradient-tonal"] .ds-btn-destructive {
+  background-image: var(--btn-tonal-grad-destructive);
+  box-shadow: var(--btn-specular-rim), var(--shadow-control);
+}
+
+/* Chromatic Blend Gradients */
+html[data-btn-fill="gradient-blend"] .ds-btn-primary,
+.ds-btn-explicit-gradient {
+  background-image: var(--btn-blend-grad-primary);
+  color: #ffffff;
+  box-shadow: var(--btn-specular-rim), var(--shadow-control);
+}
+html[data-btn-fill="gradient-blend"] .ds-btn-secondary {
+  background-image: var(--btn-blend-grad-secondary);
+  color: #ffffff;
+  box-shadow: var(--btn-specular-rim), var(--shadow-control);
+}
+html[data-btn-fill="gradient-blend"] .ds-btn-tertiary {
+  background-image: var(--btn-blend-grad-tertiary);
+  color: #ffffff;
+  box-shadow: var(--btn-specular-rim), var(--shadow-control);
+}
+html[data-btn-fill="gradient-blend"] .ds-btn-destructive {
+  background-image: var(--btn-tonal-grad-destructive);
+  color: #ffffff;
+  box-shadow: var(--btn-specular-rim), var(--shadow-control);
+}
+
+/* Translucent Crystal Glass Buttons */
+html[data-btn-fill="glass"] .ds-btn-primary {
+  background-color: hsl(var(--primary) / 0.22);
+  background-image: linear-gradient(
+    135deg,
+    hsl(var(--primary) / 0.34) 0%,
+    hsl(var(--primary) / 0.14) 100%
+  );
+  color: hsl(var(--foreground));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 0 0 1px hsl(var(--primary) / 0.38),
+    var(--shadow-control);
+}
+
+html[data-btn-fill="glass"] .ds-btn-secondary {
+  background-color: hsl(var(--secondary) / 0.22);
+  background-image: linear-gradient(
+    135deg,
+    hsl(var(--secondary) / 0.34) 0%,
+    hsl(var(--secondary) / 0.14) 100%
+  );
+  color: hsl(var(--foreground));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 0 1px hsl(var(--secondary) / 0.38),
+    var(--shadow-control);
+}
+
+html[data-btn-fill="glass"] .ds-btn-tertiary {
+  background-color: hsl(var(--tertiary) / 0.22);
+  background-image: linear-gradient(
+    135deg,
+    hsl(var(--tertiary) / 0.34) 0%,
+    hsl(var(--tertiary) / 0.14) 100%
+  );
+  color: hsl(var(--foreground));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 0 1px hsl(var(--tertiary) / 0.38),
+    var(--shadow-control);
+}
+
+html[data-btn-fill="glass"] .ds-btn-surface,
+.ds-btn-explicit-glass {
+  background-color: hsl(var(--background) / 0.38);
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  color: hsl(var(--foreground));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(175%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(175%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    var(--shadow-control);
+}
+
+html.dark[data-btn-fill="glass"] .ds-btn-surface,
+html.dark .ds-btn-explicit-glass {
+  background-color: rgba(255, 255, 255, 0.07);
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.15) 0%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.13),
+    var(--shadow-control);
+}
+
+html[data-btn-fill="glass"] .ds-btn-destructive {
+  background-color: rgba(239, 68, 68, 0.2);
+  background-image: linear-gradient(
+    135deg,
+    rgba(239, 68, 68, 0.34) 0%,
+    rgba(239, 68, 68, 0.12) 100%
+  );
+  color: hsl(var(--foreground));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 0 0 1px rgba(239, 68, 68, 0.4),
+    var(--shadow-control);
+}
+
+/* AI Aurora Luminous Gradients */
+html[data-btn-fill="ai-aurora"] .ds-btn-primary,
+.ds-btn-explicit-aurora {
+  background-image: var(--btn-aurora-grad-primary);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), var(--shadow-control);
+}
+html[data-btn-fill="ai-aurora"] .ds-btn-secondary {
+  background-image: var(--btn-aurora-grad-secondary);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), var(--shadow-control);
+}
+html[data-btn-fill="ai-aurora"] .ds-btn-tertiary {
+  background-image: var(--btn-aurora-grad-tertiary);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), var(--shadow-control);
+}
+html[data-btn-fill="ai-aurora"] .ds-btn-destructive {
+  background-image: var(--btn-tonal-grad-destructive);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), var(--shadow-control);
+}
+
+/* AI Gradient Beam Border (dark/light surface with luminous chromatic border) */
+html[data-btn-fill="gradient-border"] .ds-btn-primary,
+.ds-btn-explicit-beam {
+  border: 1px solid transparent;
+  background-image: linear-gradient(hsl(var(--background)), hsl(var(--background))),
+    var(--btn-blend-grad-primary);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  color: hsl(var(--foreground));
+  box-shadow: var(--shadow-control);
+}
+html[data-btn-fill="gradient-border"] .ds-btn-secondary {
+  border: 1px solid transparent;
+  background-image: linear-gradient(hsl(var(--background)), hsl(var(--background))),
+    var(--btn-blend-grad-secondary);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  color: hsl(var(--foreground));
+  box-shadow: var(--shadow-control);
+}
+html[data-btn-fill="gradient-border"] .ds-btn-tertiary {
+  border: 1px solid transparent;
+  background-image: linear-gradient(hsl(var(--background)), hsl(var(--background))),
+    var(--btn-blend-grad-tertiary);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  color: hsl(var(--foreground));
+  box-shadow: var(--shadow-control);
+}
+
+/* AI Soft Iridescent Shimmer */
+html[data-btn-fill="gradient-soft"] .ds-btn-primary,
+.ds-btn-explicit-shimmer {
+  background-image: var(--btn-soft-grad-primary);
+  color: hsl(var(--foreground));
+  box-shadow: var(--shadow-control);
+}
+
+.ds-btn-explicit-ghost-gradient {
+  color: hsl(var(--primary));
+}
+.ds-btn-explicit-ghost-gradient span {
+  background-image: var(--btn-blend-grad-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-btn-fill="gradient-soft"] .ds-btn-secondary {
+  background-image: var(--btn-soft-grad-secondary);
+  color: hsl(var(--foreground));
+  box-shadow: var(--shadow-control);
+}
+html[data-btn-fill="gradient-soft"] .ds-btn-tertiary {
+  background-image: var(--btn-soft-grad-tertiary);
+  color: hsl(var(--foreground));
+  box-shadow: var(--shadow-control);
+}
+
+/* Chromatic Button Glow */
+html[data-btn-glow="soft"] .ds-btn-primary,
+html[data-btn-glow="vivid"] .ds-btn-primary {
+  box-shadow: var(--btn-specular-rim), var(--btn-glow-primary);
+}
+html[data-btn-glow="soft"] .ds-btn-secondary,
+html[data-btn-glow="vivid"] .ds-btn-secondary {
+  box-shadow: var(--btn-specular-rim), var(--btn-glow-secondary);
+}
+html[data-btn-glow="soft"] .ds-btn-tertiary,
+html[data-btn-glow="vivid"] .ds-btn-tertiary {
+  box-shadow: var(--btn-specular-rim), var(--btn-glow-tertiary);
+}
+html[data-btn-glow="soft"] .ds-btn-destructive,
+html[data-btn-glow="vivid"] .ds-btn-destructive {
+  box-shadow: var(--btn-specular-rim), var(--btn-glow-destructive);
 }

@@ -1,0 +1,2154 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
+import {
+  DESIGN_PRESETS,
+  useDesignSystem,
+  type AmbientGlow,
+  type BorderMode,
+  type ButtonFillStyle,
+  type ButtonGlow,
+  type ColorCount,
+  type GlassOpacity,
+  type GradientAngle,
+  type IconContainerStyle,
+  type IconLibraryChoice,
+  type IconVariantStyle,
+  type MaterialMode,
+  type PrimaryInkMode,
+  type ShadowSize,
+  type ShadowStrength,
+  type SpecularRim,
+  type SurfaceStyle,
+} from "@/context/DesignSystemContext";
+import {
+  ALL_COLOR_SCALES,
+  type ColorHarmonyMode,
+  type ShadeStep,
+} from "@/lib/colorEngine";
+import {
+  buildExportArtifact,
+  type ExportDelivery,
+  type ExportFormat,
+  type ExportScope,
+} from "@/lib/exporters";
+import { ensureFontLoaded, FONT_CATALOG } from "@/lib/fontCatalog";
+import {
+  ICON_CATEGORIES,
+  LiveIcon,
+  UNIVERSAL_ICONS,
+  type IconCategoryKey,
+} from "@/components/ds/LiveIcon";
+import { Button } from "@/components/ui/button";
+import { cn, copyToClipboard, downloadTextFile } from "@/lib/utils";
+
+export type RightTabId =
+  | "presets"
+  | "colors"
+  | "typography"
+  | "borders"
+  | "shadows"
+  | "effects"
+  | "icons"
+  | "export";
+
+interface RightDockTab {
+  id: RightTabId;
+  label: string;
+  iconName: string;
+}
+
+const RIGHT_TABS: RightDockTab[] = [
+  { id: "presets", label: "Presets", iconName: "sparkles" },
+  { id: "colors", label: "Colors", iconName: "palette" },
+  { id: "typography", label: "Fonts", iconName: "type" },
+  { id: "borders", label: "Borders", iconName: "box" },
+  { id: "shadows", label: "Shadows", iconName: "droplets" },
+  { id: "effects", label: "Effects", iconName: "layers" },
+  { id: "icons", label: "Icons", iconName: "compass" },
+];
+
+interface DropdownOption {
+  value: string;
+  label: string;
+  swatchHex?: string;
+  swatchHexes?: string[];
+  fontPreview?: string;
+  meta?: string;
+}
+
+const DROPDOWN_PAGE_SIZE = 80;
+
+const MinimalDropdown: React.FC<{
+  label: string;
+  value: string;
+  options: DropdownOption[];
+  onChange: (value: string) => void;
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  allowCustomFont?: boolean;
+}> = ({
+  label,
+  value,
+  options,
+  onChange,
+  searchable = false,
+  searchPlaceholder = "Search...",
+  allowCustomFont = false,
+}) => {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [visibleLimit, setVisibleLimit] = useState(DROPDOWN_PAGE_SIZE);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const hoverTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [open]);
+
+  useEffect(() => {
+    return () => {
+      if (hoverTimerRef.current !== null) {
+        window.clearTimeout(hoverTimerRef.current);
+      }
+    };
+  }, []);
+
+  const current = options.find((o) => o.value === value);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return options;
+    return options.filter(
+      (o) =>
+        o.label.toLowerCase().includes(q) ||
+        (o.meta && o.meta.toLowerCase().includes(q))
+    );
+  }, [options, query]);
+
+  useEffect(() => {
+    setVisibleLimit(DROPDOWN_PAGE_SIZE);
+  }, [query, options, open]);
+
+  const visibleOptions = useMemo(
+    () => filtered.slice(0, visibleLimit),
+    [filtered, visibleLimit]
+  );
+
+  // Preload top visible font previews immediately when opened or filtered
+  useEffect(() => {
+    if (!open) return;
+    const topFonts = visibleOptions.slice(0, 10);
+    for (const item of topFonts) {
+      if (item.fontPreview) {
+        ensureFontLoaded(item.fontPreview, { previewOnly: true });
+      }
+    }
+  }, [open, visibleOptions]);
+
+  return (
+    <div ref={wrapRef} className={cn("space-y-1 relative", open ? "z-50" : "z-auto")}>
+      <label className="block text-[11px] font-medium text-muted-foreground">
+        {label}
+      </label>
+      <button
+        type="button"
+        onClick={() => {
+          setOpen((prev) => !prev);
+          setQuery("");
+        }}
+        className="w-full h-9 px-3 rounded-control border border-input bg-background hover:bg-muted/60 shadow-input text-xs text-foreground flex items-center justify-between gap-2 transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+      >
+        <span className="flex items-center gap-2 min-w-0 truncate">
+          {current?.swatchHexes && current.swatchHexes.length > 0 ? (
+            <span className="inline-flex items-center -space-x-1 shrink-0">
+              {current.swatchHexes.map((hx, idx) => (
+                <span
+                  key={idx}
+                  className="w-3 h-3 rounded-full border border-background ring-1 ring-black/10 dark:ring-white/15"
+                  style={{ backgroundColor: hx }}
+                />
+              ))}
+            </span>
+          ) : current?.swatchHex ? (
+            <span
+              className="w-3.5 h-3.5 rounded-sm ring-1 ring-inset ring-black/10 dark:ring-white/15 shrink-0"
+              style={{ backgroundColor: current.swatchHex }}
+            />
+          ) : null}
+          <span
+            className="truncate font-medium"
+            style={
+              current?.fontPreview
+                ? { fontFamily: `'${current.fontPreview}', sans-serif` }
+                : undefined
+            }
+          >
+            {current?.label ?? value}
+          </span>
+        </span>
+        <LiveIcon
+          name="chevron-down"
+          size={14}
+          scaleWithSystem={false}
+          className="text-muted-foreground"
+        />
+      </button>
+
+      {open && (
+        <div className="absolute left-0 right-0 top-[58px] z-50 rounded-box border border-border bg-popover text-popover-foreground shadow-floating overflow-hidden">
+          {searchable && (
+            <div className="p-1.5 border-b border-border/60 flex items-center gap-1.5">
+              <LiveIcon
+                name="search"
+                size={14}
+                scaleWithSystem={false}
+                className="text-muted-foreground ml-1.5"
+              />
+              <input
+                type="text"
+                autoFocus
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={searchPlaceholder}
+                className="w-full h-7 pr-2 bg-transparent text-xs outline-none placeholder:text-muted-foreground"
+              />
+            </div>
+          )}
+
+          <div
+            onScroll={(e) => {
+              if (visibleLimit >= filtered.length) return;
+              const el = e.currentTarget;
+              if (el.scrollTop + el.clientHeight >= el.scrollHeight - 120) {
+                setVisibleLimit((prev) =>
+                  Math.min(filtered.length, prev + DROPDOWN_PAGE_SIZE)
+                );
+              }
+            }}
+            className="max-h-60 overflow-y-auto p-1 space-y-0.5"
+          >
+            {visibleOptions.map((opt) => {
+              const selected = opt.value === value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onMouseEnter={() => {
+                    if (!opt.fontPreview) return;
+                    const targetFont = opt.fontPreview;
+                    if (hoverTimerRef.current !== null) {
+                      window.clearTimeout(hoverTimerRef.current);
+                    }
+                    hoverTimerRef.current = window.setTimeout(() => {
+                      ensureFontLoaded(targetFont, { previewOnly: true });
+                    }, 75);
+                  }}
+                  onMouseLeave={() => {
+                    if (hoverTimerRef.current !== null) {
+                      window.clearTimeout(hoverTimerRef.current);
+                      hoverTimerRef.current = null;
+                    }
+                  }}
+                  onClick={() => {
+                    if (opt.fontPreview) ensureFontLoaded(opt.fontPreview);
+                    onChange(opt.value);
+                    setOpen(false);
+                  }}
+                  className={cn(
+                    "w-full px-2.5 py-1.5 rounded-item text-xs flex items-center justify-between gap-2 text-left transition-colors cursor-pointer",
+                    selected
+                      ? "bg-primary-soft text-foreground font-medium"
+                      : "text-foreground hover:bg-muted"
+                  )}
+                >
+                  <span className="flex items-center gap-2 min-w-0 truncate">
+                    {opt.swatchHexes && opt.swatchHexes.length > 0 ? (
+                      <span className="inline-flex items-center -space-x-1 shrink-0">
+                        {opt.swatchHexes.map((hx, idx) => (
+                          <span
+                            key={idx}
+                            className="w-3 h-3 rounded-full border border-popover ring-1 ring-black/10 dark:ring-white/15"
+                            style={{ backgroundColor: hx }}
+                          />
+                        ))}
+                      </span>
+                    ) : opt.swatchHex ? (
+                      <span
+                        className="w-3.5 h-3.5 rounded-sm ring-1 ring-inset ring-black/10 dark:ring-white/15 shrink-0"
+                        style={{ backgroundColor: opt.swatchHex }}
+                      />
+                    ) : null}
+                    <span
+                      className="truncate"
+                      style={
+                        opt.fontPreview
+                          ? { fontFamily: `'${opt.fontPreview}', sans-serif` }
+                          : undefined
+                      }
+                    >
+                      {opt.label}
+                    </span>
+                  </span>
+
+                  <span className="flex items-center gap-1.5 shrink-0">
+                    {opt.meta && (
+                      <span className="text-[10px] font-mono text-muted-foreground">
+                        {opt.meta}
+                      </span>
+                    )}
+                    {selected && (
+                      <LiveIcon
+                        name="check"
+                        size={14}
+                        scaleWithSystem={false}
+                        className="text-foreground"
+                      />
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+
+            {filtered.length > visibleOptions.length && (
+              <div className="px-2.5 py-1.5 text-[10px] font-mono text-muted-foreground text-center">
+                Showing {visibleOptions.length} of {filtered.length.toLocaleString("en-US")} — scroll or search
+              </div>
+            )}
+
+            {allowCustomFont && query.trim().length > 1 && filtered.length === 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  const custom = query.trim();
+                  ensureFontLoaded(custom);
+                  onChange(custom);
+                  setOpen(false);
+                }}
+                className="w-full px-2.5 py-2 rounded text-xs text-left bg-muted hover:bg-accent font-medium cursor-pointer"
+              >
+                Load Google Font "{query.trim()}"
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const ColorHexPicker: React.FC<{
+  hex: string;
+  contrastRatio: number;
+  onChange: (nextHex: string) => void;
+}> = ({ hex, contrastRatio, onChange }) => {
+  const safeColor = /^#[0-9A-Fa-f]{6}$/.test(hex) ? hex : "#3B82F6";
+  const wcagGrade =
+    contrastRatio >= 7 ? "AAA" : contrastRatio >= 4.5 ? "AA" : "AA+";
+
+  return (
+    <div className="flex items-center gap-2 h-9 px-2 rounded-control border border-input bg-background shadow-input">
+      <label
+        className="relative h-5 w-5 rounded-full shrink-0 cursor-pointer ring-1 ring-inset ring-black/15 dark:ring-white/20 overflow-hidden"
+        style={{ backgroundColor: safeColor }}
+        title="Pick color"
+      >
+        <input
+          type="color"
+          value={safeColor}
+          onChange={(e) => onChange(e.target.value.toUpperCase())}
+          className="opacity-0 absolute inset-0 w-full h-full cursor-pointer"
+        />
+      </label>
+
+      <input
+        type="text"
+        value={hex}
+        maxLength={7}
+        onChange={(e) => {
+          const val = e.target.value.toUpperCase();
+          if (/^#?[0-9A-F]{0,6}$/.test(val)) {
+            onChange(val.startsWith("#") ? val : `#${val}`);
+          }
+        }}
+        className="flex-1 min-w-0 bg-transparent font-mono text-xs text-foreground uppercase outline-none"
+        placeholder="#3B82F6"
+      />
+
+      <span
+        className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-muted text-muted-foreground shrink-0"
+        title={`WCAG 2.1 contrast ratio: ${contrastRatio}:1`}
+      >
+        {wcagGrade} {contrastRatio}:1
+      </span>
+    </div>
+  );
+};
+
+interface RightSettingsDockProps {
+  onOpenPreviewModal?: (format: ExportFormat, scope: ExportScope) => void;
+}
+
+export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
+  onOpenPreviewModal,
+}) => {
+  const {
+    config,
+    resolvedMode,
+    scales,
+    updateConfig,
+    applyPreset,
+    revolveColors,
+    resetConfig,
+  } = useDesignSystem();
+  const [isOpen, setIsOpen] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("des_right_dock_open") === "true";
+    } catch {
+      return false;
+    }
+  });
+  const [activeTab, setActiveTab] = useState<RightTabId>(() => {
+    try {
+      const saved = localStorage.getItem("des_right_dock_tab") as RightTabId | null;
+      return saved || "presets";
+    } catch {
+      return "presets";
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("des_right_dock_open", String(isOpen));
+    } catch {
+      // ignore storage errors
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("des_right_dock_tab", activeTab);
+    } catch {
+      // ignore storage errors
+    }
+  }, [activeTab]);
+  const [fontFilterGroup, setFontFilterGroup] = useState<string>("all");
+  const [openColorSection, setOpenColorSection] = useState<
+    "roles" | "primary" | "secondary" | "tertiary" | "neutrals" | "gradients" | null
+  >("roles");
+  const [openFontSection, setOpenFontSection] = useState<
+    "families" | "scale" | null
+  >("families");
+  const [openEffectSection, setOpenEffectSection] = useState<
+    "surface" | "buttons" | null
+  >("surface");
+  const [exportFormat, setExportFormat] = useState<ExportFormat>("md");
+  const [exportScope, setExportScope] = useState<ExportScope>("full");
+  const [exportDelivery, setExportDelivery] =
+    useState<ExportDelivery>("download");
+  const [exportDone, setExportDone] = useState(false);
+
+  const handleIconClick = (tabId: RightTabId) => {
+    if (activeTab === tabId && isOpen) {
+      setIsOpen(false);
+    } else {
+      setActiveTab(tabId);
+      setIsOpen(true);
+    }
+  };
+
+  const fontCounts = useMemo(() => {
+    const counts: Record<string, number> = {
+      all: FONT_CATALOG.length,
+      featured: 0,
+      fontshare: 0,
+      foundry: 0,
+      google: 0,
+      system: 0,
+      sans: 0,
+      grotesk: 0,
+      serif: 0,
+      display: 0,
+      humanist: 0,
+      handwriting: 0,
+      mono: 0,
+    };
+    for (const f of FONT_CATALOG) {
+      if (f.featured) counts.featured++;
+      counts[f.foundry] = (counts[f.foundry] || 0) + 1;
+      counts[f.category] = (counts[f.category] || 0) + 1;
+    }
+    return counts;
+  }, []);
+
+  const fontOptions = useMemo<DropdownOption[]>(() => {
+    return FONT_CATALOG.filter((f) => {
+      if (fontFilterGroup === "all") return true;
+      if (fontFilterGroup === "featured") return f.featured;
+      if (fontFilterGroup === "fontshare") return f.foundry === "fontshare";
+      if (fontFilterGroup === "foundry") return f.foundry === "foundry";
+      if (fontFilterGroup === "google") return f.foundry === "google";
+      if (fontFilterGroup === "system") return f.foundry === "system";
+      return f.category === fontFilterGroup;
+    }).map((f) => ({
+      value: f.name,
+      label: f.name,
+      fontPreview: f.name,
+      meta: f.foundryLabel,
+    }));
+  }, [fontFilterGroup]);
+
+  const monoFontOptions = useMemo<DropdownOption[]>(() => {
+    const monos = FONT_CATALOG.filter((f) => f.category === "mono");
+    const others = FONT_CATALOG.filter((f) => f.category !== "mono");
+    return [...monos, ...others].map((f) => ({
+      value: f.name,
+      label: f.name,
+      fontPreview: f.name,
+      meta: f.category === "mono" ? "Mono" : f.foundryLabel,
+    }));
+  }, []);
+
+  const colorPaletteOptions = useMemo<DropdownOption[]>(() => {
+    return [
+      ...ALL_COLOR_SCALES.map((s) => ({
+        value: s.key,
+        label: s.name,
+        swatchHex: s.shades["300"],
+      })),
+      {
+        value: "custom",
+        label: "Custom (HEX)",
+        swatchHex: config.primaryHex,
+      },
+    ];
+  }, [config.primaryHex]);
+
+  const neutralOptions = useMemo<DropdownOption[]>(() => {
+    return [
+      ...ALL_COLOR_SCALES.filter(
+        (s) => s.category === "neutral" || s.key === "coffee"
+      ).map((s) => ({
+        value: s.key,
+        label: s.name,
+        swatchHex: s.shades["200"],
+      })),
+      {
+        value: "custom",
+        label: "Custom (HEX)",
+        swatchHex: config.neutralHex,
+      },
+    ];
+  }, [config.neutralHex]);
+
+  const filteredPreviewIcons = useMemo(() => {
+    if (config.iconCategory === "all") return UNIVERSAL_ICONS.slice(0, 18);
+    return UNIVERSAL_ICONS.filter((i) => i.category === config.iconCategory);
+  }, [config.iconCategory]);
+
+  const activeTitle =
+    activeTab === "export"
+      ? "Export"
+      : RIGHT_TABS.find((t) => t.id === activeTab)?.label ?? "Settings";
+
+  const exportArtifact = useMemo(() => {
+    if (activeTab !== "export") return null;
+    return buildExportArtifact(config, scales, exportFormat, exportScope);
+  }, [activeTab, config, scales, exportFormat, exportScope]);
+
+  const handleRunExport = async () => {
+    const artifact =
+      exportArtifact ??
+      buildExportArtifact(config, scales, exportFormat, exportScope);
+    if (exportDelivery === "preview") {
+      onOpenPreviewModal?.(exportFormat, exportScope);
+      return;
+    }
+    if (exportDelivery === "copy") {
+      await copyToClipboard(artifact.content);
+      setExportDone(true);
+      toast.success(`Copied ${artifact.filename}`);
+      setTimeout(() => setExportDone(false), 1400);
+      return;
+    }
+    downloadTextFile(artifact.filename, artifact.content, artifact.mimeType);
+    setExportDone(true);
+    toast.success(`Downloaded ${artifact.filename}`);
+    setTimeout(() => setExportDone(false), 1400);
+  };
+
+  return (
+    <div className="relative flex h-full shrink-0 select-none z-30">
+      <div
+        className={cn(
+          "h-full flex flex-col bg-sidebar transition-all duration-200 ease-out overflow-hidden",
+          isOpen ? "w-[272px] opacity-100" : "w-0 opacity-0 pointer-events-none"
+        )}
+      >
+        <div className="h-11 px-4 flex items-center justify-between shrink-0 border-b border-border/50">
+          <span className="text-xs font-semibold text-foreground">
+            {activeTitle}
+          </span>
+          <div className="flex items-center gap-1">
+            {activeTab === "presets" && (
+              <button
+                type="button"
+                onClick={() => {
+                  resetConfig();
+                  toast.success("Reset to default preset");
+                }}
+                className="h-7 px-2 rounded-item hover:bg-muted flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+                title="Reset to defaults"
+              >
+                <LiveIcon name="rotate-ccw" size={12} scaleWithSystem={false} />
+                <span>Reset</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              className="h-7 w-7 rounded-item hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
+              title="Collapse"
+            >
+              <LiveIcon name="panel-right-close" size={14} scaleWithSystem={false} />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4 pb-44 space-y-3.5">
+          {/* 1. PRESETS */}
+          {activeTab === "presets" && (
+            <>
+              <MinimalDropdown
+                label="Preset"
+                value={config.presetId}
+                searchable
+                searchPlaceholder="Search system preset..."
+                options={[
+                  {
+                    value: "custom",
+                    label: "Custom",
+                    swatchHexes: [
+                      scales.primaryActiveHex,
+                      ...(config.colorCount >= 2 ? [scales.secondaryActiveHex] : []),
+                      ...(config.colorCount === 3 ? [scales.tertiaryActiveHex] : []),
+                    ],
+                    meta: `${config.colorCount}C`,
+                  },
+                  ...DESIGN_PRESETS.map((p) => {
+                    const count = p.config.colorCount ?? 2;
+                    const dots = [
+                      p.config.primaryHex ?? "#3B82F6",
+                      ...(count >= 2 ? [p.config.secondaryHex ?? "#3EA782"] : []),
+                      ...(count === 3 ? [p.config.tertiaryHex ?? "#8B5CF6"] : []),
+                    ];
+                    return {
+                      value: p.id,
+                      label: p.name,
+                      swatchHexes: dots,
+                      meta: `${count}C`,
+                    };
+                  }),
+                ]}
+                onChange={(id) => {
+                  if (id !== "custom") applyPreset(id);
+                }}
+              />
+
+              <MinimalDropdown
+                label="Mode"
+                value={config.mode}
+                options={[
+                  { value: "system", label: "System (Auto)" },
+                  { value: "light", label: "Light" },
+                  { value: "dark", label: "Dark" },
+                ]}
+                onChange={(v) =>
+                  updateConfig({
+                    mode: v as "system" | "light" | "dark",
+                    presetId: config.presetId,
+                  })
+                }
+              />
+            </>
+          )}
+
+          {/* 2. COLORS */}
+          {activeTab === "colors" && (
+            <>
+              {/* Single-Open Color Role Accordions (Primary open by default) */}
+              <div className="divide-y divide-foreground/[0.08] dark:divide-white/[0.08]">
+                {/* Color Roles & Harmony Accordion */}
+                <div className="py-0.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOpenColorSection((prev) =>
+                        prev === "roles" ? null : "roles"
+                      )
+                    }
+                    className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="inline-flex items-center -space-x-1">
+                        <span
+                          className="w-2.5 h-2.5 rounded-full ring-1 ring-inset ring-black/15 dark:ring-white/20"
+                          style={{ backgroundColor: scales.primaryActiveHex }}
+                        />
+                        {config.colorCount >= 2 && (
+                          <span
+                            className="w-2.5 h-2.5 rounded-full ring-1 ring-inset ring-black/15 dark:ring-white/20"
+                            style={{ backgroundColor: scales.secondaryActiveHex }}
+                          />
+                        )}
+                        {config.colorCount === 3 && (
+                          <span
+                            className="w-2.5 h-2.5 rounded-full ring-1 ring-inset ring-black/15 dark:ring-white/20"
+                            style={{ backgroundColor: scales.tertiaryActiveHex }}
+                          />
+                        )}
+                      </span>
+                      <span>Color roles ({config.colorCount})</span>
+                    </span>
+                    <LiveIcon
+                      name="chevron-down"
+                      size={13}
+                      scaleWithSystem={false}
+                      className={cn(
+                        "text-muted-foreground transition-transform duration-150",
+                        openColorSection === "roles" && "rotate-180"
+                      )}
+                    />
+                  </button>
+                  {openColorSection === "roles" && (
+                    <div className="pb-3.5 pt-1 px-1 space-y-2.5">
+                      <MinimalDropdown
+                        label="Active roles"
+                        value={String(config.colorCount)}
+                        options={[
+                          {
+                            value: "1",
+                            label: "1 · Primary only",
+                            swatchHexes: [scales.primaryActiveHex],
+                          },
+                          {
+                            value: "2",
+                            label: "2 · Primary & Secondary",
+                            swatchHexes: [scales.primaryActiveHex, config.secondaryHex],
+                          },
+                          {
+                            value: "3",
+                            label: "3 · Primary, Secondary & Tertiary",
+                            swatchHexes: [
+                              scales.primaryActiveHex,
+                              config.secondaryHex,
+                              config.tertiaryHex,
+                            ],
+                          },
+                        ]}
+                        onChange={(v) =>
+                          updateConfig({
+                            colorCount: Number(v) as ColorCount,
+                            presetId: "custom",
+                          })
+                        }
+                      />
+                    </div>
+                  )}
+                </div>
+                {/* Primary Accordion */}
+                <div className="py-0.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOpenColorSection((prev) =>
+                        prev === "primary" ? null : "primary"
+                      )
+                    }
+                    className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span
+                        className="w-3 h-3 rounded-full ring-1 ring-inset ring-black/15 dark:ring-white/20"
+                        style={{ backgroundColor: scales.primaryActiveHex }}
+                      />
+                      <span>Primary</span>
+                    </span>
+                    <LiveIcon
+                      name="chevron-down"
+                      size={13}
+                      scaleWithSystem={false}
+                      className={cn(
+                        "text-muted-foreground transition-transform duration-150",
+                        openColorSection === "primary" && "rotate-180"
+                      )}
+                    />
+                  </button>
+                  {openColorSection === "primary" && (
+                    <div className="pb-3.5 pt-1 px-1 space-y-2.5">
+                      <ColorHexPicker
+                        hex={config.primaryHex}
+                        contrastRatio={scales.primaryContrastRatio}
+                        onChange={(hex) =>
+                          updateConfig({
+                            primaryScaleKey: "custom",
+                            primaryHex: hex,
+                            presetId: "custom",
+                          })
+                        }
+                      />
+
+                      <MinimalDropdown
+                        label="Shade"
+                        value={config.primaryStepUsed}
+                        options={scales.primary.map((s) => ({
+                          value: s.step,
+                          label: `Step ${s.step}`,
+                          swatchHex: s.hex,
+                          meta: s.hex,
+                        }))}
+                        onChange={(step) =>
+                          updateConfig({ primaryStepUsed: step as ShadeStep })
+                        }
+                      />
+
+                      <MinimalDropdown
+                        label="Contrast"
+                        value={config.primaryInkMode}
+                        options={[
+                          { value: "dark", label: "Dark ink (950)" },
+                          { value: "auto", label: "Automatic" },
+                          { value: "light", label: "White" },
+                        ]}
+                        onChange={(m) =>
+                          updateConfig({ primaryInkMode: m as PrimaryInkMode })
+                        }
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* Secondary Accordion */}
+                {config.colorCount >= 2 && (
+                  <div className="py-0.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenColorSection((prev) =>
+                          prev === "secondary" ? null : "secondary"
+                        )
+                      }
+                      className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2">
+                        <span
+                          className="w-3 h-3 rounded-full ring-1 ring-inset ring-black/15 dark:ring-white/20"
+                          style={{ backgroundColor: scales.secondaryActiveHex }}
+                        />
+                        <span>Secondary</span>
+                      </span>
+                      <LiveIcon
+                        name="chevron-down"
+                        size={13}
+                        scaleWithSystem={false}
+                        className={cn(
+                          "text-muted-foreground transition-transform duration-150",
+                          openColorSection === "secondary" && "rotate-180"
+                        )}
+                      />
+                    </button>
+                    {openColorSection === "secondary" && (
+                      <div className="pb-3.5 pt-1 px-1 space-y-2.5">
+                      <ColorHexPicker
+                          hex={config.secondaryHex}
+                          contrastRatio={scales.secondaryContrastRatio}
+                          onChange={(hex) =>
+                            updateConfig({
+                              secondaryScaleKey: "custom",
+                              secondaryHex: hex,
+                              presetId: "custom",
+                            })
+                          }
+                        />
+
+                        <MinimalDropdown
+                          label="Shade"
+                          value={config.secondaryStepUsed}
+                          options={scales.secondary.map((s) => ({
+                            value: s.step,
+                            label: `Step ${s.step}`,
+                            swatchHex: s.hex,
+                            meta: s.hex,
+                          }))}
+                          onChange={(step) =>
+                            updateConfig({ secondaryStepUsed: step as ShadeStep })
+                          }
+                        />
+
+                        <MinimalDropdown
+                          label="Contrast"
+                          value={config.secondaryInkMode}
+                          options={[
+                            { value: "auto", label: "Automatic" },
+                            { value: "light", label: "White" },
+                            { value: "dark", label: "Dark ink (950)" },
+                          ]}
+                          onChange={(m) =>
+                            updateConfig({ secondaryInkMode: m as PrimaryInkMode })
+                          }
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Tertiary Accordion */}
+                {config.colorCount === 3 && (
+                  <div className="py-0.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenColorSection((prev) =>
+                          prev === "tertiary" ? null : "tertiary"
+                        )
+                      }
+                      className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2">
+                        <span
+                          className="w-3 h-3 rounded-full ring-1 ring-inset ring-black/15 dark:ring-white/20"
+                          style={{ backgroundColor: scales.tertiaryActiveHex }}
+                        />
+                        <span>Tertiary</span>
+                      </span>
+                      <LiveIcon
+                        name="chevron-down"
+                        size={13}
+                        scaleWithSystem={false}
+                        className={cn(
+                          "text-muted-foreground transition-transform duration-150",
+                          openColorSection === "tertiary" && "rotate-180"
+                        )}
+                      />
+                    </button>
+                    {openColorSection === "tertiary" && (
+                      <div className="pb-3.5 pt-1 px-1 space-y-2.5">
+                      <ColorHexPicker
+                          hex={config.tertiaryHex}
+                          contrastRatio={scales.tertiaryContrastRatio}
+                          onChange={(hex) =>
+                            updateConfig({
+                              tertiaryScaleKey: "custom",
+                              tertiaryHex: hex,
+                              presetId: "custom",
+                            })
+                          }
+                        />
+
+                        <MinimalDropdown
+                          label="Shade"
+                          value={config.tertiaryStepUsed}
+                          options={scales.tertiary.map((s) => ({
+                            value: s.step,
+                            label: `Step ${s.step}`,
+                            swatchHex: s.hex,
+                            meta: s.hex,
+                          }))}
+                          onChange={(step) =>
+                            updateConfig({ tertiaryStepUsed: step as ShadeStep })
+                          }
+                        />
+
+                        <MinimalDropdown
+                          label="Contrast"
+                          value={config.tertiaryInkMode}
+                          options={[
+                            { value: "auto", label: "Automatic" },
+                            { value: "light", label: "White" },
+                            { value: "dark", label: "Dark ink (950)" },
+                          ]}
+                          onChange={(m) =>
+                            updateConfig({ tertiaryInkMode: m as PrimaryInkMode })
+                          }
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Neutrals Accordion */}
+                <div className="py-0.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOpenColorSection((prev) =>
+                        prev === "neutrals" ? null : "neutrals"
+                      )
+                    }
+                    className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span
+                        className="w-3 h-3 rounded-full ring-1 ring-inset ring-black/15 dark:ring-white/20"
+                        style={{
+                          backgroundColor: scales.neutral[2]?.hex ?? "#E5E5E5",
+                        }}
+                      />
+                      <span>Neutrals</span>
+                    </span>
+                    <LiveIcon
+                      name="chevron-down"
+                      size={13}
+                      scaleWithSystem={false}
+                      className={cn(
+                        "text-muted-foreground transition-transform duration-150",
+                        openColorSection === "neutrals" && "rotate-180"
+                      )}
+                    />
+                  </button>
+                  {openColorSection === "neutrals" && (
+                    <div className="pb-3.5 pt-1 px-1 space-y-2.5">
+                      <ColorHexPicker
+                        hex={config.neutralHex}
+                        contrastRatio={21}
+                        onChange={(hex) =>
+                          updateConfig({
+                            neutralScaleKey: "custom",
+                            neutralHex: hex,
+                            presetId: "custom",
+                          })
+                        }
+                      />
+
+                      <MinimalDropdown
+                        label="Surface range"
+                        value={config.neutralTone}
+                        options={
+                          resolvedMode === "dark"
+                            ? [
+                                {
+                                  value: "oled",
+                                  label: "0% – 7% · Oled",
+                                  meta: "0% / 4% / 7%",
+                                },
+                                {
+                                  value: "carbon",
+                                  label: "1% – 8% · Carbon",
+                                  meta: "1% / 5% / 8%",
+                                },
+                                {
+                                  value: "onyx",
+                                  label: "2% – 9% · Onyx",
+                                  meta: "2% / 5% / 9%",
+                                },
+                                {
+                                  value: "obsidian",
+                                  label: "3% – 10% · Obsidian",
+                                  meta: "3% / 6% / 10%",
+                                },
+                                {
+                                  value: "charcoal",
+                                  label: "5% – 12% · Charcoal",
+                                  meta: "5% / 8% / 12%",
+                                },
+                                {
+                                  value: "graphite",
+                                  label: "7% – 14% · Graphite",
+                                  meta: "7% / 10% / 14%",
+                                },
+                                {
+                                  value: "deep",
+                                  label: "950 – 900 · Deep",
+                                  meta: "950 / 950 / 900",
+                                },
+                                {
+                                  value: "balanced",
+                                  label: "950 – 900 · Balanced",
+                                  meta: "950 / 900 / 900",
+                                },
+                                {
+                                  value: "elevated",
+                                  label: "950 – 800 · Elevated",
+                                  meta: "950 / 900 / 800",
+                                },
+                                {
+                                  value: "soft",
+                                  label: "900 – 800 · Soft",
+                                  meta: "900 / 800 / 800",
+                                },
+                                {
+                                  value: "mist",
+                                  label: "800 – 700 · Mist",
+                                  meta: "800 / 700 / 700",
+                                },
+                              ]
+                            : [
+                                {
+                                  value: "deep",
+                                  label: "100% – 50 · Crisp",
+                                  meta: "White / 98% / 50",
+                                },
+                                {
+                                  value: "balanced",
+                                  label: "50 – 100% · Balanced",
+                                  meta: "50 / 98% / White",
+                                },
+                                {
+                                  value: "elevated",
+                                  label: "50 – 100 · Elevated",
+                                  meta: "50 / 100 / White",
+                                },
+                                {
+                                  value: "soft",
+                                  label: "100 – 50 · Soft",
+                                  meta: "100 / 50 / 50",
+                                },
+                                {
+                                  value: "mist",
+                                  label: "200 – 100 · Tinted",
+                                  meta: "200 / 100 / 50",
+                                },
+                              ]
+                        }
+                        onChange={(v) =>
+                          updateConfig({
+                            neutralTone: v as
+                              | "oled"
+                              | "carbon"
+                              | "onyx"
+                              | "obsidian"
+                              | "charcoal"
+                              | "graphite"
+                              | "deep"
+                              | "balanced"
+                              | "elevated"
+                              | "soft"
+                              | "mist",
+                            presetId: "custom",
+                          })
+                        }
+                      />
+
+                      {resolvedMode === "light" && (
+                        <MinimalDropdown
+                          label="Canvas"
+                          value={config.canvasPureWhite ? "white" : "tinted"}
+                          options={[
+                            { value: "white", label: "Pure white (#FFFFFF)" },
+                            { value: "tinted", label: "Soft tint (50)" },
+                          ]}
+                          onChange={(v) =>
+                            updateConfig({ canvasPureWhite: v === "white" })
+                          }
+                        />
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Gradients Accordion */}
+                <div className="py-0.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOpenColorSection((prev) =>
+                        prev === "gradients" ? null : "gradients"
+                      )
+                    }
+                    className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span
+                        className="w-3 h-3 rounded-full ring-1 ring-inset ring-black/15 dark:ring-white/20"
+                        style={{
+                          background: `linear-gradient(${config.gradientAngle}, ${scales.primaryActiveHex}, ${
+                            config.colorCount >= 2
+                              ? scales.secondaryActiveHex
+                              : scales.primaryActiveHex
+                          })`,
+                        }}
+                      />
+                      <span>Gradients</span>
+                    </span>
+                    <LiveIcon
+                      name="chevron-down"
+                      size={13}
+                      scaleWithSystem={false}
+                      className={cn(
+                        "text-muted-foreground transition-transform duration-150",
+                        openColorSection === "gradients" && "rotate-180"
+                      )}
+                    />
+                  </button>
+                  {openColorSection === "gradients" && (
+                    <div className="pb-3.5 pt-1 px-1 space-y-2.5">
+                      <MinimalDropdown
+                        label="Gradient style"
+                        value={config.buttonFillStyle}
+                        options={[
+                          { value: "solid", label: "Off · Solid" },
+                          { value: "gradient-tonal", label: "Tonal Gradient" },
+                          { value: "gradient-blend", label: "Chromatic Blend" },
+                          { value: "gradient-soft", label: "Soft Shimmer" },
+                        ]}
+                        onChange={(v) =>
+                          updateConfig({ buttonFillStyle: v as ButtonFillStyle })
+                        }
+                      />
+
+                      <MinimalDropdown
+                        label="Direction"
+                        value={config.gradientAngle}
+                        options={[
+                          { value: "135deg", label: "135deg · Diagonal" },
+                          { value: "90deg", label: "90deg · Left → Right" },
+                          { value: "180deg", label: "180deg · Top → Bottom" },
+                          { value: "25deg", label: "25deg · Soft Tilt" },
+                        ]}
+                        onChange={(v) =>
+                          updateConfig({ gradientAngle: v as GradientAngle })
+                        }
+                      />
+
+                      <div
+                        className="h-7 w-full rounded-item ring-1 ring-inset ring-black/10 dark:ring-white/15"
+                        style={{
+                          background:
+                            config.colorCount === 3
+                              ? `linear-gradient(${config.gradientAngle}, ${scales.primaryActiveHex}, ${scales.secondaryActiveHex}, ${scales.tertiaryActiveHex})`
+                              : config.colorCount === 2
+                              ? `linear-gradient(${config.gradientAngle}, ${scales.primaryActiveHex}, ${scales.secondaryActiveHex})`
+                              : `linear-gradient(${config.gradientAngle}, ${scales.primary[3]?.hex ?? scales.primaryActiveHex}, ${scales.primaryActiveHex})`,
+                        }}
+                        title="Live gradient preview"
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* 3. TYPOGRAPHY */}
+          {activeTab === "typography" && (
+            <div className="divide-y divide-foreground/[0.08] dark:divide-white/[0.08]">
+              {/* Typefaces Accordion (open by default) */}
+              <div className="py-0.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenFontSection((prev) =>
+                      prev === "families" ? null : "families"
+                    )
+                  }
+                  className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
+                >
+                  <span>Typefaces</span>
+                  <LiveIcon
+                    name="chevron-down"
+                    size={13}
+                    scaleWithSystem={false}
+                    className={cn(
+                      "text-muted-foreground transition-transform duration-150",
+                      openFontSection === "families" && "rotate-180"
+                    )}
+                  />
+                </button>
+                {openFontSection === "families" && (
+                  <div className="pb-3.5 pt-1 px-1 space-y-2.5">
+                    <MinimalDropdown
+                      label="Category"
+                      value={fontFilterGroup}
+                      options={[
+                        {
+                          value: "all",
+                          label: "All Typefaces",
+                          meta: fontCounts.all.toLocaleString("en-US"),
+                        },
+                        {
+                          value: "featured",
+                          label: "Curated UI & Code",
+                          meta: String(fontCounts.featured),
+                        },
+                        {
+                          value: "fontshare",
+                          label: "Fontshare (ITF)",
+                          meta: String(fontCounts.fontshare),
+                        },
+                        {
+                          value: "foundry",
+                          label: "Open Foundries",
+                          meta: String(fontCounts.foundry),
+                        },
+                        {
+                          value: "google",
+                          label: "Google Fonts",
+                          meta: fontCounts.google.toLocaleString("en-US"),
+                        },
+                        {
+                          value: "sans",
+                          label: "Sans-Serif",
+                          meta: String(fontCounts.sans),
+                        },
+                        {
+                          value: "grotesk",
+                          label: "Grotesque",
+                          meta: String(fontCounts.grotesk),
+                        },
+                        {
+                          value: "serif",
+                          label: "Editorial Serif",
+                          meta: String(fontCounts.serif),
+                        },
+                        {
+                          value: "display",
+                          label: "Display & Expressive",
+                          meta: String(fontCounts.display),
+                        },
+                        {
+                          value: "humanist",
+                          label: "Humanist",
+                          meta: String(fontCounts.humanist),
+                        },
+                        {
+                          value: "handwriting",
+                          label: "Handwriting & Script",
+                          meta: String(fontCounts.handwriting),
+                        },
+                        {
+                          value: "mono",
+                          label: "Monospace & Code",
+                          meta: String(fontCounts.mono),
+                        },
+                        {
+                          value: "system",
+                          label: "System Native",
+                          meta: String(fontCounts.system),
+                        },
+                      ]}
+                      onChange={setFontFilterGroup}
+                    />
+
+                    <MinimalDropdown
+                      label="Headings"
+                      value={config.displayFont}
+                      options={fontOptions}
+                      searchable
+                      allowCustomFont
+                      searchPlaceholder="Search or type font..."
+                      onChange={(font) => updateConfig({ displayFont: font })}
+                    />
+
+                    <MinimalDropdown
+                      label="Body"
+                      value={config.bodyFont}
+                      options={fontOptions}
+                      searchable
+                      allowCustomFont
+                      searchPlaceholder="Search or type font..."
+                      onChange={(font) => updateConfig({ bodyFont: font })}
+                    />
+
+                    <MinimalDropdown
+                      label="Monospace"
+                      value={config.monoFont}
+                      options={monoFontOptions}
+                      searchable
+                      allowCustomFont
+                      searchPlaceholder="Search mono font..."
+                      onChange={(font) => updateConfig({ monoFont: font })}
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Scale & Weight Accordion */}
+              <div className="py-0.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenFontSection((prev) =>
+                      prev === "scale" ? null : "scale"
+                    )
+                  }
+                  className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
+                >
+                  <span>Scale & Weight</span>
+                  <LiveIcon
+                    name="chevron-down"
+                    size={13}
+                    scaleWithSystem={false}
+                    className={cn(
+                      "text-muted-foreground transition-transform duration-150",
+                      openFontSection === "scale" && "rotate-180"
+                    )}
+                  />
+                </button>
+                {openFontSection === "scale" && (
+                  <div className="pb-3.5 pt-1 px-1 space-y-2.5">
+                    <MinimalDropdown
+                      label="Heading weight"
+                      value={config.headingWeight}
+                      options={[
+                        { value: "300", label: "300 · Light" },
+                        { value: "400", label: "400 · Regular" },
+                        { value: "500", label: "500 · Medium" },
+                        { value: "600", label: "600 · SemiBold" },
+                        { value: "700", label: "700 · Bold" },
+                        { value: "800", label: "800 · ExtraBold" },
+                      ]}
+                      onChange={(w) =>
+                        updateConfig({
+                          headingWeight: w as typeof config.headingWeight,
+                        })
+                      }
+                    />
+
+                    <MinimalDropdown
+                      label="Heading tracking"
+                      value={config.headingTracking}
+                      options={[
+                        { value: "-0.04em", label: "-0.04em · Tight" },
+                        { value: "-0.03em", label: "-0.03em · Crisp" },
+                        { value: "-0.02em", label: "-0.02em · Default" },
+                        { value: "-0.01em", label: "-0.01em · Soft" },
+                        { value: "0em", label: "0em · Normal" },
+                      ]}
+                      onChange={(t) =>
+                        updateConfig({
+                          headingTracking: t as typeof config.headingTracking,
+                        })
+                      }
+                    />
+
+                    <MinimalDropdown
+                      label="Base size"
+                      value={String(config.baseFontSizePx)}
+                      options={[
+                        { value: "14", label: "14px · Compact" },
+                        { value: "15", label: "15px · Dense" },
+                        { value: "16", label: "16px · Default" },
+                        { value: "17", label: "17px · Editorial" },
+                        { value: "18", label: "18px · Large" },
+                      ]}
+                      onChange={(px) =>
+                        updateConfig({ baseFontSizePx: Number(px) })
+                      }
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* 4. BORDERS */}
+          {activeTab === "borders" && (
+            <>
+              <MinimalDropdown
+                label="Borders"
+                value={config.borderMode}
+                options={[
+                  { value: "none", label: "None · 0px (Borderless)" },
+                  { value: "subtle", label: "Subtle · 0.5px (Hairline)" },
+                  { value: "controls", label: "Minimal · Controls only" },
+                  { value: "surfaces", label: "Surfaces · Cards & panels" },
+                  { value: "all", label: "Enabled · All elements" },
+                ]}
+                onChange={(v) => updateConfig({ borderMode: v as BorderMode })}
+              />
+
+              {config.borderMode !== "none" && (
+                <MinimalDropdown
+                  label="Border width"
+                  value={String(config.borderWidthPx)}
+                  options={[
+                    { value: "0", label: "0px · None" },
+                    { value: "0.5", label: "0.5px · Ultra-thin" },
+                    { value: "1", label: "1px · Hairline" },
+                    { value: "1.5", label: "1.5px · Medium" },
+                    { value: "2", label: "2px · Bold" },
+                  ]}
+                  onChange={(v) => updateConfig({ borderWidthPx: Number(v) })}
+                />
+              )}
+
+              <MinimalDropdown
+                label="Card surface"
+                value={config.surfaceStyle}
+                options={[
+                  { value: "flat", label: "Flat (Muted fill)" },
+                  { value: "outline", label: "Canvas (Clean fill)" },
+                  { value: "tonal", label: "Tonal (Primary tint)" },
+                ]}
+                onChange={(v) =>
+                  updateConfig({ surfaceStyle: v as SurfaceStyle })
+                }
+              />
+
+              <MinimalDropdown
+                label="Control radius"
+                value={String(config.controlRadiusPx)}
+                options={[
+                  { value: "0", label: "0px · Sharp" },
+                  { value: "2", label: "2px · Micro" },
+                  { value: "4", label: "4px · Subtle" },
+                  { value: "6", label: "6px · Compact" },
+                  { value: "8", label: "8px · Default" },
+                  { value: "10", label: "10px · Medium" },
+                  { value: "12", label: "12px · Soft" },
+                  { value: "16", label: "16px · Rounded" },
+                  { value: "9999", label: "9999px · Pill" },
+                ]}
+                onChange={(v) => updateConfig({ controlRadiusPx: Number(v) })}
+              />
+
+              <MinimalDropdown
+                label="Card & modal radius"
+                value={String(config.cardRadiusPx)}
+                options={[
+                  { value: "0", label: "0px · Sharp" },
+                  { value: "6", label: "6px · Compact" },
+                  { value: "8", label: "8px · Subtle" },
+                  { value: "12", label: "12px · Tile" },
+                  { value: "16", label: "16px · Default" },
+                  { value: "20", label: "20px · Large" },
+                  { value: "24", label: "24px · Editorial" },
+                ]}
+                onChange={(v) => updateConfig({ cardRadiusPx: Number(v) })}
+              />
+            </>
+          )}
+
+          {/* 5. SHADOWS */}
+          {activeTab === "shadows" && (
+            <>
+              <MinimalDropdown
+                label="Elevation"
+                value={config.hasShadow ? "yes" : "no"}
+                options={[
+                  { value: "no", label: "Off · Flat (0dp)" },
+                  { value: "yes", label: "On · Multi-level hierarchy" },
+                ]}
+                onChange={(v) => updateConfig({ hasShadow: v === "yes" })}
+              />
+
+              {config.hasShadow && (
+                <>
+                  <MinimalDropdown
+                    label="Intensity"
+                    value={config.shadowStrength}
+                    options={[
+                      { value: "soft", label: "Subtle · Low contrast" },
+                      { value: "normal", label: "Balanced · Default" },
+                      { value: "medium", label: "Pronounced · Medium" },
+                      { value: "strong", label: "High Contrast · Deep" },
+                    ]}
+                    onChange={(v) =>
+                      updateConfig({
+                        hasShadow: true,
+                        shadowStrength: v as ShadowStrength,
+                      })
+                    }
+                  />
+
+                  <MinimalDropdown
+                    label="Elevation profile"
+                    value={config.shadowSize}
+                    options={[
+                      { value: "xs", label: "Tight · Crisp SaaS" },
+                      { value: "sm", label: "Balanced · Ambient dual" },
+                      { value: "md", label: "Layered · Soft floating" },
+                      { value: "lg", label: "Deep · High altitude" },
+                      { value: "xl", label: "Spatial · Maximum spread" },
+                      { value: "inset", label: "Tactile · Bevel & inset" },
+                      { value: "hard", label: "Brutalist · Hard offset" },
+                    ]}
+                    onChange={(v) =>
+                      updateConfig({
+                        hasShadow: true,
+                        shadowSize: v as ShadowSize,
+                      })
+                    }
+                  />
+
+                  <div className="pt-2 space-y-2">
+                    <span className="block text-[11px] font-medium text-muted-foreground">
+                      Hierarchy preview
+                    </span>
+                    <div className="grid grid-cols-2 gap-2 p-2.5 rounded-box bg-background/60">
+                      {[
+                        { label: "L1 · Input", cls: "shadow-input" },
+                        { label: "L2 · Control", cls: "shadow-control" },
+                        { label: "L3 · Card", cls: "shadow-card" },
+                        { label: "L4 · Raised", cls: "shadow-raised" },
+                        { label: "L5 · Popover", cls: "shadow-elevated" },
+                        { label: "L6 · Modal", cls: "shadow-modal" },
+                      ].map((tier) => (
+                        <div
+                          key={tier.label}
+                          className={cn(
+                            "h-9 rounded-item bg-card border border-border flex items-center justify-center font-mono text-[10px] text-foreground transition-shadow",
+                            tier.cls
+                          )}
+                        >
+                          {tier.label}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </>
+          )}
+
+          {/* 6. EFFECTS (GLASS, CRYSTAL, GRADIENTS & SPECULAR) */}
+          {activeTab === "effects" && (
+            <div className="divide-y divide-foreground/[0.08] dark:divide-white/[0.08]">
+              {/* Surface & Glass Accordion (open by default) */}
+              <div className="py-0.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenEffectSection((prev) =>
+                      prev === "surface" ? null : "surface"
+                    )
+                  }
+                  className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
+                >
+                  <span>Surface & Glass</span>
+                  <LiveIcon
+                    name="chevron-down"
+                    size={13}
+                    scaleWithSystem={false}
+                    className={cn(
+                      "text-muted-foreground transition-transform duration-150",
+                      openEffectSection === "surface" && "rotate-180"
+                    )}
+                  />
+                </button>
+                {openEffectSection === "surface" && (
+                  <div className="pb-3.5 pt-1 px-1 space-y-2.5">
+                    <MinimalDropdown
+                      label="Surface material"
+                      value={config.materialMode}
+                      options={[
+                        { value: "matte", label: "Matte · Solid" },
+                        { value: "glass", label: "Frosted Glass" },
+                        { value: "liquid", label: "Liquid Crystal" },
+                      ]}
+                      onChange={(v) =>
+                        updateConfig({ materialMode: v as MaterialMode })
+                      }
+                    />
+
+                    {(config.materialMode !== "matte" ||
+                      config.buttonFillStyle === "glass") && (
+                      <MinimalDropdown
+                        label="Backdrop blur"
+                        value={String(config.glassBlurPx)}
+                        options={[
+                          { value: "8", label: "8px · Soft" },
+                          { value: "14", label: "14px · Balanced" },
+                          { value: "22", label: "22px · Deep" },
+                          { value: "32", label: "32px · Ultra" },
+                        ]}
+                        onChange={(v) =>
+                          updateConfig({
+                            glassBlurPx: Number(v) as 8 | 14 | 22 | 32,
+                          })
+                        }
+                      />
+                    )}
+
+                    {config.materialMode !== "matte" && (
+                      <MinimalDropdown
+                        label="Translucency"
+                        value={config.glassOpacity}
+                        options={[
+                          { value: "dense", label: "Dense · High legibility" },
+                          { value: "balanced", label: "Balanced · Frosted" },
+                          { value: "sheer", label: "Sheer · Crystal" },
+                        ]}
+                        onChange={(v) =>
+                          updateConfig({ glassOpacity: v as GlassOpacity })
+                        }
+                      />
+                    )}
+
+                    <MinimalDropdown
+                      label="Specular rim"
+                      value={config.specularRim}
+                      options={[
+                        { value: "off", label: "Off" },
+                        { value: "subtle", label: "Subtle · Soft edge" },
+                        { value: "crisp", label: "Crisp · 3D glass rim" },
+                      ]}
+                      onChange={(v) =>
+                        updateConfig({ specularRim: v as SpecularRim })
+                      }
+                    />
+
+                    <MinimalDropdown
+                      label="Ambient light"
+                      value={config.ambientGlow}
+                      options={[
+                        { value: "none", label: "Off · Pure canvas" },
+                        { value: "subtle", label: "Subtle · Soft aura" },
+                        { value: "aurora", label: "Aurora · Multi-tone mesh" },
+                      ]}
+                      onChange={(v) =>
+                        updateConfig({ ambientGlow: v as AmbientGlow })
+                      }
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Button Finish & Glow Accordion */}
+              <div className="py-0.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenEffectSection((prev) =>
+                      prev === "buttons" ? null : "buttons"
+                    )
+                  }
+                  className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
+                >
+                  <span>Button Finish & Glow</span>
+                  <LiveIcon
+                    name="chevron-down"
+                    size={13}
+                    scaleWithSystem={false}
+                    className={cn(
+                      "text-muted-foreground transition-transform duration-150",
+                      openEffectSection === "buttons" && "rotate-180"
+                    )}
+                  />
+                </button>
+                {openEffectSection === "buttons" && (
+                  <div className="pb-3.5 pt-1 px-1 space-y-2.5">
+                    <MinimalDropdown
+                      label="Button finish"
+                      value={config.buttonFillStyle}
+                      options={[
+                        { value: "solid", label: "Flat · Solid" },
+                        { value: "glossy", label: "Glossy · Top Sheen" },
+                        { value: "gradient-tonal", label: "Tonal Gradient · Depth" },
+                        { value: "gradient-blend", label: "Chromatic Gradient · Blend" },
+                        { value: "gradient-soft", label: "Soft Shimmer · Tint" },
+                        { value: "glass", label: "Crystal · Translucent Glass" },
+                      ]}
+                      onChange={(v) =>
+                        updateConfig({ buttonFillStyle: v as ButtonFillStyle })
+                      }
+                    />
+
+                    <MinimalDropdown
+                      label="Button glow"
+                      value={config.buttonGlow}
+                      options={[
+                        { value: "none", label: "Off" },
+                        { value: "soft", label: "Soft · Chromatic Halo" },
+                        { value: "vivid", label: "Vivid · AI Bloom" },
+                      ]}
+                      onChange={(v) =>
+                        updateConfig({ buttonGlow: v as ButtonGlow })
+                      }
+                    />
+
+                    {(config.buttonFillStyle === "gradient-tonal" ||
+                      config.buttonFillStyle === "gradient-blend" ||
+                      config.buttonFillStyle === "ai-aurora" ||
+                      config.buttonFillStyle === "gradient-border" ||
+                      config.buttonFillStyle === "gradient-soft") && (
+                      <MinimalDropdown
+                        label="Gradient angle"
+                        value={config.gradientAngle}
+                        options={[
+                          { value: "135deg", label: "135deg · Diagonal" },
+                          { value: "90deg", label: "90deg · Horizontal (L→R)" },
+                          { value: "180deg", label: "180deg · Vertical" },
+                          { value: "25deg", label: "25deg · Soft Tilt" },
+                        ]}
+                        onChange={(v) =>
+                          updateConfig({ gradientAngle: v as GradientAngle })
+                        }
+                      />
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Live Optical Refraction & Button Finish Preview */}
+              <div className="pt-2 space-y-1.5">
+                <span className="block text-[11px] font-medium text-muted-foreground">
+                  Material preview
+                </span>
+                <div className="relative rounded-box overflow-hidden p-3.5 bg-background ring-1 ring-inset ring-foreground/[0.06] dark:ring-white/[0.08]">
+                  {config.ambientGlow !== "none" && (
+                    <div
+                      aria-hidden="true"
+                      className={cn(
+                        "pointer-events-none absolute inset-0 overflow-hidden",
+                        config.ambientGlow === "subtle" ? "opacity-55" : "opacity-100"
+                      )}
+                    >
+                      <div className="absolute -top-6 -left-4 h-24 w-24 rounded-full bg-primary/45 blur-xl" />
+                      <div className="absolute -bottom-6 -right-4 h-24 w-24 rounded-full bg-secondary/45 blur-xl" />
+                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-16 w-20 rounded-full bg-tertiary/35 blur-xl" />
+                    </div>
+                  )}
+
+                  <div className="ds-surface relative z-10 rounded-card bg-card border border-border p-3 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-foreground">
+                        {config.materialMode === "liquid"
+                          ? "Liquid Crystal"
+                          : config.materialMode === "glass"
+                          ? "Frosted Glass"
+                          : "Matte Surface"}
+                      </span>
+                      <span className="font-mono text-[10px] text-muted-foreground">
+                        {config.materialMode === "matte"
+                          ? "0px"
+                          : `${config.glassBlurPx}px`}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Button size="xs" variant="default" className="flex-1">
+                        Primary
+                      </Button>
+                      {config.colorCount >= 2 && (
+                        <Button size="xs" variant="secondary" className="flex-1">
+                          Secondary
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 7. ICONS */}
+          {activeTab === "icons" && (
+            <>
+              <MinimalDropdown
+                label="Library (12)"
+                value={config.iconLibrary}
+                searchable
+                searchPlaceholder="Search icon library..."
+                options={[
+                  { value: "phosphor", label: "Phosphor Icons", meta: "Multi-weight" },
+                  { value: "lucide", label: "Lucide Icons", meta: "Rounded" },
+                  { value: "heroicons", label: "Heroicons", meta: "Outline & Solid" },
+                  { value: "radix", label: "Radix Icons", meta: "15px Crisp" },
+                  { value: "material", label: "Material Icons", meta: "Outlined & Filled" },
+                  { value: "carbon", label: "Carbon Icons", meta: "Square 0px" },
+                  { value: "remix", label: "Remix Icon", meta: "Line & Fill" },
+                  { value: "tabler", label: "Tabler Icons", meta: "Technical" },
+                  { value: "iconoir", label: "Iconoir", meta: "Artistic" },
+                  { value: "ionicons", label: "Ionicons", meta: "Clean UI" },
+                  { value: "octicons", label: "Octicons", meta: "Compact" },
+                  { value: "bootstrap", label: "Bootstrap Icons", meta: "Web UI" },
+                ]}
+                onChange={(v) =>
+                  updateConfig({ iconLibrary: v as IconLibraryChoice })
+                }
+              />
+
+              {config.iconLibrary === "phosphor" && (
+                <MinimalDropdown
+                  label="Weight"
+                  value={config.phosphorWeight}
+                  options={[
+                    { value: "thin", label: "Thin" },
+                    { value: "light", label: "Light" },
+                    { value: "regular", label: "Regular" },
+                    { value: "bold", label: "Bold" },
+                    { value: "fill", label: "Fill" },
+                    { value: "duotone", label: "Duotone" },
+                  ]}
+                  onChange={(v) =>
+                    updateConfig({
+                      phosphorWeight: v as typeof config.phosphorWeight,
+                    })
+                  }
+                />
+              )}
+
+              {(config.iconLibrary === "heroicons" ||
+                config.iconLibrary === "material" ||
+                config.iconLibrary === "remix" ||
+                config.iconLibrary === "ionicons" ||
+                config.iconLibrary === "bootstrap") && (
+                <MinimalDropdown
+                  label="Style"
+                  value={config.iconStyle}
+                  options={[
+                    { value: "outline", label: "Outline / Line" },
+                    { value: "solid", label: "Solid / Filled" },
+                  ]}
+                  onChange={(v) =>
+                    updateConfig({ iconStyle: v as IconVariantStyle })
+                  }
+                />
+              )}
+
+              {(config.iconLibrary === "lucide" ||
+                config.iconLibrary === "tabler" ||
+                config.iconLibrary === "iconoir" ||
+                (config.iconLibrary === "heroicons" &&
+                  config.iconStyle === "outline")) && (
+                <MinimalDropdown
+                  label="Stroke width"
+                  value={String(config.iconStrokeWidth)}
+                  options={[
+                    { value: "1.25", label: "1.25px · Thin" },
+                    { value: "1.5", label: "1.5px · Light" },
+                    { value: "1.75", label: "1.75px · Balanced" },
+                    { value: "2", label: "2px · Regular" },
+                    { value: "2.25", label: "2.25px · Medium" },
+                    { value: "2.5", label: "2.5px · Bold" },
+                  ]}
+                  onChange={(v) =>
+                    updateConfig({ iconStrokeWidth: Number(v) })
+                  }
+                />
+              )}
+
+              <MinimalDropdown
+                label="Size"
+                value={String(config.iconSizePx)}
+                options={[
+                  { value: "14", label: "14px · Compact" },
+                  { value: "16", label: "16px · Default" },
+                  { value: "18", label: "18px · Medium" },
+                  { value: "20", label: "20px · Large" },
+                  { value: "24", label: "24px · XL" },
+                ]}
+                onChange={(v) => updateConfig({ iconSizePx: Number(v) })}
+              />
+
+              <MinimalDropdown
+                label="Container"
+                value={config.iconContainerStyle}
+                options={[
+                  { value: "none", label: "None" },
+                  { value: "soft", label: "Soft (Muted)" },
+                  { value: "tonal", label: "Tonal (Primary)" },
+                  { value: "circle", label: "Circle" },
+                  { value: "outline", label: "Outline" },
+                ]}
+                onChange={(v) =>
+                  updateConfig({
+                    iconContainerStyle: v as IconContainerStyle,
+                  })
+                }
+              />
+
+              <MinimalDropdown
+                label="Category"
+                value={config.iconCategory}
+                options={ICON_CATEGORIES.map((c) => ({
+                  value: c.id,
+                  label: c.label,
+                }))}
+                onChange={(v) =>
+                  updateConfig({ iconCategory: v as IconCategoryKey })
+                }
+              />
+
+              <div className="grid grid-cols-6 gap-1.5 pt-2">
+                {filteredPreviewIcons.map((ic) => (
+                  <div
+                    key={ic.id}
+                    title={ic.label}
+                    className="h-9 rounded-item bg-background/80 flex items-center justify-center text-foreground"
+                  >
+                    <LiveIcon name={ic.id} />
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* 7. EXPORT */}
+          {activeTab === "export" && exportArtifact && (
+            <>
+              <div className="space-y-1">
+                <label className="block text-[11px] font-medium text-muted-foreground">
+                  System name
+                </label>
+                <input
+                  type="text"
+                  value={config.systemName}
+                  onChange={(e) =>
+                    updateConfig({ systemName: e.target.value || "Des" })
+                  }
+                  placeholder="Des"
+                  className="w-full h-9 px-3 rounded-control border border-input bg-background shadow-input text-xs font-medium text-foreground outline-none focus:ring-2 focus:ring-ring"
+                />
+              </div>
+
+              <MinimalDropdown
+                label="Format"
+                value={exportFormat}
+                options={[
+                  { value: "md", label: "DESIGN.md", meta: ".md" },
+                  { value: "html", label: "Standalone HTML", meta: ".html" },
+                  { value: "css", label: "CSS Variables", meta: ".css" },
+                  { value: "json", label: "JSON Tokens", meta: ".json" },
+                  { value: "figma", label: "Figma (Tokens JSON)", meta: ".json" },
+                ]}
+                onChange={(v) => setExportFormat(v as ExportFormat)}
+              />
+
+              <MinimalDropdown
+                label="Include"
+                value={exportScope}
+                options={
+                  exportFormat === "css"
+                    ? [
+                        { value: "full", label: "Full 50–950 scales", meta: "All" },
+                        { value: "compact", label: "Active tokens only", meta: "Short" },
+                      ]
+                    : [
+                        { value: "full", label: "Full system & components", meta: "All" },
+                        { value: "tokens", label: "Foundations & tokens", meta: "Tokens" },
+                        { value: "compact", label: "Compact spec", meta: "Short" },
+                      ]
+                }
+                onChange={(v) => setExportScope(v as ExportScope)}
+              />
+
+              <MinimalDropdown
+                label="Method"
+                value={exportDelivery}
+                options={[
+                  { value: "download", label: "Download file" },
+                  { value: "copy", label: "Copy to clipboard" },
+                  { value: "preview", label: "Preview code" },
+                ]}
+                onChange={(v) => setExportDelivery(v as ExportDelivery)}
+              />
+
+              <div className="rounded-box bg-background/80 px-3 py-2.5 flex items-center justify-between text-[11px]">
+                <span className="font-mono font-medium text-foreground truncate">
+                  {exportArtifact.filename}
+                </span>
+                <span className="font-mono text-muted-foreground shrink-0 ml-2">
+                  {exportArtifact.content.split("\n").length} lines ·{" "}
+                  {(new Blob([exportArtifact.content]).size / 1024).toFixed(1)} KB
+                </span>
+              </div>
+
+              <div className="pt-1 space-y-2">
+                <Button
+                  size="sm"
+                  variant="default"
+                  className="w-full"
+                  onClick={handleRunExport}
+                >
+                  <LiveIcon
+                    name={
+                      exportDone
+                        ? "check"
+                        : exportDelivery === "copy"
+                        ? "copy"
+                        : exportDelivery === "preview"
+                        ? "eye"
+                        : "download"
+                    }
+                    size={14}
+                    scaleWithSystem={false}
+                  />
+                  <span>
+                    {exportDone
+                      ? exportDelivery === "copy"
+                        ? "Copied"
+                        : "Downloaded"
+                      : exportDelivery === "copy"
+                      ? `Copy ${exportArtifact.formatLabel}`
+                      : exportDelivery === "preview"
+                      ? `Preview ${exportArtifact.formatLabel}`
+                      : `Download ${exportArtifact.formatLabel}`}
+                  </span>
+                </Button>
+
+                {exportDelivery !== "preview" && onOpenPreviewModal && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenPreviewModal(exportFormat, exportScope)}
+                    className="w-full py-1 text-[11px] text-muted-foreground hover:text-foreground flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                  >
+                    <LiveIcon name="eye" size={12} scaleWithSystem={false} />
+                    <span>Inspect generated code</span>
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      <aside
+        className="w-[64px] h-full flex flex-col items-center justify-between py-4 px-1.5 bg-sidebar shrink-0 z-40"
+        aria-label="Settings"
+      >
+        <div className="w-full flex flex-col items-center gap-1.5">
+          {RIGHT_TABS.map((tab) => {
+            const active = isOpen && activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => handleIconClick(tab.id)}
+                className={cn(
+                  "w-full py-2 px-1 rounded-item flex flex-col items-center justify-center gap-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
+                  active
+                    ? config.colorCount >= 2
+                      ? "bg-secondary-soft text-foreground font-medium"
+                      : "bg-primary-soft text-foreground font-medium"
+                    : "text-muted-foreground hover:text-foreground hover:bg-accent/70"
+                )}
+                title={tab.label}
+              >
+                <LiveIcon name={tab.iconName} size={14} scaleWithSystem={false} />
+                <span className="text-[10px] leading-none tracking-tight truncate max-w-full">
+                  {tab.label}
+                </span>
+              </button>
+            );
+          })}
+          <div className="w-full flex flex-col items-center gap-1 pt-2">
+            <div className="w-8 h-px bg-foreground/12 dark:bg-white/15 mb-1" />
+            <button
+              type="button"
+              onClick={() => handleIconClick("export")}
+              className={cn(
+                "w-full py-2 px-1 rounded-item flex flex-col items-center justify-center gap-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
+                isOpen && activeTab === "export"
+                  ? "bg-primary-soft text-foreground font-medium"
+                  : "text-muted-foreground hover:text-foreground hover:bg-accent/70"
+              )}
+              title="Export"
+            >
+              <LiveIcon name="download" size={14} scaleWithSystem={false} />
+              <span className="text-[10px] leading-none tracking-tight truncate max-w-full">
+                Export
+              </span>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  );
+};

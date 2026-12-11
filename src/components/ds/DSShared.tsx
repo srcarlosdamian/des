@@ -1,25 +1,36 @@
 import React, { useState } from "react";
-import { Check, Copy, Info } from "lucide-react";
 import { toast } from "sonner";
 import { cn, copyToClipboard } from "@/lib/utils";
 import { useDesignSystem } from "@/context/DesignSystemContext";
+import { ALL_CATALOG_ITEMS } from "./CatalogRegistry";
+import { LiveIcon } from "./LiveIcon";
 
-export const EditorialPill: React.FC<{
-  variant?: "primary" | "secondary" | "shell" | "ink";
+export const Badge: React.FC<{
+  variant?:
+    | "default"
+    | "secondary"
+    | "tertiary"
+    | "destructive"
+    | "outline"
+    | "soft"
+    | "muted";
   children: React.ReactNode;
   className?: string;
 }> = ({ variant = "secondary", children, className }) => {
   const styles = {
-    primary: "bg-primary-soft text-foreground",
+    default: "bg-primary text-primary-foreground",
     secondary: "bg-secondary-soft text-foreground",
-    shell: "bg-stone text-foreground",
-    ink: "bg-foreground text-background",
+    tertiary: "bg-tertiary-soft text-foreground",
+    destructive: "bg-red-500/15 dark:bg-red-500/20 text-red-700 dark:text-red-300",
+    soft: "bg-primary-soft text-foreground",
+    muted: "bg-muted text-foreground",
+    outline: "border border-input bg-transparent text-foreground",
   }[variant];
 
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-control text-xs font-medium leading-none",
+        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-item text-xs font-medium leading-none",
         styles,
         className
       )}
@@ -39,151 +50,161 @@ export const TokenChip: React.FC<{
   const handleCopy = async () => {
     await copyToClipboard(value);
     setCopied(true);
-    toast.success(`Copiado: ${value}`);
-    setTimeout(() => setCopied(false), 1400);
+    toast.success(`Copied: ${value}`);
+    setTimeout(() => setCopied(false), 1300);
   };
 
   return (
     <button
       type="button"
       onClick={handleCopy}
-      title={`Copiar: ${value}`}
+      title={`Copy ${value}`}
       className={cn(
-        "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-shell hover:bg-stone border border-border/60 font-mono text-[11px] text-muted-foreground hover:text-foreground transition-colors cursor-pointer",
+        "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-muted hover:bg-accent font-mono text-[11px] text-muted-foreground hover:text-foreground transition-colors cursor-pointer",
         className
       )}
     >
       <span>{label ?? value}</span>
       {copied ? (
-        <Check className="h-3 w-3 text-emerald-600" />
+        <LiveIcon name="check" size={12} className="text-emerald-600" />
       ) : (
-        <Copy className="h-2.5 w-2.5 opacity-60" />
+        <LiveIcon name="copy" size={11} className="opacity-60" />
       )}
     </button>
   );
 };
 
-export const SurfaceCard: React.FC<{
+export const Card: React.FC<{
+  variant?: "flat" | "outline" | "tonal" | "glass";
   children: React.ReactNode;
   className?: string;
-}> = ({ children, className }) => {
+}> = ({ variant, children, className }) => {
   const { config } = useDesignSystem();
+  const resolved = variant ?? config.surfaceStyle;
+  const hasSurfaceBorder = config.borderMode === "all" && config.borderWidthPx > 0;
+  const cleanSurfaceClass =
+    !hasSurfaceBorder && !config.hasShadow ? "bg-muted/65" : "bg-card";
+
   return (
     <div
       className={cn(
-        "rounded-card shadow-ds-card transition-colors",
-        config.surfaceStyle === "folio-flat"
-          ? "bg-shell/85"
-          : "bg-card",
-        config.borderWidthPx > 0 ? "border border-border" : "border-0",
+        "ds-surface rounded-card shadow-card border border-border transition-all",
+        resolved === "glass"
+          ? "ds-glass-panel"
+          : resolved === "flat"
+          ? "bg-muted"
+          : resolved === "tonal"
+          ? "bg-primary-soft/45"
+          : cleanSurfaceClass,
         className
       )}
-      style={{
-        borderWidth:
-          config.surfaceStyle === "folio-flat" && config.borderWidthPx === 1
-            ? "0px"
-            : `${config.borderWidthPx}px`,
-      }}
     >
       {children}
     </div>
   );
 };
 
-export const DSSectionHeader: React.FC<{
-  id: string;
-  eyebrow: string;
-  title: string;
-  description: string;
-  badge?: string;
-}> = ({ id, eyebrow, title, description, badge }) => {
+export const PlaygroundCheck: React.FC<{
+  label: string;
+  checked: boolean;
+  onChange: (next: boolean) => void;
+}> = ({ label, checked, onChange }) => {
   return (
-    <div id={id} className="space-y-2 scroll-mt-16">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-          {eyebrow}
-        </span>
-        {badge && <EditorialPill variant="primary">{badge}</EditorialPill>}
-      </div>
-      <h2 className="ds-heading text-2xl sm:text-3xl text-foreground leading-[1.15]">
-        {title}
-      </h2>
-      <p className="text-sm text-muted-foreground max-w-3xl leading-relaxed">
-        {description}
-      </p>
-    </div>
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground transition-colors select-none cursor-pointer py-0.5"
+    >
+      <span
+        className={cn(
+          "h-3.5 w-3.5 rounded-[4px] flex items-center justify-center transition-colors",
+          checked
+            ? "bg-foreground text-background"
+            : "bg-background ring-1 ring-inset ring-foreground/20 dark:ring-white/25"
+        )}
+      >
+        {checked && (
+          <LiveIcon name="check" size={10} scaleWithSystem={false} />
+        )}
+      </span>
+      <span className={cn(checked && "text-foreground font-medium")}>
+        {label}
+      </span>
+    </button>
+  );
+};
+
+export const PlaygroundSelect: React.FC<{
+  label?: string;
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (next: string) => void;
+}> = ({ label, value, options, onChange }) => {
+  return (
+    <label className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+      {label && <span>{label}</span>}
+      <span className="relative inline-flex items-center">
+        <select
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="h-6 pl-2 pr-6 rounded-md bg-background ring-1 ring-inset ring-foreground/15 dark:ring-white/15 text-[11px] font-medium text-foreground appearance-none cursor-pointer focus:outline-none focus:ring-foreground/40"
+        >
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <LiveIcon
+          name="chevron-down"
+          size={11}
+          scaleWithSystem={false}
+          className="text-muted-foreground absolute right-1.5 pointer-events-none"
+        />
+      </span>
+    </label>
   );
 };
 
 export const ComponentDocCard: React.FC<{
-  index: number;
   id: string;
   name: string;
-  group: string;
-  isNew?: boolean;
-  description: string;
-  vibeRule: string;
-  importSnippet: string;
+  toolbar?: React.ReactNode;
   children: React.ReactNode;
-  fullWidth?: boolean;
-}> = ({
-  index,
-  id,
-  name,
-  group,
-  isNew,
-  description,
-  vibeRule,
-  importSnippet,
-  children,
-  fullWidth,
-}) => {
+}> = ({ id, toolbar, children }) => {
+  const meta = ALL_CATALOG_ITEMS.find((c) => c.id === id);
   return (
-    <SurfaceCard
-      className={cn(
-        "p-5 sm:p-6 flex flex-col justify-between gap-4 scroll-mt-16",
-        fullWidth && "md:col-span-2"
-      )}
-    >
-      <div id={`comp-${id}`} className="space-y-2 scroll-mt-20">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-background/80 border border-border/50 text-muted-foreground">
-              #{String(index).padStart(2, "0")}
-            </span>
-            <h3 className="ds-heading text-lg font-medium text-foreground">
-              {name}
-            </h3>
-            {isNew && (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-secondary text-secondary-foreground">
-                New
-              </span>
-            )}
-            <span className="text-[11px] font-mono text-muted-foreground">
-              · {group}
-            </span>
-          </div>
-          <TokenChip value={importSnippet} />
+    <div id={`comp-${id}`} className="space-y-3">
+      <div className="relative w-full rounded-xl ring-1 ring-inset ring-foreground/[0.06] dark:ring-white/[0.07] bg-background">
+        {/* Ambient chromatic light refraction field (visible only when Glass / Ambient Light is active) */}
+        <div
+          aria-hidden="true"
+          className="ds-stage-ambient pointer-events-none absolute inset-0 rounded-xl overflow-hidden"
+        >
+          <div className="absolute -top-16 -left-12 h-48 w-48 rounded-full bg-primary/20 dark:bg-primary/25 blur-3xl" />
+          <div className="absolute -bottom-16 -right-10 h-48 w-48 rounded-full bg-secondary/20 dark:bg-secondary/25 blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-40 w-56 rounded-full bg-tertiary/15 dark:bg-tertiary/20 blur-3xl" />
         </div>
 
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          {description}
-        </p>
+        {toolbar && (
+          <div className="relative z-10 px-4 py-2 bg-muted/35 border-b border-px border-foreground/[0.06] dark:border-white/[0.07] flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            {toolbar}
+          </div>
+        )}
+        <div className="relative z-10 min-h-[280px] sm:min-h-[320px] w-full px-8 py-12 sm:px-14 sm:py-16 flex items-center justify-center">
+          <div className="w-full flex flex-col items-center justify-center">
+            {children}
+          </div>
+        </div>
       </div>
-
-      {/* Live Interactive Preview Stage */}
-      <div className="rounded-xl bg-background border border-border/70 p-4 sm:p-5 min-h-[120px] flex flex-col justify-center">
-        {children}
-      </div>
-
-      {/* Vibe Coding Guardrail Note */}
-      <div className="flex items-start gap-2 text-[11px] text-muted-foreground bg-background/60 rounded-lg px-3 py-2 border border-border/40">
-        <Info className="h-3.5 w-3.5 shrink-0 mt-0.5 text-primary-600 dark:text-primary-300" />
-        <span>
-          <strong className="text-foreground font-medium">Vibe Rule:</strong>{" "}
-          {vibeRule}
-        </span>
-      </div>
-    </SurfaceCard>
+      {meta && (
+        <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
+          <span>{meta.atomic}</span>
+          <span className="font-mono text-[11px]">/components/{id}</span>
+        </div>
+      )}
+    </div>
   );
 };

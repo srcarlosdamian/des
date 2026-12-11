@@ -1,143 +1,128 @@
 import React, { useMemo, useState } from "react";
-import { Check, Copy, Download, FileCode2, FileText, X } from "lucide-react";
 import { toast } from "sonner";
 import { useDesignSystem } from "@/context/DesignSystemContext";
 import {
-  generateDesignMd,
-  generateStandaloneHtml,
-  slugifySystemName,
+  buildExportArtifact,
+  type ExportFormat,
+  type ExportScope,
 } from "@/lib/exporters";
 import { copyToClipboard, downloadTextFile } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { LiveIcon } from "@/components/ds/LiveIcon";
 
 interface ExportModalProps {
   open: boolean;
-  initialTab: "md" | "html";
+  initialFormat: ExportFormat;
+  initialScope: ExportScope;
   onClose: () => void;
 }
 
 export const ExportModal: React.FC<ExportModalProps> = ({
   open,
-  initialTab,
+  initialFormat,
+  initialScope,
   onClose,
 }) => {
   const { config, scales } = useDesignSystem();
-  const [tab, setTab] = useState<"md" | "html">(initialTab);
+  const [format, setFormat] = useState<ExportFormat>(initialFormat);
+  const [scope, setScope] = useState<ExportScope>(initialScope);
   const [copied, setCopied] = useState(false);
 
   React.useEffect(() => {
-    setTab(initialTab);
-  }, [initialTab, open]);
+    setFormat(initialFormat);
+    setScope(initialScope);
+  }, [initialFormat, initialScope, open]);
 
-  const mdContent = useMemo(
-    () => (open ? generateDesignMd(config, scales) : ""),
-    [open, config, scales]
+  const artifact = useMemo(
+    () => (open ? buildExportArtifact(config, scales, format, scope) : null),
+    [open, config, scales, format, scope]
   );
 
-  const htmlContent = useMemo(
-    () => (open ? generateStandaloneHtml(config, scales) : ""),
-    [open, config, scales]
-  );
-
-  if (!open) return null;
-
-  const activeContent = tab === "md" ? mdContent : htmlContent;
-  const slug = slugifySystemName(config.systemName);
-  const filename = tab === "md" ? "DESIGN.md" : `${slug}-design-system.html`;
+  if (!open || !artifact) return null;
 
   const handleCopy = async () => {
-    await copyToClipboard(activeContent);
+    await copyToClipboard(artifact.content);
     setCopied(true);
-    toast.success(`${filename} copiado al portapapeles`);
-    setTimeout(() => setCopied(false), 1600);
+    toast.success(`Copied ${artifact.filename}`);
+    setTimeout(() => setCopied(false), 1500);
   };
 
   const handleDownload = () => {
-    downloadTextFile(
-      filename,
-      activeContent,
-      tab === "md" ? "text/markdown;charset=utf-8" : "text/html;charset=utf-8"
-    );
-    toast.success(`Descargado: ${filename}`);
+    downloadTextFile(artifact.filename, artifact.content, artifact.mimeType);
+    toast.success(`Downloaded ${artifact.filename}`);
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px] flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl rounded-card bg-popover text-popover-foreground border border-border shadow-ds-modal overflow-hidden flex flex-col max-h-[88vh]"
+        className="w-full max-w-2xl rounded-card bg-popover text-popover-foreground border border-border shadow-modal overflow-hidden flex flex-col max-h-[84vh]"
       >
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-border flex items-center justify-between gap-4">
-          <div>
-            <h3 className="ds-heading text-lg font-semibold">
-              Exportar Sistema de Diseño ({config.systemName})
-            </h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Descarga <code className="font-mono">DESIGN.md</code> para colocarlo en la raíz de tus proyectos al hacer Vibe Coding, o exporta la guía visual en <code className="font-mono">.html</code>.
-            </p>
+        <div className="px-5 py-3.5 border-b border-border/60 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <h3 className="ds-heading text-base font-medium">Preview</h3>
+            <span className="font-mono text-[11px] text-muted-foreground">
+              {artifact.filename}
+            </span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="h-8 w-8 rounded-lg hover:bg-shell flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
+            aria-label="Close"
+            className="h-7 w-7 rounded-item hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
           >
-            <X className="h-4 w-4" />
+            <LiveIcon name="x" size={16} scaleWithSystem={false} />
           </button>
         </div>
 
-        {/* Format Switcher Bar */}
-        <div className="px-6 py-3 bg-shell/60 border-b border-border/70 flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex p-1 rounded-lg bg-background border border-border/70 gap-1">
-            <button
-              type="button"
-              onClick={() => setTab("md")}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-                tab === "md"
-                  ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <FileText className="h-3.5 w-3.5" />
-              <span>DESIGN.md (Vibe Coding IA)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab("html")}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-                tab === "html"
-                  ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <FileCode2 className="h-3.5 w-3.5" />
-              <span>HTML Standalone (.html)</span>
-            </button>
+        <div className="px-5 py-2.5 bg-muted/60 border-b border-border/50 flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex p-1 rounded-item bg-muted gap-1">
+            {(
+              [
+                { id: "md", label: "DESIGN.md", icon: "file" },
+                { id: "html", label: "HTML", icon: "file-code" },
+                { id: "css", label: "CSS", icon: "code" },
+                { id: "json", label: "JSON", icon: "terminal" },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setFormat(item.id)}
+                className={`px-2.5 py-1 rounded-sm text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  format === item.id
+                    ? "bg-background text-foreground shadow-control"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <LiveIcon name={item.icon} size={13} scaleWithSystem={false} />
+                <span>{item.label}</span>
+              </button>
+            ))}
           </div>
 
           <div className="flex items-center gap-2">
-            <Button size="sm" variant="outline" onClick={handleCopy}>
-              {copied ? (
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
-              ) : (
-                <Copy className="h-3.5 w-3.5" />
-              )}
-              <span>{copied ? "Copiado" : "Copiar código"}</span>
+            <Button size="xs" variant="surface" onClick={handleCopy}>
+              <LiveIcon
+                name={copied ? "check" : "copy"}
+                size={14}
+                scaleWithSystem={false}
+              />
+              <span>{copied ? "Copied" : "Copy"}</span>
             </Button>
-            <Button size="sm" onClick={handleDownload}>
-              <Download className="h-3.5 w-3.5" />
-              <span>Descargar {filename}</span>
+            <Button size="xs" variant="default" onClick={handleDownload}>
+              <LiveIcon name="download" size={14} scaleWithSystem={false} />
+              <span>Download</span>
             </Button>
           </div>
         </div>
 
-        {/* Live Preview Code Viewer */}
-        <div className="flex-1 overflow-y-auto bg-neutral-950 text-neutral-100 p-5">
-          <pre className="font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words">
-            <code>{activeContent}</code>
+        <div className="flex-1 overflow-y-auto bg-muted/40 p-4">
+          <pre className="font-mono text-[11px] text-foreground leading-relaxed whitespace-pre-wrap break-words">
+            <code>{artifact.content}</code>
           </pre>
         </div>
       </div>
