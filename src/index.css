@@ -572,3 +572,24 @@ html[data-btn-glow="soft"] .ds-btn-destructive,
 html[data-btn-glow="vivid"] .ds-btn-destructive {
   box-shadow: var(--btn-specular-rim), var(--btn-glow-destructive);
 }
+
+/* ---------- Modular (standard tools) range slider ---------- */
+.mod-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 14px;
+  width: 14px;
+  border-radius: 9999px;
+  background: #e3e5e8;
+  border: 2px solid #17191c;
+  box-shadow: 0 0 0 1px #4f555e;
+  cursor: pointer;
+}
+.mod-range::-moz-range-thumb {
+  height: 14px;
+  width: 14px;
+  border-radius: 9999px;
+  background: #e3e5e8;
+  border: 2px solid #17191c;
+  cursor: pointer;
+}

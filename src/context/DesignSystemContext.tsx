@@ -52,13 +52,17 @@ export type GradientAngle = "135deg" | "90deg" | "180deg" | "25deg";
 export type SpecularRim = "off" | "subtle" | "crisp";
 export type AmbientGlow = "none" | "subtle" | "aurora";
 
-export type ThemeMode = "system" | "light" | "dark";
+/** Viewing mode chosen by the user (top-left dropdown in UID). "preset" follows the preset's own mode. */
+export type ThemeMode = "preset" | "system" | "light" | "dark";
+/** The design mode that belongs to the preset itself (right sidebar, exported in .uid). */
+export type PresetMode = "system" | "light" | "dark";
 export type AppLanguage = "en" | "es";
 
 export interface DesignSystemConfig {
   systemName: string;
   presetId: string;
   mode: ThemeMode;
+  presetMode: PresetMode;
   language: AppLanguage;
   direction: "ltr" | "rtl";
 
@@ -142,9 +146,10 @@ export interface DesignSystemPreset {
 }
 
 export const DEFAULT_CONFIG: DesignSystemConfig = {
+  presetMode: "light",
   systemName: "Des",
   presetId: "custom",
-  mode: "system",
+  mode: "preset",
   language: "en",
   direction: "ltr",
 
@@ -203,7 +208,43 @@ export const DEFAULT_CONFIG: DesignSystemConfig = {
   iconContainerStyle: "soft",
 };
 
+const toPresetMode = (m: ThemeMode | undefined): PresetMode =>
+  m === "dark" || m === "light" || m === "system" ? m : "light";
+
 export const DESIGN_PRESETS: DesignSystemPreset[] = [
+  {
+    id: "uid",
+    name: "UID",
+    group: "Studio",
+    config: {
+      mode: "light",
+      colorCount: 1,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#171717",
+      primaryStepUsed: "500",
+      primaryInkMode: "light",
+      neutralScaleKey: "custom",
+      neutralHex: "#737373",
+      neutralTone: "balanced",
+      canvasPureWhite: true,
+      displayFont: "Inter",
+      bodyFont: "Inter",
+      monoFont: "JetBrains Mono",
+      headingWeight: "500",
+      headingTracking: "-0.02em",
+      baseFontSizePx: 15,
+      borderMode: "none",
+      controlRadiusPx: 8,
+      cardRadiusPx: 12,
+      borderWidthPx: 0,
+      surfaceStyle: "flat",
+      hasShadow: false,
+      iconLibrary: "lucide",
+      iconSizePx: 16,
+      iconContainerStyle: "none",
+    },
+  },
   // === AI COMPANIES ===
   {
     id: "openai",
@@ -211,7 +252,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
     group: "AI",
     config: {
       neutralTone: "carbon",
-      mode: "system",
+      mode: "dark",
       colorCount: 2,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
@@ -247,7 +288,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
     config: {
       neutralTone: "charcoal",
       neutralHex: "#7A746E",
-      mode: "system",
+      mode: "light",
       colorCount: 2,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
@@ -279,45 +320,11 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
   },
   // === TECH & DESIGN SYSTEMS ===
   {
-    id: "satzien",
-    name: "Satzien",
-    group: "Studio",
-    config: {
-      mode: "system",
-      colorCount: 2,
-      harmonyMode: "manual",
-      primaryScaleKey: "custom",
-      primaryHex: "#18181B",
-      primaryStepUsed: "900",
-      primaryInkMode: "light",
-      secondaryScaleKey: "custom",
-      secondaryHex: "#6366F1",
-      secondaryStepUsed: "500",
-      neutralScaleKey: "custom",
-      canvasPureWhite: true,
-      displayFont: "Satoshi",
-      bodyFont: "Inter",
-      monoFont: "JetBrains Mono",
-      headingWeight: "500",
-      headingTracking: "-0.03em",
-      baseFontSizePx: 15,
-      borderMode: "controls",
-      controlRadiusPx: 8,
-      cardRadiusPx: 14,
-      borderWidthPx: 1,
-      surfaceStyle: "flat",
-      hasShadow: false,
-      iconLibrary: "lucide",
-      iconSizePx: 16,
-      iconContainerStyle: "soft",
-    },
-  },
-  {
     id: "ibm-carbon",
     name: "IBM Carbon",
     group: "Enterprise",
     config: {
-      mode: "system",
+      mode: "light",
       colorCount: 1,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
@@ -350,7 +357,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
     name: "Linear",
     group: "Developer",
     config: {
-      mode: "system",
+      mode: "dark",
       colorCount: 2,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
@@ -387,7 +394,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
     name: "Material 3",
     group: "System",
     config: {
-      mode: "system",
+      mode: "light",
       colorCount: 3,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
@@ -428,7 +435,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
     name: "Apple",
     group: "System",
     config: {
-      mode: "system",
+      mode: "light",
       colorCount: 1,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
@@ -463,7 +470,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
     name: "Microsoft Fluent",
     group: "System",
     config: {
-      mode: "system",
+      mode: "light",
       colorCount: 2,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
@@ -499,7 +506,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
     name: "Stripe",
     group: "Fintech",
     config: {
-      mode: "system",
+      mode: "light",
       colorCount: 2,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
@@ -535,7 +542,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
     name: "Supabase",
     group: "Developer",
     config: {
-      mode: "system",
+      mode: "dark",
       colorCount: 2,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
@@ -568,7 +575,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
     name: "Notion",
     group: "Productivity",
     config: {
-      mode: "system",
+      mode: "light",
       colorCount: 1,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
@@ -601,7 +608,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
     name: "Figma",
     group: "Design",
     config: {
-      mode: "system",
+      mode: "light",
       colorCount: 3,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
@@ -640,7 +647,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
     name: "Coca-Cola",
     group: "Brand",
     config: {
-      mode: "system",
+      mode: "light",
       colorCount: 2,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
@@ -677,7 +684,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
     name: "Spotify",
     group: "Brand",
     config: {
-      mode: "system",
+      mode: "dark",
       colorCount: 1,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
@@ -709,7 +716,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
     name: "Airbnb",
     group: "Brand",
     config: {
-      mode: "system",
+      mode: "light",
       colorCount: 1,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
@@ -742,7 +749,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
     name: "Instagram",
     group: "Brand",
     config: {
-      mode: "system",
+      mode: "light",
       colorCount: 3,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
@@ -786,7 +793,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
     name: "Framer",
     group: "Design",
     config: {
-      mode: "system",
+      mode: "dark",
       colorCount: 3,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
@@ -827,7 +834,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
     name: "Nothing",
     group: "Minimal",
     config: {
-      mode: "system",
+      mode: "dark",
       colorCount: 1,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
@@ -858,7 +865,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
     name: "Wikipedia",
     group: "Knowledge",
     config: {
-      mode: "system",
+      mode: "light",
       colorCount: 1,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
@@ -891,7 +898,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
     name: "visionOS",
     group: "Glass",
     config: {
-      mode: "system",
+      mode: "dark",
       colorCount: 1,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
@@ -1158,6 +1165,11 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         if (parsed.presetId === "carlosdamian.com-preset") {
           parsed.presetId = "des-preset";
         }
+        if (!parsed.presetMode) {
+          const pm = DESIGN_PRESETS.find((pr) => pr.id === parsed.presetId)?.config.mode;
+          parsed.presetMode = pm === "dark" || pm === "light" ? pm : "light";
+          parsed.mode = "preset";
+        }
         return { ...DEFAULT_CONFIG, ...parsed };
       }
     } catch {
@@ -1180,7 +1192,17 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const resolvedMode: "light" | "dark" =
-    config.mode === "system" ? (systemPrefersDark ? "dark" : "light") : config.mode;
+    config.mode === "preset"
+      ? config.presetMode === "system"
+        ? systemPrefersDark
+          ? "dark"
+          : "light"
+        : config.presetMode
+      : config.mode === "system"
+      ? systemPrefersDark
+        ? "dark"
+        : "light"
+      : config.mode;
 
   const updateConfig = (partial: Partial<DesignSystemConfig>) => {
     setConfig((prev) => {
@@ -1282,6 +1304,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         systemName: prev.systemName,
         language: prev.language,
         ...preset.config,
+        presetMode: toPresetMode(preset.config.mode),
         mode: prev.mode,
         presetId: preset.id,
       };
@@ -1338,9 +1361,19 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const resetConfig = () => {
-    setConfig(DEFAULT_CONFIG);
+    const uidPreset = DESIGN_PRESETS.find((p) => p.id === "uid");
+    const next: DesignSystemConfig = uidPreset
+      ? {
+          ...DEFAULT_CONFIG,
+          ...uidPreset.config,
+          presetMode: toPresetMode(uidPreset.config.mode),
+          mode: "preset",
+          presetId: "uid",
+        }
+      : DEFAULT_CONFIG;
+    setConfig(next);
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch {
       // ignore
     }

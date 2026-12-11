@@ -9,7 +9,7 @@ import {
 } from "@/lib/fontCatalog";
 import { ALL_CATALOG_ITEMS } from "@/components/ds/CatalogRegistry";
 
-export type ExportFormat = "md" | "html" | "css" | "json" | "figma";
+export type ExportFormat = "md" | "html" | "css" | "json" | "figma" | "uid";
 export type ExportScope = "full" | "tokens" | "compact";
 export type ExportDelivery = "download" | "copy" | "preview";
 
@@ -764,6 +764,69 @@ export function buildExportArtifact(
         mimeType: "application/json;charset=utf-8",
         content: JSON.stringify(figmaTokens, null, 2),
         formatLabel: "Figma Tokens",
+      };
+    }
+    case "uid": {
+      const uidPreset = {
+        id: slug,
+        name: config.systemName || "Custom",
+        group: "Custom",
+        config: {
+          mode: config.presetMode,
+          colorCount: config.colorCount,
+          harmonyMode: config.harmonyMode,
+          primaryScaleKey: config.primaryScaleKey,
+          primaryHex: scales.primaryActiveHex,
+          primaryStepUsed: config.primaryStepUsed,
+          primaryInkMode: config.primaryInkMode,
+          ...(config.colorCount >= 2
+            ? {
+                secondaryScaleKey: config.secondaryScaleKey,
+                secondaryHex: scales.secondaryActiveHex,
+                secondaryStepUsed: config.secondaryStepUsed,
+              }
+            : {}),
+          ...(config.colorCount === 3
+            ? {
+                tertiaryScaleKey: config.tertiaryScaleKey,
+                tertiaryHex: scales.tertiaryActiveHex,
+                tertiaryStepUsed: config.tertiaryStepUsed,
+              }
+            : {}),
+          neutralScaleKey: config.neutralScaleKey,
+          neutralHex: config.neutralHex,
+          neutralTone: config.neutralTone,
+          canvasPureWhite: config.canvasPureWhite,
+          displayFont: config.displayFont,
+          bodyFont: config.bodyFont,
+          monoFont: config.monoFont,
+          headingWeight: config.headingWeight,
+          headingTracking: config.headingTracking,
+          baseFontSizePx: config.baseFontSizePx,
+          borderMode: config.borderMode,
+          controlRadiusPx: config.controlRadiusPx,
+          cardRadiusPx: config.cardRadiusPx,
+          borderWidthPx: config.borderWidthPx,
+          surfaceStyle: config.surfaceStyle,
+          hasShadow: config.hasShadow,
+          shadowSize: config.shadowSize,
+          shadowStrength: config.shadowStrength,
+          materialMode: config.materialMode,
+          glassBlurPx: config.glassBlurPx,
+          glassOpacity: config.glassOpacity,
+          buttonFillStyle: config.buttonFillStyle,
+          specularRim: config.specularRim,
+          ambientGlow: config.ambientGlow,
+          iconLibrary: config.iconLibrary,
+          iconSizePx: config.iconSizePx,
+          iconContainerStyle: config.iconContainerStyle,
+        },
+      };
+      return {
+        filename: `${slug}.uid`,
+        mimeType: "application/json;charset=utf-8",
+        content: JSON.stringify(uidPreset, null, 2),
+        formatLabel: "UID Preset (.uid)",
       };
     }
   }

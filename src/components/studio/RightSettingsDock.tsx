@@ -663,15 +663,15 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
               <MinimalDropdown
                 label="Mode"
-                value={config.mode}
+                value={config.presetMode}
                 options={[
-                  { value: "system", label: "System (Auto)" },
                   { value: "light", label: "Light" },
                   { value: "dark", label: "Dark" },
+                  { value: "system", label: "System (Auto)" },
                 ]}
                 onChange={(v) =>
                   updateConfig({
-                    mode: v as "system" | "light" | "dark",
+                    presetMode: v as "system" | "light" | "dark",
                     presetId: config.presetId,
                   })
                 }
@@ -2007,6 +2007,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   { value: "css", label: "CSS Variables", meta: ".css" },
                   { value: "json", label: "JSON Tokens", meta: ".json" },
                   { value: "figma", label: "Figma (Tokens JSON)", meta: ".json" },
+                  { value: "uid", label: "UID Preset (.uid)", meta: ".uid" },
                 ]}
                 onChange={(v) => setExportFormat(v as ExportFormat)}
               />

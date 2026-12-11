@@ -117,6 +117,25 @@ const COMPONENT_GROUPS: NavGroupDef[] = [
   },
 ];
 
+const MODE_OPTIONS = [
+  { id: "preset", label: "Preset" },
+  { id: "dark", label: "Dark" },
+  { id: "light", label: "Light" },
+  { id: "system", label: "System" },
+] as const;
+
+/** System mode uses a computer glyph (not in the LiveIcon registry). */
+const ModeGlyph: React.FC<{ mode: string; size: number }> = ({ mode, size }) =>
+  mode === "system" ? (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2" y="3" width="20" height="14" rx="2" />
+      <path d="M8 21h8" />
+      <path d="M12 17v4" />
+    </svg>
+  ) : (
+    <LiveIcon name={mode === "dark" ? "moon" : mode === "light" ? "sun" : "layers"} size={size} scaleWithSystem={false} />
+  );
+
 export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
   onNavigate,
   className,
@@ -124,7 +143,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
   const { pathname } = useRouter();
   const { config, updateConfig, resetConfig } = useDesignSystem();
   const [searchQuery, setSearchQuery] = useState("");
-  const [langOpen, setLangOpen] = useState(false);
+  const [modeOpen, setModeOpen] = useState(false);
   const [scopeFilter, setScopeFilter] = useState<"all" | "core" | "composed">("all");
   const [scopeOpen, setScopeOpen] = useState(false);
 
@@ -181,50 +200,44 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
         className
       )}
     >
-      {/* Embedded Des Brand + Quiet Theme & Reset Utilities */}
-        <div className="flex items-center justify-between w-full mb-2">
+      {/* Top Back + Quiet Theme & Reset Utilities */}
+      <div className="px-4 pt-4 pb-2 flex items-center justify-between w-full shrink-0">
           <RouteLink
             to="/"
             onClick={onNavigate}
             title="Back to Modular"
             aria-label="Back to Modular"
-            className="h-7 px-2 rounded-control text-xs text-muted-foreground hover:text-foreground hover:bg-accent inline-flex items-center gap-1 transition-colors"
+            className="h-7 w-7 rounded-control bg-accent/60 text-muted-foreground hover:text-foreground hover:bg-accent inline-flex items-center justify-center transition-colors"
           >
             <LiveIcon name="arrow-left" size={13} scaleWithSystem={false} />
-            <span>Modular</span>
           </RouteLink>
 
           <div className="flex items-center gap-0.5 relative">
-          {/* Minimalist Language Switcher */}
+          {/* Viewing Mode Dropdown: Preset (default) · Dark · Light · System */}
           <div className="relative">
             <button
               type="button"
-              onClick={() => setLangOpen((o) => !o)}
-              title={tr(config.language, "Language")}
-              aria-label={tr(config.language, "Language")}
+              onClick={() => {
+                setModeOpen((o) => !o);
+              }}
+              title={`Theme: ${MODE_OPTIONS.find((o) => o.id === config.mode)?.label ?? "Preset"}`}
+              aria-label="Theme mode"
+              aria-expanded={modeOpen}
               className="h-7 w-7 rounded-item text-muted-foreground hover:text-foreground hover:bg-accent/70 flex items-center justify-center transition-colors cursor-pointer"
             >
-              <LiveIcon name="globe" size={14} scaleWithSystem={false} />
+              <ModeGlyph mode={config.mode} size={14} />
             </button>
-            {langOpen && (
-              <div className="absolute right-0 top-full mt-1 w-28 rounded-box border border-border bg-popover p-1 shadow-floating text-xs z-50 space-y-0.5">
-                {(
-                  [
-                    { id: "en", label: "English" },
-                    { id: "es", label: "Español" },
-                  ] as const
-                ).map((item) => {
-                  const active = config.language === item.id;
+            {modeOpen && (
+              <div className="absolute right-0 top-full mt-1 w-40 rounded-box border border-border bg-popover p-1 shadow-floating text-xs z-50 space-y-0.5">
+                {MODE_OPTIONS.map((item) => {
+                  const active = config.mode === item.id;
                   return (
                     <button
                       key={item.id}
                       type="button"
                       onClick={() => {
-                        updateConfig({
-                          language: item.id,
-                          presetId: config.presetId,
-                        });
-                        setLangOpen(false);
+                        updateConfig({ mode: item.id, presetId: config.presetId });
+                        setModeOpen(false);
                       }}
                       className={cn(
                         "w-full px-2.5 py-1.5 rounded-item flex items-center justify-between text-left cursor-pointer transition-colors",
@@ -233,62 +246,17 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
                           : "text-foreground hover:bg-muted"
                       )}
                     >
-                      <span>{item.label}</span>
-                      {active && (
-                        <LiveIcon name="check" size={12} scaleWithSystem={false} />
-                      )}
+                      <span className="inline-flex items-center gap-2">
+                        <ModeGlyph mode={item.id} size={12} />
+                        <span>{item.label}</span>
+                      </span>
+                      {active && <LiveIcon name="check" size={12} scaleWithSystem={false} />}
                     </button>
                   );
                 })}
               </div>
             )}
           </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              const nextMode =
-                config.mode === "system"
-                  ? "light"
-                  : config.mode === "light"
-                  ? "dark"
-                  : "system";
-              updateConfig({ mode: nextMode, presetId: config.presetId });
-            }}
-            title={`Theme: ${
-              config.mode === "system"
-                ? "System (Auto)"
-                : config.mode === "light"
-                ? "Light"
-                : "Dark"
-            } — click to switch`}
-            aria-label="Toggle theme"
-            className="h-7 w-7 rounded-item text-muted-foreground hover:text-foreground hover:bg-accent/70 flex items-center justify-center transition-colors cursor-pointer"
-          >
-            {config.mode === "system" ? (
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="2" y="3" width="20" height="14" rx="2" />
-                <path d="M8 21h8" />
-                <path d="M12 17v4" />
-              </svg>
-            ) : (
-              <LiveIcon
-                name={config.mode === "dark" ? "moon" : "sun"}
-                size={14}
-                scaleWithSystem={false}
-              />
-            )}
-          </button>
 
           <button
             type="button"
@@ -303,6 +271,13 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
             <LiveIcon name="rotate-ccw" size={14} scaleWithSystem={false} />
           </button>
         </div>
+      </div>
+
+      {/* Tool Title */}
+      <div className="px-4 pb-2 shrink-0">
+        <span className="ds-heading text-lg font-bold tracking-tight text-foreground">
+          UID
+        </span>
       </div>
 
       {/* Search Components Input */}
@@ -354,6 +329,14 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
             className={navItemClass(pathname === "/ui/components" || pathname === "/components")}
           >
             <span>{tr(config.language, "Components")}</span>
+          </RouteLink>
+
+          <RouteLink
+            to="/ui/test"
+            onClick={onNavigate}
+            className={navItemClass(pathname === "/ui/test")}
+          >
+            <span>Test</span>
           </RouteLink>
 
           {config.borderMode === "none" ? (
@@ -470,12 +453,6 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
                         className={navItemClass(isActive)}
                       >
                         <span className="truncate">{comp.name}</span>
-                        {comp.isNew && (
-                          <span
-                            className="h-1.5 w-1.5 rounded-full bg-tertiary shrink-0"
-                            title="New"
-                          />
-                        )}
                       </RouteLink>
                     );
                   })}
@@ -483,6 +460,21 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
             )}
           </div>
         </nav>
+      </div>
+
+      {/* Bottom Modular / UID Brand + beta badge */}
+      <div className="px-4 py-3.5 border-t border-border/50 shrink-0">
+        <RouteLink
+          to="/ui"
+          onClick={onNavigate}
+          className="inline-flex items-center gap-1.5 font-display font-bold tracking-tight text-sm text-foreground leading-none hover:opacity-80 transition-opacity"
+        >
+          <span className="text-muted-foreground font-medium">Modular /</span>
+          <span>UID</span>
+          <span className="text-[10px] font-mono font-medium uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground leading-none">
+            beta
+          </span>
+        </RouteLink>
       </div>
     </aside>
   );
