@@ -266,7 +266,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
       {/* Tool Title */}
       <div className="px-4 pb-2 shrink-0">
         <span className="ds-heading text-lg font-bold tracking-tight text-foreground">
-          UID
+          Des
         </span>
       </div>
 
@@ -452,15 +452,14 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
         </nav>
       </div>
 
-      {/* Bottom Modular / UID Brand + beta badge */}
+      {/* Bottom Des Brand + beta badge */}
       <div className="px-4 py-3.5 border-t border-border/50 shrink-0">
         <RouteLink
-          to="/ui"
+          to="/"
           onClick={onNavigate}
           className="inline-flex items-center gap-1.5 font-display font-bold tracking-tight text-sm text-foreground leading-none hover:opacity-80 transition-opacity"
         >
-          <span className="text-muted-foreground font-medium">Modular /</span>
-          <span>UID</span>
+          <span>Des</span>
           <span className="text-[10px] font-mono font-medium uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground leading-none">
             beta
           </span>
