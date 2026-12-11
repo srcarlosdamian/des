@@ -1001,7 +1001,7 @@ export function QuickActions() {
                 ? "bg-red-500/10 border-solid border-[1px] border-red-500/30 text-foreground"
                 : isOut
                 ? "bg-muted text-foreground"
-                : "bg-card border-solid border-[1px] border-foreground/10 text-foreground";
+                : "bg-card text-foreground";
 
             return (
               <div className="w-full max-w-md text-[13px] leading-[1.5]">
