@@ -378,12 +378,12 @@ export const ModularHub: React.FC = () => {
       {/* Appstro-style Preview + SEO Mini-Blog Modal */}
       {selectedMod && (
         <div
-          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-lg flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 sm:p-6"
           onClick={() => setSelectedMod(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-5xl max-h-[88vh] rounded-2xl bg-[#17191C] text-[#E3E5E8] border-[1px] border-solid border-[#383B40] shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-5"
+            className="w-full max-w-5xl max-h-[88vh] rounded-2xl bg-[#17191C] text-[#E3E5E8] shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-5"
           >
             {/* Left: Preview + Mini-Blog SEO */}
             <div className="md:col-span-3 p-6 overflow-y-auto space-y-5">
@@ -491,21 +491,21 @@ export const ModularHub: React.FC = () => {
                 </div>
 
                 <dl className="text-xs">
-                  <div className="flex items-center justify-between py-2.5 border-b border-solid border-[#2E3034]">
+                  <div className="flex items-center justify-between py-2.5 border-b border-solid border-white/10">
                     <dt className="text-[#9EA4AD]">{isEs ? "ID del módulo" : "Module ID"}</dt>
                     <dd className="font-medium text-[#E3E5E8]">{selectedMod.id}</dd>
                   </div>
-                  <div className="flex items-center justify-between py-2.5 border-b border-solid border-[#2E3034]">
+                  <div className="flex items-center justify-between py-2.5 border-b border-solid border-white/10">
                     <dt className="text-[#9EA4AD]">{isEs ? "Nombre" : "Name"}</dt>
                     <dd className="font-medium text-[#E3E5E8]">{selectedMod.name}</dd>
                   </div>
-                  <div className="flex items-center justify-between py-2.5 border-b border-solid border-[#2E3034]">
+                  <div className="flex items-center justify-between py-2.5 border-b border-solid border-white/10">
                     <dt className="text-[#9EA4AD]">{isEs ? "Categoría" : "Category"}</dt>
                     <dd className="font-medium text-[#E3E5E8]">
                       {isEs ? selectedMod.categoryLabel.es : selectedMod.categoryLabel.en}
                     </dd>
                   </div>
-                  <div className="flex items-center justify-between py-2.5 border-b border-solid border-[#2E3034]">
+                  <div className="flex items-center justify-between py-2.5 border-b border-solid border-white/10">
                     <dt className="text-[#9EA4AD]">{isEs ? "Ruta" : "Route"}</dt>
                     <dd className="font-medium text-[#E3E5E8]">{selectedMod.slug}</dd>
                   </div>
