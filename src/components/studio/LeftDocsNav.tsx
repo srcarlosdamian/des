@@ -200,18 +200,8 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
         className
       )}
     >
-      {/* Top Back + Quiet Theme & Reset Utilities */}
-      <div className="px-4 pt-4 pb-2 flex items-center justify-between w-full shrink-0">
-          <RouteLink
-            to="/"
-            onClick={onNavigate}
-            title="Back to Modular"
-            aria-label="Back to Modular"
-            className="h-7 w-7 rounded-control bg-accent/60 text-muted-foreground hover:text-foreground hover:bg-accent inline-flex items-center justify-center transition-colors"
-          >
-            <LiveIcon name="arrow-left" size={13} scaleWithSystem={false} />
-          </RouteLink>
-
+      {/* Quiet Theme & Reset Utilities */}
+      <div className="px-4 pt-4 pb-2 flex items-center justify-end w-full shrink-0">
           <div className="flex items-center gap-0.5 relative">
           {/* Viewing Mode Dropdown: Preset (default) · Dark · Light · System */}
           <div className="relative">

@@ -9,13 +9,6 @@ import { IntroView } from "@/components/ds/IntroView";
 import { ComponentsIndexView } from "@/components/ds/ComponentsIndexView";
 import { TestView } from "@/components/ds/TestView";
 import { ComponentDetailView } from "@/components/ds/ComponentDetailView";
-import { ModularHub } from "@/components/modular/ModularHub";
-import { MOD_TOOLS } from "@/data/mods";
-
-// Standard Modular tools are code-split so the Home and UID stay light.
-const HelixTool = React.lazy(() =>
-  import("@/mods/helix/HelixTool").then((m) => ({ default: m.HelixTool }))
-);
 import { LiveIcon } from "@/components/ds/LiveIcon";
 import type { ExportFormat, ExportScope } from "@/lib/exporters";
 
@@ -36,12 +29,7 @@ const StudioWorkspace: React.FC = () => {
   const cleanPath = pathname.replace(/\/+$/, "") || "/";
 
   useEffect(() => {
-    const uidTool = MOD_TOOLS[0];
-    if (cleanPath === "/") {
-      document.title = "Modular — Vibe Coding & Creative Tools for Visual Designers";
-    } else if (cleanPath.startsWith("/ui") && uidTool) {
-      document.title = uidTool.seoTitle.en;
-    }
+    document.title = "Des — Design System Studio";
   }, [cleanPath]);
 
   const isComponentsIndex =
@@ -134,37 +122,12 @@ const StudioWorkspace: React.FC = () => {
   );
 };
 
-// Top-level route switch: Modular ("/") never mounts the UID DesignSystemProvider,
-// so UID tokens, button finishes, borders, and icons can never leak into the Home.
-const AppRoutes: React.FC = () => {
-  const { pathname } = useRouter();
-  const cleanPath = pathname.replace(/\/+$/, "") || "/";
-
-  useEffect(() => {
-    if (cleanPath === "/") {
-      document.title = "Modular — Vibe Coding & Creative Tools for Visual Designers";
-    }
-  }, [cleanPath]);
-
-  if (cleanPath === "/") {
-    return <ModularHub />;
-  }
-
-  if (cleanPath === "/helix" || cleanPath.startsWith("/helix/")) {
-    return (
-      <React.Suspense fallback={<div className="h-dvh w-full bg-[#17191C]" />}>
-        <HelixTool />
-      </React.Suspense>
-    );
-  }
-
-  return <ModularHub />;
-};
-
 export default function App() {
   return (
     <RouterProvider>
-      <AppRoutes />
+      <DesignSystemProvider>
+        <StudioWorkspace />
+      </DesignSystemProvider>
     </RouterProvider>
   );
 }
