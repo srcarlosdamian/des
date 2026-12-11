@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { cn } from "@/lib/utils";
+import { ColorPickerShowcase } from "./ColorPickerShowcase";
 import { toast } from "sonner";
 import {
   Button,
@@ -1999,6 +2000,7 @@ export function QuickActions() {
       )}
 
       {/* #17 CODE BLOCK */}
+      {show("color-picker") && <ColorPickerShowcase />}
       {show("code-block") && (
         <ComponentDocCard id="code-block" name="Code Block">
           <div className="w-full max-w-lg rounded-box border border-border/60 overflow-hidden bg-muted text-foreground">

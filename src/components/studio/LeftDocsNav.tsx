@@ -25,6 +25,7 @@ const COMPONENT_GROUPS: NavGroupDef[] = [
     items: [
       "button",
       "checkbox",
+      "color-picker",
       "combobox",
       "date-picker",
       "field",
@@ -181,19 +182,19 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
       )}
     >
       {/* Embedded Des Brand + Quiet Theme & Reset Utilities */}
-      <div className="px-4 pt-4 pb-3 flex items-center justify-between shrink-0">
-        <RouteLink
-          to="/"
-          onClick={onNavigate}
-          className="inline-flex items-center gap-1.5 font-display font-extrabold tracking-tight text-xl text-foreground leading-none hover:opacity-80 transition-opacity py-1"
-        >
-          <span>Des</span>
-          <span className="text-[10px] font-mono font-medium uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground leading-none">
-            beta
-          </span>
-        </RouteLink>
+        <div className="flex items-center justify-between w-full mb-2">
+          <RouteLink
+            to="/"
+            onClick={onNavigate}
+            title="Back to Modular"
+            aria-label="Back to Modular"
+            className="h-7 px-2 rounded-control text-xs text-muted-foreground hover:text-foreground hover:bg-accent inline-flex items-center gap-1 transition-colors"
+          >
+            <LiveIcon name="arrow-left" size={13} scaleWithSystem={false} />
+            <span>Modular</span>
+          </RouteLink>
 
-        <div className="flex items-center gap-0.5 relative">
+          <div className="flex items-center gap-0.5 relative">
           {/* Minimalist Language Switcher */}
           <div className="relative">
             <button
@@ -338,19 +339,19 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
       <div className="flex-1 overflow-y-auto px-3.5 pb-5">
         <nav className="space-y-0.5" aria-label="Documentation">
           <RouteLink
-            to="/"
+            to="/ui"
             onClick={onNavigate}
             className={navItemClass(
-              pathname === "/" || pathname === "/introduction"
+              pathname === "/ui" || pathname === "/ui/introduction"
             )}
           >
             <span>{tr(config.language, "Introduction")}</span>
           </RouteLink>
 
           <RouteLink
-            to="/components"
+            to="/ui/components"
             onClick={onNavigate}
-            className={navItemClass(pathname === "/components")}
+            className={navItemClass(pathname === "/ui/components" || pathname === "/components")}
           >
             <span>{tr(config.language, "Components")}</span>
           </RouteLink>
@@ -426,12 +427,12 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
               filteredComponents.length > 0 ? (
                 <div className="space-y-0.5">
                   {filteredComponents.map((comp) => {
-                    const target = `/components/${comp.id}`;
+                    const target = `/ui/components/${comp.id}`;
                     const isActive = pathname === target;
                     return (
                       <RouteLink
                         key={comp.id}
-                        to={target}
+                        to={`/ui/components/${comp.id}`}
                         onClick={onNavigate}
                         className={navItemClass(isActive)}
                       >
@@ -459,12 +460,12 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
                   .slice()
                   .sort((a, b) => a.name.localeCompare(b.name))
                   .map((comp) => {
-                    const target = `/components/${comp.id}`;
+                    const target = `/ui/components/${comp.id}`;
                     const isActive = pathname === target;
                     return (
                       <RouteLink
                         key={comp.id}
-                        to={target}
+                        to={`/ui/components/${comp.id}`}
                         onClick={onNavigate}
                         className={navItemClass(isActive)}
                       >

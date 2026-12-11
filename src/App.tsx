@@ -8,6 +8,8 @@ import { ExportModal } from "@/components/studio/ExportModal";
 import { IntroView } from "@/components/ds/IntroView";
 import { ComponentsIndexView } from "@/components/ds/ComponentsIndexView";
 import { ComponentDetailView } from "@/components/ds/ComponentDetailView";
+import { ModularHub } from "@/components/modular/ModularHub";
+import { MOD_TOOLS } from "@/data/mods";
 import { LiveIcon } from "@/components/ds/LiveIcon";
 import type { ExportFormat, ExportScope } from "@/lib/exporters";
 
@@ -26,8 +28,25 @@ const StudioWorkspace: React.FC = () => {
   }, [pathname]);
 
   const cleanPath = pathname.replace(/\/+$/, "") || "/";
-  const isComponentsIndex = cleanPath === "/components";
-  const componentMatch = cleanPath.startsWith("/components/")
+
+  useEffect(() => {
+    const uidTool = MOD_TOOLS[0];
+    if (cleanPath === "/") {
+      document.title = "Modular — Vibe Coding & Creative Tools for Visual Designers";
+    } else if (cleanPath.startsWith("/ui") && uidTool) {
+      document.title = uidTool.seoTitle;
+    }
+  }, [cleanPath]);
+
+  if (cleanPath === "/") {
+    return <ModularHub />;
+  }
+
+  const isComponentsIndex =
+    cleanPath === "/ui/components" || cleanPath === "/components";
+  const componentMatch = cleanPath.startsWith("/ui/components/")
+    ? cleanPath.slice("/ui/components/".length)
+    : cleanPath.startsWith("/components/")
     ? cleanPath.slice("/components/".length)
     : null;
 

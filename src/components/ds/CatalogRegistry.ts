@@ -24,6 +24,7 @@ export const ALL_CATALOG_ITEMS: CatalogItem[] = [
   { id: "chart", name: "Chart", atomic: "Organism", shortDesc: "Data visualizations bound to active theme tokens." },
   { id: "checkbox", name: "Checkbox", atomic: "Atom", shortDesc: "Boolean control for multiple-choice selection." },
   { id: "code-block", name: "Code Block", atomic: "Molecule", shortDesc: "Formatted code snippet with one-click copy.", isNew: true },
+  { id: "color-picker", name: "Color Picker", atomic: "Atom", shortDesc: "Interactive color selector with spectrum, alpha, format, and swatches.", isNew: true },
   { id: "collapsible", name: "Collapsible", atomic: "Molecule", shortDesc: "Interactive primitive that expands and collapses content." },
   { id: "combobox", name: "Combobox", atomic: "Molecule", shortDesc: "Autocomplete dropdown with instant search filtering." },
   { id: "command", name: "Command", atomic: "Organism", shortDesc: "Fast keyboard-first command palette and search menu." },
