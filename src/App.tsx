@@ -158,11 +158,7 @@ const AppRoutes: React.FC = () => {
     );
   }
 
-  return (
-    <DesignSystemProvider>
-      <StudioWorkspace />
-    </DesignSystemProvider>
-  );
+  return <ModularHub />;
 };
 
 export default function App() {

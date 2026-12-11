@@ -24,39 +24,6 @@ export const MOD_CATEGORIES: { id: ModCategory; label: { en: string; es: string 
 
 export const MOD_TOOLS: ModTool[] = [
   {
-    id: "mod-1",
-    name: "UID",
-    slug: "/ui",
-    category: "ui-systems",
-    categoryLabel: { en: "UI & Systems", es: "UI y Sistemas" },
-    seoTitle: {
-      en: "UID — Design System & Token Studio for Creative Developers",
-      es: "UID — Estudio de Sistemas de Diseño y Tokens para Desarrolladores Creativos",
-    },
-    seoDescription: {
-      en: "Build, preview, and export complete design systems with 50–950 color scales, typography, borders, and Figma/DESIGN.md tokens in real time.",
-      es: "Crea, previsualiza y exporta sistemas de diseño completos con escalas 50–950, tipografía, bordes y tokens para Figma o DESIGN.md en tiempo real.",
-    },
-    shortDesc: {
-      en: "Real-time design system studio with 50–950 color scales, typography, surfaces, and instant DESIGN.md & Figma export.",
-      es: "Estudio de sistemas de diseño en tiempo real con escalas 50–950, tipografía, superficies y exportación a DESIGN.md y Figma.",
-    },
-    blogBody: {
-      en: [
-        "UID (mod-1) is a browser-native design system studio built for visual designers and vibe-coding workflows. Instead of maintaining static spreadsheets or disconnected Figma files, you can tune primary, secondary, tertiary, and neutral scales in real time.",
-        "Every change to borders, surface depth (from pure OLED black to soft elevated slate), typography, and icon libraries updates 65+ live UI components simultaneously.",
-        "When your system is ready, export it directly as DESIGN.md for AI coding agents, CSS variables, JSON tokens, or Figma-compatible token sets.",
-      ],
-      es: [
-        "UID (mod-1) es un estudio de sistemas de diseño directo en el navegador, pensado para diseñadores visuales y flujos de vibe coding. En lugar de mantener hojas estáticas o archivos desconectados, ajustas escalas primarias, secundarias, terciarias y neutrales en tiempo real.",
-        "Cada cambio en bordes, profundidad de superficie (desde negro puro OLED hasta tonos elevados), tipografía e iconos actualiza al instante más de 65 componentes reales.",
-        "Cuando tu sistema esté listo, expórtalo directamente como DESIGN.md para agentes de código, variables CSS, tokens JSON o en formato compatible con Figma.",
-      ],
-    },
-    tags: ["Design System", "Tokens", "Figma", "DESIGN.md"],
-    status: "live",
-  },
-  {
     id: "mod-2",
     name: "Helix Type",
     slug: "/helix",
