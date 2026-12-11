@@ -491,21 +491,21 @@ export const ModularHub: React.FC = () => {
                 </div>
 
                 <dl className="text-xs">
-                  <div className="flex items-center justify-between py-2.5 border-b border-solid border-white/10">
+                  <div className="flex items-center justify-between py-2.5 border-b-[1px] border-solid border-white/15">
                     <dt className="text-[#9EA4AD]">{isEs ? "ID del módulo" : "Module ID"}</dt>
                     <dd className="font-medium text-[#E3E5E8]">{selectedMod.id}</dd>
                   </div>
-                  <div className="flex items-center justify-between py-2.5 border-b border-solid border-white/10">
+                  <div className="flex items-center justify-between py-2.5 border-b-[1px] border-solid border-white/15">
                     <dt className="text-[#9EA4AD]">{isEs ? "Nombre" : "Name"}</dt>
                     <dd className="font-medium text-[#E3E5E8]">{selectedMod.name}</dd>
                   </div>
-                  <div className="flex items-center justify-between py-2.5 border-b border-solid border-white/10">
+                  <div className="flex items-center justify-between py-2.5 border-b-[1px] border-solid border-white/15">
                     <dt className="text-[#9EA4AD]">{isEs ? "Categoría" : "Category"}</dt>
                     <dd className="font-medium text-[#E3E5E8]">
                       {isEs ? selectedMod.categoryLabel.es : selectedMod.categoryLabel.en}
                     </dd>
                   </div>
-                  <div className="flex items-center justify-between py-2.5 border-b border-solid border-white/10">
+                  <div className="flex items-center justify-between py-2.5 border-b-[1px] border-solid border-white/15">
                     <dt className="text-[#9EA4AD]">{isEs ? "Ruta" : "Route"}</dt>
                     <dd className="font-medium text-[#E3E5E8]">{selectedMod.slug}</dd>
                   </div>
