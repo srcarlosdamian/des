@@ -47,7 +47,7 @@ function CompactScale({
               }}
               title={`${item.step} · ${item.hex}`}
               className={cn(
-                "group text-left rounded-item overflow-hidden bg-muted transition-all hover:opacity-90 cursor-pointer",
+                "group text-left rounded-lg overflow-hidden bg-muted transition-all hover:opacity-90 cursor-pointer",
                 isActive && "ring-2 ring-foreground ring-offset-1 ring-offset-background"
               )}
             >
