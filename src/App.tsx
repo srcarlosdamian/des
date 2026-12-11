@@ -134,29 +134,10 @@ const StudioWorkspace: React.FC = () => {
   );
 };
 
-// Top-level route switch: Modular ("/") never mounts the UID DesignSystemProvider,
-// so UID tokens, button finishes, borders, and icons can never leak into the Home.
 const AppRoutes: React.FC = () => {
-  const { pathname } = useRouter();
-  const cleanPath = pathname.replace(/\/+$/, "") || "/";
-
   useEffect(() => {
-    if (cleanPath === "/") {
-      document.title = "Modular — Vibe Coding & Creative Tools for Visual Designers";
-    }
-  }, [cleanPath]);
-
-  if (cleanPath === "/") {
-    return <ModularHub />;
-  }
-
-  if (cleanPath === "/helix" || cleanPath.startsWith("/helix/")) {
-    return (
-      <React.Suspense fallback={<div className="h-dvh w-full bg-[#17191C]" />}>
-        <HelixTool />
-      </React.Suspense>
-    );
-  }
+    document.title = "Des · Design System Studio";
+  }, []);
 
   return (
     <DesignSystemProvider>
