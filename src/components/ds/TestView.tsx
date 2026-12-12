@@ -611,9 +611,12 @@ export const TestView: React.FC = () => {
           className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4"
           onClick={() => setDialogOpen(false)}
         >
+          <div
+            className="w-full max-w-sm"
+            onClick={(e) => e.stopPropagation()}
+          >
           <Card
-            className="w-full max-w-sm p-5 space-y-4 shadow-elevated"
-            onClick={(e: React.MouseEvent) => e.stopPropagation()}
+            className="w-full p-5 space-y-4 shadow-elevated"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">
@@ -657,6 +660,7 @@ export const TestView: React.FC = () => {
               </button>
             </div>
           </Card>
+          </div>
         </div>
       )}
     </div>

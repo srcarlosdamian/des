@@ -10,7 +10,10 @@ const RouterContext = createContext<RouterContextValue>({
   navigate: () => {},
 });
 
-const BASE = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
+const BASE = (
+  (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ||
+  "/"
+).replace(/\/+$/, "");
 
 function stripBase(rawPath: string): string {
   if (BASE && rawPath.startsWith(BASE)) {
