@@ -761,33 +761,6 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           })
                         }
                       />
-
-                      <div className="space-y-1.5 pt-1">
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-muted-foreground">
-                            Surface lightness
-                          </span>
-                          <span className="font-mono text-foreground">
-                            {config.surfaceLightnessOffset > 0
-                              ? `+${config.surfaceLightnessOffset}%`
-                              : `${config.surfaceLightnessOffset ?? 0}%`}
-                          </span>
-                        </div>
-                        <input
-                          type="range"
-                          min={-12}
-                          max={12}
-                          step={1}
-                          value={config.surfaceLightnessOffset ?? 0}
-                          onChange={(e) =>
-                            updateConfig({
-                              surfaceLightnessOffset: Number(e.target.value),
-                              presetId: "custom",
-                            })
-                          }
-                          className="w-full accent-primary cursor-pointer"
-                        />
-                      </div>
                     </div>
                   )}
                 </div>
@@ -832,33 +805,6 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           })
                         }
                       />
-
-                      <div className="space-y-1.5 pt-1">
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-muted-foreground">
-                            Surface lightness
-                          </span>
-                          <span className="font-mono text-foreground">
-                            {config.surfaceLightnessOffset > 0
-                              ? `+${config.surfaceLightnessOffset}%`
-                              : `${config.surfaceLightnessOffset ?? 0}%`}
-                          </span>
-                        </div>
-                        <input
-                          type="range"
-                          min={-12}
-                          max={12}
-                          step={1}
-                          value={config.surfaceLightnessOffset ?? 0}
-                          onChange={(e) =>
-                            updateConfig({
-                              surfaceLightnessOffset: Number(e.target.value),
-                              presetId: "custom",
-                            })
-                          }
-                          className="w-full accent-primary cursor-pointer"
-                        />
-                      </div>
 
                       <MinimalDropdown
                         label="Shade"
@@ -1081,33 +1027,6 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           })
                         }
                       />
-
-                      <div className="space-y-1.5 pt-1">
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-muted-foreground">
-                            Surface lightness
-                          </span>
-                          <span className="font-mono text-foreground">
-                            {config.surfaceLightnessOffset > 0
-                              ? `+${config.surfaceLightnessOffset}%`
-                              : `${config.surfaceLightnessOffset ?? 0}%`}
-                          </span>
-                        </div>
-                        <input
-                          type="range"
-                          min={-12}
-                          max={12}
-                          step={1}
-                          value={config.surfaceLightnessOffset ?? 0}
-                          onChange={(e) =>
-                            updateConfig({
-                              surfaceLightnessOffset: Number(e.target.value),
-                              presetId: "custom",
-                            })
-                          }
-                          className="w-full accent-primary cursor-pointer"
-                        />
-                      </div>
 
                       <MinimalDropdown
                         label="Surface range"

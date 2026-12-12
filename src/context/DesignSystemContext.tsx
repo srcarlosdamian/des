@@ -256,8 +256,9 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
     name: "Anthropic",
     group: "AI",
     config: {
-      neutralTone: "charcoal",
+      neutralTone: "deep",
       neutralHex: "#7A746E",
+      surfaceLightnessOffset: 1,
       mode: "light",
       colorCount: 2,
       harmonyMode: "manual",
