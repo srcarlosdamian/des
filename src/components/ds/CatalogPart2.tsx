@@ -1060,7 +1060,12 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             </div>
 
             {emptyVariant === "search" && (
-              <div className="max-w-xs mx-auto">
+              <div className="max-w-xs mx-auto relative">
+                <LiveIcon
+                  name="search"
+                  size={13}
+                  className="text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                />
                 <input
                   type="search"
                   value={emptyQuery}
@@ -1070,8 +1075,18 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     borderWidth: "var(--control-border-width)",
                     backgroundColor: "var(--input-bg)",
                   }}
-                  className="w-full h-8 px-3 rounded-control border-solid border-foreground/15 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+                  className="w-full h-8 pl-8 pr-8 rounded-control border-solid border-foreground/15 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
                 />
+                {emptyQuery && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => setEmptyQuery("")}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  >
+                    <LiveIcon name="x" size={13} />
+                  </button>
+                )}
               </div>
             )}
 

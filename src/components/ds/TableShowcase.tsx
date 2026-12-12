@@ -202,8 +202,21 @@ export const TableShowcase: React.FC = () => {
                     borderWidth: "var(--control-border-width)",
                     backgroundColor: "var(--input-bg)",
                   }}
-                  className="h-8 pl-8 pr-3 rounded-control border-solid border-foreground/15 text-xs text-foreground placeholder:text-muted-foreground w-56 focus:outline-none focus:border-primary"
+                  className="h-8 pl-8 pr-7 rounded-control border-solid border-foreground/15 text-xs text-foreground placeholder:text-muted-foreground w-56 focus:outline-none focus:border-primary"
                 />
+                {query && (
+                  <button
+                    type="button"
+                    aria-label="Clear filter"
+                    onClick={() => {
+                      setQuery("");
+                      setPage(1);
+                    }}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  >
+                    <LiveIcon name="x" size={13} />
+                  </button>
+                )}
               </div>
             ) : (
               <div />

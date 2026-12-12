@@ -348,6 +348,13 @@ html[data-border-buttons="false"] .ds-btn-outline:hover {
   background-color: hsl(var(--accent));
 }
 
+/* Hide native browser blue X on search inputs so custom LiveIcon clear buttons are used */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 /* Tables: controlled independently by Apply fill to -> Tables and Apply borders to -> Tables */
 .ds-table-container {
   border-width: var(--table-border-width);
