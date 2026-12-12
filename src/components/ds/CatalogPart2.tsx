@@ -316,12 +316,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     comboInvalid && "border-red-500 ring-2 ring-red-500/20"
                   )}
                 >
-                  <button
-                    type="button"
-                    disabled={comboDisabled}
-                    onClick={() => setComboOpen((o) => !o)}
-                    className="flex-1 flex items-center gap-2 min-w-0 text-left text-xs cursor-pointer focus:outline-none"
-                  >
+                  <div className="flex-1 flex flex-wrap items-center gap-1.5 min-w-0">
                     {comboWithIcon && (
                       <LiveIcon
                         name="layers"
@@ -329,52 +324,68 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                         className="text-muted-foreground shrink-0"
                       />
                     )}
-                    {comboVariant === "multiple" ? (
-                      comboMultiVals.length > 0 ? (
-                        <div className="flex flex-wrap gap-1">
-                          {comboMultiVals.map((val) => (
-                            <span
-                              key={val}
-                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-item bg-foreground/[0.08] text-foreground text-[11px] leading-none"
-                            >
-                              <span>{val.split(" ")[0]}</span>
-                              <span
-                                role="button"
-                                tabIndex={0}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  toggleMulti(val);
-                                }}
-                                onKeyDown={(e) => {
-                                  if (e.key === "Enter" || e.key === " ") {
-                                    e.stopPropagation();
-                                    toggleMulti(val);
-                                  }
-                                }}
-                                className="text-muted-foreground hover:text-foreground cursor-pointer"
-                              >
-                                <LiveIcon name="x" size={10} scaleWithSystem={false} />
-                              </span>
-                            </span>
-                          ))}
-                        </div>
-                      ) : (
-                        <span className="text-muted-foreground">Select frameworks...</span>
-                      )
-                    ) : comboVal ? (
-                      <span className="truncate font-medium text-foreground">{comboVal}</span>
-                    ) : (
-                      <span className="text-muted-foreground">Select framework...</span>
-                    )}
-                  </button>
+                    {comboVariant === "multiple" &&
+                      comboMultiVals.map((val) => (
+                        <span
+                          key={val}
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-item bg-foreground/[0.08] text-foreground text-[11px] leading-none"
+                        >
+                          <span>{val.split(" ")[0]}</span>
+                          <span
+                            role="button"
+                            tabIndex={0}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleMulti(val);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.stopPropagation();
+                                toggleMulti(val);
+                              }
+                            }}
+                            className="text-muted-foreground hover:text-foreground cursor-pointer"
+                          >
+                            <LiveIcon name="x" size={10} scaleWithSystem={false} />
+                          </span>
+                        </span>
+                      ))}
+                    <input
+                      type="text"
+                      disabled={comboDisabled}
+                      readOnly={!comboWithSearch}
+                      value={
+                        comboVariant === "multiple"
+                          ? comboSearch
+                          : comboOpen && comboWithSearch
+                          ? comboSearch
+                          : comboVal ?? ""
+                      }
+                      onFocus={() => setComboOpen(true)}
+                      onClick={() => setComboOpen(true)}
+                      onChange={(e) => {
+                        setComboSearch(e.target.value);
+                        if (!comboOpen) setComboOpen(true);
+                      }}
+                      placeholder={
+                        comboVariant === "multiple"
+                          ? comboMultiVals.length > 0
+                            ? "Add..."
+                            : "Select frameworks..."
+                          : "Select a framework..."
+                      }
+                      className="flex-1 min-w-[70px] bg-transparent outline-none text-xs text-foreground placeholder:text-muted-foreground cursor-text"
+                    />
+                  </div>
 
                   <div className="flex items-center gap-1 shrink-0">
-                    {comboClearable && hasSelection && (
+                    {comboClearable && (hasSelection || comboSearch) && (
                       <button
                         type="button"
                         aria-label="Clear selection"
                         onClick={(e) => {
                           e.stopPropagation();
+                          setComboSearch("");
                           if (comboVariant === "multiple") {
                             setComboMultiVals([]);
                           } else {
@@ -408,22 +419,6 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     style={{ borderWidth: "var(--border-width)" }}
                     className="absolute left-0 right-0 top-full mt-1.5 rounded-box border-solid border-border bg-popover text-popover-foreground shadow-floating p-1.5 space-y-1 z-30"
                   >
-                    {comboWithSearch && (
-                      <div className="relative flex items-center">
-                        <LiveIcon
-                          name="search"
-                          size={12}
-                          className="text-muted-foreground absolute left-2.5 pointer-events-none"
-                        />
-                        <input
-                          type="text"
-                          value={comboSearch}
-                          onChange={(e) => setComboSearch(e.target.value)}
-                          placeholder="Search framework..."
-                          className="w-full h-8 pl-7 pr-2.5 text-xs rounded-item bg-muted/70 border-0 outline-none text-foreground placeholder:text-muted-foreground"
-                        />
-                      </div>
-                    )}
 
                     {filtered.length === 0 ? (
                       <div className="py-4 text-center text-[11px] text-muted-foreground">
@@ -620,37 +615,50 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               </div>
             );
 
+            const dialogOverlay = cmdDialogOpen && (
+              <div
+                className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-start justify-center pt-24 p-4"
+                onClick={() => setCmdDialogOpen(false)}
+              >
+                <div
+                  className="w-full max-w-md"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {renderPalette(true)}
+                </div>
+              </div>
+            );
+
+            const openTrigger = (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCmdDialogOpen(true)}
+              >
+                <LiveIcon name="search" size={13} scaleWithSystem={false} />
+                <span>Open Menu</span>
+                <kbd className="ml-1 font-mono text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                  ⌘K
+                </kbd>
+              </Button>
+            );
+
             if (cmdVariant === "dialog") {
               return (
                 <>
-                  <Button
-                    variant="outline"
-                    onClick={() => setCmdDialogOpen(true)}
-                  >
-                    <LiveIcon name="search" size={14} scaleWithSystem={false} />
-                    <span>Open command</span>
-                    <kbd className="ml-1 font-mono text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
-                      ⌘K
-                    </kbd>
-                  </Button>
-                  {cmdDialogOpen && (
-                    <div
-                      className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-start justify-center pt-24 p-4"
-                      onClick={() => setCmdDialogOpen(false)}
-                    >
-                      <div
-                        className="w-full max-w-md"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {renderPalette(true)}
-                      </div>
-                    </div>
-                  )}
+                  {openTrigger}
+                  {dialogOverlay}
                 </>
               );
             }
 
-            return renderPalette(false);
+            return (
+              <div className="w-full max-w-md flex flex-col items-center gap-3">
+                {openTrigger}
+                {renderPalette(false)}
+                {dialogOverlay}
+              </div>
+            );
           })()}
         </ComponentDocCard>
       )}
