@@ -59,13 +59,13 @@ interface RightDockTab {
 }
 
 const RIGHT_TABS: RightDockTab[] = [
-  { id: "presets", label: "Presets", iconName: "sparkles" },
+  { id: "presets", label: "Presets", iconName: "grid" },
   { id: "colors", label: "Colors", iconName: "palette" },
   { id: "typography", label: "Fonts", iconName: "type" },
   { id: "surfaces", label: "Surfaces", iconName: "layers" },
   { id: "borders", label: "Borders", iconName: "box" },
-  { id: "shadows", label: "Shadows", iconName: "droplets" },
-  { id: "effects", label: "Effects", iconName: "zap" },
+  { id: "shadows", label: "Shadows", iconName: "sun" },
+  { id: "effects", label: "Effects", iconName: "sliders" },
   { id: "icons", label: "Icons", iconName: "compass" },
 ];
 
