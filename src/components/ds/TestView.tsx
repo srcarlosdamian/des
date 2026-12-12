@@ -1,76 +1,141 @@
 import React, { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useDesignSystem } from "@/context/DesignSystemContext";
 import { cn } from "@/lib/utils";
 import { Badge, Card, Input, Select } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 
 type ViewportMode = "desktop" | "mobile";
+type TestSection = "all" | "website" | "branding" | "dashboard" | "components";
+
+const ORDERS_DATA = [
+  { id: "#29788", date: "Today at 5:13 p.m.", status: "Shipped" as const, customer: "Lucas Johnson", total: "$226.16" },
+  { id: "#29787", date: "Today at 11:46 a.m.", status: "Shipped" as const, customer: "Ava Martinez", total: "$105.92" },
+  { id: "#29786", date: "Today at 6:19 a.m.", status: "Pending" as const, customer: "Liam Brown", total: "$199.14" },
+  { id: "#29785", date: "Yesterday at 7:25 p.m.", status: "Pending" as const, customer: "Sofia Taylor", total: "$38.18" },
+  { id: "#29784", date: "Dec 10 at 4:10 p.m.", status: "Shipped" as const, customer: "Ethan Anderson", total: "$160.83" },
+];
+
+const FAQ_ITEMS = [
+  {
+    q: "How does this system adapt to my vibe coding workflow?",
+    a: "Every token you tune in the right inspector updates these live blocks immediately, and Export → Include lets you pick only the components your AI prompt needs.",
+  },
+  {
+    q: "Can I use strong dark banners even in a light preset?",
+    a: "Yes. Primary, dark ink, and soft tinted surfaces work together while preserving accessible foreground contrast automatically.",
+  },
+  {
+    q: "Are all cards, inputs, tables, and buttons real components?",
+    a: "Every control here uses our master Button, Badge, Card, Input, Select, LiveIcon, and Table CSS variables without hardcoded overrides.",
+  },
+  {
+    q: "Does Mobile view test responsive stacking?",
+    a: "Switch to Mobile at the top right to preview all grids, tables, banners, and forms inside a 390px device frame.",
+  },
+];
 
 export const TestView: React.FC = () => {
+  const { config } = useDesignSystem();
   const [viewport, setViewport] = useState<ViewportMode>("desktop");
-  const [emailUpdates, setEmailUpdates] = useState(true);
-  const [acceptedTerms, setAcceptedTerms] = useState(true);
-  const [selectedRole, setSelectedRole] = useState("Designer");
-  const [nameValue, setNameValue] = useState("Alex Morgan");
-  const [emailValue, setEmailValue] = useState("alex@atelier.dev");
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [section, setSection] = useState<TestSection>("all");
+
+  const [orderQuery, setOrderQuery] = useState("");
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [chatDraft, setChatDraft] = useState("");
+  const [computeEnv, setComputeEnv] = useState<"k8s" | "vm">("k8s");
+  const [gpuCount, setGpuCount] = useState(8);
+  const [wallpaperTint, setWallpaperTint] = useState(true);
+  const [cardMonth, setCardMonth] = useState("08");
+  const [sameAddress, setSameAddress] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [selectedDay, setSelectedDay] = useState(12);
-  const [openAccordion, setOpenAccordion] = useState<number | null>(0);
   const [currentPage, setCurrentPage] = useState(1);
 
   const isMobile = viewport === "mobile";
+  const show = (key: Exclude<TestSection, "all">) =>
+    section === "all" || section === key;
+
+  const filteredOrders = ORDERS_DATA.filter(
+    (o) =>
+      !orderQuery.trim() ||
+      o.id.toLowerCase().includes(orderQuery.toLowerCase()) ||
+      o.customer.toLowerCase().includes(orderQuery.toLowerCase()) ||
+      o.status.toLowerCase().includes(orderQuery.toLowerCase())
+  );
 
   return (
-    <div className="space-y-6 pb-14">
-      {/* Header + Desktop/Mobile Pill Tab */}
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
-        <div className="space-y-1">
-          <h1 className="ds-heading text-3xl font-bold tracking-tight text-foreground">
-            Test
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Live website preview powered by your active tokens.
-          </p>
+    <div className="space-y-6 pb-16">
+      {/* Header + Section Tabs + Desktop/Mobile Switcher */}
+      <header className="space-y-4 border-b border-border pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="ds-heading text-3xl font-bold tracking-tight text-foreground">
+              Test
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Real-world website, branding, dashboard, and component stress-test powered by your active tokens.
+            </p>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Viewport preview"
+            className="inline-flex items-center p-1 rounded-full bg-muted border border-border/60"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewport === "desktop"}
+              onClick={() => setViewport("desktop")}
+              className={cn(
+                "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer",
+                viewport === "desktop"
+                  ? "bg-background text-foreground shadow-control"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <LiveIcon name="monitor" size={13} scaleWithSystem={false} />
+              <span>Desktop</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewport === "mobile"}
+              onClick={() => setViewport("mobile")}
+              className={cn(
+                "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer",
+                viewport === "mobile"
+                  ? "bg-background text-foreground shadow-control"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <LiveIcon name="smartphone" size={13} scaleWithSystem={false} />
+              <span>Mobile</span>
+            </button>
+          </div>
         </div>
 
-        {/* Pill Tab: Desktop / Mobile */}
-        <div
-          role="tablist"
-          aria-label="Viewport preview"
-          className="inline-flex items-center p-1 rounded-full bg-muted border border-border/60"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={viewport === "desktop"}
-            onClick={() => setViewport("desktop")}
-            className={cn(
-              "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer",
-              viewport === "desktop"
-                ? "bg-background text-foreground shadow-control"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <LiveIcon name="monitor" size={13} scaleWithSystem={false} />
-            <span>Desktop</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={viewport === "mobile"}
-            onClick={() => setViewport("mobile")}
-            className={cn(
-              "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer",
-              viewport === "mobile"
-                ? "bg-background text-foreground shadow-control"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <LiveIcon name="smartphone" size={13} scaleWithSystem={false} />
-            <span>Mobile</span>
-          </button>
+        {/* Section Filter Pills */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(
+            [
+              { id: "all", label: "All" },
+              { id: "website", label: "Website & FAQ" },
+              { id: "branding", label: "Branding & Logos" },
+              { id: "dashboard", label: "Dashboard & Table" },
+              { id: "components", label: "Components" },
+            ] as const
+          ).map((tab) => (
+            <Button
+              key={tab.id}
+              size="xs"
+              variant={section === tab.id ? "default" : "ghost"}
+              onClick={() => setSection(tab.id)}
+            >
+              {tab.label}
+            </Button>
+          ))}
         </div>
       </header>
 
@@ -83,550 +148,752 @@ export const TestView: React.FC = () => {
             : "w-full"
         )}
       >
-        <div className="space-y-7">
-          {/* 1. Navbar */}
-          <nav className="flex items-center justify-between gap-3 py-2 border-b border-border/60">
-            <div className="flex items-center gap-2">
-              <div className="h-7 w-7 rounded-control bg-primary text-primary-foreground flex items-center justify-center shadow-control">
-                <LiveIcon name="layers" size={14} scaleWithSystem={false} />
-              </div>
-              <span className="ds-heading text-sm font-semibold text-foreground">
-                Atelier
-              </span>
-              {!isMobile && <Badge variant="soft">Beta</Badge>}
-            </div>
-
-            {!isMobile && (
-              <div className="flex items-center gap-5 text-xs text-muted-foreground">
-                <span className="text-foreground font-medium cursor-pointer">
-                  Overview
-                </span>
-                <span className="hover:text-foreground transition-colors cursor-pointer">
-                  Analytics
-                </span>
-                <span className="hover:text-foreground transition-colors cursor-pointer">
-                  Billing
-                </span>
-              </div>
-            )}
-
-            <div className="flex items-center gap-2 relative">
-              <div className="relative">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setDropdownOpen((o) => !o)}
+        <div className="space-y-10">
+          {/* 1. WEBSITE & BENTO + STRONG BANNERS + FAQ */}
+          {show("website") && (
+            <section className="space-y-6">
+              {/* Strong Contrast Hero + Dark Surface Banner */}
+              <div className={cn("grid gap-4", isMobile ? "grid-cols-1" : "lg:grid-cols-3")}>
+                <div
+                  className={cn(
+                    "rounded-card bg-primary text-primary-foreground p-6 sm:p-7 shadow-card flex flex-col justify-between gap-6",
+                    !isMobile && "lg:col-span-2"
+                  )}
                 >
-                  <span>Actions</span>
-                  <LiveIcon name="chevron-down" size={12} scaleWithSystem={false} />
-                </Button>
-                {dropdownOpen && (
-                  <div className="absolute right-0 top-full mt-1.5 w-40 rounded-box border border-border bg-popover p-1 shadow-floating text-xs z-30 space-y-0.5">
-                    {["Duplicate", "Share link", "Export"].map((action) => (
-                      <button
-                        key={action}
-                        type="button"
-                        onClick={() => {
-                          setDropdownOpen(false);
-                          toast.info(action);
-                        }}
-                        className="w-full text-left px-2.5 py-1.5 rounded-item text-foreground hover:bg-accent transition-colors cursor-pointer"
+                  <div className="space-y-3">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-medium">
+                      {config.systemName} · Vibe Coding Kit
+                    </span>
+                    <h2 className="ds-heading text-2xl sm:text-3xl font-bold tracking-tight">
+                      Take control of your product UI
+                    </h2>
+                    <p className="text-xs sm:text-sm opacity-90 max-w-lg leading-relaxed">
+                      Test strong brand fills, soft surfaces, typography hierarchy, and real components in one place before exporting your AI spec.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <Button
+                      size="sm"
+                      variant="surface"
+                      onClick={() => setDialogOpen(true)}
+                    >
+                      Get started
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="text-primary-foreground hover:bg-white/15"
+                      onClick={() => toast.info("Opened live documentation")}
+                    >
+                      View components
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Strong Dark Surface Card */}
+                <div className="rounded-card bg-neutral-950 text-white p-6 shadow-card flex flex-col justify-between gap-5">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-2 font-semibold text-sm">
+                      <span className="h-7 w-7 rounded-control bg-primary text-primary-foreground flex items-center justify-center">
+                        <LiveIcon name="layers" size={14} scaleWithSystem={false} />
+                      </span>
+                      <span>{config.systemName}</span>
+                    </span>
+                    <span className="font-mono text-[10px] text-white/60">DARK CARD</span>
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="ds-heading text-lg font-semibold">
+                      Launch your system in minutes
+                    </div>
+                    <p className="text-xs text-white/70 leading-relaxed">
+                      Dark contrast blocks stay legible regardless of Light or Dark mode.
+                    </p>
+                  </div>
+                  <Button
+                    size="xs"
+                    variant="default"
+                    className="w-full"
+                    onClick={() => toast.success("Copied dark banner snippet")}
+                  >
+                    Try dark surface
+                  </Button>
+                </div>
+              </div>
+
+              {/* 3-Column Bento Feature Cards */}
+              <div className={cn("grid gap-4", isMobile ? "grid-cols-1" : "md:grid-cols-3")}>
+                {/* Bento 1: Categorized Items */}
+                <div className="space-y-3">
+                  <div className="rounded-card bg-primary-soft/75 p-4 space-y-2.5">
+                    {[
+                      { title: "Groceries", sub: "9 transactions", icon: "tag" },
+                      { title: "Household", sub: "12 transactions", icon: "home" },
+                      { title: "Travel", sub: "6 transactions", icon: "globe" },
+                    ].map((row) => (
+                      <Card
+                        key={row.title}
+                        className="p-2.5 flex items-center justify-between gap-2.5"
                       >
-                        {action}
-                      </button>
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <LiveIcon name={row.icon} withContainer role="primary" size={14} />
+                          <div className="min-w-0">
+                            <div className="text-xs font-semibold text-foreground truncate">
+                              {row.title}
+                            </div>
+                            <div className="text-[10px] text-muted-foreground">
+                              {row.sub}
+                            </div>
+                          </div>
+                        </div>
+                        <LiveIcon name="chevron-right" size={13} className="text-muted-foreground shrink-0" />
+                      </Card>
                     ))}
                   </div>
-                )}
-              </div>
-
-              <Button size="sm" onClick={() => setDialogOpen(true)}>
-                New item
-              </Button>
-            </div>
-          </nav>
-
-          {/* 2. Breadcrumbs */}
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="hover:text-foreground cursor-pointer">Home</span>
-              <LiveIcon name="chevron-right" size={12} scaleWithSystem={false} />
-              <span className="hover:text-foreground cursor-pointer">Studio</span>
-              <LiveIcon name="chevron-right" size={12} scaleWithSystem={false} />
-              <span className="text-foreground font-medium">Overview</span>
-            </div>
-            <Badge variant="outline">v2.4</Badge>
-          </div>
-
-          {/* 3. Hero Card */}
-          <Card className={cn("relative overflow-hidden", isMobile ? "p-5" : "p-7")}>
-            <div className="relative space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="default">
-                  <LiveIcon name="sparkles" size={11} scaleWithSystem={false} />
-                  <span>New</span>
-                </Badge>
-                <Badge variant="secondary">Live Sync</Badge>
-                <Badge variant="outline">WCAG Ready</Badge>
-              </div>
-
-              <h2
-                className={cn(
-                  "ds-heading font-bold tracking-tight text-foreground leading-[1.1]",
-                  isMobile ? "text-2xl" : "text-3xl max-w-xl"
-                )}
-              >
-                Ship faster with a unified system.
-              </h2>
-
-              <p className="text-xs sm:text-sm text-muted-foreground max-w-lg">
-                Clean tokens, adaptive surfaces, and ready-to-use components in one workspace.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                <Button onClick={() => toast.success("Started free trial")}>
-                  <span>Get started</span>
-                  <LiveIcon name="arrow-right" size={13} scaleWithSystem={false} />
-                </Button>
-                <Button variant="outline" onClick={() => setDialogOpen(true)}>
-                  Open modal
-                </Button>
-                <Button variant="ghost" onClick={() => toast.info("Docs opened")}>
-                  Docs
-                </Button>
-              </div>
-            </div>
-          </Card>
-
-          {/* 4. Alert Banner */}
-          <div
-            style={{ borderWidth: "var(--border-width)" }}
-            className="flex items-center justify-between gap-3 p-3.5 rounded-box bg-primary-soft/60 border-solid border-primary/20 text-xs"
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <LiveIcon
-                name="info"
-                size={15}
-                scaleWithSystem={false}
-                className="text-primary shrink-0"
-              />
-              <span className="text-foreground truncate">
-                All components react live to your studio settings.
-              </span>
-            </div>
-            <Badge variant="soft">Synced</Badge>
-          </div>
-
-          {/* 5. Metric Cards */}
-          <section
-            className={cn(
-              "grid gap-4",
-              isMobile ? "grid-cols-1" : "grid-cols-3"
-            )}
-          >
-            {[
-              {
-                icon: "zap",
-                label: "Latency",
-                value: "18 ms",
-                progress: 88,
-                badge: "Fast",
-                variant: "soft" as const,
-              },
-              {
-                icon: "shield-check",
-                label: "Uptime",
-                value: "99.9%",
-                progress: 96,
-                badge: "Healthy",
-                variant: "secondary" as const,
-              },
-              {
-                icon: "sliders",
-                label: "Tokens",
-                value: "142",
-                progress: 76,
-                badge: "Active",
-                variant: "outline" as const,
-              },
-            ].map((item) => (
-              <Card key={item.label} className="p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="h-8 w-8 rounded-item bg-primary-soft text-primary flex items-center justify-center">
-                    <LiveIcon
-                      name={item.icon}
-                      size={15}
-                      scaleWithSystem={false}
-                    />
+                  <div className="space-y-1 px-1">
+                    <h3 className="ds-heading text-sm font-semibold text-foreground">
+                      Categorize transactions
+                    </h3>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Clean list items with icon containers and surface elevation.
+                    </p>
                   </div>
-                  <Badge variant={item.variant}>{item.badge}</Badge>
-                </div>
-                <div className="flex items-baseline justify-between">
-                  <span className="text-xs text-muted-foreground">{item.label}</span>
-                  <span className="ds-heading text-xl font-bold text-foreground">
-                    {item.value}
-                  </span>
-                </div>
-                <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-primary transition-all"
-                    style={{ width: `${item.progress}%` }}
-                  />
-                </div>
-              </Card>
-            ))}
-          </section>
-
-          {/* 6. Form + Calendar */}
-          <section
-            className={cn(
-              "grid gap-5",
-              isMobile ? "grid-cols-1" : "grid-cols-2"
-            )}
-          >
-            {/* Interactive Form Card */}
-            <Card className="p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="ds-heading text-base font-semibold text-foreground">
-                  Account
-                </h3>
-                <Badge variant="muted">Profile</Badge>
-              </div>
-
-              <div className="space-y-3">
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-foreground">
-                    Name
-                  </label>
-                  <Input
-                    type="text"
-                    leadingIcon="user"
-                    value={nameValue}
-                    onChange={(e) => setNameValue(e.target.value)}
-                  />
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-foreground">
-                    Email
-                  </label>
-                  <Input
-                    type="email"
-                    leadingIcon="mail"
-                    value={emailValue}
-                    onChange={(e) => setEmailValue(e.target.value)}
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-foreground">
-                    Role
-                  </label>
-                  <Select
-                    value={selectedRole}
-                    options={[
-                      { value: "Designer", label: "Designer" },
-                      { value: "Developer", label: "Developer" },
-                      { value: "Product", label: "Product" },
-                    ]}
-                    onChange={setSelectedRole}
-                  />
-                </div>
-
-                {/* Switch */}
-                <div className="flex items-center justify-between pt-1">
-                  <span className="text-xs text-foreground">
-                    Email alerts
-                  </span>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={emailUpdates}
-                    onClick={() => setEmailUpdates((v) => !v)}
-                    className={cn(
-                      "w-9 h-5 rounded-full transition-colors p-0.5 cursor-pointer",
-                      emailUpdates ? "bg-primary" : "bg-muted"
-                    )}
-                  >
-                    <div
-                      className={cn(
-                        "h-4 w-4 rounded-full bg-white shadow-sm transition-transform",
-                        emailUpdates ? "translate-x-4" : "translate-x-0"
-                      )}
-                    />
-                  </button>
-                </div>
-
-                {/* Checkbox */}
-                <button
-                  type="button"
-                  role="checkbox"
-                  aria-checked={acceptedTerms}
-                  onClick={() => setAcceptedTerms((v) => !v)}
-                  className="flex items-center gap-2.5 text-xs text-muted-foreground cursor-pointer text-left"
-                >
-                  <span
-                    className={cn(
-                      "h-4 w-4 rounded-[4px] flex items-center justify-center shrink-0 transition-colors",
-                      acceptedTerms
-                        ? "bg-primary text-primary-foreground shadow-control"
-                        : "border-solid border-[length:var(--control-border-width)] border-input bg-foreground/[0.045] dark:bg-white/[0.06]"
-                    )}
-                  >
-                    {acceptedTerms && (
-                      <LiveIcon name="check" size={11} scaleWithSystem={false} />
-                    )}
-                  </span>
-                  <span>Accept terms</span>
-                </button>
-
-                <Button
-                  className="w-full"
-                  onClick={() => toast.success(`Saved for ${nameValue}`)}
-                >
-                  Save changes
-                </Button>
-              </div>
-            </Card>
-
-            {/* Calendar Card */}
-            <Card className="p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="ds-heading text-base font-semibold text-foreground">
-                  December 2026
-                </h3>
-                <Badge variant="soft">Dec {selectedDay}</Badge>
-              </div>
-
-              <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-mono text-muted-foreground">
-                {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
-                  <div key={d} className="py-1">
-                    {d}
+                {/* Bento 2: 24/7 Chat Support */}
+                <div className="space-y-3">
+                  <div className="rounded-card bg-primary/90 p-4 flex flex-col justify-between min-h-[214px]">
+                    <Card className="p-3.5 space-y-3 flex-1 flex flex-col justify-between">
+                      <div className="flex items-start gap-2.5">
+                        <span className="h-7 w-7 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center shrink-0">
+                          CS
+                        </span>
+                        <div className="rounded-card bg-muted px-3 py-2 text-[11px] text-foreground leading-relaxed">
+                          Hi! Let us know how we can help tune your tokens today.
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <Input
+                          value={chatDraft}
+                          onChange={(e) => setChatDraft(e.target.value)}
+                          placeholder="Type your message..."
+                          className="h-8 text-xs"
+                        />
+                        <Button
+                          size="icon-xs"
+                          aria-label="Send message"
+                          onClick={() => {
+                            if (chatDraft.trim()) {
+                              toast.success("Message sent");
+                              setChatDraft("");
+                            }
+                          }}
+                        >
+                          <LiveIcon name="send" size={12} />
+                        </Button>
+                      </div>
+                    </Card>
                   </div>
-                ))}
-              </div>
-              <div className="grid grid-cols-7 gap-1 text-center text-xs">
-                {Array.from({ length: 28 }, (_, i) => i + 1).map((day) => {
-                  const active = selectedDay === day;
-                  return (
-                    <button
-                      key={day}
-                      type="button"
-                      onClick={() => setSelectedDay(day)}
-                      className={cn(
-                        "h-8 rounded-item font-mono text-xs transition-colors cursor-pointer",
-                        active
-                          ? "bg-primary text-primary-foreground shadow-control font-semibold"
-                          : "text-foreground hover:bg-accent"
-                      )}
-                    >
-                      {day}
-                    </button>
-                  );
-                })}
-              </div>
-            </Card>
-          </section>
-
-          {/* 7. Recent Activity + Pagination */}
-          <Card className="p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="ds-heading text-base font-semibold text-foreground">
-                Activity
-              </h3>
-              <Badge variant="outline">Page {currentPage} of 3</Badge>
-            </div>
-
-            <div className="divide-y divide-border/60">
-              {[
-                {
-                  initials: "AM",
-                  name: "Alex Morgan",
-                  action: "Updated tokens",
-                  status: "Live",
-                  variant: "soft" as const,
-                  time: "2m",
-                },
-                {
-                  initials: "JL",
-                  name: "Jamie Lee",
-                  action: "Published build",
-                  status: "Synced",
-                  variant: "secondary" as const,
-                  time: "1h",
-                },
-                {
-                  initials: "SR",
-                  name: "Sam Rivera",
-                  action: "Flagged contrast",
-                  status: "Review",
-                  variant: "destructive" as const,
-                  time: "4h",
-                },
-              ].map((row) => (
-                <div
-                  key={row.name}
-                  className="py-2.5 first:pt-1 last:pb-1 flex items-center justify-between gap-3"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="h-8 w-8 rounded-full bg-primary-soft text-foreground text-[11px] font-semibold flex items-center justify-center shrink-0">
-                      {row.initials}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-medium text-foreground truncate">
-                        {row.name}
-                      </p>
-                      <p className="text-[11px] text-muted-foreground truncate">
-                        {row.action}
-                      </p>
-                    </div>
+                  <div className="space-y-1 px-1">
+                    <h3 className="ds-heading text-sm font-semibold text-foreground">
+                      24/7 Chat Support
+                    </h3>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Conversational bubbles paired with real inputs and action buttons.
+                    </p>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <Badge variant={row.variant}>{row.status}</Badge>
-                    <span className="text-[10px] font-mono text-muted-foreground">
-                      {row.time}
+                </div>
+
+                {/* Bento 3: Spending & Savings Sparklines */}
+                <div className="space-y-3">
+                  <div className="rounded-card bg-secondary-soft/75 p-4 space-y-2.5">
+                    {[
+                      { label: "Expenses", val: "$15,989", prev: "$18,871 last period", path: "M2 18 L18 12 L34 15 L50 8 L66 13 L82 6", color: "hsl(var(--primary))" },
+                      { label: "Savings", val: "$12,543", prev: "$10,221 last period", path: "M2 16 L18 14 L34 10 L50 12 L66 6 L82 4", color: "hsl(var(--secondary))" },
+                    ].map((metric) => (
+                      <Card key={metric.label} className="p-3 flex items-center justify-between gap-3">
+                        <div>
+                          <div className="text-[11px] text-muted-foreground">{metric.label}</div>
+                          <div className="ds-heading text-base font-bold text-foreground tabular-nums">
+                            {metric.val}
+                          </div>
+                          <div className="text-[10px] text-muted-foreground">{metric.prev}</div>
+                        </div>
+                        <svg width="84" height="24" viewBox="0 0 84 24" className="shrink-0 overflow-visible">
+                          <path
+                            d={metric.path}
+                            fill="none"
+                            stroke={metric.color}
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </Card>
+                    ))}
+                  </div>
+                  <div className="space-y-1 px-1">
+                    <h3 className="ds-heading text-sm font-semibold text-foreground">
+                      Track Spending & Savings
+                    </h3>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Tabular metrics and sparkline charts bound to role colors.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* FAQ Accordion */}
+              <div className="space-y-4 pt-2 max-w-2xl mx-auto">
+                <div className="text-center space-y-1.5">
+                  <Badge variant="soft">FAQ</Badge>
+                  <h3 className="ds-heading text-xl sm:text-2xl font-bold text-foreground">
+                    Your questions answered
+                  </h3>
+                </div>
+                <div className="space-y-2">
+                  {FAQ_ITEMS.map((item, idx) => {
+                    const isOpen = openFaq === idx;
+                    return (
+                      <div
+                        key={item.q}
+                        style={{ borderWidth: "var(--border-width)" }}
+                        className="ds-surface rounded-card border-solid border-foreground/15 bg-card overflow-hidden"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setOpenFaq(isOpen ? null : idx)}
+                          className="w-full px-4 py-3 text-left flex items-center justify-between gap-3 text-xs font-medium text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
+                        >
+                          <span>{item.q}</span>
+                          <LiveIcon
+                            name={isOpen ? "minus" : "plus"}
+                            size={14}
+                            className="text-muted-foreground shrink-0"
+                          />
+                        </button>
+                        {isOpen && (
+                          <div className="px-4 pb-3.5 text-xs text-muted-foreground leading-relaxed border-t border-border/40 pt-2.5">
+                            {item.a}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* 2. BRANDING & LOGO USAGE */}
+          {show("branding") && (
+            <section className="space-y-4">
+              <div className="flex items-baseline justify-between">
+                <h2 className="ds-heading text-lg font-semibold text-foreground">
+                  Branding & Logo Usage
+                </h2>
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  Brand lockups across active token surfaces
+                </span>
+              </div>
+
+              <div className={cn("grid gap-3.5", isMobile ? "grid-cols-1" : "sm:grid-cols-2 lg:grid-cols-4")}>
+                {/* Light Card Lockup */}
+                <Card className="h-36 p-5 flex flex-col justify-between">
+                  <span className="font-mono text-[10px] text-muted-foreground">LIGHT SURFACE</span>
+                  <div className="flex items-center gap-2.5">
+                    <span className="h-8 w-8 rounded-control bg-primary text-primary-foreground flex items-center justify-center">
+                      <LiveIcon name="layers" size={16} scaleWithSystem={false} />
+                    </span>
+                    <span className="ds-heading text-lg font-bold text-foreground truncate">
+                      {config.systemName}
+                    </span>
+                  </div>
+                </Card>
+
+                {/* Primary Fill Lockup */}
+                <div className="h-36 rounded-card bg-primary text-primary-foreground p-5 flex flex-col justify-between shadow-card">
+                  <span className="font-mono text-[10px] opacity-75">PRIMARY FILL</span>
+                  <div className="flex items-center gap-2.5">
+                    <span className="h-8 w-8 rounded-control bg-white/20 flex items-center justify-center">
+                      <LiveIcon name="layers" size={16} scaleWithSystem={false} />
+                    </span>
+                    <span className="ds-heading text-lg font-bold truncate">
+                      {config.systemName}
                     </span>
                   </div>
                 </div>
-              ))}
-            </div>
 
-            {/* Pagination */}
-            <div className="pt-2 flex items-center justify-between border-t border-border/60 text-xs">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              >
-                Prev
-              </Button>
-              <div className="flex items-center gap-1">
-                {[1, 2, 3].map((p) => (
+                {/* Dark Ink Lockup */}
+                <div className="h-36 rounded-card bg-neutral-950 text-white p-5 flex flex-col justify-between shadow-card">
+                  <span className="font-mono text-[10px] text-white/60">DARK INK</span>
+                  <div className="flex items-center gap-2.5">
+                    <span className="h-8 w-8 rounded-control bg-primary text-primary-foreground flex items-center justify-center">
+                      <LiveIcon name="layers" size={16} scaleWithSystem={false} />
+                    </span>
+                    <span className="ds-heading text-lg font-bold truncate">
+                      {config.systemName}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Soft Tinted + App Icon Dock */}
+                <div className="h-36 rounded-card bg-primary-soft p-5 flex flex-col justify-between">
+                  <span className="font-mono text-[10px] text-foreground/70">APP ICON & TINT</span>
+                  <div className="flex items-center gap-2.5">
+                    <span className="h-10 w-10 rounded-card bg-primary text-primary-foreground shadow-control flex items-center justify-center">
+                      <LiveIcon name="layers" size={18} scaleWithSystem={false} />
+                    </span>
+                    <span className="h-10 w-10 rounded-card bg-secondary text-secondary-foreground shadow-control flex items-center justify-center">
+                      <LiveIcon name="palette" size={18} scaleWithSystem={false} />
+                    </span>
+                    <span className="h-10 w-10 rounded-card bg-card text-foreground shadow-control flex items-center justify-center">
+                      <LiveIcon name="code" size={18} scaleWithSystem={false} />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* 3. DASHBOARD & ORDERS TABLE */}
+          {show("dashboard") && (
+            <section className="space-y-4">
+              {/* Breadcrumb + Header */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                    <span>Orders</span>
+                    <LiveIcon name="chevron-right" size={11} />
+                    <span className="text-foreground font-medium">All</span>
+                  </div>
+                  <h2 className="ds-heading text-xl font-bold text-foreground">
+                    Orders
+                  </h2>
+                </div>
+                <div className="flex items-center gap-2">
                   <Button
-                    key={p}
-                    variant={currentPage === p ? "default" : "ghost"}
-                    size="sm"
-                    onClick={() => setCurrentPage(p)}
-                    className="w-8 px-0 font-mono"
+                    size="xs"
+                    variant="outline"
+                    onClick={() => toast.info("Exported orders CSV")}
                   >
-                    {p}
+                    Export
                   </Button>
+                  <Button
+                    size="xs"
+                    onClick={() => toast.success("Created new order")}
+                  >
+                    <LiveIcon name="plus" size={12} /> Create
+                  </Button>
+                </div>
+              </div>
+
+              {/* 4 KPI Cards */}
+              <div className={cn("grid gap-3", isMobile ? "grid-cols-2" : "grid-cols-2 lg:grid-cols-4")}>
+                {[
+                  { label: "Orders", value: "420" },
+                  { label: "Revenue", value: "$23,522.92" },
+                  { label: "Products sold", value: "632" },
+                  { label: "New customers", value: "12" },
+                ].map((kpi) => (
+                  <Card key={kpi.label} className="p-4 space-y-1">
+                    <div className="text-[11px] text-muted-foreground">{kpi.label}</div>
+                    <div className="ds-heading text-lg sm:text-xl font-bold text-foreground tabular-nums">
+                      {kpi.value}
+                    </div>
+                  </Card>
                 ))}
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setCurrentPage((p) => Math.min(3, p + 1))}
-              >
-                Next
-              </Button>
-            </div>
-          </Card>
 
-          {/* 8. Accordion Section */}
-          <Card className="divide-y divide-border/60 overflow-hidden">
-            {[
-              {
-                q: "Live token sync",
-                a: "Colors, borders, radii, and shadows update here in real time.",
-              },
-              {
-                q: "Desktop & mobile preview",
-                a: "Switch viewports at the top to test responsive stacking.",
-              },
-              {
-                q: "Ready to export",
-                a: "Copy CSS variables, Tailwind config, or JSON from Export.",
-              },
-            ].map((item, idx) => {
-              const isOpen = openAccordion === idx;
-              return (
-                <div key={item.q}>
+              {/* Charts Row */}
+              <div className={cn("grid gap-3.5", isMobile ? "grid-cols-1" : "lg:grid-cols-2")}>
+                <Card className="p-4 space-y-3">
+                  <div className="text-xs font-semibold text-foreground">
+                    Orders by channel
+                  </div>
+                  <div className="h-32 flex items-end gap-2 pt-2">
+                    {[
+                      { d: "Jan 1", p: 68, s: 44, t: 28 },
+                      { d: "Jan 2", p: 84, s: 56, t: 36 },
+                      { d: "Jan 3", p: 58, s: 40, t: 22 },
+                      { d: "Jan 4", p: 92, s: 64, t: 42 },
+                      { d: "Jan 5", p: 74, s: 50, t: 32 },
+                      { d: "Jan 6", p: 96, s: 68, t: 48 },
+                    ].map((col) => (
+                      <div key={col.d} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+                        <div className="w-full flex items-end gap-0.5 flex-1">
+                          <span className="flex-1 rounded-t-xs bg-primary" style={{ height: `${col.p}%` }} />
+                          <span className="flex-1 rounded-t-xs bg-secondary" style={{ height: `${col.s}%` }} />
+                          <span className="flex-1 rounded-t-xs bg-tertiary" style={{ height: `${col.t}%` }} />
+                        </div>
+                        <span className="font-mono text-[9px] text-muted-foreground">{col.d}</span>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+
+                <Card className="p-4 space-y-3">
+                  <div className="text-xs font-semibold text-foreground">
+                    Revenue trend
+                  </div>
+                  <svg viewBox="0 0 300 110" className="w-full h-32 overflow-visible">
+                    <path
+                      d="M0 90 L42 66 L84 78 L126 42 L168 58 L210 28 L252 40 L300 12"
+                      fill="none"
+                      stroke="hsl(var(--primary))"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M0 98 L42 84 L84 90 L126 68 L168 74 L210 56 L252 64 L300 44"
+                      fill="none"
+                      stroke="hsl(var(--secondary))"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </Card>
+              </div>
+
+              {/* Orders Table (connected to Tables fill & border tokens) */}
+              <div className="ds-table-container rounded-box overflow-x-auto">
+                <div className="p-3 border-b border-border/50 flex flex-wrap items-center justify-between gap-2">
+                  <div className="w-56">
+                    <Input
+                      leadingIcon="search"
+                      value={orderQuery}
+                      onChange={(e) => setOrderQuery(e.target.value)}
+                      placeholder="Search orders..."
+                      className="h-8 text-xs"
+                    />
+                  </div>
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    {filteredOrders.length} orders
+                  </span>
+                </div>
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="ds-table-row ds-table-header text-[11px] text-muted-foreground">
+                      <th className="py-2.5 px-3 font-medium">Order</th>
+                      {!isMobile && <th className="py-2.5 px-3 font-medium">Date</th>}
+                      <th className="py-2.5 px-3 font-medium">Status</th>
+                      <th className="py-2.5 px-3 font-medium">Customer</th>
+                      <th className="py-2.5 px-3 font-medium text-right">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredOrders.map((row) => (
+                      <tr key={row.id} className="ds-table-row hover:bg-muted/40 transition-colors">
+                        <td className="py-2.5 px-3 font-mono text-[11px] text-muted-foreground">
+                          {row.id}
+                        </td>
+                        {!isMobile && (
+                          <td className="py-2.5 px-3 text-muted-foreground">{row.date}</td>
+                        )}
+                        <td className="py-2.5 px-3">
+                          <Badge variant={row.status === "Shipped" ? "soft" : "muted"}>
+                            {row.status}
+                          </Badge>
+                        </td>
+                        <td className="py-2.5 px-3 font-medium text-foreground">
+                          {row.customer}
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-mono tabular-nums font-medium">
+                          {row.total}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {/* 4. COMPONENTS BENTO (Forms, Compute Radio Cards, Empty, Controls) */}
+          {show("components") && (
+            <section className="space-y-4">
+              <div className="flex items-baseline justify-between">
+                <h2 className="ds-heading text-lg font-semibold text-foreground">
+                  Interactive Components
+                </h2>
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  Forms, radios, switches, and overlays
+                </span>
+              </div>
+
+              <div className={cn("grid gap-4", isMobile ? "grid-cols-1" : "md:grid-cols-2 lg:grid-cols-3")}>
+                {/* Payment Method Form */}
+                <Card className="p-4 space-y-3.5 text-xs">
+                  <div>
+                    <div className="font-semibold text-foreground">Payment Method</div>
+                    <div className="text-[11px] text-muted-foreground">
+                      All transactions are secure and encrypted.
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="font-medium text-foreground block">Card Number</label>
+                    <Input defaultValue="1234 5678 9012 3456" className="h-8 text-xs font-mono" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-1">
+                      <label className="font-medium text-foreground block">Month</label>
+                      <Select
+                        value={cardMonth}
+                        options={[
+                          { value: "08", label: "08 · Aug" },
+                          { value: "09", label: "09 · Sep" },
+                          { value: "12", label: "12 · Dec" },
+                        ]}
+                        onChange={setCardMonth}
+                        compact
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="font-medium text-foreground block">CVV</label>
+                      <Input defaultValue="123" className="h-7 text-xs font-mono" />
+                    </div>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => setOpenAccordion(isOpen ? null : idx)}
-                    className="w-full px-5 py-3 flex items-center justify-between gap-3 text-left text-xs font-medium text-foreground hover:bg-accent/40 transition-colors cursor-pointer"
+                    onClick={() => setSameAddress((v) => !v)}
+                    className="flex items-center gap-2 text-xs text-foreground cursor-pointer"
                   >
-                    <span>{item.q}</span>
-                    <LiveIcon
-                      name="chevron-down"
-                      size={14}
-                      scaleWithSystem={false}
+                    <span
                       className={cn(
-                        "transition-transform shrink-0 text-muted-foreground",
-                        isOpen && "rotate-180"
+                        "h-4 w-4 rounded-sm flex items-center justify-center border",
+                        sameAddress
+                          ? "bg-primary border-primary text-primary-foreground"
+                          : "border-foreground/25"
                       )}
-                    />
+                    >
+                      {sameAddress && <LiveIcon name="check" size={10} scaleWithSystem={false} />}
+                    </span>
+                    <span>Same as shipping address</span>
                   </button>
-                  {isOpen && (
-                    <div className="px-5 pb-3.5 text-xs text-muted-foreground">
-                      {item.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </Card>
+                  <div className="flex items-center gap-2 pt-1">
+                    <Button size="xs" onClick={() => toast.success("Payment saved")}>
+                      Submit
+                    </Button>
+                    <Button size="xs" variant="outline">
+                      Cancel
+                    </Button>
+                  </div>
+                </Card>
 
-          {/* 9. Minimal Footer */}
-          <footer className="pt-4 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
-            <span>© 2026 Atelier</span>
-            <div className="flex items-center gap-4">
-              <span className="hover:text-foreground cursor-pointer">Privacy</span>
-              <span className="hover:text-foreground cursor-pointer">Terms</span>
-              <span className="hover:text-foreground cursor-pointer">Contact</span>
-            </div>
-          </footer>
+                {/* Team Empty + Status Badges */}
+                <div className="space-y-3.5">
+                  <Card className="p-5 text-center space-y-3">
+                    <div className="flex items-center justify-center -space-x-2">
+                      {["AL", "MK", "CD"].map((init, i) => (
+                        <span
+                          key={init}
+                          className={cn(
+                            "h-8 w-8 rounded-full ring-2 ring-background text-[11px] font-semibold flex items-center justify-center",
+                            i === 0
+                              ? "bg-primary text-primary-foreground"
+                              : i === 1
+                              ? "bg-secondary text-secondary-foreground"
+                              : "bg-muted text-foreground"
+                          )}
+                        >
+                          {init}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="space-y-0.5">
+                      <div className="text-xs font-semibold text-foreground">No Team Members</div>
+                      <div className="text-[11px] text-muted-foreground">
+                        Invite collaborators to review this design system.
+                      </div>
+                    </div>
+                    <Button size="xs" onClick={() => setDialogOpen(true)}>
+                      <LiveIcon name="plus" size={12} /> Invite Members
+                    </Button>
+                  </Card>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge variant="default">Syncing</Badge>
+                    <Badge variant="soft">Updating</Badge>
+                    <Badge variant="muted">Loading</Badge>
+                    <Badge variant="secondary">v2.4</Badge>
+                  </div>
+                </div>
+
+                {/* Compute Environment Radio Cards + Stepper + Switch */}
+                <Card className="p-4 space-y-3 text-xs">
+                  <div>
+                    <div className="font-semibold text-foreground">Compute Environment</div>
+                    <div className="text-[11px] text-muted-foreground">
+                      Select the cluster configuration.
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    {[
+                      { id: "k8s" as const, title: "Kubernetes", desc: "GPU workloads on a K8s cluster." },
+                      { id: "vm" as const, title: "Virtual Machine", desc: "Dedicated VM cluster." },
+                    ].map((opt) => {
+                      const active = computeEnv === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setComputeEnv(opt.id)}
+                          style={{ borderWidth: "var(--border-width)" }}
+                          className={cn(
+                            "w-full p-2.5 rounded-box border-solid text-left flex items-start justify-between gap-2 transition-colors cursor-pointer",
+                            active
+                              ? "border-primary bg-primary-soft/50"
+                              : "border-foreground/15 hover:bg-muted/50"
+                          )}
+                        >
+                          <div>
+                            <div className="font-medium text-foreground">{opt.title}</div>
+                            <div className="text-[10px] text-muted-foreground">{opt.desc}</div>
+                          </div>
+                          <span
+                            className={cn(
+                              "h-3.5 w-3.5 rounded-full border mt-0.5 flex items-center justify-center shrink-0",
+                              active ? "border-primary" : "border-foreground/30"
+                            )}
+                          >
+                            {active && <span className="h-2 w-2 rounded-full bg-primary" />}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="font-medium text-foreground">Number of GPUs</span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-mono w-6 text-center tabular-nums">{gpuCount}</span>
+                      <Button
+                        size="icon-xs"
+                        variant="outline"
+                        onClick={() => setGpuCount((g) => Math.max(1, g - 1))}
+                      >
+                        <LiveIcon name="minus" size={12} />
+                      </Button>
+                      <Button
+                        size="icon-xs"
+                        variant="outline"
+                        onClick={() => setGpuCount((g) => Math.min(16, g + 1))}
+                      >
+                        <LiveIcon name="plus" size={12} />
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-1 border-t border-border/50">
+                    <span className="text-foreground">Wallpaper Tinting</span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={wallpaperTint}
+                      onClick={() => setWallpaperTint((v) => !v)}
+                      className={cn(
+                        "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
+                        wallpaperTint ? "bg-primary" : "bg-muted"
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          "h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
+                          wallpaperTint ? "translate-x-3.5" : "translate-x-0"
+                        )}
+                      />
+                    </button>
+                  </div>
+                </Card>
+              </div>
+
+              {/* Pagination Footer */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <span className="text-xs text-muted-foreground">
+                  Page {currentPage} of 3
+                </span>
+                <div className="flex items-center gap-1">
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    disabled={currentPage <= 1}
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  >
+                    Previous
+                  </Button>
+                  {[1, 2, 3].map((p) => (
+                    <Button
+                      key={p}
+                      variant={currentPage === p ? "default" : "ghost"}
+                      size="icon-xs"
+                      onClick={() => setCurrentPage(p)}
+                    >
+                      {p}
+                    </Button>
+                  ))}
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    disabled={currentPage >= 3}
+                    onClick={() => setCurrentPage((p) => Math.min(3, p + 1))}
+                  >
+                    Next
+                  </Button>
+                </div>
+              </div>
+            </section>
+          )}
         </div>
       </div>
 
-      {/* Dialog / Modal */}
+      {/* Interactive Modal Dialog */}
       {dialogOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/40 ds-overlay flex items-center justify-center p-4"
           onClick={() => setDialogOpen(false)}
         >
-          <div className="w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
-            <Card className="w-full p-5 space-y-4 shadow-elevated">
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <h3 className="ds-heading text-base font-semibold text-foreground">
-                      New item
-                    </h3>
-                    <Badge variant="soft">Draft</Badge>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Create a quick entry in your workspace.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setDialogOpen(false)}
-                  className="h-7 w-7 rounded-item text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
-                >
-                  <LiveIcon name="x" size={14} scaleWithSystem={false} />
-                </button>
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+            style={{ borderWidth: "var(--border-width)" }}
+            className="w-full max-w-md rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-6 shadow-modal space-y-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="ds-heading text-lg font-semibold">
+                  Invite Collaborator
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Send an invite to review {config.systemName} tokens.
+                </p>
               </div>
-              <Input type="text" placeholder="Item title..." />
-              <div className="flex items-center justify-end gap-2 pt-1">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setDialogOpen(false)}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  size="sm"
-                  onClick={() => {
-                    setDialogOpen(false);
-                    toast.success("Item created");
-                  }}
-                >
-                  Create
-                </Button>
-              </div>
-            </Card>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => setDialogOpen(false)}
+                aria-label="Close"
+              >
+                <LiveIcon name="x" size={14} />
+              </Button>
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-foreground block">
+                Email address
+              </label>
+              <Input defaultValue="team@des.system" leadingIcon="mail" />
+            </div>
+            <div className="flex justify-end gap-2 pt-2 border-t border-border/60">
+              <Button variant="outline" size="sm" onClick={() => setDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setDialogOpen(false);
+                  toast.success("Invitation sent");
+                }}
+              >
+                Send Invite
+              </Button>
+            </div>
           </div>
         </div>
       )}
