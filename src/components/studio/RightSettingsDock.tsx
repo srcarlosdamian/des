@@ -1347,6 +1347,9 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 toggle: () =>
                   updateConfig({
                     borderCards: !cardsOn,
+                    borderControls: inputsOn,
+                    borderButtons: buttonsOn,
+                    borderBadges: badgesOn,
                     borderMode:
                       !cardsOn && config.borderMode === "none"
                         ? "surfaces"
@@ -1359,7 +1362,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 checked: inputsOn,
                 toggle: () =>
                   updateConfig({
+                    borderCards: cardsOn,
                     borderControls: !inputsOn,
+                    borderButtons: buttonsOn,
+                    borderBadges: badgesOn,
                     borderMode:
                       !inputsOn && config.borderMode === "none"
                         ? "controls"
@@ -1372,7 +1378,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 checked: buttonsOn,
                 toggle: () =>
                   updateConfig({
+                    borderCards: cardsOn,
+                    borderControls: inputsOn,
                     borderButtons: !buttonsOn,
+                    borderBadges: badgesOn,
                     borderMode:
                       !buttonsOn && config.borderMode === "none"
                         ? "controls"
@@ -1385,6 +1394,9 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 checked: badgesOn,
                 toggle: () =>
                   updateConfig({
+                    borderCards: cardsOn,
+                    borderControls: inputsOn,
+                    borderButtons: buttonsOn,
                     borderBadges: !badgesOn,
                     borderMode:
                       !badgesOn && config.borderMode === "none"
