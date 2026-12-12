@@ -1663,7 +1663,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       root.style.setProperty("--foreground", n("950"));
       root.style.setProperty("--card", shiftL(lightCard));
       root.style.setProperty("--card-foreground", n("950"));
-      root.style.setProperty("--popover", shiftL("0 0% 100%"));
+      root.style.setProperty("--popover", shiftL(lightCard));
       root.style.setProperty("--popover-foreground", n("950"));
       root.style.setProperty("--muted", shiftL(n("50")));
       root.style.setProperty("--muted-foreground", n("600"));

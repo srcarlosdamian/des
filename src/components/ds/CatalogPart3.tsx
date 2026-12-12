@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -32,6 +32,25 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [radioDisabled, setRadioDisabled] = useState(false);
   const [selectInvalid, setSelectInvalid] = useState(false);
   const [selectDisabled, setSelectDisabled] = useState(false);
+  const selectRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!selectOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (selectRef.current && !selectRef.current.contains(e.target as Node)) {
+        setSelectOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [selectOpen]);
 
   return (
     <>
@@ -595,13 +614,17 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             </div>
           }
         >
-          <div className={cn("relative w-full max-w-xs text-xs", selectDisabled && "opacity-45 pointer-events-none")}>
+          <div ref={selectRef} className={cn("relative w-full max-w-xs text-xs", selectDisabled && "opacity-45 pointer-events-none")}>
             <button
               type="button"
               disabled={selectDisabled}
               onClick={() => setSelectOpen((v) => !v)}
+              style={{
+                borderWidth: "var(--control-border-width)",
+                backgroundColor: "var(--input-bg)",
+              }}
               className={cn(
-                "w-full h-10 px-3.5 rounded-control border border-input bg-background shadow-input flex items-center justify-between font-medium cursor-pointer",
+                "w-full h-10 px-3.5 rounded-control border-solid border-foreground/15 shadow-input flex items-center justify-between font-medium cursor-pointer",
                 selectInvalid && "border-red-500 ring-2 ring-red-500/20"
               )}
             >
