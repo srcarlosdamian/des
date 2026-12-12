@@ -35,8 +35,11 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [comboWithIcon, setComboWithIcon] = useState(false);
   const [cmdQuery, setCmdQuery] = useState("");
   const [cmdVariant, setCmdVariant] = useState<
-    "basic" | "groups" | "scrollable" | "dialog"
+    "basic" | "groups" | "scrollable"
   >("groups");
+  const [cmdTrigger, setCmdTrigger] = useState<
+    "inline" | "button" | "search"
+  >("inline");
   const [cmdShortcuts, setCmdShortcuts] = useState(true);
   const [cmdIcons, setCmdIcons] = useState(true);
   const [cmdDialogOpen, setCmdDialogOpen] = useState(false);
@@ -464,13 +467,25 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           toolbar={
             <>
               <PlaygroundSelect
+                label="Trigger"
+                value={cmdTrigger}
+                options={[
+                  { value: "inline", label: "Inline" },
+                  { value: "button", label: "Button · ⌘K" },
+                  { value: "search", label: "Search bar" },
+                ]}
+                onChange={(v) => {
+                  setCmdTrigger(v as typeof cmdTrigger);
+                  setCmdDialogOpen(false);
+                }}
+              />
+              <PlaygroundSelect
                 label="Variant"
                 value={cmdVariant}
                 options={[
                   { value: "basic", label: "Basic" },
                   { value: "groups", label: "Groups" },
                   { value: "scrollable", label: "Scrollable" },
-                  { value: "dialog", label: "Dialog · ⌘K" },
                 ]}
                 onChange={(v) => setCmdVariant(v as typeof cmdVariant)}
               />
@@ -649,7 +664,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               </Button>
             );
 
-            if (cmdVariant === "dialog") {
+            if (cmdTrigger === "button") {
               return (
                 <>
                   {openTrigger}
@@ -658,13 +673,43 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               );
             }
 
-            return (
-              <div className="w-full max-w-md flex flex-col items-center gap-3">
-                {openTrigger}
-                {renderPalette(false)}
-                {dialogOverlay}
-              </div>
-            );
+            if (cmdTrigger === "search") {
+              return (
+                <div className="relative w-full max-w-md">
+                  <div
+                    style={{
+                      borderWidth: "var(--control-border-width)",
+                      backgroundColor: "var(--input-bg)",
+                    }}
+                    className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 shadow-input flex items-center gap-2 text-xs"
+                  >
+                    <LiveIcon name="search" size={14} className="text-muted-foreground shrink-0" />
+                    <input
+                      type="text"
+                      value={cmdQuery}
+                      onFocus={() => setCmdDialogOpen(true)}
+                      onClick={() => setCmdDialogOpen(true)}
+                      onChange={(e) => {
+                        setCmdQuery(e.target.value);
+                        if (!cmdDialogOpen) setCmdDialogOpen(true);
+                      }}
+                      placeholder="Search commands..."
+                      className="w-full bg-transparent outline-none text-xs text-foreground placeholder:text-muted-foreground"
+                    />
+                    <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0">
+                      ⌘K
+                    </kbd>
+                  </div>
+                  {cmdDialogOpen && (
+                    <div className="absolute left-0 right-0 top-full mt-1.5 z-30">
+                      {renderPalette(true)}
+                    </div>
+                  )}
+                </div>
+              );
+            }
+
+            return renderPalette(false);
           })()}
         </ComponentDocCard>
       )}
