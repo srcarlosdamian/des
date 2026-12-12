@@ -129,6 +129,9 @@ export interface DesignSystemConfig {
 
   // Materials, Glass & Gradients
   materialMode: MaterialMode;
+  materialCards?: boolean;
+  materialButtons?: boolean;
+  materialPopovers?: boolean;
   glassBlurPx: 8 | 14 | 22 | 32;
   glassOpacity: GlassOpacity;
   buttonFillStyle: ButtonFillStyle;
@@ -1789,6 +1792,9 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
 
     // Materials, Glassmorphism, Specular Rims & Button Gradients
     root.dataset.material = config.materialMode;
+    root.dataset.materialCards = String(config.materialCards !== false);
+    root.dataset.materialButtons = String(config.materialButtons !== false);
+    root.dataset.materialPopovers = String(config.materialPopovers !== false);
     root.dataset.btnFill = config.buttonFillStyle;
     root.dataset.btnGlow = config.buttonGlow;
     root.dataset.specular = config.specularRim;

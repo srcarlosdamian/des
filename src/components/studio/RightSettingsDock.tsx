@@ -1904,18 +1904,76 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           }
                         />
 
-                        <MinimalDropdown
-                          label="Ambient light"
-                          value={config.ambientGlow}
-                          options={[
-                            { value: "none", label: "Off · Pure canvas" },
-                            { value: "subtle", label: "Subtle · Soft aura" },
-                            { value: "aurora", label: "Aurora · Multi-tone mesh" },
-                          ]}
-                          onChange={(v) =>
-                            updateConfig({ ambientGlow: v as AmbientGlow })
-                          }
-                        />
+                        <details className="group pt-1" open>
+                          <summary className="flex items-center justify-between text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer list-none select-none py-1">
+                            <span>Apply material to</span>
+                            <LiveIcon
+                              name="chevron-down"
+                              size={13}
+                              scaleWithSystem={false}
+                              className="transition-transform group-open:rotate-180"
+                            />
+                          </summary>
+                          <div className="space-y-2.5 pt-2 pb-1">
+                            {[
+                              {
+                                label: "Cards & panels",
+                                checked: config.materialCards !== false,
+                                toggle: () =>
+                                  updateConfig({
+                                    materialCards: !(config.materialCards !== false),
+                                    presetId: "custom",
+                                  }),
+                              },
+                              {
+                                label: "Buttons",
+                                checked: config.materialButtons !== false,
+                                toggle: () =>
+                                  updateConfig({
+                                    materialButtons: !(config.materialButtons !== false),
+                                    presetId: "custom",
+                                  }),
+                              },
+                              {
+                                label: "Popovers & modals",
+                                checked: config.materialPopovers !== false,
+                                toggle: () =>
+                                  updateConfig({
+                                    materialPopovers: !(config.materialPopovers !== false),
+                                    presetId: "custom",
+                                  }),
+                              },
+                            ].map((item) => (
+                              <div
+                                key={item.label}
+                                className="flex items-center justify-between gap-2"
+                              >
+                                <span className="text-xs text-foreground">
+                                  {item.label}
+                                </span>
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  aria-checked={item.checked}
+                                  onClick={item.toggle}
+                                  className={cn(
+                                    "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
+                                    item.checked ? "bg-primary" : "bg-muted"
+                                  )}
+                                >
+                                  <div
+                                    className={cn(
+                                      "h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
+                                      item.checked
+                                        ? "translate-x-3.5"
+                                        : "translate-x-0"
+                                    )}
+                                  />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        </details>
                       </>
                     )}
                   </div>

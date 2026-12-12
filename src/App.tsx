@@ -43,16 +43,6 @@ const StudioWorkspace: React.FC = () => {
 
   return (
     <div className="h-dvh w-full overflow-hidden flex bg-background text-foreground relative">
-      {/* Global Ambient Chromatic Light Mesh (active when Ambient Light / Glass mode is enabled) */}
-      <div
-        aria-hidden="true"
-        className="ds-ambient-backdrop pointer-events-none fixed inset-0 z-0 overflow-hidden"
-      >
-        <div className="absolute -top-32 left-[18%] h-[420px] w-[420px] rounded-full bg-primary/18 dark:bg-primary/22 blur-[120px]" />
-        <div className="absolute top-[38%] -right-24 h-[380px] w-[380px] rounded-full bg-secondary/16 dark:bg-secondary/20 blur-[120px]" />
-        <div className="absolute -bottom-32 left-[42%] h-[400px] w-[400px] rounded-full bg-tertiary/16 dark:bg-tertiary/20 blur-[120px]" />
-      </div>
-
       {/* Mobile-only floating sidebar trigger (no top header bar) */}
       <button
         type="button"
