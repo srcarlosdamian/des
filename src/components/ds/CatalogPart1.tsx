@@ -432,7 +432,12 @@ export function QuickActions() {
                 <PlaygroundCheck
                   label="Image"
                   checked={attachWithImage}
-                  onChange={setAttachWithImage}
+                  onChange={(next) => {
+                    setAttachWithImage(next);
+                    if (next && attachStatus === "idle") {
+                      setAttachStatus("uploaded");
+                    }
+                  }}
                 />
                 <PlaygroundCheck
                   label="Description"
@@ -503,9 +508,25 @@ export function QuickActions() {
                     className="text-red-500"
                   />
                 ) : attachWithImage ? (
-                  <div className="h-full w-full bg-gradient-to-br from-primary/30 via-secondary/30 to-muted flex items-center justify-center">
-                    <LiveIcon name="image" size={attachSize === "xs" ? 12 : 15} />
-                  </div>
+                  <svg
+                    viewBox="0 0 64 64"
+                    className="h-full w-full object-cover"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <linearGradient id="att-img-bg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.85" />
+                        <stop offset="100%" stopColor="hsl(var(--secondary))" stopOpacity="0.85" />
+                      </linearGradient>
+                    </defs>
+                    <rect width="64" height="64" fill="url(#att-img-bg)" />
+                    <circle cx="44" cy="20" r="7" fill="white" fillOpacity="0.85" />
+                    <path
+                      d="M0 50 L22 30 L38 44 L48 34 L64 50 L64 64 L0 64 Z"
+                      fill="white"
+                      fillOpacity="0.35"
+                    />
+                  </svg>
                 ) : (
                   <LiveIcon name="file" size={attachSize === "xs" ? 12 : 15} />
                 )}
