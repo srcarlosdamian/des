@@ -120,6 +120,10 @@ export interface DesignSystemConfig {
 
   // Shadows
   hasShadow: boolean;
+  shadowCards?: boolean;
+  shadowControls?: boolean;
+  shadowInputs?: boolean;
+  shadowPopovers?: boolean;
   shadowSize: ShadowSize;
   shadowStrength: ShadowStrength;
 
@@ -1754,13 +1758,34 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       isDark,
       surfaceBorderPx > 0
     );
-    root.style.setProperty("--shadow-input", shadows.input);
-    root.style.setProperty("--shadow-control", shadows.control);
-    root.style.setProperty("--shadow-card", shadows.card);
-    root.style.setProperty("--shadow-raised", shadows.raised);
-    root.style.setProperty("--shadow-elevated", shadows.elevated);
-    root.style.setProperty("--shadow-floating", shadows.floating);
-    root.style.setProperty("--shadow-modal", shadows.modal);
+    root.style.setProperty(
+      "--shadow-input",
+      config.shadowInputs === false ? "none" : shadows.input
+    );
+    root.style.setProperty(
+      "--shadow-control",
+      config.shadowControls === false ? "none" : shadows.control
+    );
+    root.style.setProperty(
+      "--shadow-card",
+      config.shadowCards === false ? "none" : shadows.card
+    );
+    root.style.setProperty(
+      "--shadow-raised",
+      config.shadowCards === false ? "none" : shadows.raised
+    );
+    root.style.setProperty(
+      "--shadow-elevated",
+      config.shadowPopovers === false ? "none" : shadows.elevated
+    );
+    root.style.setProperty(
+      "--shadow-floating",
+      config.shadowPopovers === false ? "none" : shadows.floating
+    );
+    root.style.setProperty(
+      "--shadow-modal",
+      config.shadowPopovers === false ? "none" : shadows.modal
+    );
 
     // Materials, Glassmorphism, Specular Rims & Button Gradients
     root.dataset.material = config.materialMode;

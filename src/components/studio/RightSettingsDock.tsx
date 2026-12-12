@@ -1596,6 +1596,84 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     }
                   />
 
+                  <details className="group pt-1">
+                    <summary className="flex items-center justify-between text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer list-none select-none py-1">
+                      <span>Apply shadows to</span>
+                      <LiveIcon
+                        name="chevron-down"
+                        size={13}
+                        scaleWithSystem={false}
+                        className="transition-transform group-open:rotate-180"
+                      />
+                    </summary>
+                    <div className="space-y-2.5 pt-2 pb-1">
+                      {[
+                        {
+                          label: "Cards & panels",
+                          checked: config.shadowCards !== false,
+                          toggle: () =>
+                            updateConfig({
+                              shadowCards: !(config.shadowCards !== false),
+                              presetId: "custom",
+                            }),
+                        },
+                        {
+                          label: "Buttons",
+                          checked: config.shadowControls !== false,
+                          toggle: () =>
+                            updateConfig({
+                              shadowControls: !(config.shadowControls !== false),
+                              presetId: "custom",
+                            }),
+                        },
+                        {
+                          label: "Inputs & selects",
+                          checked: config.shadowInputs !== false,
+                          toggle: () =>
+                            updateConfig({
+                              shadowInputs: !(config.shadowInputs !== false),
+                              presetId: "custom",
+                            }),
+                        },
+                        {
+                          label: "Popovers & modals",
+                          checked: config.shadowPopovers !== false,
+                          toggle: () =>
+                            updateConfig({
+                              shadowPopovers: !(config.shadowPopovers !== false),
+                              presetId: "custom",
+                            }),
+                        },
+                      ].map((item) => (
+                        <div
+                          key={item.label}
+                          className="flex items-center justify-between gap-2"
+                        >
+                          <span className="text-xs text-foreground">
+                            {item.label}
+                          </span>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={item.checked}
+                            onClick={item.toggle}
+                            className={cn(
+                              "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
+                              item.checked ? "bg-primary" : "bg-muted"
+                            )}
+                          >
+                            <div
+                              className={cn(
+                                "h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
+                                item.checked ? "translate-x-3.5" : "translate-x-0"
+                              )}
+                            />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+
                   <div className="pt-2 space-y-2">
                     <span className="block text-[11px] font-medium text-muted-foreground">
                       Hierarchy preview
