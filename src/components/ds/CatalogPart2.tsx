@@ -56,6 +56,8 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [ctxShortcuts, setCtxShortcuts] = useState(true);
   const [ctxIcons, setCtxIcons] = useState(true);
   const [hoverOpen, setHoverOpen] = useState(false);
+  const [hoverVariant, setHoverVariant] = useState<"profile" | "sides" | "preview">("profile");
+  const [hoverSideOpen, setHoverSideOpen] = useState<null | "top" | "right" | "bottom" | "left">(null);
   const [emptyVariant, setEmptyVariant] = useState<"default" | "outline" | "avatar" | "search">("default");
   const [emptyWithActions, setEmptyWithActions] = useState(true);
   const [emptyQuery, setEmptyQuery] = useState("tokens-v3");
@@ -1139,39 +1141,139 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #30 HOVER CARD */}
       {show("hover-card") && (
-        <ComponentDocCard id="hover-card" name="Hover Card">
-          <div
-            className="relative inline-block"
-            onMouseEnter={() => setHoverOpen(true)}
-            onMouseLeave={() => setHoverOpen(false)}
-          >
-            <button
-              type="button"
-              onClick={() => setHoverOpen((v) => !v)}
-              className="text-xs font-semibold underline underline-offset-4 cursor-pointer"
+        <ComponentDocCard
+          id="hover-card"
+          name="Hover Card"
+          toolbar={
+            <PlaygroundSelect
+              label="Variant"
+              value={hoverVariant}
+              options={[
+                { value: "profile", label: "Profile" },
+                { value: "sides", label: "Sides (Top / Right / Bottom / Left)" },
+                { value: "preview", label: "Link Preview" },
+              ]}
+              onChange={(v) => {
+                setHoverVariant(v as typeof hoverVariant);
+                setHoverOpen(false);
+                setHoverSideOpen(null);
+              }}
+            />
+          }
+        >
+          {hoverVariant === "sides" ? (
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              {(["top", "right", "bottom", "left"] as const).map((dir) => {
+                const posCls =
+                  dir === "top"
+                    ? "bottom-full left-1/2 -translate-x-1/2 mb-2"
+                    : dir === "bottom"
+                    ? "top-full left-1/2 -translate-x-1/2 mt-2"
+                    : dir === "left"
+                    ? "right-full top-1/2 -translate-y-1/2 mr-2"
+                    : "left-full top-1/2 -translate-y-1/2 ml-2";
+                return (
+                  <div
+                    key={dir}
+                    className="relative inline-block"
+                    onMouseEnter={() => setHoverSideOpen(dir)}
+                    onMouseLeave={() => setHoverSideOpen(null)}
+                  >
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="capitalize"
+                      onClick={() =>
+                        setHoverSideOpen((cur) => (cur === dir ? null : dir))
+                      }
+                    >
+                      {dir}
+                    </Button>
+                    {hoverSideOpen === dir && (
+                      <div
+                        style={{ borderWidth: "var(--border-width)" }}
+                        className={cn(
+                          "absolute w-56 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-3 shadow-elevated text-xs space-y-1 z-30",
+                          posCls
+                        )}
+                      >
+                        <div className="font-semibold capitalize">{dir} placement</div>
+                        <p className="text-[11px] text-muted-foreground">
+                          Opens on hover or focus without stealing keyboard focus.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div
+              className="relative inline-block"
+              onMouseEnter={() => setHoverOpen(true)}
+              onMouseLeave={() => setHoverOpen(false)}
             >
-              @des/core
-            </button>
-            {hoverOpen && (
-              <div
-                style={{ borderWidth: "var(--border-width)" }}
-                className="absolute left-0 top-full mt-2 w-64 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-3.5 shadow-elevated text-xs space-y-1.5 z-30"
+              <Button
+                type="button"
+                variant="link"
+                size="sm"
+                onFocus={() => setHoverOpen(true)}
+                onBlur={() => setHoverOpen(false)}
+                onClick={() => setHoverOpen((v) => !v)}
+                className="font-semibold"
               >
-                <div className="flex items-center gap-2">
-                  <div className="h-7 w-7 rounded-md bg-primary text-primary-foreground flex items-center justify-center font-mono font-bold text-[10px]">
-                    Des
-                  </div>
-                  <div>
-                    <div className="font-semibold">Des Design System</div>
-                    <div className="text-[10px] text-muted-foreground">Updated Dec 2026</div>
-                  </div>
+                {hoverVariant === "preview" ? "des-tokens.json" : "@des/core"}
+              </Button>
+              {hoverOpen && (
+                <div
+                  style={{ borderWidth: "var(--border-width)" }}
+                  className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-72 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-4 shadow-elevated text-xs space-y-2.5 z-30"
+                >
+                  {hoverVariant === "preview" ? (
+                    <>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono font-semibold text-foreground">
+                          des-tokens.json
+                        </span>
+                        <Badge variant="soft">v2.4</Badge>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground leading-relaxed">
+                        Synced design token manifest with color scales, typography,
+                        radii, and surface variables.
+                      </p>
+                      <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-1 border-t border-border/60">
+                        <span className="inline-flex items-center gap-1">
+                          <LiveIcon name="file" size={11} /> 14.2 KB
+                        </span>
+                        <span>Updated 2m ago</span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex items-start gap-3">
+                        <div className="h-9 w-9 shrink-0 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-mono font-bold text-xs">
+                          DS
+                        </div>
+                        <div className="space-y-1 min-w-0">
+                          <div className="font-semibold text-foreground">@des/core</div>
+                          <p className="text-[11px] text-muted-foreground leading-relaxed">
+                            Configurable design system studio with live tokens and
+                            DESIGN.md export.
+                          </p>
+                          <div className="flex items-center gap-3 pt-1 text-[10px] text-muted-foreground">
+                            <span className="inline-flex items-center gap-1">
+                              <LiveIcon name="calendar" size={11} /> Joined Dec 2026
+                            </span>
+                            <span>1.4k followers</span>
+                          </div>
+                        </div>
+                      </div>
+                    </>
+                  )}
                 </div>
-                <p className="text-[11px] text-muted-foreground">
-                  Configurable design system with native DESIGN.md export.
-                </p>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </ComponentDocCard>
       )}
 
