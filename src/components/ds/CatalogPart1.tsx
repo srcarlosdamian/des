@@ -1023,14 +1023,14 @@ export function QuickActions() {
               bubbleStatus === "error"
                 ? "bg-red-500/10 border-solid border-[length:var(--border-width)] border-red-500/30 text-foreground"
                 : isOut
-                ? "bg-muted text-foreground"
-                : "bg-card text-foreground";
+                ? "bg-muted border-solid border-[length:var(--border-width)] border-border/60 text-foreground"
+                : "bg-card border-solid border-[length:var(--border-width)] border-border text-foreground";
 
             return (
               <div className="w-full max-w-md text-[13px] leading-[1.5] space-y-3">
                 {isBoth && (
                   <div className="flex flex-col gap-1 items-start">
-                    <div className="max-w-[85%] rounded-[20px] rounded-bl-[6px] px-4 py-2.5 bg-card text-foreground transition-colors">
+                    <div className="max-w-[85%] rounded-[20px] rounded-bl-[6px] px-4 py-2.5 bg-card border-solid border-[length:var(--border-width)] border-border text-foreground transition-colors">
                       Hey! Can you share the updated tokens from{" "}
                       {bubbleLinks ? (
                         <a
@@ -1069,7 +1069,7 @@ export function QuickActions() {
                       isBoth
                         ? bubbleStatus === "error"
                           ? "bg-red-500/10 border-solid border-[length:var(--border-width)] border-red-500/30 text-foreground"
-                          : "bg-muted text-foreground"
+                          : "bg-muted border-solid border-[length:var(--border-width)] border-border/60 text-foreground"
                         : bubbleSurface
                     )}
                   >
@@ -1101,7 +1101,7 @@ export function QuickActions() {
                         isBoth
                           ? bubbleStatus === "error"
                             ? "bg-red-500/10 border-solid border-[length:var(--border-width)] border-red-500/30 text-foreground"
-                            : "bg-muted text-foreground"
+                            : "bg-muted border-solid border-[length:var(--border-width)] border-border/60 text-foreground"
                           : bubbleSurface
                       )}
                     >
