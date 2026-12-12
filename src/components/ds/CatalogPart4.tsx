@@ -280,39 +280,29 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="textarea"
           name="Textarea"
           toolbar={
-            <>
-              <PlaygroundSelect
-                label="Status"
-                value={textareaStatus}
-                options={[
-                  { value: "default", label: "Default" },
-                  { value: "focus", label: "Focus" },
-                  { value: "invalid", label: "Invalid" },
-                  { value: "disabled", label: "Disabled" },
-                ]}
-                onChange={(v) => setTextareaStatus(v as typeof textareaStatus)}
-              />
-              <div className="flex flex-wrap items-center gap-3.5">
-                <PlaygroundCheck
-                  label="Invalid"
-                  checked={textareaStatus === "invalid"}
-                  onChange={(next) => setTextareaStatus(next ? "invalid" : "default")}
-                />
-                <PlaygroundCheck
-                  label="Disabled"
-                  checked={textareaStatus === "disabled"}
-                  onChange={(next) => setTextareaStatus(next ? "disabled" : "default")}
-                />
-              </div>
-            </>
+            <PlaygroundSelect
+              label="Status"
+              value={textareaStatus}
+              options={[
+                { value: "default", label: "Default" },
+                { value: "focus", label: "Focus" },
+                { value: "invalid", label: "Invalid" },
+                { value: "disabled", label: "Disabled" },
+              ]}
+              onChange={(v) => setTextareaStatus(v as typeof textareaStatus)}
+            />
           }
         >
           <textarea
             disabled={textareaStatus === "disabled"}
             aria-invalid={textareaStatus === "invalid"}
             defaultValue="Build a clean project overview screen using flat bg-muted cards and compact primary actions."
+            style={{
+              borderWidth: "var(--control-border-width)",
+              backgroundColor: "var(--input-bg)",
+            }}
             className={cn(
-              "w-full max-w-md min-h-[84px] px-3.5 py-2.5 rounded-box border border-input bg-background text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-ring",
+              "w-full max-w-md min-h-[84px] px-3.5 py-2.5 rounded-box border-solid border-foreground/15 text-xs leading-relaxed focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors",
               textareaStatus === "focus" && "ring-2 ring-ring",
               textareaStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20",
               textareaStatus === "disabled" && "opacity-45 pointer-events-none"

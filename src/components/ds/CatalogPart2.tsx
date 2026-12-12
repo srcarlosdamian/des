@@ -1504,16 +1504,6 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   <PlaygroundCheck label="Leading icon" checked={inputWithIcon} onChange={setInputWithIcon} />
                 )}
                 <PlaygroundCheck label="Inline button" checked={inputInlineButton} onChange={setInputInlineButton} />
-                <PlaygroundCheck
-                  label="Invalid"
-                  checked={inputStatus === "invalid"}
-                  onChange={(next) => setInputStatus(next ? "invalid" : "default")}
-                />
-                <PlaygroundCheck
-                  label="Disabled"
-                  checked={inputStatus === "disabled"}
-                  onChange={(next) => setInputStatus(next ? "disabled" : "default")}
-                />
               </div>
             </>
           }
