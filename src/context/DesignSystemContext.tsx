@@ -1125,7 +1125,10 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       };
 
       if (partial.neutralHex !== undefined) {
-        next.neutralHex = clampNeutralHex(partial.neutralHex, 18);
+        next.neutralHex = clampNeutralHex(partial.neutralHex, 100);
+        if (partial.canvasPureWhite === undefined) {
+          next.canvasPureWhite = false;
+        }
       }
 
       // Auto-bump to at least 2 active colors when selecting a multi-color gradient
@@ -1305,7 +1308,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       (s) => s.key === config.tertiaryScaleKey
     )?.shades;
 
-    const clampedNeutral = clampNeutralHex(config.neutralHex || "#737373", 18);
+    const clampedNeutral = clampNeutralHex(config.neutralHex || "#737373", 100);
     const neutral = generateScaleFromHex(
       clampedNeutral,
       config.neutralScaleKey !== "custom" ? neutralPreset : undefined
