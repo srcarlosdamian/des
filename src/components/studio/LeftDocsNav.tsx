@@ -87,7 +87,6 @@ const COMPONENT_GROUPS: NavGroupDef[] = [
       "card",
       "chart",
       "collapsible",
-      "data-table",
       "empty",
       "item",
       "kbd",

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ComponentDocCard, PlaygroundCheck, PlaygroundSelect } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
+import { TableShowcase } from "./TableShowcase";
 
 export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds }) => {
   const show = (id: string) => visibleIds.has(id);
@@ -220,31 +221,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       )}
 
       {/* #58 TABLE */}
-      {show("table") && (
-        <ComponentDocCard id="table" name="Table">
-          <table className="w-full max-w-lg text-xs text-left">
-            <thead>
-              <tr className="border-b border-border text-muted-foreground">
-                <th className="pb-2 font-medium">Token</th>
-                <th className="pb-2 font-medium">Primary usage</th>
-                <th className="pb-2 font-medium text-right">Value</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/50">
-              <tr>
-                <td className="py-2 font-mono text-[11px]">--radius</td>
-                <td className="py-2">Buttons, Inputs, Selects</td>
-                <td className="py-2 text-right font-mono">var(--radius)</td>
-              </tr>
-              <tr>
-                <td className="py-2 font-mono text-[11px]">--radius-card</td>
-                <td className="py-2">Cards, Dialogs, Popovers</td>
-                <td className="py-2 text-right font-mono">var(--radius-card)</td>
-              </tr>
-            </tbody>
-          </table>
-        </ComponentDocCard>
-      )}
+      {show("table") && <TableShowcase />}
 
       {/* #59 TABS */}
       {show("tabs") && (

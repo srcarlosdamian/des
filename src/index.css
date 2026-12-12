@@ -340,6 +340,33 @@ html[data-fill-inputs="false"] select.rounded-control {
   background-color: hsl(var(--background)) !important;
 }
 
+/* Tables: controlled independently by Apply fill to -> Tables and Apply borders to -> Tables */
+.ds-table-container {
+  border-width: var(--table-border-width);
+  border-style: solid;
+  border-color: hsl(var(--border));
+}
+html[data-fill-tables="true"] .ds-table-container {
+  background-color: hsl(var(--card));
+}
+html[data-fill-tables="false"] .ds-table-container {
+  background-color: transparent;
+}
+html[data-fill-tables="true"] .ds-table-header {
+  background-color: hsl(var(--muted) / 0.65);
+}
+html[data-fill-tables="false"] .ds-table-header {
+  background-color: transparent;
+}
+.ds-table-row {
+  border-bottom-width: var(--table-border-width);
+  border-bottom-style: solid;
+  border-bottom-color: hsl(var(--border) / 0.7);
+}
+tbody .ds-table-row:last-child {
+  border-bottom-width: 0px;
+}
+
 /* 4. Button Finishes: Glossy Sheen, Tonal Depth Gradients, Chromatic Blend & Crystal Glass */
 html[data-btn-fill="glossy"] .ds-btn-primary,
 html[data-btn-fill="glossy"] .ds-btn-secondary,

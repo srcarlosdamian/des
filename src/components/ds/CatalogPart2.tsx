@@ -51,8 +51,6 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [ctxSubOpen, setCtxSubOpen] = useState(false);
   const [ctxShortcuts, setCtxShortcuts] = useState(true);
   const [ctxIcons, setCtxIcons] = useState(true);
-  const [sortAsc, setSortAsc] = useState(true);
-  const [tableFilter, setTableFilter] = useState("");
   const [pickedDate, setPickedDate] = useState("2026-12-09");
   const [dateOpen, setDateOpen] = useState(false);
   const [dialogVariant, setDialogVariant] = useState<null | "form" | "quick">(null);
@@ -106,15 +104,6 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [groupDisabled, setGroupDisabled] = useState(false);
   const [otpInvalid, setOtpInvalid] = useState(false);
   const [otpDisabled, setOtpDisabled] = useState(false);
-
-  const tableRows = [
-    { id: "DES-01", workspace: "Des Core", status: "Active", amount: 4200 },
-    { id: "DES-02", workspace: "Des Cloud", status: "In Review", amount: 8950 },
-    { id: "DES-03", workspace: "Des Labs", status: "Active", amount: 2600 },
-    { id: "DES-04", workspace: "Des Systems", status: "Completed", amount: 12400 },
-  ]
-    .filter((r) => r.workspace.toLowerCase().includes(tableFilter.toLowerCase()))
-    .sort((a, b) => (sortAsc ? a.amount - b.amount : b.amount - a.amount));
 
   return (
     <>
@@ -970,68 +959,6 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       )}
 
       {/* #22 DATA TABLE */}
-      {show("data-table") && (
-        <ComponentDocCard id="data-table" name="Data Table">
-          <div className="space-y-3 text-xs w-full max-w-xl">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <input
-                type="search"
-                value={tableFilter}
-                onChange={(e) => setTableFilter(e.target.value)}
-                placeholder="Filter Des team..."
-                className="h-8 px-3 rounded-control border border-input bg-background text-xs w-52"
-              />
-              <Button
-                size="xs"
-                variant="outline"
-                onClick={() => setSortAsc((s) => !s)}
-              >
-                <LiveIcon name="arrow-up-down" size={14} />
-                Usage ({sortAsc ? "Asc" : "Desc"})
-              </Button>
-            </div>
-            <div className="rounded-box border border-border overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-border bg-muted/70 text-[11px] text-muted-foreground">
-                    <th className="py-2 px-3 font-medium">ID</th>
-                    <th className="py-2 px-3 font-medium">Workspace</th>
-                    <th className="py-2 px-3 font-medium">Status</th>
-                    <th className="py-2 px-3 font-medium text-right">Tokens</th>
-                    <th className="py-2 px-3 w-8" />
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60">
-                  {tableRows.map((row) => (
-                    <tr key={row.id} className="hover:bg-muted/40 transition-colors">
-                      <td className="py-2.5 px-3 font-mono text-[11px] text-muted-foreground">
-                        {row.id}
-                      </td>
-                      <td className="py-2.5 px-3 font-medium text-foreground">
-                        {row.workspace}
-                      </td>
-                      <td className="py-2.5 px-3">
-                        <Badge
-                          variant={row.status === "Active" ? "secondary" : "muted"}
-                        >
-                          {row.status}
-                        </Badge>
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-mono tabular-nums font-medium">
-                        {row.amount.toLocaleString("en-US")}
-                      </td>
-                      <td className="py-2.5 px-3 text-right">
-                        <LiveIcon name="more-horizontal" size={14} className="text-muted-foreground inline" />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </ComponentDocCard>
-      )}
-
       {/* #23 DATE PICKER */}
       {show("date-picker") && (
         <ComponentDocCard

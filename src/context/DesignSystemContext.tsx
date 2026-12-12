@@ -113,6 +113,7 @@ export interface DesignSystemConfig {
   borderControls?: boolean;
   borderButtons?: boolean;
   borderBadges?: boolean;
+  borderTables?: boolean;
   controlRadiusPx: number;
   cardRadiusPx: number;
   borderWidthPx: number;
@@ -120,6 +121,7 @@ export interface DesignSystemConfig {
   fillCards?: boolean;
   fillInputs?: boolean;
   fillBadges?: boolean;
+  fillTables?: boolean;
 
   // Shadows
   hasShadow: boolean;
@@ -1750,12 +1752,19 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
           ? activeWidth
           : 0
         : surfaceBorderPx;
+    const tableBorderPx =
+      config.borderTables !== undefined
+        ? config.borderTables
+          ? activeWidth
+          : 0
+        : surfaceBorderPx;
 
     root.dataset.borders = effectiveMode;
     root.style.setProperty("--border-width", `${surfaceBorderPx}px`);
     root.style.setProperty("--control-border-width", `${controlBorderPx}px`);
     root.style.setProperty("--button-border-width", `${buttonBorderPx}px`);
     root.style.setProperty("--badge-border-width", `${badgeBorderPx}px`);
+    root.style.setProperty("--table-border-width", `${tableBorderPx}px`);
 
     const inputsFilled =
       config.fillInputs ??
@@ -1763,6 +1772,8 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     root.dataset.fillCards = String(config.fillCards !== false);
     root.dataset.fillInputs = String(inputsFilled);
     root.dataset.fillBadges = String(config.fillBadges !== false);
+    root.dataset.fillTables = String(config.fillTables !== false);
+    root.dataset.borderTables = String(tableBorderPx > 0);
     root.style.setProperty(
       "--input-bg",
       inputsFilled

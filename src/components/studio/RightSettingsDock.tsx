@@ -1511,6 +1511,15 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                             presetId: "custom",
                           }),
                       },
+                      {
+                        label: "Tables",
+                        checked: config.fillTables !== false,
+                        toggle: () =>
+                          updateConfig({
+                            fillTables: !(config.fillTables !== false),
+                            presetId: "custom",
+                          }),
+                      },
                     ];
                   })().map((item) => (
                     <div
@@ -1557,6 +1566,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 config.borderMode !== "surfaces");
             const buttonsOn = config.borderButtons ?? inputsOn;
             const badgesOn = config.borderBadges ?? cardsOn;
+            const tablesOn = config.borderTables ?? cardsOn;
 
             const borderTargets = [
               {
@@ -1568,6 +1578,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     borderControls: inputsOn,
                     borderButtons: buttonsOn,
                     borderBadges: badgesOn,
+                    borderTables: tablesOn,
                     borderMode:
                       !cardsOn && config.borderMode === "none"
                         ? "surfaces"
@@ -1584,6 +1595,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     borderControls: !inputsOn,
                     borderButtons: buttonsOn,
                     borderBadges: badgesOn,
+                    borderTables: tablesOn,
                     borderMode:
                       !inputsOn && config.borderMode === "none"
                         ? "controls"
@@ -1600,6 +1612,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     borderControls: inputsOn,
                     borderButtons: !buttonsOn,
                     borderBadges: badgesOn,
+                    borderTables: tablesOn,
                     borderMode:
                       !buttonsOn && config.borderMode === "none"
                         ? "controls"
@@ -1616,8 +1629,26 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     borderControls: inputsOn,
                     borderButtons: buttonsOn,
                     borderBadges: !badgesOn,
+                    borderTables: tablesOn,
                     borderMode:
                       !badgesOn && config.borderMode === "none"
+                        ? "surfaces"
+                        : config.borderMode,
+                    presetId: "custom",
+                  }),
+              },
+              {
+                label: "Tables",
+                checked: tablesOn,
+                toggle: () =>
+                  updateConfig({
+                    borderCards: cardsOn,
+                    borderControls: inputsOn,
+                    borderButtons: buttonsOn,
+                    borderBadges: badgesOn,
+                    borderTables: !tablesOn,
+                    borderMode:
+                      !tablesOn && config.borderMode === "none"
                         ? "surfaces"
                         : config.borderMode,
                     presetId: "custom",
@@ -1668,7 +1699,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 </div>
               </details>
 
-              {(cardsOn || inputsOn || buttonsOn || badgesOn) && (
+              {(cardsOn || inputsOn || buttonsOn || badgesOn || tablesOn) && (
                 <MinimalDropdown
                   label="Border width"
                   value={String(config.borderWidthPx)}
