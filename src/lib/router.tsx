@@ -10,25 +10,46 @@ const RouterContext = createContext<RouterContextValue>({
   navigate: () => {},
 });
 
+const BASE = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
+
+function stripBase(rawPath: string): string {
+  if (BASE && rawPath.startsWith(BASE)) {
+    const rest = rawPath.slice(BASE.length);
+    return rest.startsWith("/") ? rest : `/${rest}`;
+  }
+  return rawPath || "/";
+}
+
+function withBase(to: string): string {
+  if (!BASE) return to;
+  if (to === "/") return `${BASE}/`;
+  if (to.startsWith("/") && !to.startsWith(`${BASE}/`) && to !== BASE) {
+    return `${BASE}${to}`;
+  }
+  return to;
+}
+
 export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [pathname, setPathname] = useState<string>(
-    () => window.location.pathname || "/"
+  const [pathname, setPathname] = useState<string>(() =>
+    stripBase(window.location.pathname || "/")
   );
 
   useEffect(() => {
     const onPopState = () => {
-      setPathname(window.location.pathname || "/");
+      setPathname(stripBase(window.location.pathname || "/"));
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
   const navigate = useCallback((to: string) => {
-    if (to === window.location.pathname) return;
-    window.history.pushState({}, "", to);
-    setPathname(to);
+    const cleanTo = stripBase(to);
+    const fullTo = withBase(cleanTo);
+    if (fullTo === window.location.pathname) return;
+    window.history.pushState({}, "", fullTo);
+    setPathname(cleanTo);
   }, []);
 
   return (
@@ -64,7 +85,7 @@ export const RouteLink: React.FC<
   };
 
   return (
-    <a href={to} onClick={handleClick} {...rest}>
+    <a href={withBase(to)} onClick={handleClick} {...rest}>
       {children}
     </a>
   );
