@@ -198,7 +198,10 @@ export const TestView: React.FC = () => {
           </Card>
 
           {/* 4. Alert Banner */}
-          <div className="flex items-center justify-between gap-3 p-3.5 rounded-box bg-primary-soft/60 border-solid border-[length:var(--border-width)] border-primary/20 text-xs">
+          <div
+            style={{ borderWidth: "var(--border-width)" }}
+            className="flex items-center justify-between gap-3 p-3.5 rounded-box bg-primary-soft/60 border-solid border-primary/20 text-xs"
+          >
             <div className="flex items-center gap-2.5 min-w-0">
               <LiveIcon
                 name="info"

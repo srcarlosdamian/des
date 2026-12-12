@@ -1024,11 +1024,11 @@ export function QuickActions() {
             const isOut = bubbleDirection === "outgoing";
             const isBoth = bubbleDirection === "both";
             const incomingSurface =
-              "bg-foreground/[0.045] dark:bg-white/[0.06] border-solid border-[length:var(--border-width)] border-border text-foreground";
+              "bg-foreground/[0.045] dark:bg-white/[0.06] border-solid border-foreground/20 text-foreground";
             const outgoingSurface =
               bubbleStatus === "error"
-                ? "bg-red-500/10 border-solid border-[length:var(--border-width)] border-red-500/30 text-foreground"
-                : "bg-foreground/[0.09] dark:bg-white/[0.12] border-solid border-[length:var(--border-width)] border-border/60 text-foreground";
+                ? "bg-red-500/10 border-solid border-red-500/35 text-foreground"
+                : "bg-foreground/[0.09] dark:bg-white/[0.12] border-solid border-foreground/20 text-foreground";
             const bubbleSurface =
               bubbleStatus === "error"
                 ? outgoingSurface
@@ -1041,8 +1041,12 @@ export function QuickActions() {
                 {isBoth && (
                   <div className="flex flex-col gap-1 items-start">
                     <div
+                      style={{
+                        borderWidth: "var(--border-width)",
+                        borderBottomLeftRadius: "calc(var(--radius-card) * 0.3)",
+                      }}
                       className={cn(
-                        "max-w-[85%] rounded-[20px] rounded-bl-[6px] px-4 py-2.5 transition-colors",
+                        "max-w-[85%] rounded-card px-4 py-2.5 transition-colors",
                         incomingSurface
                       )}
                     >
@@ -1078,9 +1082,14 @@ export function QuickActions() {
                   )}
                 >
                   <div
+                    style={{
+                      borderWidth: "var(--border-width)",
+                      ...(isOut || isBoth
+                        ? { borderBottomRightRadius: "calc(var(--radius-card) * 0.3)" }
+                        : { borderBottomLeftRadius: "calc(var(--radius-card) * 0.3)" }),
+                    }}
                     className={cn(
-                      "max-w-[85%] rounded-[20px] px-4 py-2.5 transition-colors",
-                      isOut || isBoth ? "rounded-br-[6px]" : "rounded-bl-[6px]",
+                      "max-w-[85%] rounded-card px-4 py-2.5 transition-colors",
                       isBoth ? outgoingSurface : bubbleSurface
                     )}
                   >
@@ -1106,9 +1115,14 @@ export function QuickActions() {
 
                   {bubbleGroup && (
                     <div
+                      style={{
+                        borderWidth: "var(--border-width)",
+                        ...(isOut || isBoth
+                          ? { borderTopRightRadius: "calc(var(--radius-card) * 0.3)" }
+                          : { borderTopLeftRadius: "calc(var(--radius-card) * 0.3)" }),
+                      }}
                       className={cn(
-                        "max-w-[78%] rounded-[20px] px-4 py-2 transition-colors",
-                        isOut || isBoth ? "rounded-tr-[6px]" : "rounded-tl-[6px]",
+                        "max-w-[78%] rounded-card px-4 py-2 transition-colors",
                         isBoth ? outgoingSurface : bubbleSurface
                       )}
                     >
@@ -2153,7 +2167,10 @@ export function QuickActions() {
             );
 
             return (
-              <div className="relative w-full max-w-lg rounded-box border-solid border-[length:var(--border-width)] border-border overflow-hidden bg-muted text-foreground">
+              <div
+                style={{ borderWidth: "var(--border-width)" }}
+                className="relative w-full max-w-lg rounded-box border-solid border-border overflow-hidden bg-muted text-foreground"
+              >
                 {codeVariant !== "basic" && (
                   <div className="h-9 px-3 bg-foreground/[0.03] dark:bg-white/[0.03] border-b border-border/50 flex items-center justify-between text-[11px] font-mono text-muted-foreground">
                     <span className="inline-flex items-center gap-1.5 truncate">
