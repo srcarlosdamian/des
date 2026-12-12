@@ -47,7 +47,7 @@ export const CatalogPart1: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [breadcrumbIcons, setBreadcrumbIcons] = useState(false);
   const [bubbleTone, setBubbleTone] = useState<"soft" | "contrast">("soft");
   const [bubbleLiked, setBubbleLiked] = useState(false);
-  const [bubbleDirection, setBubbleDirection] = useState<"incoming" | "outgoing">("incoming");
+  const [bubbleDirection, setBubbleDirection] = useState<"both" | "incoming" | "outgoing">("both");
   const [bubbleStatus, setBubbleStatus] = useState<"sent" | "sending" | "error">("sent");
   const [bubbleReactions, setBubbleReactions] = useState(true);
   const [bubbleLinks, setBubbleLinks] = useState(true);
@@ -980,6 +980,7 @@ export function QuickActions() {
                 label="Direction"
                 value={bubbleDirection}
                 options={[
+                  { value: "both", label: "Both" },
                   { value: "incoming", label: "Incoming" },
                   { value: "outgoing", label: "Outgoing" },
                 ]}
@@ -1017,26 +1018,59 @@ export function QuickActions() {
         >
           {(() => {
             const isOut = bubbleDirection === "outgoing";
+            const isBoth = bubbleDirection === "both";
             const bubbleSurface =
               bubbleStatus === "error"
-                ? "bg-red-500/10 border-solid border-[1px] border-red-500/30 text-foreground"
+                ? "bg-red-500/10 border-solid border-[length:var(--border-width)] border-red-500/30 text-foreground"
                 : isOut
                 ? "bg-muted text-foreground"
                 : "bg-card text-foreground";
 
             return (
-              <div className="w-full max-w-md text-[13px] leading-[1.5]">
+              <div className="w-full max-w-md text-[13px] leading-[1.5] space-y-3">
+                {isBoth && (
+                  <div className="flex flex-col gap-1 items-start">
+                    <div className="max-w-[85%] rounded-[20px] rounded-bl-[6px] px-4 py-2.5 bg-card text-foreground transition-colors">
+                      Hey! Can you share the updated tokens from{" "}
+                      {bubbleLinks ? (
+                        <a
+                          href="#tokens"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            toast.info("Opened DESIGN.md");
+                          }}
+                          className="underline decoration-primary/60 underline-offset-2 text-primary hover:opacity-80 transition-opacity"
+                        >
+                          DESIGN.md
+                        </a>
+                      ) : (
+                        <code className="font-mono text-[11.5px] px-1.5 py-0.5 rounded-md bg-foreground/[0.07] dark:bg-white/[0.08]">
+                          DESIGN.md
+                        </code>
+                      )}
+                      ?
+                    </div>
+                    <span className="text-[10px] font-mono text-muted-foreground px-1">
+                      16:44
+                    </span>
+                  </div>
+                )}
+
                 <div
                   className={cn(
                     "flex flex-col gap-1",
-                    isOut ? "items-end" : "items-start"
+                    isOut || isBoth ? "items-end" : "items-start"
                   )}
                 >
                   <div
                     className={cn(
                       "max-w-[85%] rounded-[20px] px-4 py-2.5 transition-colors",
-                      isOut ? "rounded-br-[6px]" : "rounded-bl-[6px]",
-                      bubbleSurface
+                      isOut || isBoth ? "rounded-br-[6px]" : "rounded-bl-[6px]",
+                      isBoth
+                        ? bubbleStatus === "error"
+                          ? "bg-red-500/10 border-solid border-[length:var(--border-width)] border-red-500/30 text-foreground"
+                          : "bg-muted text-foreground"
+                        : bubbleSurface
                     )}
                   >
                     Updated the layout surfaces using{" "}
@@ -1063,8 +1097,12 @@ export function QuickActions() {
                     <div
                       className={cn(
                         "max-w-[78%] rounded-[20px] px-4 py-2 transition-colors",
-                        isOut ? "rounded-tr-[6px]" : "rounded-tl-[6px]",
-                        bubbleSurface
+                        isOut || isBoth ? "rounded-tr-[6px]" : "rounded-tl-[6px]",
+                        isBoth
+                          ? bubbleStatus === "error"
+                            ? "bg-red-500/10 border-solid border-[length:var(--border-width)] border-red-500/30 text-foreground"
+                            : "bg-muted text-foreground"
+                          : bubbleSurface
                       )}
                     >
                       Ready to export whenever you need it.
