@@ -1920,8 +1920,9 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       ].map((tier) => (
                         <div
                           key={tier.label}
+                          style={{ borderWidth: "var(--border-width)" }}
                           className={cn(
-                            "h-9 rounded-item bg-card border border-border flex items-center justify-center font-mono text-[10px] text-foreground transition-shadow",
+                            "h-9 rounded-item bg-card border-solid border-foreground/15 flex items-center justify-center font-mono text-[10px] text-foreground transition-shadow",
                             tier.cls
                           )}
                         >
@@ -2241,7 +2242,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     </div>
                   )}
 
-                  <div className="ds-surface relative z-10 rounded-card bg-card border border-border p-3 space-y-2.5">
+                  <div
+                    style={{ borderWidth: "var(--border-width)" }}
+                    className="ds-surface relative z-10 rounded-card bg-card border-solid border-foreground/15 p-3 space-y-2.5"
+                  >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-medium text-foreground">
                         {config.materialMode === "liquid"

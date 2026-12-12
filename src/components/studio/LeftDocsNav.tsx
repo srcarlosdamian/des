@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ALL_CATALOG_ITEMS } from "@/components/ds/CatalogRegistry";
 import { LiveIcon } from "@/components/ds/LiveIcon";
@@ -139,6 +139,29 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
   const [modeOpen, setModeOpen] = useState(false);
   const [scopeFilter, setScopeFilter] = useState<"all" | "core" | "composed">("all");
   const [scopeOpen, setScopeOpen] = useState(false);
+  const modeRef = useRef<HTMLDivElement>(null);
+  const scopeRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!modeOpen && !scopeOpen) return;
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (modeOpen && !modeRef.current?.contains(t)) setModeOpen(false);
+      if (scopeOpen && !scopeRef.current?.contains(t)) setScopeOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setModeOpen(false);
+        setScopeOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [modeOpen, scopeOpen]);
 
   const catalogById = useMemo(
     () => new Map(ALL_CATALOG_ITEMS.map((item) => [item.id, item])),
@@ -197,7 +220,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
       <div className="px-4 pt-4 pb-2 flex items-center justify-end w-full shrink-0">
           <div className="flex items-center gap-0.5 relative">
           {/* Viewing Mode Dropdown: Preset (default) · Dark · Light · System */}
-          <div className="relative">
+          <div ref={modeRef} className="relative">
             <button
               type="button"
               onClick={() => {
@@ -211,7 +234,10 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
               <ModeGlyph mode={config.mode} size={14} />
             </button>
             {modeOpen && (
-              <div className="absolute right-0 top-full mt-1 w-40 rounded-box border border-border bg-popover p-1 shadow-floating text-xs z-50 space-y-0.5">
+              <div
+                style={{ borderWidth: "var(--border-width)" }}
+                className="absolute right-0 top-full mt-1 w-40 rounded-card border-solid border-foreground/15 bg-popover p-1 shadow-elevated text-xs z-50 space-y-0.5"
+              >
                 {MODE_OPTIONS.map((item) => {
                   const active = config.mode === item.id;
                   return (
@@ -336,11 +362,15 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
 
           <div className="space-y-1">
             {!searchQuery.trim() && (
-              <div className="relative px-1 pb-1.5">
+              <div ref={scopeRef} className="relative px-1 pb-1.5">
                 <button
                   type="button"
                   onClick={() => setScopeOpen((o) => !o)}
-                  className="w-full h-7 px-2.5 rounded-control bg-background/60 border border-border/50 text-[11px] font-medium text-foreground flex items-center justify-between hover:bg-accent/50 transition-colors cursor-pointer"
+                  style={{
+                    borderWidth: "var(--control-border-width)",
+                    backgroundColor: "var(--input-bg)",
+                  }}
+                  className="w-full h-7 px-2.5 rounded-control border-solid border-foreground/15 text-[11px] font-medium text-foreground flex items-center justify-between hover:bg-accent/50 transition-colors cursor-pointer"
                 >
                   <span className="truncate">
                     {scopeFilter === "all"
@@ -360,7 +390,10 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
                   />
                 </button>
                 {scopeOpen && (
-                  <div className="absolute left-1 right-1 top-8 z-50 rounded-control bg-popover border border-border/60 shadow-lg p-1 space-y-0.5">
+                  <div
+                    style={{ borderWidth: "var(--border-width)" }}
+                    className="absolute left-1 right-1 top-8 z-50 rounded-card bg-popover border-solid border-foreground/15 shadow-elevated p-1 space-y-0.5"
+                  >
                     {(
                       [
                         { id: "all", label: "All components" },
