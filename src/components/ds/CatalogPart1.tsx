@@ -1019,18 +1019,29 @@ export function QuickActions() {
           {(() => {
             const isOut = bubbleDirection === "outgoing";
             const isBoth = bubbleDirection === "both";
-            const bubbleSurface =
+            const incomingSurface =
+              "bg-foreground/[0.045] dark:bg-white/[0.06] border-solid border-[length:var(--border-width)] border-border text-foreground";
+            const outgoingSurface =
               bubbleStatus === "error"
                 ? "bg-red-500/10 border-solid border-[length:var(--border-width)] border-red-500/30 text-foreground"
+                : "bg-foreground/[0.09] dark:bg-white/[0.12] border-solid border-[length:var(--border-width)] border-border/60 text-foreground";
+            const bubbleSurface =
+              bubbleStatus === "error"
+                ? outgoingSurface
                 : isOut
-                ? "bg-muted border-solid border-[length:var(--border-width)] border-border/60 text-foreground"
-                : "bg-card border-solid border-[length:var(--border-width)] border-border text-foreground";
+                ? outgoingSurface
+                : incomingSurface;
 
             return (
               <div className="w-full max-w-md text-[13px] leading-[1.5] space-y-3">
                 {isBoth && (
                   <div className="flex flex-col gap-1 items-start">
-                    <div className="max-w-[85%] rounded-[20px] rounded-bl-[6px] px-4 py-2.5 bg-card border-solid border-[length:var(--border-width)] border-border text-foreground transition-colors">
+                    <div
+                      className={cn(
+                        "max-w-[85%] rounded-[20px] rounded-bl-[6px] px-4 py-2.5 transition-colors",
+                        incomingSurface
+                      )}
+                    >
                       Hey! Can you share the updated tokens from{" "}
                       {bubbleLinks ? (
                         <a
@@ -1066,11 +1077,7 @@ export function QuickActions() {
                     className={cn(
                       "max-w-[85%] rounded-[20px] px-4 py-2.5 transition-colors",
                       isOut || isBoth ? "rounded-br-[6px]" : "rounded-bl-[6px]",
-                      isBoth
-                        ? bubbleStatus === "error"
-                          ? "bg-red-500/10 border-solid border-[length:var(--border-width)] border-red-500/30 text-foreground"
-                          : "bg-muted border-solid border-[length:var(--border-width)] border-border/60 text-foreground"
-                        : bubbleSurface
+                      isBoth ? outgoingSurface : bubbleSurface
                     )}
                   >
                     Updated the layout surfaces using{" "}
@@ -1098,11 +1105,7 @@ export function QuickActions() {
                       className={cn(
                         "max-w-[78%] rounded-[20px] px-4 py-2 transition-colors",
                         isOut || isBoth ? "rounded-tr-[6px]" : "rounded-tl-[6px]",
-                        isBoth
-                          ? bubbleStatus === "error"
-                            ? "bg-red-500/10 border-solid border-[length:var(--border-width)] border-red-500/30 text-foreground"
-                            : "bg-muted border-solid border-[length:var(--border-width)] border-border/60 text-foreground"
-                          : bubbleSurface
+                        isBoth ? outgoingSurface : bubbleSurface
                       )}
                     >
                       Ready to export whenever you need it.
