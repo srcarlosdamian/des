@@ -1932,53 +1932,95 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     />
 
                     {(config.materialMode !== "matte" ||
-                      config.buttonFillStyle === "glass") && (
-                      <MinimalDropdown
-                        label="Backdrop blur"
-                        value={String(config.glassBlurPx)}
-                        options={[
-                          { value: "8", label: "8px · Soft" },
-                          { value: "14", label: "14px · Balanced" },
-                          { value: "22", label: "22px · Deep" },
-                          { value: "32", label: "32px · Ultra" },
-                        ]}
-                        onChange={(v) =>
-                          updateConfig({
-                            glassBlurPx: Number(v) as 8 | 14 | 22 | 32,
-                          })
-                        }
-                      />
-                    )}
+                      config.buttonFillStyle === "glass") && (() => {
+                        const blurs = [
+                          { value: 8 as const, label: "8px · Soft" },
+                          { value: 14 as const, label: "14px · Balanced" },
+                          { value: 22 as const, label: "22px · Deep" },
+                          { value: 32 as const, label: "32px · Ultra" },
+                        ];
+                        const idx = Math.max(0, blurs.findIndex((b) => b.value === config.glassBlurPx));
+                        return (
+                          <div className="space-y-1.5 pt-1">
+                            <div className="flex items-center justify-between text-[11px]">
+                              <span className="text-muted-foreground">Backdrop blur</span>
+                              <span className="font-mono text-foreground">{blurs[idx]?.label ?? `${config.glassBlurPx}px`}</span>
+                            </div>
+                            <input
+                              type="range"
+                              min={0}
+                              max={blurs.length - 1}
+                              step={1}
+                              value={idx}
+                              onChange={(e) => {
+                                const next = blurs[Number(e.target.value)];
+                                if (next) updateConfig({ glassBlurPx: next.value });
+                              }}
+                              className="w-full accent-primary cursor-pointer"
+                            />
+                          </div>
+                        );
+                      })()}
 
-                    {config.materialMode !== "matte" && (
-                      <MinimalDropdown
-                        label="Translucency"
-                        value={config.glassOpacity}
-                        options={[
-                          { value: "dense", label: "Dense · High legibility" },
-                          { value: "balanced", label: "Balanced · Frosted" },
-                          { value: "sheer", label: "Sheer · Crystal" },
-                        ]}
-                        onChange={(v) =>
-                          updateConfig({ glassOpacity: v as GlassOpacity })
-                        }
-                      />
-                    )}
+                    {config.materialMode !== "matte" && (() => {
+                      const opacities: { value: GlassOpacity; label: string }[] = [
+                        { value: "dense", label: "Dense" },
+                        { value: "balanced", label: "Balanced" },
+                        { value: "sheer", label: "Sheer · Crystal" },
+                      ];
+                      const idx = Math.max(0, opacities.findIndex((o) => o.value === config.glassOpacity));
+                      return (
+                        <div className="space-y-1.5 pt-1">
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="text-muted-foreground">Translucency</span>
+                            <span className="font-mono text-foreground">{opacities[idx]?.label ?? config.glassOpacity}</span>
+                          </div>
+                          <input
+                            type="range"
+                            min={0}
+                            max={opacities.length - 1}
+                            step={1}
+                            value={idx}
+                            onChange={(e) => {
+                              const next = opacities[Number(e.target.value)];
+                              if (next) updateConfig({ glassOpacity: next.value });
+                            }}
+                            className="w-full accent-primary cursor-pointer"
+                          />
+                        </div>
+                      );
+                    })()}
 
                     {config.materialMode !== "matte" && (
                       <>
-                        <MinimalDropdown
-                          label="Specular rim"
-                          value={config.specularRim}
-                          options={[
+                        {(() => {
+                          const rims: { value: SpecularRim; label: string }[] = [
                             { value: "off", label: "Off" },
-                            { value: "subtle", label: "Subtle · Soft edge" },
-                            { value: "crisp", label: "Crisp · 3D glass rim" },
-                          ]}
-                          onChange={(v) =>
-                            updateConfig({ specularRim: v as SpecularRim })
-                          }
-                        />
+                            { value: "subtle", label: "Subtle" },
+                            { value: "crisp", label: "Crisp · 3D" },
+                          ];
+                          const idx = Math.max(0, rims.findIndex((r) => r.value === config.specularRim));
+                          return (
+                            <div className="space-y-1.5 pt-1">
+                              <div className="flex items-center justify-between text-[11px]">
+                                <span className="text-muted-foreground">Specular rim</span>
+                                <span className="font-mono text-foreground">{rims[idx]?.label ?? config.specularRim}</span>
+                              </div>
+                              <input
+                                type="range"
+                                min={0}
+                                max={rims.length - 1}
+                                step={1}
+                                value={idx}
+                                onChange={(e) => {
+                                  const next = rims[Number(e.target.value)];
+                                  if (next) updateConfig({ specularRim: next.value });
+                                }}
+                                className="w-full accent-primary cursor-pointer"
+                              />
+                            </div>
+                          );
+                        })()}
 
                         <details className="group pt-1" open>
                           <summary className="flex items-center justify-between text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer list-none select-none py-1">
