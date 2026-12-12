@@ -32,6 +32,7 @@ import {
   type ExportScope,
 } from "@/lib/exporters";
 import { ensureFontLoaded, FONT_CATALOG } from "@/lib/fontCatalog";
+import { ALL_CATALOG_ITEMS } from "@/components/ds/CatalogRegistry";
 import {
   ICON_CATEGORIES,
   LiveIcon,
@@ -417,7 +418,11 @@ const ColorHexPicker: React.FC<{
 };
 
 interface RightSettingsDockProps {
-  onOpenPreviewModal?: (format: ExportFormat, scope: ExportScope) => void;
+  onOpenPreviewModal?: (
+    format: ExportFormat,
+    scope: ExportScope,
+    includedComponentIds?: string[]
+  ) => void;
 }
 
 export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
@@ -509,6 +514,50 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
   const [exportDelivery, setExportDelivery] =
     useState<ExportDelivery>("download");
   const [exportDone, setExportDone] = useState(false);
+  const [includeOpen, setIncludeOpen] = useState(false);
+  const [includeQuery, setIncludeQuery] = useState("");
+  const [includedComponentIds, setIncludedComponentIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem("des_export_components");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return ALL_CATALOG_ITEMS.map((c) => c.id);
+  });
+  const includeRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        "des_export_components",
+        JSON.stringify(includedComponentIds)
+      );
+    } catch {
+      // ignore
+    }
+  }, [includedComponentIds]);
+
+  useEffect(() => {
+    if (!includeOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (includeRef.current && !includeRef.current.contains(e.target as Node)) {
+        setIncludeOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIncludeOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [includeOpen]);
 
   const handleIconClick = (tabId: RightTabId) => {
     if (activeTab === tabId && isOpen) {
@@ -615,15 +664,27 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
   const exportArtifact = useMemo(() => {
     if (activeTab !== "export") return null;
-    return buildExportArtifact(config, scales, exportFormat, exportScope);
-  }, [activeTab, config, scales, exportFormat, exportScope]);
+    return buildExportArtifact(
+      config,
+      scales,
+      exportFormat,
+      exportScope,
+      includedComponentIds
+    );
+  }, [activeTab, config, scales, exportFormat, exportScope, includedComponentIds]);
 
   const handleRunExport = async () => {
     const artifact =
       exportArtifact ??
-      buildExportArtifact(config, scales, exportFormat, exportScope);
+      buildExportArtifact(
+        config,
+        scales,
+        exportFormat,
+        exportScope,
+        includedComponentIds
+      );
     if (exportDelivery === "preview") {
-      onOpenPreviewModal?.(exportFormat, exportScope);
+      onOpenPreviewModal?.(exportFormat, exportScope, includedComponentIds);
       return;
     }
     if (exportDelivery === "copy") {
@@ -2465,23 +2526,198 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 onChange={(v) => setExportFormat(v as ExportFormat)}
               />
 
-              <MinimalDropdown
-                label="Include"
-                value={exportScope}
-                options={
-                  exportFormat === "css"
-                    ? [
-                        { value: "full", label: "Full 50–950 scales", meta: "All" },
-                        { value: "compact", label: "Active tokens only", meta: "Short" },
-                      ]
-                    : [
-                        { value: "full", label: "Full system & components", meta: "All" },
-                        { value: "tokens", label: "Foundations & tokens", meta: "Tokens" },
-                        { value: "compact", label: "Compact spec", meta: "Short" },
-                      ]
-                }
-                onChange={(v) => setExportScope(v as ExportScope)}
-              />
+              <div ref={includeRef} className={cn("space-y-1 relative", includeOpen ? "z-50" : "z-auto")}>
+                <label className="block text-[11px] font-medium text-muted-foreground">
+                  Include
+                </label>
+                <div
+                  style={{
+                    borderWidth: "var(--control-border-width)",
+                    backgroundColor: "var(--input-bg)",
+                  }}
+                  className="w-full h-9 pl-3 pr-1 rounded-control border-solid border-foreground/15 shadow-input flex items-center justify-between gap-2 transition-colors focus-within:border-primary"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setIncludeOpen((o) => !o)}
+                    className="flex-1 min-w-0 text-left text-xs font-medium text-foreground truncate cursor-pointer"
+                  >
+                    {exportFormat === "css"
+                      ? exportScope === "compact"
+                        ? "Active tokens only"
+                        : "Full 50–950 scales"
+                      : exportScope === "tokens"
+                      ? "Foundations & tokens"
+                      : exportScope === "compact"
+                      ? "Compact spec"
+                      : `Full (${includedComponentIds.length}/${ALL_CATALOG_ITEMS.length} comp.)`}
+                  </button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label="Configure included content"
+                    aria-expanded={includeOpen}
+                    onClick={() => setIncludeOpen((o) => !o)}
+                  >
+                    <LiveIcon name="settings" size={14} scaleWithSystem={false} />
+                  </Button>
+                </div>
+
+                {includeOpen && (
+                  <div
+                    style={{ borderWidth: "var(--border-width)" }}
+                    className="absolute left-0 right-0 top-[58px] z-50 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground shadow-elevated p-3 space-y-3"
+                  >
+                    <div className="space-y-1.5">
+                      <span className="block text-[11px] font-medium text-muted-foreground">
+                        Scope
+                      </span>
+                      <div className="grid grid-cols-3 gap-1 p-1 rounded-control bg-muted/70">
+                        {(exportFormat === "css"
+                          ? [
+                              { id: "full" as const, label: "Full 50–950" },
+                              { id: "compact" as const, label: "Active" },
+                            ]
+                          : [
+                              { id: "full" as const, label: "Full" },
+                              { id: "tokens" as const, label: "Tokens" },
+                              { id: "compact" as const, label: "Compact" },
+                            ]
+                        ).map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setExportScope(opt.id)}
+                            className={cn(
+                              "h-6 rounded-sm text-[11px] font-medium transition-colors cursor-pointer",
+                              exportScope === opt.id
+                                ? "bg-background text-foreground shadow-sm"
+                                : "text-muted-foreground hover:text-foreground"
+                            )}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {exportScope === "full" &&
+                      exportFormat !== "css" &&
+                      exportFormat !== "figma" &&
+                      exportFormat !== "uid" && (
+                        <div className="space-y-2 border-t border-border/60 pt-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-medium text-muted-foreground">
+                              Components ({includedComponentIds.length}/{ALL_CATALOG_ITEMS.length})
+                            </span>
+                            <div className="flex items-center gap-1.5 text-[10px]">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setIncludedComponentIds(
+                                    ALL_CATALOG_ITEMS.map((c) => c.id)
+                                  )
+                                }
+                                className="text-primary hover:underline cursor-pointer"
+                              >
+                                All
+                              </button>
+                              <span className="text-muted-foreground/50">·</span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setIncludedComponentIds([
+                                    "button",
+                                    "input",
+                                    "select",
+                                    "card",
+                                    "dialog",
+                                    "badge",
+                                    "table",
+                                    "alert",
+                                  ])
+                                }
+                                className="text-primary hover:underline cursor-pointer"
+                              >
+                                Core
+                              </button>
+                              <span className="text-muted-foreground/50">·</span>
+                              <button
+                                type="button"
+                                onClick={() => setIncludedComponentIds([])}
+                                className="text-muted-foreground hover:text-foreground cursor-pointer"
+                              >
+                                None
+                              </button>
+                            </div>
+                          </div>
+
+                          <input
+                            type="search"
+                            value={includeQuery}
+                            onChange={(e) => setIncludeQuery(e.target.value)}
+                            placeholder="Filter components..."
+                            style={{
+                              borderWidth: "var(--control-border-width)",
+                              backgroundColor: "var(--input-bg)",
+                            }}
+                            className="w-full h-7 px-2.5 rounded-control border-solid border-foreground/15 text-[11px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+                          />
+
+                          <div className="max-h-44 overflow-y-auto space-y-0.5 pr-1">
+                            {ALL_CATALOG_ITEMS.filter((c) =>
+                              c.name
+                                .toLowerCase()
+                                .includes(includeQuery.trim().toLowerCase())
+                            ).map((comp) => {
+                              const checked = includedComponentIds.includes(comp.id);
+                              return (
+                                <button
+                                  key={comp.id}
+                                  type="button"
+                                  onClick={() =>
+                                    setIncludedComponentIds((prev) =>
+                                      prev.includes(comp.id)
+                                        ? prev.filter((id) => id !== comp.id)
+                                        : [...prev, comp.id]
+                                    )
+                                  }
+                                  className="w-full px-2 py-1 rounded-control flex items-center justify-between gap-2 text-left text-[11px] hover:bg-muted/70 transition-colors cursor-pointer"
+                                >
+                                  <span className="flex items-center gap-2 min-w-0">
+                                    <span
+                                      className={cn(
+                                        "h-3.5 w-3.5 rounded-sm shrink-0 flex items-center justify-center border transition-colors",
+                                        checked
+                                          ? "bg-primary border-primary text-primary-foreground"
+                                          : "border-foreground/25 bg-transparent"
+                                      )}
+                                    >
+                                      {checked && (
+                                        <LiveIcon
+                                          name="check"
+                                          size={10}
+                                          scaleWithSystem={false}
+                                        />
+                                      )}
+                                    </span>
+                                    <span className="truncate text-foreground">
+                                      {comp.name}
+                                    </span>
+                                  </span>
+                                  <span className="font-mono text-[9px] text-muted-foreground shrink-0">
+                                    {comp.atomic}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                  </div>
+                )}
+              </div>
 
               <MinimalDropdown
                 label="Method"
@@ -2540,7 +2776,13 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 {exportDelivery !== "preview" && onOpenPreviewModal && (
                   <button
                     type="button"
-                    onClick={() => onOpenPreviewModal(exportFormat, exportScope)}
+                    onClick={() =>
+                      onOpenPreviewModal(
+                        exportFormat,
+                        exportScope,
+                        includedComponentIds
+                      )
+                    }
                     className="w-full py-1 text-[11px] text-muted-foreground hover:text-foreground flex items-center justify-center gap-1 transition-colors cursor-pointer"
                   >
                     <LiveIcon name="eye" size={12} scaleWithSystem={false} />

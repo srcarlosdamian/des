@@ -14,6 +14,7 @@ interface ExportModalProps {
   open: boolean;
   initialFormat: ExportFormat;
   initialScope: ExportScope;
+  includedComponentIds?: string[];
   onClose: () => void;
 }
 
@@ -21,6 +22,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   open,
   initialFormat,
   initialScope,
+  includedComponentIds,
   onClose,
 }) => {
   const { config, scales } = useDesignSystem();
@@ -34,8 +36,11 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   }, [initialFormat, initialScope, open]);
 
   const artifact = useMemo(
-    () => (open ? buildExportArtifact(config, scales, format, scope) : null),
-    [open, config, scales, format, scope]
+    () =>
+      open
+        ? buildExportArtifact(config, scales, format, scope, includedComponentIds)
+        : null,
+    [open, config, scales, format, scope, includedComponentIds]
   );
 
   if (!open || !artifact) return null;

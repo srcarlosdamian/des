@@ -166,8 +166,12 @@ ${cssVarsScale("neutral", scales.neutral)}
 export function generateJsonTokens(
   config: DesignSystemConfig,
   scales: ComputedScales,
-  scope: ExportScope = "full"
+  scope: ExportScope = "full",
+  includedComponentIds?: string[]
 ): string {
+  const selectedComponents = includedComponentIds
+    ? ALL_CATALOG_ITEMS.filter((c) => includedComponentIds.includes(c.id))
+    : ALL_CATALOG_ITEMS;
   const slug = slugifySystemName(config.systemName);
   const { effectiveBorderMode, surfaceBorderPx, controlBorderPx, shadows } =
     resolveExportGeometry(config);
@@ -259,7 +263,7 @@ export function generateJsonTokens(
     },
     ...(scope === "full"
       ? {
-          components: ALL_CATALOG_ITEMS.map((c) => ({
+          components: selectedComponents.map((c) => ({
             id: c.id,
             name: c.name,
             atomic: c.atomic,
@@ -274,8 +278,12 @@ export function generateJsonTokens(
 export function generateDesignMd(
   config: DesignSystemConfig,
   scales: ComputedScales,
-  scope: ExportScope = "full"
+  scope: ExportScope = "full",
+  includedComponentIds?: string[]
 ): string {
+  const selectedComponents = includedComponentIds
+    ? ALL_CATALOG_ITEMS.filter((c) => includedComponentIds.includes(c.id))
+    : ALL_CATALOG_ITEMS;
   const slug = slugifySystemName(config.systemName);
   const fontUrls = collectFontUrls(config);
   const iconPackage = ICON_PACKAGE_MAP[config.iconLibrary];
@@ -341,8 +349,12 @@ ${generateCssTokens(config, scales, true).trim()}
         } | destructive | outline | soft | muted"\`
 - **Card:** \`variant="flat | outline | tonal | glass"\`
 
-## Component Inventory (${ALL_CATALOG_ITEMS.length})
-${ALL_CATALOG_ITEMS.map((c) => `- **${c.name}** (${c.atomic}): ${c.shortDesc}`).join("\n")}
+## Component Inventory (${selectedComponents.length})
+${
+  selectedComponents.length > 0
+    ? selectedComponents.map((c) => `- **${c.name}** (${c.atomic}): ${c.shortDesc}`).join("\n")
+    : "_No components included (tokens & props only)._"
+}
 `
       : "";
 
@@ -504,8 +516,12 @@ ${componentSections}`;
 export function generateStandaloneHtml(
   config: DesignSystemConfig,
   scales: ComputedScales,
-  scope: ExportScope = "full"
+  scope: ExportScope = "full",
+  includedComponentIds?: string[]
 ): string {
+  const selectedComponents = includedComponentIds
+    ? ALL_CATALOG_ITEMS.filter((c) => includedComponentIds.includes(c.id))
+    : ALL_CATALOG_ITEMS;
   const fontUrls = collectFontUrls(config);
   const isDark = config.mode === "dark";
   const bgHex = isDark
@@ -572,12 +588,14 @@ export function generateStandaloneHtml(
     </section>
 
     <section class="section">
-      <h2 style="font-size:22px;margin-bottom:16px;">Components (${ALL_CATALOG_ITEMS.length})</h2>
+      <h2 style="font-size:22px;margin-bottom:16px;">Components (${selectedComponents.length})</h2>
       <div class="card" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;font-size:13px;">
-        ${ALL_CATALOG_ITEMS.map(
-          (c) =>
-            `<div style="display:flex;justify-content:space-between;gap:8px;"><span>${c.name}</span><span style="font-family:var(--font-mono);font-size:11px;color:var(--muted-foreground);">${c.atomic}</span></div>`
-        ).join("")}
+        ${selectedComponents
+          .map(
+            (c) =>
+              `<div style="display:flex;justify-content:space-between;gap:8px;"><span>${c.name}</span><span style="font-family:var(--font-mono);font-size:11px;color:var(--muted-foreground);">${c.atomic}</span></div>`
+          )
+          .join("")}
       </div>
     </section>`
       : "";
@@ -691,7 +709,8 @@ export function buildExportArtifact(
   config: DesignSystemConfig,
   scales: ComputedScales,
   format: ExportFormat,
-  scope: ExportScope = "full"
+  scope: ExportScope = "full",
+  includedComponentIds?: string[]
 ): ExportArtifact {
   const slug = slugifySystemName(config.systemName);
 
@@ -700,14 +719,14 @@ export function buildExportArtifact(
       return {
         filename: "DESIGN.md",
         mimeType: "text/markdown;charset=utf-8",
-        content: generateDesignMd(config, scales, scope),
+        content: generateDesignMd(config, scales, scope, includedComponentIds),
         formatLabel: "DESIGN.md",
       };
     case "html":
       return {
         filename: `${slug}.html`,
         mimeType: "text/html;charset=utf-8",
-        content: generateStandaloneHtml(config, scales, scope),
+        content: generateStandaloneHtml(config, scales, scope, includedComponentIds),
         formatLabel: "HTML",
       };
     case "css":
@@ -721,7 +740,7 @@ export function buildExportArtifact(
       return {
         filename: `${slug}-tokens.json`,
         mimeType: "application/json;charset=utf-8",
-        content: generateJsonTokens(config, scales, scope),
+        content: generateJsonTokens(config, scales, scope, includedComponentIds),
         formatLabel: "JSON Tokens",
       };
     case "figma": {

@@ -20,6 +20,7 @@ const StudioWorkspace: React.FC = () => {
     open: boolean;
     format: ExportFormat;
     scope: ExportScope;
+    includedComponentIds?: string[];
   }>({ open: false, format: "md", scope: "full" });
 
   useEffect(() => {
@@ -94,8 +95,8 @@ const StudioWorkspace: React.FC = () => {
 
       {/* Right Collapsible Configurator Rail & Bottom Export Tab */}
       <RightSettingsDock
-        onOpenPreviewModal={(format, scope) =>
-          setExportModalState({ open: true, format, scope })
+        onOpenPreviewModal={(format, scope, includedComponentIds) =>
+          setExportModalState({ open: true, format, scope, includedComponentIds })
         }
       />
 
@@ -104,6 +105,7 @@ const StudioWorkspace: React.FC = () => {
         open={exportModalState.open}
         initialFormat={exportModalState.format}
         initialScope={exportModalState.scope}
+        includedComponentIds={exportModalState.includedComponentIds}
         onClose={() => setExportModalState((s) => ({ ...s, open: false }))}
       />
 
