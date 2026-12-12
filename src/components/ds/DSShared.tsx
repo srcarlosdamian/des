@@ -23,7 +23,7 @@ export const Badge: React.FC<{
     tertiary: "bg-tertiary-soft text-foreground",
     destructive: "bg-red-500/15 dark:bg-red-500/20 text-red-700 dark:text-red-300",
     soft: "bg-primary-soft text-foreground",
-    muted: "bg-muted text-foreground",
+    muted: "bg-foreground/[0.08] text-foreground",
     outline: "border border-input bg-transparent text-foreground",
   }[variant];
 

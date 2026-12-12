@@ -794,8 +794,8 @@ export function QuickActions() {
                 role: "Neutral",
                 items: [
                   { label: "Solid", cls: "bg-foreground text-background", dot: "bg-background" },
-                  { label: "Soft", cls: "bg-muted text-foreground", dot: "bg-foreground/60" },
-                  { label: "Outline", cls: "border-solid border-[length:var(--border-width)] border-neutral-300 dark:border-neutral-700 bg-transparent text-foreground", dot: "bg-foreground/60" },
+                  { label: "Soft", cls: "bg-foreground/[0.08] text-foreground", dot: "bg-foreground/60" },
+                  { label: "Outline", cls: "border-solid border-[length:var(--border-width)] border-foreground/25 bg-transparent text-foreground", dot: "bg-foreground/60" },
                 ],
               },
               {
