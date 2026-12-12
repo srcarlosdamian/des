@@ -641,7 +641,9 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     ],
                     meta: `${config.colorCount}C`,
                   },
-                  ...DESIGN_PRESETS.map((p) => {
+                  ...[...DESIGN_PRESETS]
+                    .sort((a, b) => a.name.localeCompare(b.name))
+                    .map((p) => {
                     const count = p.config.colorCount ?? 2;
                     const dots = [
                       p.config.primaryHex ?? "#3B82F6",
