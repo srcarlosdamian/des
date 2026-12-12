@@ -34,6 +34,12 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [comboClearable, setComboClearable] = useState(true);
   const [comboWithIcon, setComboWithIcon] = useState(false);
   const [cmdQuery, setCmdQuery] = useState("");
+  const [cmdVariant, setCmdVariant] = useState<
+    "basic" | "groups" | "scrollable" | "dialog"
+  >("groups");
+  const [cmdShortcuts, setCmdShortcuts] = useState(true);
+  const [cmdIcons, setCmdIcons] = useState(true);
+  const [cmdDialogOpen, setCmdDialogOpen] = useState(false);
   const [ctxPos, setCtxPos] = useState<{ x: number; y: number } | null>(null);
   const [sortAsc, setSortAsc] = useState(true);
   const [tableFilter, setTableFilter] = useState("");
@@ -451,46 +457,201 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #20 COMMAND */}
       {show("command") && (
-        <ComponentDocCard id="command" name="Command">
-          <div className="w-full max-w-md rounded-card border border-border bg-popover shadow-card overflow-hidden text-xs">
-            <div className="flex items-center gap-2 px-3 h-9 border-b border-border/70">
-              <LiveIcon name="search" size={14} className="text-muted-foreground" />
-              <input
-                type="text"
-                value={cmdQuery}
-                onChange={(e) => setCmdQuery(e.target.value)}
-                placeholder="Type a command or search..."
-                className="w-full bg-transparent outline-none text-xs"
+        <ComponentDocCard
+          id="command"
+          name="Command"
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Variant"
+                value={cmdVariant}
+                options={[
+                  { value: "basic", label: "Basic" },
+                  { value: "groups", label: "Groups" },
+                  { value: "scrollable", label: "Scrollable" },
+                  { value: "dialog", label: "Dialog · ⌘K" },
+                ]}
+                onChange={(v) => setCmdVariant(v as typeof cmdVariant)}
               />
-              <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
-                ⌘K
-              </kbd>
-            </div>
-            <div className="p-1.5 space-y-0.5">
-              {[
-                { label: "Export DESIGN.md spec", shortcut: "⌘E", icon: "sparkles" },
-                { label: "Toggle Light / Dark theme", shortcut: "⌘D", icon: "settings" },
-                { label: "Browse 2,200+ typefaces", shortcut: "⌘F", icon: "command" },
-              ]
-                .filter((i) => i.label.toLowerCase().includes(cmdQuery.toLowerCase()))
-                .map((item) => (
-                  <button
-                    key={item.label}
-                    type="button"
-                    onClick={() => toast.info(`Executed: ${item.label}`)}
-                    className="w-full px-2.5 py-1.5 rounded-md hover:bg-muted flex items-center justify-between cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2">
-                      <LiveIcon name={item.icon} size={14} className="text-muted-foreground" />
-                      <span>{item.label}</span>
-                    </span>
-                    <kbd className="font-mono text-[10px] text-muted-foreground">
-                      {item.shortcut}
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+                <PlaygroundCheck label="Shortcuts" checked={cmdShortcuts} onChange={setCmdShortcuts} />
+                <PlaygroundCheck label="Icons" checked={cmdIcons} onChange={setCmdIcons} />
+              </div>
+            </>
+          }
+        >
+          {(() => {
+            const allCommands = [
+              { label: "Calendar", shortcut: "⌘C", icon: "calendar", group: "Suggestions" },
+              { label: "Search Emoji", shortcut: "⌘J", icon: "smile", group: "Suggestions" },
+              { label: "Calculator", shortcut: "⌘K", icon: "sliders", group: "Suggestions" },
+              { label: "Profile", shortcut: "⌘P", icon: "user", group: "Settings" },
+              { label: "Billing", shortcut: "⌘B", icon: "credit-card", group: "Settings" },
+              { label: "Export DESIGN.md", shortcut: "⌘E", icon: "sparkles", group: "Settings" },
+              { label: "Toggle Theme", shortcut: "⌘D", icon: "settings", group: "Settings" },
+              { label: "Typefaces", shortcut: "⌘F", icon: "command", group: "Settings" },
+            ];
+            const baseList =
+              cmdVariant === "scrollable" ? allCommands : allCommands.slice(0, 6);
+            const filtered = baseList.filter((i) =>
+              i.label.toLowerCase().includes(cmdQuery.trim().toLowerCase())
+            );
+            const groups = Array.from(new Set(filtered.map((i) => i.group)));
+
+            const renderPalette = (inDialog = false) => (
+              <div
+                style={{ borderWidth: "var(--border-width)" }}
+                className={cn(
+                  "w-full max-w-md rounded-card border-solid border-border bg-popover text-popover-foreground overflow-hidden text-xs",
+                  inDialog ? "shadow-elevated" : "shadow-card"
+                )}
+              >
+                <div className="flex items-center gap-2 px-3 h-9 border-b border-border/70">
+                  <LiveIcon name="search" size={14} className="text-muted-foreground shrink-0" />
+                  <input
+                    type="text"
+                    value={cmdQuery}
+                    onChange={(e) => setCmdQuery(e.target.value)}
+                    placeholder="Type a command or search..."
+                    className="w-full bg-transparent outline-none text-xs placeholder:text-muted-foreground"
+                  />
+                  {cmdQuery ? (
+                    <button
+                      type="button"
+                      onClick={() => setCmdQuery("")}
+                      className="text-muted-foreground hover:text-foreground cursor-pointer"
+                    >
+                      <LiveIcon name="x" size={12} scaleWithSystem={false} />
+                    </button>
+                  ) : (
+                    <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0">
+                      ⌘K
                     </kbd>
-                  </button>
-                ))}
-            </div>
-          </div>
+                  )}
+                </div>
+
+                <div
+                  className={cn(
+                    "p-1.5",
+                    cmdVariant === "scrollable" && "max-h-44 overflow-y-auto"
+                  )}
+                >
+                  {filtered.length === 0 ? (
+                    <div className="py-6 text-center text-[11px] text-muted-foreground">
+                      No results found.
+                    </div>
+                  ) : cmdVariant === "groups" || cmdVariant === "scrollable" ? (
+                    <div className="space-y-1.5">
+                      {groups.map((grp, gIdx) => (
+                        <div
+                          key={grp}
+                          className={cn(
+                            "space-y-0.5",
+                            gIdx > 0 && "pt-1 border-t border-border/50"
+                          )}
+                        >
+                          <div className="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                            {grp}
+                          </div>
+                          {filtered
+                            .filter((i) => i.group === grp)
+                            .map((item) => (
+                              <button
+                                key={item.label}
+                                type="button"
+                                onClick={() => {
+                                  toast.info(`Executed: ${item.label}`);
+                                  if (inDialog) setCmdDialogOpen(false);
+                                }}
+                                className="w-full px-2.5 py-1.5 rounded-item hover:bg-accent flex items-center justify-between cursor-pointer transition-colors"
+                              >
+                                <span className="flex items-center gap-2">
+                                  {cmdIcons && (
+                                    <LiveIcon
+                                      name={item.icon}
+                                      size={14}
+                                      className="text-muted-foreground"
+                                    />
+                                  )}
+                                  <span>{item.label}</span>
+                                </span>
+                                {cmdShortcuts && (
+                                  <kbd className="font-mono text-[10px] text-muted-foreground">
+                                    {item.shortcut}
+                                  </kbd>
+                                )}
+                              </button>
+                            ))}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="space-y-0.5">
+                      {filtered.map((item) => (
+                        <button
+                          key={item.label}
+                          type="button"
+                          onClick={() => {
+                            toast.info(`Executed: ${item.label}`);
+                            if (inDialog) setCmdDialogOpen(false);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-item hover:bg-accent flex items-center justify-between cursor-pointer transition-colors"
+                        >
+                          <span className="flex items-center gap-2">
+                            {cmdIcons && (
+                              <LiveIcon
+                                name={item.icon}
+                                size={14}
+                                className="text-muted-foreground"
+                              />
+                            )}
+                            <span>{item.label}</span>
+                          </span>
+                          {cmdShortcuts && (
+                            <kbd className="font-mono text-[10px] text-muted-foreground">
+                              {item.shortcut}
+                            </kbd>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+
+            if (cmdVariant === "dialog") {
+              return (
+                <>
+                  <Button
+                    variant="outline"
+                    onClick={() => setCmdDialogOpen(true)}
+                  >
+                    <LiveIcon name="search" size={14} scaleWithSystem={false} />
+                    <span>Open command</span>
+                    <kbd className="ml-1 font-mono text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                      ⌘K
+                    </kbd>
+                  </Button>
+                  {cmdDialogOpen && (
+                    <div
+                      className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-start justify-center pt-24 p-4"
+                      onClick={() => setCmdDialogOpen(false)}
+                    >
+                      <div
+                        className="w-full max-w-md"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {renderPalette(true)}
+                      </div>
+                    </div>
+                  )}
+                </>
+              );
+            }
+
+            return renderPalette(false);
+          })()}
         </ComponentDocCard>
       )}
 
