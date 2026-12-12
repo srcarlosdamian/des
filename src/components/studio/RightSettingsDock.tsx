@@ -1027,104 +1027,6 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           })
                         }
                       />
-
-                      {(() => {
-                        const darkTones = [
-                          { value: "oled", label: "OLED (0%)" },
-                          { value: "carbon", label: "Carbon" },
-                          { value: "onyx", label: "Onyx" },
-                          { value: "obsidian", label: "Obsidian" },
-                          { value: "charcoal", label: "Charcoal" },
-                          { value: "graphite", label: "Graphite" },
-                          { value: "deep", label: "Deep" },
-                          { value: "balanced", label: "Balanced" },
-                          { value: "elevated", label: "Elevated" },
-                          { value: "soft", label: "Soft" },
-                          { value: "mist", label: "Mist" },
-                        ] as const;
-                        const lightTones = [
-                          { value: "deep", label: "Crisp" },
-                          { value: "balanced", label: "Balanced" },
-                          { value: "elevated", label: "Elevated" },
-                          { value: "soft", label: "Soft" },
-                          { value: "mist", label: "Tinted" },
-                        ] as const;
-                        const tones = resolvedMode === "dark" ? darkTones : lightTones;
-                        const idx = Math.max(
-                          0,
-                          tones.findIndex((t) => t.value === config.neutralTone)
-                        );
-                        return (
-                          <div className="space-y-1.5 pt-1">
-                            <div className="flex items-center justify-between text-[11px]">
-                              <span className="text-muted-foreground">
-                                Surface tone
-                              </span>
-                              <span className="font-mono text-foreground">
-                                {tones[idx]?.label ?? config.neutralTone}
-                              </span>
-                            </div>
-                            <input
-                              type="range"
-                              min={0}
-                              max={tones.length - 1}
-                              step={1}
-                              value={idx}
-                              onChange={(e) => {
-                                const next = tones[Number(e.target.value)];
-                                if (next) {
-                                  updateConfig({
-                                    neutralTone: next.value,
-                                    presetId: "custom",
-                                  });
-                                }
-                              }}
-                              className="w-full accent-primary cursor-pointer"
-                            />
-                          </div>
-                        );
-                      })()}
-
-                      <div className="space-y-1.5 pt-1">
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-muted-foreground">
-                            Surface lightness
-                          </span>
-                          <span className="font-mono text-foreground">
-                            {config.surfaceLightnessOffset > 0
-                              ? `+${config.surfaceLightnessOffset}%`
-                              : `${config.surfaceLightnessOffset ?? 0}%`}
-                          </span>
-                        </div>
-                        <input
-                          type="range"
-                          min={-12}
-                          max={12}
-                          step={1}
-                          value={config.surfaceLightnessOffset ?? 0}
-                          onChange={(e) =>
-                            updateConfig({
-                              surfaceLightnessOffset: Number(e.target.value),
-                              presetId: "custom",
-                            })
-                          }
-                          className="w-full accent-primary cursor-pointer"
-                        />
-                      </div>
-
-                      {resolvedMode === "light" && (
-                        <MinimalDropdown
-                          label="Canvas"
-                          value={config.canvasPureWhite ? "white" : "tinted"}
-                          options={[
-                            { value: "white", label: "Pure white (#FFFFFF)" },
-                            { value: "tinted", label: "Soft tint (50)" },
-                          ]}
-                          onChange={(v) =>
-                            updateConfig({ canvasPureWhite: v === "white" })
-                          }
-                        />
-                      )}
                     </div>
                   )}
                 </div>
@@ -1530,19 +1432,17 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 />
               )}
 
-              <MinimalDropdown
-                label="Card surface"
-                value={config.surfaceStyle}
-                options={[
-                  { value: "flat", label: "Flat (Muted fill)" },
-                  { value: "outline", label: "Canvas (Clean fill)" },
-                  { value: "tonal", label: "Tonal (Primary tint)" },
-                ]}
-                onChange={(v) =>
-                  updateConfig({ surfaceStyle: v as SurfaceStyle })
-                }
-              />
-
+              <details className="group pt-1" open>
+                <summary className="flex items-center justify-between text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer list-none select-none py-1">
+                  <span>Radius</span>
+                  <LiveIcon
+                    name="chevron-down"
+                    size={13}
+                    scaleWithSystem={false}
+                    className="transition-transform group-open:rotate-180"
+                  />
+                </summary>
+                <div className="space-y-2.5 pt-1.5">
               <MinimalDropdown
                 label="Control radius"
                 value={String(config.controlRadiusPx)}
@@ -1574,6 +1474,8 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 ]}
                 onChange={(v) => updateConfig({ cardRadiusPx: Number(v) })}
               />
+                </div>
+              </details>
             </>
             );
           })()}
@@ -1687,6 +1589,117 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 </button>
                 {openEffectSection === "surface" && (
                   <div className="pb-3.5 pt-1 px-1 space-y-2.5">
+                    <MinimalDropdown
+                      label="Card surface"
+                      value={config.surfaceStyle}
+                      options={[
+                        { value: "flat", label: "Flat (Muted fill)" },
+                        { value: "outline", label: "Canvas (Clean fill)" },
+                        { value: "tonal", label: "Tonal (Primary tint)" },
+                      ]}
+                      onChange={(v) =>
+                        updateConfig({ surfaceStyle: v as SurfaceStyle })
+                      }
+                    />
+
+                    {(() => {
+                      const darkTones = [
+                        { value: "oled", label: "OLED (0%)" },
+                        { value: "carbon", label: "Carbon" },
+                        { value: "onyx", label: "Onyx" },
+                        { value: "obsidian", label: "Obsidian" },
+                        { value: "charcoal", label: "Charcoal" },
+                        { value: "graphite", label: "Graphite" },
+                        { value: "deep", label: "Deep" },
+                        { value: "balanced", label: "Balanced" },
+                        { value: "elevated", label: "Elevated" },
+                        { value: "soft", label: "Soft" },
+                        { value: "mist", label: "Mist" },
+                      ] as const;
+                      const lightTones = [
+                        { value: "deep", label: "Crisp" },
+                        { value: "balanced", label: "Balanced" },
+                        { value: "elevated", label: "Elevated" },
+                        { value: "soft", label: "Soft" },
+                        { value: "mist", label: "Tinted" },
+                      ] as const;
+                      const tones = resolvedMode === "dark" ? darkTones : lightTones;
+                      const idx = Math.max(
+                        0,
+                        tones.findIndex((t) => t.value === config.neutralTone)
+                      );
+                      return (
+                        <div className="space-y-1.5 pt-1">
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="text-muted-foreground">
+                              Surface tone
+                            </span>
+                            <span className="font-mono text-foreground">
+                              {tones[idx]?.label ?? config.neutralTone}
+                            </span>
+                          </div>
+                          <input
+                            type="range"
+                            min={0}
+                            max={tones.length - 1}
+                            step={1}
+                            value={idx}
+                            onChange={(e) => {
+                              const next = tones[Number(e.target.value)];
+                              if (next) {
+                                updateConfig({
+                                  neutralTone: next.value,
+                                  presetId: "custom",
+                                });
+                              }
+                            }}
+                            className="w-full accent-primary cursor-pointer"
+                          />
+                        </div>
+                      );
+                    })()}
+
+                    <div className="space-y-1.5 pt-1">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-muted-foreground">
+                          Surface lightness
+                        </span>
+                        <span className="font-mono text-foreground">
+                          {config.surfaceLightnessOffset > 0
+                            ? `+${config.surfaceLightnessOffset}%`
+                            : `${config.surfaceLightnessOffset ?? 0}%`}
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={-12}
+                        max={12}
+                        step={1}
+                        value={config.surfaceLightnessOffset ?? 0}
+                        onChange={(e) =>
+                          updateConfig({
+                            surfaceLightnessOffset: Number(e.target.value),
+                            presetId: "custom",
+                          })
+                        }
+                        className="w-full accent-primary cursor-pointer"
+                      />
+                    </div>
+
+                    {resolvedMode === "light" && (
+                      <MinimalDropdown
+                        label="Canvas"
+                        value={config.canvasPureWhite ? "white" : "tinted"}
+                        options={[
+                          { value: "white", label: "Pure white (#FFFFFF)" },
+                          { value: "tinted", label: "Soft tint (50)" },
+                        ]}
+                        onChange={(v) =>
+                          updateConfig({ canvasPureWhite: v === "white" })
+                        }
+                      />
+                    )}
+
                     <MinimalDropdown
                       label="Surface material"
                       value={config.materialMode}
