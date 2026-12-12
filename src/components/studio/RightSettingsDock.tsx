@@ -1570,8 +1570,77 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   { value: "surfaces", label: "Surfaces · Cards & panels" },
                   { value: "all", label: "Enabled · All elements" },
                 ]}
-                onChange={(v) => updateConfig({ borderMode: v as BorderMode })}
+                onChange={(v) =>
+                  updateConfig({
+                    borderMode: v as BorderMode,
+                    borderCards: undefined,
+                    borderControls: undefined,
+                  })
+                }
               />
+
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const current =
+                      config.borderCards ??
+                      (config.borderMode === "all" ||
+                        config.borderMode === "surfaces" ||
+                        config.borderMode === "subtle");
+                    updateConfig({ borderCards: !current, presetId: "custom" });
+                  }}
+                  className={cn(
+                    "h-8 px-2.5 rounded-control border text-[11px] font-medium flex items-center justify-between transition-colors cursor-pointer",
+                    (config.borderCards ??
+                      (config.borderMode === "all" ||
+                        config.borderMode === "surfaces" ||
+                        config.borderMode === "subtle"))
+                      ? "border-primary/40 bg-primary-soft/60 text-foreground"
+                      : "border-border/60 bg-transparent text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <span>Cards</span>
+                  <span className="font-mono text-[10px]">
+                    {(config.borderCards ??
+                      (config.borderMode === "all" ||
+                        config.borderMode === "surfaces" ||
+                        config.borderMode === "subtle"))
+                      ? "ON"
+                      : "OFF"}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const current =
+                      config.borderControls ??
+                      (config.borderMode !== "none" &&
+                        config.borderMode !== "surfaces");
+                    updateConfig({
+                      borderControls: !current,
+                      presetId: "custom",
+                    });
+                  }}
+                  className={cn(
+                    "h-8 px-2.5 rounded-control border text-[11px] font-medium flex items-center justify-between transition-colors cursor-pointer",
+                    (config.borderControls ??
+                      (config.borderMode !== "none" &&
+                        config.borderMode !== "surfaces"))
+                      ? "border-primary/40 bg-primary-soft/60 text-foreground"
+                      : "border-border/60 bg-transparent text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <span>Inputs</span>
+                  <span className="font-mono text-[10px]">
+                    {(config.borderControls ??
+                      (config.borderMode !== "none" &&
+                        config.borderMode !== "surfaces"))
+                      ? "ON"
+                      : "OFF"}
+                  </span>
+                </button>
+              </div>
 
               {config.borderMode !== "none" && (
                 <MinimalDropdown

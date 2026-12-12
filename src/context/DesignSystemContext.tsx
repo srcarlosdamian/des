@@ -109,6 +109,8 @@ export interface DesignSystemConfig {
 
   // Borders & Surfaces
   borderMode: BorderMode;
+  borderCards?: boolean;
+  borderControls?: boolean;
   controlRadiusPx: number;
   cardRadiusPx: number;
   borderWidthPx: number;
@@ -1678,18 +1680,32 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         ? "none"
         : config.borderMode;
     const widthPx = config.borderWidthPx > 0 ? config.borderWidthPx : 1;
-    const surfaceBorderPx =
+    const baseSurfaceBorderPx =
       effectiveMode === "all" || effectiveMode === "surfaces"
         ? widthPx
         : effectiveMode === "subtle"
         ? 0.5
         : 0;
-    const controlBorderPx =
+    const baseControlBorderPx =
       effectiveMode === "none" || effectiveMode === "surfaces"
         ? 0
         : effectiveMode === "subtle"
         ? 0.5
         : widthPx;
+
+    const activeWidth = effectiveMode === "subtle" ? 0.5 : widthPx;
+    const surfaceBorderPx =
+      config.borderCards !== undefined
+        ? config.borderCards
+          ? activeWidth
+          : 0
+        : baseSurfaceBorderPx;
+    const controlBorderPx =
+      config.borderControls !== undefined
+        ? config.borderControls
+          ? activeWidth
+          : 0
+        : baseControlBorderPx;
 
     root.dataset.borders = effectiveMode;
     root.style.setProperty("--border-width", `${surfaceBorderPx}px`);
