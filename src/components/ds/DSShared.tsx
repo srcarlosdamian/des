@@ -203,6 +203,85 @@ export const Input: React.FC<
   );
 };
 
+export const Select: React.FC<{
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (next: string) => void;
+  className?: string;
+}> = ({ value, options, onChange, className }) => {
+  const { config } = useDesignSystem();
+  const [open, setOpen] = useState(false);
+  const selected = options.find((o) => o.value === value) ?? options[0];
+
+  const bgCls =
+    config.borderMode === "none" || config.borderMode === "surfaces"
+      ? "bg-foreground/[0.045] dark:bg-white/[0.06]"
+      : config.borderMode === "all"
+      ? "bg-foreground/[0.03] dark:bg-white/[0.04]"
+      : "bg-background";
+
+  return (
+    <div className={cn("relative w-full", className)}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        style={{ borderWidth: "var(--control-border-width)" }}
+        className={cn(
+          "w-full h-9 px-3 rounded-control border-solid border-foreground/15 text-sm text-foreground flex items-center justify-between gap-2 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors cursor-pointer",
+          bgCls
+        )}
+      >
+        <span className="truncate">{selected?.label ?? value}</span>
+        <LiveIcon
+          name="chevron-down"
+          size={14}
+          scaleWithSystem={false}
+          className={cn(
+            "text-muted-foreground transition-transform shrink-0",
+            open && "rotate-180"
+          )}
+        />
+      </button>
+      {open && (
+        <div
+          style={{ borderWidth: "var(--border-width)" }}
+          className="absolute left-0 right-0 top-full mt-1.5 rounded-box border-solid border-border bg-popover text-popover-foreground p-1 shadow-floating text-xs z-30 space-y-0.5"
+        >
+          {options.map((opt) => {
+            const active = opt.value === value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => {
+                  onChange(opt.value);
+                  setOpen(false);
+                }}
+                className={cn(
+                  "w-full text-left px-2.5 py-1.5 rounded-item flex items-center justify-between transition-colors cursor-pointer",
+                  active
+                    ? "bg-primary-soft text-foreground font-medium"
+                    : "text-foreground hover:bg-accent"
+                )}
+              >
+                <span>{opt.label}</span>
+                {active && (
+                  <LiveIcon
+                    name="check"
+                    size={12}
+                    scaleWithSystem={false}
+                    className="text-primary"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const ComponentDocCard: React.FC<{
   id: string;
   name: string;

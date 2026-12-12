@@ -1,15 +1,13 @@
 import React, { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { useDesignSystem } from "@/context/DesignSystemContext";
 import { cn } from "@/lib/utils";
-import { Badge, Card, Input } from "./DSShared";
+import { Badge, Card, Input, Select } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 
 type ViewportMode = "desktop" | "mobile";
 
 export const TestView: React.FC = () => {
-  const { config } = useDesignSystem();
   const [viewport, setViewport] = useState<ViewportMode>("desktop");
   const [emailUpdates, setEmailUpdates] = useState(true);
   const [acceptedTerms, setAcceptedTerms] = useState(true);
@@ -23,12 +21,6 @@ export const TestView: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
 
   const isMobile = viewport === "mobile";
-  const selectBg =
-    config.borderMode === "none" || config.borderMode === "surfaces"
-      ? "bg-foreground/[0.045] dark:bg-white/[0.06]"
-      : config.borderMode === "all"
-      ? "bg-foreground/[0.03] dark:bg-white/[0.04]"
-      : "bg-background";
 
   return (
     <div className="space-y-6 pb-14">
@@ -326,27 +318,15 @@ export const TestView: React.FC = () => {
                   <label className="text-xs font-medium text-foreground">
                     Role
                   </label>
-                  <div className="relative flex items-center">
-                    <select
-                      value={selectedRole}
-                      onChange={(e) => setSelectedRole(e.target.value)}
-                      style={{ borderWidth: "var(--control-border-width)" }}
-                      className={cn(
-                        "w-full h-9 pl-3 pr-8 rounded-control border-solid border-foreground/15 text-sm text-foreground appearance-none focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors cursor-pointer",
-                        selectBg
-                      )}
-                    >
-                      <option value="Designer">Designer</option>
-                      <option value="Developer">Developer</option>
-                      <option value="Product">Product</option>
-                    </select>
-                    <LiveIcon
-                      name="chevron-down"
-                      size={14}
-                      scaleWithSystem={false}
-                      className="text-muted-foreground absolute right-3 pointer-events-none"
-                    />
-                  </div>
+                  <Select
+                    value={selectedRole}
+                    options={[
+                      { value: "Designer", label: "Designer" },
+                      { value: "Developer", label: "Developer" },
+                      { value: "Product", label: "Product" },
+                    ]}
+                    onChange={setSelectedRole}
+                  />
                 </div>
 
                 {/* Switch */}
