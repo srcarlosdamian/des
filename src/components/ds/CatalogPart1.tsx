@@ -101,6 +101,11 @@ export const CatalogPart1: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [chartHoverIdx, setChartHoverIdx] = useState<number | null>(null);
   const [checks, setChecks] = useState({ terms: true, sync: false, ai: true });
   const [copiedCode, setCopiedCode] = useState(false);
+  const [codeVariant, setCodeVariant] = useState<
+    "basic" | "header" | "terminal" | "html" | "actions"
+  >("header");
+  const [codeLineNumbers, setCodeLineNumbers] = useState(true);
+  const [codeCopyBtn, setCodeCopyBtn] = useState(true);
 
   const codeSample = `import { Button } from "@/components/ui/button"
 
@@ -2079,19 +2084,66 @@ export function QuickActions() {
       {/* #17 CODE BLOCK */}
       {show("color-picker") && <ColorPickerShowcase />}
       {show("code-block") && (
-        <ComponentDocCard id="code-block" name="Code Block">
-          <div className="w-full max-w-lg rounded-box border border-border/60 overflow-hidden bg-muted text-foreground">
-            <div className="h-8 px-3 bg-accent/60 border-b border-border/50 flex items-center justify-between text-[11px] font-mono text-muted-foreground">
-              <span>components/quick-actions.tsx</span>
+        <ComponentDocCard
+          id="code-block"
+          name="Code Block"
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Variant"
+                value={codeVariant}
+                options={[
+                  { value: "basic", label: "Basic" },
+                  { value: "header", label: "Header" },
+                  { value: "terminal", label: "Terminal" },
+                  { value: "html", label: "HTML" },
+                  { value: "actions", label: "Actions" },
+                ]}
+                onChange={(v) => setCodeVariant(v as typeof codeVariant)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+                <PlaygroundCheck
+                  label="Line numbers"
+                  checked={codeLineNumbers}
+                  onChange={setCodeLineNumbers}
+                />
+                <PlaygroundCheck
+                  label="Copy button"
+                  checked={codeCopyBtn}
+                  onChange={setCodeCopyBtn}
+                />
+              </div>
+            </>
+          }
+        >
+          {(() => {
+            const snippet =
+              codeVariant === "terminal"
+                ? `npx des-ui@latest add button\nnpx des-ui@latest add badge`
+                : codeVariant === "html"
+                ? `<div class="card">\n  <h3 class="title">Design Tokens</h3>\n  <button class="btn-primary">Export</button>\n</div>`
+                : codeSample;
+
+            const headerTitle =
+              codeVariant === "terminal"
+                ? "Terminal"
+                : codeVariant === "html"
+                ? "index.html"
+                : "components/quick-actions.tsx";
+
+            const lines = snippet.split("\n");
+
+            const CopyTrigger = (
               <button
                 type="button"
                 onClick={async () => {
-                  await copyToClipboard(codeSample);
+                  await copyToClipboard(snippet);
                   setCopiedCode(true);
                   toast.success("Copied snippet");
                   setTimeout(() => setCopiedCode(false), 1500);
                 }}
-                className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-item text-[11px] text-muted-foreground hover:text-foreground hover:bg-background/60 transition-colors cursor-pointer"
+                aria-label="Copy code"
               >
                 {copiedCode ? (
                   <LiveIcon name="check" size={12} className="text-emerald-600" />
@@ -2100,11 +2152,57 @@ export function QuickActions() {
                 )}
                 <span>{copiedCode ? "Copied" : "Copy"}</span>
               </button>
-            </div>
-            <pre className="p-3 text-[11px] font-mono leading-relaxed overflow-x-auto">
-              <code>{codeSample}</code>
-            </pre>
-          </div>
+            );
+
+            return (
+              <div className="relative w-full max-w-lg rounded-box border-solid border-[length:var(--border-width)] border-border overflow-hidden bg-muted text-foreground">
+                {codeVariant !== "basic" && (
+                  <div className="h-9 px-3 bg-foreground/[0.03] dark:bg-white/[0.03] border-b border-border/50 flex items-center justify-between text-[11px] font-mono text-muted-foreground">
+                    <span className="inline-flex items-center gap-1.5 truncate">
+                      <LiveIcon
+                        name={codeVariant === "terminal" ? "terminal" : "file"}
+                        size={12}
+                        scaleWithSystem={false}
+                      />
+                      <span>{headerTitle}</span>
+                    </span>
+                    <div className="flex items-center gap-1">
+                      {codeVariant === "actions" && (
+                        <button
+                          type="button"
+                          onClick={() => toast.info("Formatted snippet")}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-item text-[11px] text-muted-foreground hover:text-foreground hover:bg-background/60 transition-colors cursor-pointer"
+                        >
+                          <LiveIcon name="sparkles" size={11} scaleWithSystem={false} />
+                          <span>Format</span>
+                        </button>
+                      )}
+                      {codeCopyBtn && CopyTrigger}
+                    </div>
+                  </div>
+                )}
+
+                {codeVariant === "basic" && codeCopyBtn && (
+                  <div className="absolute top-2 right-2 z-10">
+                    {CopyTrigger}
+                  </div>
+                )}
+
+                <div className="p-3 text-[11.5px] font-mono leading-relaxed overflow-x-auto">
+                  {lines.map((line, i) => (
+                    <div key={i} className="flex items-start gap-3">
+                      {codeLineNumbers && (
+                        <span className="w-5 text-right select-none text-muted-foreground/50 shrink-0">
+                          {codeVariant === "terminal" ? "$" : i + 1}
+                        </span>
+                      )}
+                      <span className="whitespace-pre">{line || " "}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
     </>
