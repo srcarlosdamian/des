@@ -45,6 +45,7 @@ export type RightTabId =
   | "presets"
   | "colors"
   | "typography"
+  | "surfaces"
   | "borders"
   | "shadows"
   | "effects"
@@ -61,9 +62,10 @@ const RIGHT_TABS: RightDockTab[] = [
   { id: "presets", label: "Presets", iconName: "sparkles" },
   { id: "colors", label: "Colors", iconName: "palette" },
   { id: "typography", label: "Fonts", iconName: "type" },
+  { id: "surfaces", label: "Surfaces", iconName: "layers" },
   { id: "borders", label: "Borders", iconName: "box" },
   { id: "shadows", label: "Shadows", iconName: "droplets" },
-  { id: "effects", label: "Effects", iconName: "layers" },
+  { id: "effects", label: "Effects", iconName: "zap" },
   { id: "icons", label: "Icons", iconName: "compass" },
 ];
 
@@ -460,13 +462,13 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
     }
   });
   const [openEffectSection, setOpenEffectSection] = useState<
-    "backgrounds" | "surface" | "buttons" | null
+    "surface" | "buttons" | null
   >(() => {
     try {
       const s = localStorage.getItem("des_right_dock_effect_sec");
-      return s === "null" ? null : (s as "backgrounds" | "surface" | "buttons") || "backgrounds";
+      return s === "null" ? null : s === "buttons" ? "buttons" : "surface";
     } catch {
-      return "backgrounds";
+      return "surface";
     }
   });
 
@@ -1357,6 +1359,115 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             </div>
           )}
 
+          {/* 3b. SURFACES */}
+          {activeTab === "surfaces" && (
+            <>
+              <MinimalDropdown
+                label="Card fill"
+                value={config.surfaceStyle}
+                options={[
+                  { value: "flat", label: "Flat · Muted" },
+                  { value: "outline", label: "Clean · Canvas" },
+                  { value: "tonal", label: "Tonal · Primary tint" },
+                ]}
+                onChange={(v) =>
+                  updateConfig({ surfaceStyle: v as SurfaceStyle })
+                }
+              />
+
+              {(() => {
+                const darkTones = [
+                  { value: "oled", label: "OLED (0%)", pureWhite: false },
+                  { value: "carbon", label: "Carbon", pureWhite: false },
+                  { value: "onyx", label: "Onyx", pureWhite: false },
+                  { value: "obsidian", label: "Obsidian", pureWhite: false },
+                  { value: "charcoal", label: "Charcoal", pureWhite: false },
+                  { value: "graphite", label: "Graphite", pureWhite: false },
+                  { value: "deep", label: "Deep", pureWhite: false },
+                  { value: "balanced", label: "Balanced", pureWhite: false },
+                  { value: "elevated", label: "Elevated", pureWhite: false },
+                  { value: "soft", label: "Soft", pureWhite: false },
+                  { value: "mist", label: "Mist", pureWhite: false },
+                ] as const;
+                const lightTones = [
+                  { value: "deep", label: "Pure white", pureWhite: true },
+                  { value: "deep", label: "Crisp", pureWhite: false },
+                  { value: "balanced", label: "Balanced", pureWhite: false },
+                  { value: "elevated", label: "Elevated", pureWhite: false },
+                  { value: "soft", label: "Soft", pureWhite: false },
+                  { value: "mist", label: "Tinted", pureWhite: false },
+                ] as const;
+                const tones = resolvedMode === "dark" ? darkTones : lightTones;
+                const rawIdx =
+                  resolvedMode === "light" && config.canvasPureWhite
+                    ? 0
+                    : tones.findIndex(
+                        (t) =>
+                          t.value === config.neutralTone &&
+                          t.pureWhite === (resolvedMode === "light" ? config.canvasPureWhite : false)
+                      );
+                const idx = Math.max(0, rawIdx);
+                return (
+                  <div className="space-y-1.5 pt-1">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-muted-foreground">
+                        Surface tone
+                      </span>
+                      <span className="font-mono text-foreground">
+                        {tones[idx]?.label ?? config.neutralTone}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={tones.length - 1}
+                      step={1}
+                      value={idx}
+                      onChange={(e) => {
+                        const next = tones[Number(e.target.value)];
+                        if (next) {
+                          updateConfig({
+                            neutralTone: next.value,
+                            canvasPureWhite: next.pureWhite,
+                            presetId: "custom",
+                          });
+                        }
+                      }}
+                      className="w-full accent-primary cursor-pointer"
+                    />
+                  </div>
+                );
+              })()}
+
+              <div className="space-y-1.5 pt-1">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-muted-foreground">
+                    Brightness
+                  </span>
+                  <span className="font-mono text-foreground">
+                    {config.surfaceLightnessOffset > 0
+                      ? `+${config.surfaceLightnessOffset}%`
+                      : `${config.surfaceLightnessOffset ?? 0}%`}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={-12}
+                  max={12}
+                  step={1}
+                  value={config.surfaceLightnessOffset ?? 0}
+                  onChange={(e) =>
+                    updateConfig({
+                      surfaceLightnessOffset: Number(e.target.value),
+                      presetId: "custom",
+                    })
+                  }
+                  className="w-full accent-primary cursor-pointer"
+                />
+              </div>
+            </>
+          )}
+
           {/* 4. BORDERS */}
           {activeTab === "borders" && (() => {
             const cardsOn =
@@ -1704,140 +1815,9 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             </>
           )}
 
-          {/* 6. EFFECTS (SURFACES, GLASS & FINISH) */}
+          {/* 6. EFFECTS (GLASS & BUTTON FINISH) */}
           {activeTab === "effects" && (
             <div className="divide-y divide-foreground/[0.08] dark:divide-white/[0.08]">
-              {/* Surfaces & Backgrounds Accordion */}
-              <div className="py-0.5">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setOpenEffectSection((prev) =>
-                      prev === "backgrounds" ? null : "backgrounds"
-                    )
-                  }
-                  className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
-                >
-                  <span>Surfaces &amp; Backgrounds</span>
-                  <LiveIcon
-                    name="chevron-down"
-                    size={13}
-                    scaleWithSystem={false}
-                    className={cn(
-                      "text-muted-foreground transition-transform duration-150",
-                      openEffectSection === "backgrounds" && "rotate-180"
-                    )}
-                  />
-                </button>
-                {openEffectSection === "backgrounds" && (
-                  <div className="pb-3.5 pt-1 px-1 space-y-2.5">
-                    <MinimalDropdown
-                      label="Card fill"
-                      value={config.surfaceStyle}
-                      options={[
-                        { value: "flat", label: "Flat · Muted" },
-                        { value: "outline", label: "Clean · Canvas" },
-                        { value: "tonal", label: "Tonal · Primary tint" },
-                      ]}
-                      onChange={(v) =>
-                        updateConfig({ surfaceStyle: v as SurfaceStyle })
-                      }
-                    />
-
-                    {(() => {
-                      const darkTones = [
-                        { value: "oled", label: "OLED (0%)", pureWhite: false },
-                        { value: "carbon", label: "Carbon", pureWhite: false },
-                        { value: "onyx", label: "Onyx", pureWhite: false },
-                        { value: "obsidian", label: "Obsidian", pureWhite: false },
-                        { value: "charcoal", label: "Charcoal", pureWhite: false },
-                        { value: "graphite", label: "Graphite", pureWhite: false },
-                        { value: "deep", label: "Deep", pureWhite: false },
-                        { value: "balanced", label: "Balanced", pureWhite: false },
-                        { value: "elevated", label: "Elevated", pureWhite: false },
-                        { value: "soft", label: "Soft", pureWhite: false },
-                        { value: "mist", label: "Mist", pureWhite: false },
-                      ] as const;
-                      const lightTones = [
-                        { value: "deep", label: "Pure white", pureWhite: true },
-                        { value: "deep", label: "Crisp", pureWhite: false },
-                        { value: "balanced", label: "Balanced", pureWhite: false },
-                        { value: "elevated", label: "Elevated", pureWhite: false },
-                        { value: "soft", label: "Soft", pureWhite: false },
-                        { value: "mist", label: "Tinted", pureWhite: false },
-                      ] as const;
-                      const tones = resolvedMode === "dark" ? darkTones : lightTones;
-                      const rawIdx =
-                        resolvedMode === "light" && config.canvasPureWhite
-                          ? 0
-                          : tones.findIndex(
-                              (t) =>
-                                t.value === config.neutralTone &&
-                                t.pureWhite === (resolvedMode === "light" ? config.canvasPureWhite : false)
-                            );
-                      const idx = Math.max(0, rawIdx);
-                      return (
-                        <div className="space-y-1.5 pt-1">
-                          <div className="flex items-center justify-between text-[11px]">
-                            <span className="text-muted-foreground">
-                              Surface tone
-                            </span>
-                            <span className="font-mono text-foreground">
-                              {tones[idx]?.label ?? config.neutralTone}
-                            </span>
-                          </div>
-                          <input
-                            type="range"
-                            min={0}
-                            max={tones.length - 1}
-                            step={1}
-                            value={idx}
-                            onChange={(e) => {
-                              const next = tones[Number(e.target.value)];
-                              if (next) {
-                                updateConfig({
-                                  neutralTone: next.value,
-                                  canvasPureWhite: next.pureWhite,
-                                  presetId: "custom",
-                                });
-                              }
-                            }}
-                            className="w-full accent-primary cursor-pointer"
-                          />
-                        </div>
-                      );
-                    })()}
-
-                    <div className="space-y-1.5 pt-1">
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="text-muted-foreground">
-                          Brightness
-                        </span>
-                        <span className="font-mono text-foreground">
-                          {config.surfaceLightnessOffset > 0
-                            ? `+${config.surfaceLightnessOffset}%`
-                            : `${config.surfaceLightnessOffset ?? 0}%`}
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min={-12}
-                        max={12}
-                        step={1}
-                        value={config.surfaceLightnessOffset ?? 0}
-                        onChange={(e) =>
-                          updateConfig({
-                            surfaceLightnessOffset: Number(e.target.value),
-                            presetId: "custom",
-                          })
-                        }
-                        className="w-full accent-primary cursor-pointer"
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-
               {/* Material & Glass Accordion */}
               <div className="py-0.5">
                 <button
@@ -2340,7 +2320,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
           {RIGHT_TABS.map((tab) => {
             const active = isOpen && activeTab === tab.id;
             const showDividerBefore =
-              tab.id === "borders" || tab.id === "icons";
+              tab.id === "surfaces" || tab.id === "effects";
             return (
               <React.Fragment key={tab.id}>
                 {showDividerBefore && (
