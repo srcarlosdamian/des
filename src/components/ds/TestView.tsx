@@ -15,7 +15,7 @@ export const TestView: React.FC = () => {
   const [acceptedTerms, setAcceptedTerms] = useState(true);
   const [selectedRole, setSelectedRole] = useState("Designer");
   const [nameValue, setNameValue] = useState("Alex Morgan");
-  const [emailValue, setEmailValue] = useState("alex@example.com");
+  const [emailValue, setEmailValue] = useState("alex@atelier.dev");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedDay, setSelectedDay] = useState(12);
@@ -34,12 +34,12 @@ export const TestView: React.FC = () => {
     <div className="space-y-6 pb-14">
       {/* Header + Desktop/Mobile Pill Tab */}
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           <h1 className="ds-heading text-3xl font-bold tracking-tight text-foreground">
             Test
           </h1>
-          <p className="text-sm text-muted-foreground max-w-xl">
-            Minimalist website preview using your active design tokens in real time.
+          <p className="text-sm text-muted-foreground">
+            Live website preview powered by your active tokens.
           </p>
         </div>
 
@@ -91,42 +91,43 @@ export const TestView: React.FC = () => {
             : "w-full"
         )}
       >
-        <div className="space-y-8">
-          {/* 1. Minimal Navbar + Dropdown */}
+        <div className="space-y-7">
+          {/* 1. Navbar */}
           <nav className="flex items-center justify-between gap-3 py-2 border-b border-border/60">
             <div className="flex items-center gap-2">
-              <div className="h-7 w-7 rounded-control bg-primary text-primary-foreground flex items-center justify-center">
+              <div className="h-7 w-7 rounded-control bg-primary text-primary-foreground flex items-center justify-center shadow-control">
                 <LiveIcon name="layers" size={14} scaleWithSystem={false} />
               </div>
               <span className="ds-heading text-sm font-semibold text-foreground">
                 Atelier
               </span>
+              {!isMobile && <Badge variant="soft">Beta</Badge>}
             </div>
 
             {!isMobile && (
-              <div className="flex items-center gap-6 text-xs text-muted-foreground">
+              <div className="flex items-center gap-5 text-xs text-muted-foreground">
                 <span className="text-foreground font-medium cursor-pointer">
                   Overview
                 </span>
                 <span className="hover:text-foreground transition-colors cursor-pointer">
-                  Features
+                  Analytics
                 </span>
                 <span className="hover:text-foreground transition-colors cursor-pointer">
-                  Pricing
+                  Billing
                 </span>
               </div>
             )}
 
             <div className="flex items-center gap-2 relative">
               <div className="relative">
-                <button
-                  type="button"
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => setDropdownOpen((o) => !o)}
-                  className="h-8 px-3 rounded-control border-solid border-[length:var(--control-border-width)] border-input bg-background text-xs font-medium text-foreground hover:bg-accent inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <span>Menu</span>
+                  <span>Actions</span>
                   <LiveIcon name="chevron-down" size={12} scaleWithSystem={false} />
-                </button>
+                </Button>
                 {dropdownOpen && (
                   <div className="absolute right-0 top-full mt-1.5 w-40 rounded-box border border-border bg-popover p-1 shadow-floating text-xs z-30 space-y-0.5">
                     {["Duplicate", "Share link", "Export"].map((action) => (
@@ -146,81 +147,85 @@ export const TestView: React.FC = () => {
                 )}
               </div>
 
-              <Button
-                size="sm"
-                onClick={() => setDialogOpen(true)}
-              >
+              <Button size="sm" onClick={() => setDialogOpen(true)}>
                 New item
               </Button>
             </div>
           </nav>
 
           {/* 2. Breadcrumbs */}
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span className="hover:text-foreground cursor-pointer">Home</span>
-            <LiveIcon name="chevron-right" size={12} scaleWithSystem={false} />
-            <span className="hover:text-foreground cursor-pointer">Workspace</span>
-            <LiveIcon name="chevron-right" size={12} scaleWithSystem={false} />
-            <span className="text-foreground font-medium">Overview</span>
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className="hover:text-foreground cursor-pointer">Home</span>
+              <LiveIcon name="chevron-right" size={12} scaleWithSystem={false} />
+              <span className="hover:text-foreground cursor-pointer">Studio</span>
+              <LiveIcon name="chevron-right" size={12} scaleWithSystem={false} />
+              <span className="text-foreground font-medium">Overview</span>
+            </div>
+            <Badge variant="outline">v2.4</Badge>
           </div>
 
-          {/* 3. Hero Section */}
-          <section className="space-y-4">
-            <Badge variant="soft">
-              <LiveIcon name="sparkles" size={12} scaleWithSystem={false} />
-              <span>Version 2.4 · Available now</span>
-            </Badge>
+          {/* 3. Hero Card */}
+          <Card className={cn("relative overflow-hidden", isMobile ? "p-5" : "p-7")}>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full bg-primary/15 blur-3xl"
+            />
+            <div className="relative space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="default">
+                  <LiveIcon name="sparkles" size={11} scaleWithSystem={false} />
+                  <span>New</span>
+                </Badge>
+                <Badge variant="secondary">Live Sync</Badge>
+                <Badge variant="outline">WCAG Ready</Badge>
+              </div>
 
-            <h2
-              className={cn(
-                "ds-heading font-bold tracking-tight text-foreground leading-[1.12]",
-                isMobile ? "text-2xl" : "text-4xl max-w-2xl"
-              )}
-            >
-              Build clearer interfaces with less visual noise.
-            </h2>
-
-            <p className="text-sm text-muted-foreground max-w-xl leading-relaxed">
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do
-              eiusmod tempor incididunt ut labore et dolore magna aliqua.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <Button
-                onClick={() => toast.success("Primary action clicked")}
+              <h2
+                className={cn(
+                  "ds-heading font-bold tracking-tight text-foreground leading-[1.1]",
+                  isMobile ? "text-2xl" : "text-3xl max-w-xl"
+                )}
               >
-                <span>Start free trial</span>
-                <LiveIcon name="arrow-right" size={13} scaleWithSystem={false} />
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => setDialogOpen(true)}
-              >
-                Open dialog
-              </Button>
+                Ship faster with a unified system.
+              </h2>
+
+              <p className="text-xs sm:text-sm text-muted-foreground max-w-lg">
+                Clean tokens, adaptive surfaces, and ready-to-use components in one workspace.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <Button onClick={() => toast.success("Started free trial")}>
+                  <span>Get started</span>
+                  <LiveIcon name="arrow-right" size={13} scaleWithSystem={false} />
+                </Button>
+                <Button variant="outline" onClick={() => setDialogOpen(true)}>
+                  Open modal
+                </Button>
+                <Button variant="ghost" onClick={() => toast.info("Docs opened")}>
+                  Docs
+                </Button>
+              </div>
             </div>
-          </section>
+          </Card>
 
           {/* 4. Alert Banner */}
-          <div className="flex items-start gap-3 p-3.5 rounded-box bg-primary-soft/60 border border-border/70 text-xs">
-            <LiveIcon
-              name="info"
-              size={15}
-              scaleWithSystem={false}
-              className="text-primary shrink-0 mt-0.5"
-            />
-            <div className="space-y-0.5">
-              <p className="font-medium text-foreground">
-                System tokens synced
-              </p>
-              <p className="text-muted-foreground">
-                Colors, typography, radii, and borders on this page update live
-                from your settings.
-              </p>
+          <div className="flex items-center justify-between gap-3 p-3.5 rounded-box bg-primary-soft/60 border-solid border-[length:var(--border-width)] border-primary/20 text-xs">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <LiveIcon
+                name="info"
+                size={15}
+                scaleWithSystem={false}
+                className="text-primary shrink-0"
+              />
+              <span className="text-foreground truncate">
+                All components react live to your studio settings.
+              </span>
             </div>
+            <Badge variant="soft">Synced</Badge>
           </div>
 
-          {/* 5. Feature / Metric Cards */}
+          {/* 5. Metric Cards */}
           <section
             className={cn(
               "grid gap-4",
@@ -230,48 +235,45 @@ export const TestView: React.FC = () => {
             {[
               {
                 icon: "zap",
-                label: "Performance",
-                value: "99.4%",
-                desc: "Ut enim ad minim veniam, quis nostrud exercitation.",
+                label: "Latency",
+                value: "18 ms",
                 progress: 88,
-                badge: "Optimal",
+                badge: "Fast",
+                variant: "soft" as const,
               },
               {
                 icon: "shield-check",
-                label: "Reliability",
-                value: "24/7",
-                desc: "Duis aute irure dolor in reprehenderit in voluptate.",
-                progress: 94,
-                badge: "Verified",
+                label: "Uptime",
+                value: "99.9%",
+                progress: 96,
+                badge: "Healthy",
+                variant: "secondary" as const,
               },
               {
                 icon: "sliders",
-                label: "Flexibility",
-                value: "120+",
-                desc: "Excepteur sint occaecat cupidatat non proident.",
+                label: "Tokens",
+                value: "142",
                 progress: 76,
-                badge: "Modular",
+                badge: "Active",
+                variant: "outline" as const,
               },
             ].map((item) => (
               <Card key={item.label} className="p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="h-8 w-8 rounded-item bg-muted flex items-center justify-center text-foreground">
+                  <div className="h-8 w-8 rounded-item bg-primary-soft text-primary flex items-center justify-center">
                     <LiveIcon
                       name={item.icon}
                       size={15}
                       scaleWithSystem={false}
                     />
                   </div>
-                  <Badge variant="muted">{item.badge}</Badge>
+                  <Badge variant={item.variant}>{item.badge}</Badge>
                 </div>
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">{item.label}</p>
-                  <p className="ds-heading text-xl font-semibold text-foreground">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-xs text-muted-foreground">{item.label}</span>
+                  <span className="ds-heading text-xl font-bold text-foreground">
                     {item.value}
-                  </p>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    {item.desc}
-                  </p>
+                  </span>
                 </div>
                 <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
                   <div
@@ -292,19 +294,17 @@ export const TestView: React.FC = () => {
           >
             {/* Interactive Form Card */}
             <Card className="p-5 space-y-4">
-              <div className="space-y-1">
+              <div className="flex items-center justify-between">
                 <h3 className="ds-heading text-base font-semibold text-foreground">
-                  Quick preferences
+                  Account
                 </h3>
-                <p className="text-xs text-muted-foreground">
-                  Sample form controls with active input &amp; focus styles.
-                </p>
+                <Badge variant="muted">Profile</Badge>
               </div>
 
               <div className="space-y-3">
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-foreground">
-                    Full name
+                    Name
                   </label>
                   <Input
                     type="text"
@@ -316,7 +316,7 @@ export const TestView: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-foreground">
-                    Email address
+                    Email
                   </label>
                   <Input
                     type="email"
@@ -356,7 +356,7 @@ export const TestView: React.FC = () => {
                 {/* Switch */}
                 <div className="flex items-center justify-between pt-1">
                   <span className="text-xs text-foreground">
-                    Receive product updates
+                    Email alerts
                   </span>
                   <button
                     type="button"
@@ -397,14 +397,12 @@ export const TestView: React.FC = () => {
                       <LiveIcon name="check" size={11} scaleWithSystem={false} />
                     )}
                   </span>
-                  <span>I agree to the terms and conditions</span>
+                  <span>Accept terms</span>
                 </button>
 
                 <Button
                   className="w-full"
-                  onClick={() =>
-                    toast.success(`Saved preferences for ${nameValue}`)
-                  }
+                  onClick={() => toast.success(`Saved for ${nameValue}`)}
                 >
                   Save changes
                 </Button>
@@ -414,15 +412,10 @@ export const TestView: React.FC = () => {
             {/* Calendar Card */}
             <Card className="p-5 space-y-4">
               <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <h3 className="ds-heading text-base font-semibold text-foreground">
-                    December 2026
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    Select a date for your next review.
-                  </p>
-                </div>
-                <Badge variant="soft">Day {selectedDay}</Badge>
+                <h3 className="ds-heading text-base font-semibold text-foreground">
+                  December 2026
+                </h3>
+                <Badge variant="soft">Dec {selectedDay}</Badge>
               </div>
 
               <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-mono text-muted-foreground">
@@ -458,15 +451,10 @@ export const TestView: React.FC = () => {
           {/* 7. Recent Activity + Pagination */}
           <Card className="p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <h3 className="ds-heading text-base font-semibold text-foreground">
-                  Recent activity
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  Sample list with avatars, status badges, and pagination.
-                </p>
-              </div>
-              <Badge variant="soft">Page {currentPage}</Badge>
+              <h3 className="ds-heading text-base font-semibold text-foreground">
+                Activity
+              </h3>
+              <Badge variant="outline">Page {currentPage} of 3</Badge>
             </div>
 
             <div className="divide-y divide-border/60">
@@ -474,28 +462,31 @@ export const TestView: React.FC = () => {
                 {
                   initials: "AM",
                   name: "Alex Morgan",
-                  action: "Updated layout tokens",
-                  status: "Active",
-                  time: "2m ago",
+                  action: "Updated tokens",
+                  status: "Live",
+                  variant: "soft" as const,
+                  time: "2m",
                 },
                 {
                   initials: "JL",
                   name: "Jamie Lee",
-                  action: "Published component set",
+                  action: "Published build",
                   status: "Synced",
-                  time: "1h ago",
+                  variant: "secondary" as const,
+                  time: "1h",
                 },
                 {
                   initials: "SR",
                   name: "Sam Rivera",
-                  action: "Reviewed contrast pair",
-                  status: "Pending",
-                  time: "4h ago",
+                  action: "Flagged contrast",
+                  status: "Review",
+                  variant: "destructive" as const,
+                  time: "4h",
                 },
               ].map((row) => (
                 <div
                   key={row.name}
-                  className="py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-3"
+                  className="py-2.5 first:pt-1 last:pb-1 flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="h-8 w-8 rounded-full bg-primary-soft text-foreground text-[11px] font-semibold flex items-center justify-center shrink-0">
@@ -510,8 +501,8 @@ export const TestView: React.FC = () => {
                       </p>
                     </div>
                   </div>
-                  <div className="flex flex-col items-end gap-1 shrink-0">
-                    <Badge variant="muted">{row.status}</Badge>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Badge variant={row.variant}>{row.status}</Badge>
                     <span className="text-[10px] font-mono text-muted-foreground">
                       {row.time}
                     </span>
@@ -522,37 +513,33 @@ export const TestView: React.FC = () => {
 
             {/* Pagination */}
             <div className="pt-2 flex items-center justify-between border-t border-border/60 text-xs">
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="h-8 px-2.5 rounded-control border-solid border-[length:var(--control-border-width)] border-input text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
               >
-                Previous
-              </button>
+                Prev
+              </Button>
               <div className="flex items-center gap-1">
                 {[1, 2, 3].map((p) => (
-                  <button
+                  <Button
                     key={p}
-                    type="button"
+                    variant={currentPage === p ? "default" : "ghost"}
+                    size="sm"
                     onClick={() => setCurrentPage(p)}
-                    className={cn(
-                      "h-8 w-8 rounded-control font-mono text-xs transition-colors cursor-pointer",
-                      currentPage === p
-                        ? "bg-primary text-primary-foreground shadow-control"
-                        : "text-muted-foreground hover:bg-accent hover:text-foreground"
-                    )}
+                    className="w-8 px-0 font-mono"
                   >
                     {p}
-                  </button>
+                  </Button>
                 ))}
               </div>
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => setCurrentPage((p) => Math.min(3, p + 1))}
-                className="h-8 px-2.5 rounded-control border-solid border-[length:var(--control-border-width)] border-input text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
               >
                 Next
-              </button>
+              </Button>
             </div>
           </Card>
 
@@ -560,16 +547,16 @@ export const TestView: React.FC = () => {
           <Card className="divide-y divide-border/60 overflow-hidden">
             {[
               {
-                q: "How do design tokens apply to this preview?",
-                a: "Every color, radius, border width, shadow, and font family updates live from the right-hand studio.",
+                q: "Live token sync",
+                a: "Colors, borders, radii, and shadows update here in real time.",
               },
               {
-                q: "Can I test both desktop and mobile layouts?",
-                a: "Use the Desktop / Mobile pill tab at the top to switch between full width and a 390px mobile frame.",
+                q: "Desktop & mobile preview",
+                a: "Switch viewports at the top to test responsive stacking.",
               },
               {
-                q: "Are these components ready to export?",
-                a: "Yes, use the Export tab in the bottom-right corner to copy CSS variables, Tailwind config, or JSON.",
+                q: "Ready to export",
+                a: "Copy CSS variables, Tailwind config, or JSON from Export.",
               },
             ].map((item, idx) => {
               const isOpen = openAccordion === idx;
@@ -578,7 +565,7 @@ export const TestView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setOpenAccordion(isOpen ? null : idx)}
-                    className="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left text-xs font-medium text-foreground hover:bg-accent/40 transition-colors cursor-pointer"
+                    className="w-full px-5 py-3 flex items-center justify-between gap-3 text-left text-xs font-medium text-foreground hover:bg-accent/40 transition-colors cursor-pointer"
                   >
                     <span>{item.q}</span>
                     <LiveIcon
@@ -592,7 +579,7 @@ export const TestView: React.FC = () => {
                     />
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-4 text-xs text-muted-foreground leading-relaxed">
+                    <div className="px-5 pb-3.5 text-xs text-muted-foreground">
                       {item.a}
                     </div>
                   )}
@@ -603,17 +590,11 @@ export const TestView: React.FC = () => {
 
           {/* 9. Minimal Footer */}
           <footer className="pt-4 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
-            <span>© 2026 Atelier. Placeholder preview.</span>
+            <span>© 2026 Atelier</span>
             <div className="flex items-center gap-4">
-              <span className="hover:text-foreground cursor-pointer">
-                Privacy
-              </span>
-              <span className="hover:text-foreground cursor-pointer">
-                Terms
-              </span>
-              <span className="hover:text-foreground cursor-pointer">
-                Contact
-              </span>
+              <span className="hover:text-foreground cursor-pointer">Privacy</span>
+              <span className="hover:text-foreground cursor-pointer">Terms</span>
+              <span className="hover:text-foreground cursor-pointer">Contact</span>
             </div>
           </footer>
         </div>
@@ -625,53 +606,48 @@ export const TestView: React.FC = () => {
           className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4"
           onClick={() => setDialogOpen(false)}
         >
-          <div
-            className="w-full max-w-sm"
-            onClick={(e) => e.stopPropagation()}
-          >
-          <Card
-            className="w-full p-5 space-y-4 shadow-elevated"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="space-y-1">
-                <h3 className="ds-heading text-base font-semibold text-foreground">
-                  Create new item
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  Sample modal dialog using your active card, button, and input tokens.
-                </p>
+          <div className="w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
+            <Card className="w-full p-5 space-y-4 shadow-elevated">
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <h3 className="ds-heading text-base font-semibold text-foreground">
+                      New item
+                    </h3>
+                    <Badge variant="soft">Draft</Badge>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Create a quick entry in your workspace.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDialogOpen(false)}
+                  className="h-7 w-7 rounded-item text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
+                >
+                  <LiveIcon name="x" size={14} scaleWithSystem={false} />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setDialogOpen(false)}
-                className="h-7 w-7 rounded-item text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
-              >
-                <LiveIcon name="x" size={14} scaleWithSystem={false} />
-              </button>
-            </div>
-            <Input
-              type="text"
-              placeholder="Item title..."
-            />
-            <div className="flex items-center justify-end gap-2 pt-1">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setDialogOpen(false)}
-              >
-                Cancel
-              </Button>
-              <Button
-                size="sm"
-                onClick={() => {
-                  setDialogOpen(false);
-                  toast.success("Item created");
-                }}
-              >
-                Create
-              </Button>
-            </div>
-          </Card>
+              <Input type="text" placeholder="Item title..." />
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setDialogOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setDialogOpen(false);
+                    toast.success("Item created");
+                  }}
+                >
+                  Create
+                </Button>
+              </div>
+            </Card>
           </div>
         </div>
       )}
