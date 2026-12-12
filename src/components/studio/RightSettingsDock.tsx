@@ -409,9 +409,9 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
   } = useDesignSystem();
   const [isOpen, setIsOpen] = useState<boolean>(() => {
     try {
-      return localStorage.getItem("des_right_dock_open") === "true";
+      return localStorage.getItem("des_right_dock_open") !== "false";
     } catch {
-      return false;
+      return true;
     }
   });
   const [activeTab, setActiveTab] = useState<RightTabId>(() => {
