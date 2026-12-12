@@ -97,6 +97,7 @@ export interface DesignSystemConfig {
     | "mist";
   accentHex: string;
   canvasPureWhite: boolean;
+  surfaceLightnessOffset: number;
 
   // Typography
   displayFont: string;
@@ -172,6 +173,7 @@ export const DEFAULT_CONFIG: DesignSystemConfig = {
   neutralTone: "balanced",
   accentHex: "#A9ADE2",
   canvasPureWhite: true,
+  surfaceLightnessOffset: 0,
 
   displayFont: "Sora",
   bodyFont: "Archivo",
@@ -228,6 +230,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       neutralHex: "#737373",
       neutralTone: "balanced",
       canvasPureWhite: true,
+  surfaceLightnessOffset: 0,
       displayFont: "Inter",
       bodyFont: "Inter",
       monoFont: "JetBrains Mono",
@@ -411,6 +414,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       neutralHex: "#8E8E93",
       neutralTone: "oled",
       canvasPureWhite: true,
+  surfaceLightnessOffset: 0,
       displayFont: "Apple SF Pro",
       bodyFont: "Apple SF Pro",
       monoFont: "System Mono",
@@ -447,6 +451,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       secondaryStepUsed: "500",
       neutralScaleKey: "custom",
       canvasPureWhite: true,
+  surfaceLightnessOffset: 0,
       displayFont: "Segoe UI",
       bodyFont: "Segoe UI",
       monoFont: "IBM Plex Mono",
@@ -485,6 +490,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       neutralHex: "#697386",
       neutralTone: "deep",
       canvasPureWhite: true,
+  surfaceLightnessOffset: 0,
       displayFont: "Plus Jakarta Sans",
       bodyFont: "Inter",
       monoFont: "JetBrains Mono",
@@ -518,6 +524,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       neutralHex: "#787774",
       neutralTone: "graphite",
       canvasPureWhite: true,
+  surfaceLightnessOffset: 0,
       displayFont: "Inter",
       bodyFont: "Inter",
       monoFont: "JetBrains Mono",
@@ -555,6 +562,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       tertiaryStepUsed: "500",
       neutralScaleKey: "custom",
       canvasPureWhite: true,
+  surfaceLightnessOffset: 0,
       displayFont: "Inter",
       bodyFont: "Inter",
       monoFont: "JetBrains Mono",
@@ -622,6 +630,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       neutralHex: "#717171",
       neutralTone: "deep",
       canvasPureWhite: true,
+  surfaceLightnessOffset: 0,
       displayFont: "Plus Jakarta Sans",
       bodyFont: "Inter",
       monoFont: "JetBrains Mono",
@@ -661,6 +670,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       neutralHex: "#737373",
       neutralTone: "oled",
       canvasPureWhite: true,
+  surfaceLightnessOffset: 0,
       displayFont: "Plus Jakarta Sans",
       bodyFont: "Inter",
       monoFont: "JetBrains Mono",
@@ -738,6 +748,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       primaryInkMode: "auto",
       neutralScaleKey: "custom",
       canvasPureWhite: true,
+  surfaceLightnessOffset: 0,
       displayFont: "Space Mono",
       bodyFont: "Inter",
       monoFont: "Space Mono",
@@ -771,6 +782,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       neutralHex: "#54595D",
       neutralTone: "deep",
       canvasPureWhite: true,
+  surfaceLightnessOffset: 0,
       displayFont: "Source Serif 4",
       bodyFont: "Inter",
       monoFont: "JetBrains Mono",
@@ -1484,14 +1496,24 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
           : config.surfaceStyle === "flat"
           ? n("50")
           : "0 0% 100%";
-      root.style.setProperty("--background", lightBg);
-      root.style.setProperty("--sidebar-bg", lightSidebar);
+      const shiftL = (hslCss: string) => {
+        const delta = config.surfaceLightnessOffset ?? 0;
+        if (!delta) return hslCss;
+        const parts = hslCss.trim().split(/\s+/);
+        if (parts.length < 3) return hslCss;
+        const l = parseFloat(parts[2]);
+        if (Number.isNaN(l)) return hslCss;
+        const nextL = Math.max(0, Math.min(100, Math.round(l + delta)));
+        return `${parts[0]} ${parts[1]} ${nextL}%`;
+      };
+      root.style.setProperty("--background", shiftL(lightBg));
+      root.style.setProperty("--sidebar-bg", shiftL(lightSidebar));
       root.style.setProperty("--foreground", n("950"));
-      root.style.setProperty("--card", lightCard);
+      root.style.setProperty("--card", shiftL(lightCard));
       root.style.setProperty("--card-foreground", n("950"));
-      root.style.setProperty("--popover", "0 0% 100%");
+      root.style.setProperty("--popover", shiftL("0 0% 100%"));
       root.style.setProperty("--popover-foreground", n("950"));
-      root.style.setProperty("--muted", n("50"));
+      root.style.setProperty("--muted", shiftL(n("50")));
       root.style.setProperty("--muted-foreground", n("600"));
       root.style.setProperty("--accent", n("100"));
       root.style.setProperty("--accent-foreground", n("950"));
@@ -1573,14 +1595,24 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
           : config.neutralTone === "soft" || config.neutralTone === "elevated"
           ? n("700")
           : n("800");
-      root.style.setProperty("--background", darkBg);
-      root.style.setProperty("--sidebar-bg", darkSidebar);
+      const shiftL = (hslCss: string) => {
+        const delta = config.surfaceLightnessOffset ?? 0;
+        if (!delta) return hslCss;
+        const parts = hslCss.trim().split(/\s+/);
+        if (parts.length < 3) return hslCss;
+        const l = parseFloat(parts[2]);
+        if (Number.isNaN(l)) return hslCss;
+        const nextL = Math.max(0, Math.min(100, Math.round(l + delta)));
+        return `${parts[0]} ${parts[1]} ${nextL}%`;
+      };
+      root.style.setProperty("--background", shiftL(darkBg));
+      root.style.setProperty("--sidebar-bg", shiftL(darkSidebar));
       root.style.setProperty("--foreground", n("50"));
-      root.style.setProperty("--card", darkCard);
+      root.style.setProperty("--card", shiftL(darkCard));
       root.style.setProperty("--card-foreground", n("50"));
-      root.style.setProperty("--popover", darkCard);
+      root.style.setProperty("--popover", shiftL(darkCard));
       root.style.setProperty("--popover-foreground", n("50"));
-      root.style.setProperty("--muted", darkInteractive);
+      root.style.setProperty("--muted", shiftL(darkInteractive));
       root.style.setProperty("--muted-foreground", n("400"));
       root.style.setProperty("--accent", darkInteractive);
       root.style.setProperty("--accent-foreground", n("50"));
