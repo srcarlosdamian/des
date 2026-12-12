@@ -509,23 +509,23 @@ export function QuickActions() {
                   />
                 ) : attachWithImage ? (
                   <svg
-                    viewBox="0 0 64 64"
-                    className="h-full w-full object-cover"
+                    viewBox="0 0 32 32"
+                    className="h-full w-full"
                     aria-hidden="true"
                   >
                     <defs>
-                      <linearGradient id="att-img-bg" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.85" />
-                        <stop offset="100%" stopColor="hsl(var(--secondary))" stopOpacity="0.85" />
-                      </linearGradient>
+                      <pattern
+                        id="png-checker"
+                        width="8"
+                        height="8"
+                        patternUnits="userSpaceOnUse"
+                      >
+                        <rect width="8" height="8" fill="#e5e5e5" />
+                        <rect width="4" height="4" fill="#ffffff" />
+                        <rect x="4" y="4" width="4" height="4" fill="#ffffff" />
+                      </pattern>
                     </defs>
-                    <rect width="64" height="64" fill="url(#att-img-bg)" />
-                    <circle cx="44" cy="20" r="7" fill="white" fillOpacity="0.85" />
-                    <path
-                      d="M0 50 L22 30 L38 44 L48 34 L64 50 L64 64 L0 64 Z"
-                      fill="white"
-                      fillOpacity="0.35"
-                    />
+                    <rect width="32" height="32" fill="url(#png-checker)" />
                   </svg>
                 ) : (
                   <LiveIcon name="file" size={attachSize === "xs" ? 12 : 15} />
