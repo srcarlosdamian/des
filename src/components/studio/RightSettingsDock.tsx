@@ -1558,11 +1558,22 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
           )}
 
           {/* 4. BORDERS */}
-          {activeTab === "borders" && (
+          {activeTab === "borders" && (() => {
+            const cardsOn =
+              config.borderCards ??
+              (config.borderMode === "all" ||
+                config.borderMode === "surfaces" ||
+                config.borderMode === "subtle");
+            const inputsOn =
+              config.borderControls ??
+              (config.borderMode !== "none" &&
+                config.borderMode !== "surfaces");
+
+            return (
             <>
-              <details className="group pt-1">
+              <details className="group pt-1" open>
                 <summary className="flex items-center justify-between text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer list-none select-none py-1">
-                  <span>Per-group overrides</span>
+                  <span>Apply borders to</span>
                   <LiveIcon
                     name="chevron-down"
                     size={13}
@@ -1570,71 +1581,74 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     className="transition-transform group-open:rotate-180"
                   />
                 </summary>
-                <div className="grid grid-cols-2 gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const current =
-                        config.borderCards ??
-                        (config.borderMode === "all" ||
-                          config.borderMode === "surfaces" ||
-                          config.borderMode === "subtle");
-                      updateConfig({ borderCards: !current, presetId: "custom" });
-                    }}
-                    className={cn(
-                      "h-8 px-2.5 rounded-control border text-[11px] font-medium flex items-center justify-between transition-colors cursor-pointer",
-                      (config.borderCards ??
-                        (config.borderMode === "all" ||
-                          config.borderMode === "surfaces" ||
-                          config.borderMode === "subtle"))
-                        ? "border-primary/40 bg-primary-soft/60 text-foreground"
-                        : "border-border/60 bg-transparent text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    <span>Cards</span>
-                    <span className="font-mono text-[10px]">
-                      {(config.borderCards ??
-                        (config.borderMode === "all" ||
-                          config.borderMode === "surfaces" ||
-                          config.borderMode === "subtle"))
-                        ? "ON"
-                        : "OFF"}
+                <div className="space-y-2.5 pt-2 pb-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs text-foreground">
+                      Cards &amp; surfaces
                     </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const current =
-                        config.borderControls ??
-                        (config.borderMode !== "none" &&
-                          config.borderMode !== "surfaces");
-                      updateConfig({
-                        borderControls: !current,
-                        presetId: "custom",
-                      });
-                    }}
-                    className={cn(
-                      "h-8 px-2.5 rounded-control border text-[11px] font-medium flex items-center justify-between transition-colors cursor-pointer",
-                      (config.borderControls ??
-                        (config.borderMode !== "none" &&
-                          config.borderMode !== "surfaces"))
-                        ? "border-primary/40 bg-primary-soft/60 text-foreground"
-                        : "border-border/60 bg-transparent text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    <span>Inputs</span>
-                    <span className="font-mono text-[10px]">
-                      {(config.borderControls ??
-                        (config.borderMode !== "none" &&
-                          config.borderMode !== "surfaces"))
-                        ? "ON"
-                        : "OFF"}
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={cardsOn}
+                      onClick={() =>
+                        updateConfig({
+                          borderCards: !cardsOn,
+                          borderMode:
+                            !cardsOn && config.borderMode === "none"
+                              ? "surfaces"
+                              : config.borderMode,
+                          presetId: "custom",
+                        })
+                      }
+                      className={cn(
+                        "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
+                        cardsOn ? "bg-primary" : "bg-muted"
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          "h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
+                          cardsOn ? "translate-x-3.5" : "translate-x-0"
+                        )}
+                      />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs text-foreground">
+                      Inputs &amp; controls
                     </span>
-                  </button>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={inputsOn}
+                      onClick={() =>
+                        updateConfig({
+                          borderControls: !inputsOn,
+                          borderMode:
+                            !inputsOn && config.borderMode === "none"
+                              ? "controls"
+                              : config.borderMode,
+                          presetId: "custom",
+                        })
+                      }
+                      className={cn(
+                        "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
+                        inputsOn ? "bg-primary" : "bg-muted"
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          "h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
+                          inputsOn ? "translate-x-3.5" : "translate-x-0"
+                        )}
+                      />
+                    </button>
+                  </div>
                 </div>
               </details>
 
-              {config.borderMode !== "none" && (
+              {(cardsOn || inputsOn) && (
                 <MinimalDropdown
                   label="Border width"
                   value={String(config.borderWidthPx)}
@@ -1694,7 +1708,8 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 onChange={(v) => updateConfig({ cardRadiusPx: Number(v) })}
               />
             </>
-          )}
+            );
+          })()}
 
           {/* 5. SHADOWS */}
           {activeTab === "shadows" && (
