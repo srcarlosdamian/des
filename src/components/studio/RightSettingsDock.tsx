@@ -2007,7 +2007,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   { value: "css", label: "CSS Variables", meta: ".css" },
                   { value: "json", label: "JSON Tokens", meta: ".json" },
                   { value: "figma", label: "Figma (Tokens JSON)", meta: ".json" },
-                  { value: "uid", label: "UID Preset (.uid)", meta: ".uid" },
+                  { value: "uid", label: "Des Preset (.uid)", meta: ".uid" },
                 ]}
                 onChange={(v) => setExportFormat(v as ExportFormat)}
               />

@@ -214,7 +214,7 @@ const toPresetMode = (m: ThemeMode | undefined): PresetMode =>
 export const DESIGN_PRESETS: DesignSystemPreset[] = [
   {
     id: "uid",
-    name: "UID",
+    name: "Des",
     group: "Studio",
     config: {
       mode: "light",

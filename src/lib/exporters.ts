@@ -826,7 +826,7 @@ export function buildExportArtifact(
         filename: `${slug}.uid`,
         mimeType: "application/json;charset=utf-8",
         content: JSON.stringify(uidPreset, null, 2),
-        formatLabel: "UID Preset (.uid)",
+        formatLabel: "Des Preset (.uid)",
       };
     }
   }
