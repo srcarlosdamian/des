@@ -124,11 +124,19 @@ export const PlaygroundCheck: React.FC<{
       className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground transition-colors select-none cursor-pointer py-0.5"
     >
       <span
-        className={cn(
-          "h-3.5 w-3.5 rounded-[4px] flex items-center justify-center transition-colors",
+        style={
           checked
-            ? "bg-foreground text-background"
-            : "bg-background ring-1 ring-inset ring-foreground/20 dark:ring-white/25"
+            ? undefined
+            : {
+                borderWidth: "var(--control-border-width)",
+                backgroundColor: "var(--input-bg)",
+              }
+        }
+        className={cn(
+          "h-3.5 w-3.5 rounded-sm flex items-center justify-center transition-colors",
+          checked
+            ? "bg-primary text-primary-foreground border border-primary"
+            : "border-solid border-foreground/25 dark:border-white/25"
         )}
       >
         {checked && (
@@ -149,28 +157,16 @@ export const PlaygroundSelect: React.FC<{
   onChange: (next: string) => void;
 }> = ({ label, value, options, onChange }) => {
   return (
-    <label className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+    <div className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
       {label && <span>{label}</span>}
-      <span className="relative inline-flex items-center">
-        <select
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="h-6 pl-2 pr-6 rounded-md bg-background ring-1 ring-inset ring-foreground/15 dark:ring-white/15 text-[11px] font-medium text-foreground appearance-none cursor-pointer focus:outline-none focus:ring-foreground/40"
-        >
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-        <LiveIcon
-          name="chevron-down"
-          size={11}
-          scaleWithSystem={false}
-          className="text-muted-foreground absolute right-1.5 pointer-events-none"
-        />
-      </span>
-    </label>
+      <Select
+        value={value}
+        options={options}
+        onChange={onChange}
+        compact
+        className="w-auto min-w-[100px]"
+      />
+    </div>
   );
 };
 
@@ -211,8 +207,9 @@ export const Select: React.FC<{
   value: string;
   options: { value: string; label: string }[];
   onChange: (next: string) => void;
+  compact?: boolean;
   className?: string;
-}> = ({ value, options, onChange, className }) => {
+}> = ({ value, options, onChange, compact = false, className }) => {
   const [open, setOpen] = useState(false);
   const selectRef = useRef<HTMLDivElement>(null);
   const selected = options.find((o) => o.value === value) ?? options[0];
@@ -244,12 +241,15 @@ export const Select: React.FC<{
           borderWidth: "var(--control-border-width)",
           backgroundColor: "var(--input-bg)",
         }}
-        className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 text-sm text-foreground flex items-center justify-between gap-2 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors cursor-pointer"
+        className={cn(
+          "w-full rounded-control border-solid border-foreground/15 text-foreground flex items-center justify-between gap-2 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors cursor-pointer",
+          compact ? "h-7 px-2.5 text-[11px] font-medium" : "h-9 px-3 text-sm"
+        )}
       >
         <span className="truncate">{selected?.label ?? value}</span>
         <LiveIcon
           name="chevron-down"
-          size={14}
+          size={compact ? 11 : 14}
           scaleWithSystem={false}
           className={cn(
             "text-muted-foreground transition-transform shrink-0",
@@ -260,7 +260,7 @@ export const Select: React.FC<{
       {open && (
         <div
           style={{ borderWidth: "var(--border-width)" }}
-          className="absolute left-0 right-0 top-full mt-1.5 rounded-box border-solid border-border bg-popover text-popover-foreground p-1 shadow-floating text-xs z-30 space-y-0.5"
+          className="absolute left-0 top-full mt-1.5 min-w-full w-max max-w-[260px] rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-1 shadow-elevated text-xs z-40 space-y-0.5"
         >
           {options.map((opt) => {
             const active = opt.value === value;
@@ -273,19 +273,19 @@ export const Select: React.FC<{
                   setOpen(false);
                 }}
                 className={cn(
-                  "w-full text-left px-2.5 py-1.5 rounded-item flex items-center justify-between transition-colors cursor-pointer",
+                  "w-full text-left px-2.5 py-1.5 rounded-control flex items-center justify-between gap-3 transition-colors cursor-pointer",
                   active
                     ? "bg-primary-soft text-foreground font-medium"
                     : "text-foreground hover:bg-accent"
                 )}
               >
-                <span>{opt.label}</span>
+                <span className="truncate">{opt.label}</span>
                 {active && (
                   <LiveIcon
                     name="check"
                     size={12}
                     scaleWithSystem={false}
-                    className="text-primary"
+                    className="text-primary shrink-0"
                   />
                 )}
               </button>
