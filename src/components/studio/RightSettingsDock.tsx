@@ -1028,114 +1028,62 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         }
                       />
 
-                      <MinimalDropdown
-                        label="Surface range"
-                        value={config.neutralTone}
-                        options={
-                          resolvedMode === "dark"
-                            ? [
-                                {
-                                  value: "oled",
-                                  label: "0% – 7% · Oled",
-                                  meta: "0% / 4% / 7%",
-                                },
-                                {
-                                  value: "carbon",
-                                  label: "1% – 8% · Carbon",
-                                  meta: "1% / 5% / 8%",
-                                },
-                                {
-                                  value: "onyx",
-                                  label: "2% – 9% · Onyx",
-                                  meta: "2% / 5% / 9%",
-                                },
-                                {
-                                  value: "obsidian",
-                                  label: "3% – 10% · Obsidian",
-                                  meta: "3% / 6% / 10%",
-                                },
-                                {
-                                  value: "charcoal",
-                                  label: "5% – 12% · Charcoal",
-                                  meta: "5% / 8% / 12%",
-                                },
-                                {
-                                  value: "graphite",
-                                  label: "7% – 14% · Graphite",
-                                  meta: "7% / 10% / 14%",
-                                },
-                                {
-                                  value: "deep",
-                                  label: "950 – 900 · Deep",
-                                  meta: "950 / 950 / 900",
-                                },
-                                {
-                                  value: "balanced",
-                                  label: "950 – 900 · Balanced",
-                                  meta: "950 / 900 / 900",
-                                },
-                                {
-                                  value: "elevated",
-                                  label: "950 – 800 · Elevated",
-                                  meta: "950 / 900 / 800",
-                                },
-                                {
-                                  value: "soft",
-                                  label: "900 – 800 · Soft",
-                                  meta: "900 / 800 / 800",
-                                },
-                                {
-                                  value: "mist",
-                                  label: "800 – 700 · Mist",
-                                  meta: "800 / 700 / 700",
-                                },
-                              ]
-                            : [
-                                {
-                                  value: "deep",
-                                  label: "100% – 50 · Crisp",
-                                  meta: "White / 98% / 50",
-                                },
-                                {
-                                  value: "balanced",
-                                  label: "50 – 100% · Balanced",
-                                  meta: "50 / 98% / White",
-                                },
-                                {
-                                  value: "elevated",
-                                  label: "50 – 100 · Elevated",
-                                  meta: "50 / 100 / White",
-                                },
-                                {
-                                  value: "soft",
-                                  label: "100 – 50 · Soft",
-                                  meta: "100 / 50 / 50",
-                                },
-                                {
-                                  value: "mist",
-                                  label: "200 – 100 · Tinted",
-                                  meta: "200 / 100 / 50",
-                                },
-                              ]
-                        }
-                        onChange={(v) =>
-                          updateConfig({
-                            neutralTone: v as
-                              | "oled"
-                              | "carbon"
-                              | "onyx"
-                              | "obsidian"
-                              | "charcoal"
-                              | "graphite"
-                              | "deep"
-                              | "balanced"
-                              | "elevated"
-                              | "soft"
-                              | "mist",
-                            presetId: "custom",
-                          })
-                        }
-                      />
+                      {(() => {
+                        const darkTones = [
+                          { value: "oled", label: "OLED (0%)" },
+                          { value: "carbon", label: "Carbon" },
+                          { value: "onyx", label: "Onyx" },
+                          { value: "obsidian", label: "Obsidian" },
+                          { value: "charcoal", label: "Charcoal" },
+                          { value: "graphite", label: "Graphite" },
+                          { value: "deep", label: "Deep" },
+                          { value: "balanced", label: "Balanced" },
+                          { value: "elevated", label: "Elevated" },
+                          { value: "soft", label: "Soft" },
+                          { value: "mist", label: "Mist" },
+                        ] as const;
+                        const lightTones = [
+                          { value: "deep", label: "Crisp" },
+                          { value: "balanced", label: "Balanced" },
+                          { value: "elevated", label: "Elevated" },
+                          { value: "soft", label: "Soft" },
+                          { value: "mist", label: "Tinted" },
+                        ] as const;
+                        const tones = resolvedMode === "dark" ? darkTones : lightTones;
+                        const idx = Math.max(
+                          0,
+                          tones.findIndex((t) => t.value === config.neutralTone)
+                        );
+                        return (
+                          <div className="space-y-1.5 pt-1">
+                            <div className="flex items-center justify-between text-[11px]">
+                              <span className="text-muted-foreground">
+                                Surface tone
+                              </span>
+                              <span className="font-mono text-foreground">
+                                {tones[idx]?.label ?? config.neutralTone}
+                              </span>
+                            </div>
+                            <input
+                              type="range"
+                              min={0}
+                              max={tones.length - 1}
+                              step={1}
+                              value={idx}
+                              onChange={(e) => {
+                                const next = tones[Number(e.target.value)];
+                                if (next) {
+                                  updateConfig({
+                                    neutralTone: next.value,
+                                    presetId: "custom",
+                                  });
+                                }
+                              }}
+                              className="w-full accent-primary cursor-pointer"
+                            />
+                          </div>
+                        );
+                      })()}
 
                       <div className="space-y-1.5 pt-1">
                         <div className="flex items-center justify-between text-[11px]">
