@@ -168,6 +168,41 @@ export const PlaygroundSelect: React.FC<{
   );
 };
 
+export const Input: React.FC<
+  React.InputHTMLAttributes<HTMLInputElement> & {
+    leadingIcon?: string;
+    invalid?: boolean;
+  }
+> = ({ leadingIcon, invalid, className, style, ...rest }) => {
+  const { config } = useDesignSystem();
+  return (
+    <div className="relative flex items-center w-full">
+      {leadingIcon && (
+        <LiveIcon
+          name={leadingIcon}
+          size={15}
+          className="text-muted-foreground absolute left-3 pointer-events-none"
+        />
+      )}
+      <input
+        {...rest}
+        style={{ borderWidth: "var(--control-border-width)", ...style }}
+        className={cn(
+          "w-full h-9 pr-3 rounded-control border-solid border-foreground/15 text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors",
+          config.borderMode === "none" || config.borderMode === "surfaces"
+            ? "bg-foreground/[0.045] dark:bg-white/[0.06]"
+            : config.borderMode === "all"
+            ? "bg-foreground/[0.03] dark:bg-white/[0.04]"
+            : "bg-background",
+          leadingIcon ? "pl-9" : "pl-3",
+          invalid && "border-red-500 ring-2 ring-red-500/20",
+          className
+        )}
+      />
+    </div>
+  );
+};
+
 export const ComponentDocCard: React.FC<{
   id: string;
   name: string;

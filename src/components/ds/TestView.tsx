@@ -1,12 +1,15 @@
 import React, { useState } from "react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { useDesignSystem } from "@/context/DesignSystemContext";
 import { cn } from "@/lib/utils";
-import { Badge, Card } from "./DSShared";
+import { Badge, Card, Input } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 
 type ViewportMode = "desktop" | "mobile";
 
 export const TestView: React.FC = () => {
+  const { config } = useDesignSystem();
   const [viewport, setViewport] = useState<ViewportMode>("desktop");
   const [emailUpdates, setEmailUpdates] = useState(true);
   const [acceptedTerms, setAcceptedTerms] = useState(true);
@@ -20,8 +23,12 @@ export const TestView: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
 
   const isMobile = viewport === "mobile";
-  const inputCls =
-    "w-full h-9 px-3 rounded-control border-solid border-[length:var(--control-border-width)] border-input bg-foreground/[0.045] dark:bg-white/[0.06] text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors";
+  const selectBg =
+    config.borderMode === "none" || config.borderMode === "surfaces"
+      ? "bg-foreground/[0.045] dark:bg-white/[0.06]"
+      : config.borderMode === "all"
+      ? "bg-foreground/[0.03] dark:bg-white/[0.04]"
+      : "bg-background";
 
   return (
     <div className="space-y-6 pb-14">
@@ -139,13 +146,12 @@ export const TestView: React.FC = () => {
                 )}
               </div>
 
-              <button
-                type="button"
+              <Button
+                size="sm"
                 onClick={() => setDialogOpen(true)}
-                className="h-8 px-3.5 rounded-control bg-primary text-primary-foreground text-xs font-medium shadow-control hover:opacity-90 transition-opacity cursor-pointer"
               >
                 New item
-              </button>
+              </Button>
             </div>
           </nav>
 
@@ -180,21 +186,18 @@ export const TestView: React.FC = () => {
             </p>
 
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <button
-                type="button"
+              <Button
                 onClick={() => toast.success("Primary action clicked")}
-                className="h-9 px-4 rounded-control bg-primary text-primary-foreground text-xs font-medium shadow-control hover:opacity-90 transition-opacity inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <span>Start free trial</span>
                 <LiveIcon name="arrow-right" size={13} scaleWithSystem={false} />
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => setDialogOpen(true)}
-                className="h-9 px-4 rounded-control border-solid border-[length:var(--control-border-width)] border-input bg-transparent text-foreground text-xs font-medium hover:bg-accent transition-colors cursor-pointer"
               >
                 Open dialog
-              </button>
+              </Button>
             </div>
           </section>
 
@@ -303,11 +306,11 @@ export const TestView: React.FC = () => {
                   <label className="text-xs font-medium text-foreground">
                     Full name
                   </label>
-                  <input
+                  <Input
                     type="text"
+                    leadingIcon="user"
                     value={nameValue}
                     onChange={(e) => setNameValue(e.target.value)}
-                    className={inputCls}
                   />
                 </div>
 
@@ -315,11 +318,11 @@ export const TestView: React.FC = () => {
                   <label className="text-xs font-medium text-foreground">
                     Email address
                   </label>
-                  <input
+                  <Input
                     type="email"
+                    leadingIcon="mail"
                     value={emailValue}
                     onChange={(e) => setEmailValue(e.target.value)}
-                    className={inputCls}
                   />
                 </div>
 
@@ -327,15 +330,27 @@ export const TestView: React.FC = () => {
                   <label className="text-xs font-medium text-foreground">
                     Role
                   </label>
-                  <select
-                    value={selectedRole}
-                    onChange={(e) => setSelectedRole(e.target.value)}
-                    className={inputCls}
-                  >
-                    <option value="Designer">Designer</option>
-                    <option value="Developer">Developer</option>
-                    <option value="Product">Product</option>
-                  </select>
+                  <div className="relative flex items-center">
+                    <select
+                      value={selectedRole}
+                      onChange={(e) => setSelectedRole(e.target.value)}
+                      style={{ borderWidth: "var(--control-border-width)" }}
+                      className={cn(
+                        "w-full h-9 pl-3 pr-8 rounded-control border-solid border-foreground/15 text-sm text-foreground appearance-none focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors cursor-pointer",
+                        selectBg
+                      )}
+                    >
+                      <option value="Designer">Designer</option>
+                      <option value="Developer">Developer</option>
+                      <option value="Product">Product</option>
+                    </select>
+                    <LiveIcon
+                      name="chevron-down"
+                      size={14}
+                      scaleWithSystem={false}
+                      className="text-muted-foreground absolute right-3 pointer-events-none"
+                    />
+                  </div>
                 </div>
 
                 {/* Switch */}
@@ -372,7 +387,7 @@ export const TestView: React.FC = () => {
                 >
                   <span
                     className={cn(
-                      "h-4 w-4 rounded-item flex items-center justify-center shrink-0 transition-colors",
+                      "h-4 w-4 rounded-[4px] flex items-center justify-center shrink-0 transition-colors",
                       acceptedTerms
                         ? "bg-primary text-primary-foreground shadow-control"
                         : "border-solid border-[length:var(--control-border-width)] border-input bg-foreground/[0.045] dark:bg-white/[0.06]"
@@ -385,15 +400,14 @@ export const TestView: React.FC = () => {
                   <span>I agree to the terms and conditions</span>
                 </button>
 
-                <button
-                  type="button"
+                <Button
+                  className="w-full"
                   onClick={() =>
                     toast.success(`Saved preferences for ${nameValue}`)
                   }
-                  className="w-full h-9 rounded-control bg-primary text-primary-foreground text-xs font-medium shadow-control hover:opacity-90 transition-opacity cursor-pointer"
                 >
                   Save changes
-                </button>
+                </Button>
               </div>
             </Card>
 
@@ -635,29 +649,27 @@ export const TestView: React.FC = () => {
                 <LiveIcon name="x" size={14} scaleWithSystem={false} />
               </button>
             </div>
-            <input
+            <Input
               type="text"
               placeholder="Item title..."
-              className={inputCls}
             />
             <div className="flex items-center justify-end gap-2 pt-1">
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => setDialogOpen(false)}
-                className="h-8 px-3 rounded-control border-solid border-[length:var(--control-border-width)] border-input text-xs font-medium text-foreground hover:bg-accent cursor-pointer"
               >
                 Cancel
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                size="sm"
                 onClick={() => {
                   setDialogOpen(false);
                   toast.success("Item created");
                 }}
-                className="h-8 px-3.5 rounded-control bg-primary text-primary-foreground text-xs font-medium shadow-control hover:opacity-90 cursor-pointer"
               >
                 Create
-              </button>
+              </Button>
             </div>
           </Card>
           </div>
