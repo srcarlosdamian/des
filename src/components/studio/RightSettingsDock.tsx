@@ -80,6 +80,32 @@ interface DropdownOption {
 
 const DROPDOWN_PAGE_SIZE = 80;
 
+const SwatchTriplet: React.FC<{ hexes: string[]; borderClass?: string }> = ({
+  hexes,
+  borderClass = "border-popover",
+}) => (
+  <span className="inline-flex items-center -space-x-1 shrink-0 w-7">
+    {[0, 1, 2].map((idx) => {
+      const hx = hexes[idx];
+      return hx ? (
+        <span
+          key={idx}
+          className={cn(
+            "w-3 h-3 rounded-full border ring-1 ring-inset ring-black/15 dark:ring-white/20",
+            borderClass
+          )}
+          style={{ backgroundColor: hx }}
+        />
+      ) : (
+        <span
+          key={idx}
+          className="w-3 h-3 rounded-full border border-dashed border-foreground/25 dark:border-white/25 bg-background/60"
+        />
+      );
+    })}
+  </span>
+);
+
 const MinimalDropdown: React.FC<{
   label: string;
   value: string;
@@ -173,15 +199,7 @@ const MinimalDropdown: React.FC<{
       >
         <span className="flex items-center gap-2 min-w-0 truncate">
           {current?.swatchHexes && current.swatchHexes.length > 0 ? (
-            <span className="inline-flex items-center -space-x-1 shrink-0">
-              {current.swatchHexes.map((hx, idx) => (
-                <span
-                  key={idx}
-                  className="w-3 h-3 rounded-full border border-background ring-1 ring-black/10 dark:ring-white/15"
-                  style={{ backgroundColor: hx }}
-                />
-              ))}
-            </span>
+            <SwatchTriplet hexes={current.swatchHexes} borderClass="border-background" />
           ) : current?.swatchHex ? (
             <span
               className="w-3.5 h-3.5 rounded-sm ring-1 ring-inset ring-black/10 dark:ring-white/15 shrink-0"
@@ -279,15 +297,7 @@ const MinimalDropdown: React.FC<{
                 >
                   <span className="flex items-center gap-2 min-w-0 truncate">
                     {opt.swatchHexes && opt.swatchHexes.length > 0 ? (
-                      <span className="inline-flex items-center -space-x-1 shrink-0">
-                        {opt.swatchHexes.map((hx, idx) => (
-                          <span
-                            key={idx}
-                            className="w-3 h-3 rounded-full border border-popover ring-1 ring-black/10 dark:ring-white/15"
-                            style={{ backgroundColor: hx }}
-                          />
-                        ))}
-                      </span>
+                      <SwatchTriplet hexes={opt.swatchHexes} />
                     ) : opt.swatchHex ? (
                       <span
                         className="w-3.5 h-3.5 rounded-sm ring-1 ring-inset ring-black/10 dark:ring-white/15 shrink-0"
