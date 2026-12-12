@@ -309,7 +309,10 @@ export function QuickActions() {
               role="alertdialog"
               aria-modal="true"
             >
-              <div className="w-full max-w-md rounded-card bg-popover text-popover-foreground border border-border p-6 shadow-modal space-y-4">
+              <div
+                style={{ borderWidth: "var(--border-width)" }}
+                className="w-full max-w-md rounded-card bg-popover text-popover-foreground border-solid border-foreground/15 p-6 shadow-modal space-y-4"
+              >
                 <div className="space-y-1.5">
                   {alertDialogIcon && (
                     <div
@@ -1851,7 +1854,10 @@ export function QuickActions() {
                         className="flex-1 flex flex-col items-center gap-1 h-full justify-end relative cursor-pointer"
                       >
                         {chartTooltip && chartHoverIdx === idx && (
-                          <div className="absolute -top-7 left-1/2 -translate-x-1/2 z-10 px-2 py-0.5 rounded-control bg-popover text-popover-foreground border border-border text-[10px] font-mono whitespace-nowrap shadow-sm">
+                          <div
+                            style={{ borderWidth: "var(--border-width)" }}
+                            className="absolute -top-7 left-1/2 -translate-x-1/2 z-10 px-2 py-0.5 rounded-control bg-popover text-popover-foreground border-solid border-foreground/15 text-[10px] font-mono whitespace-nowrap shadow-sm"
+                          >
                             {d.m}
                           </div>
                         )}
@@ -1933,7 +1939,10 @@ export function QuickActions() {
                       )}
                     </svg>
                     {chartTooltip && (
-                      <div className="absolute top-2 left-[58%] -translate-x-1/2 px-2 py-0.5 rounded-control bg-popover text-popover-foreground border border-border text-[10px] font-mono shadow-sm pointer-events-none">
+                      <div
+                        style={{ borderWidth: "var(--border-width)" }}
+                        className="absolute top-2 left-[58%] -translate-x-1/2 px-2 py-0.5 rounded-control bg-popover text-popover-foreground border-solid border-foreground/15 text-[10px] font-mono shadow-sm pointer-events-none"
+                      >
                         Apr
                       </div>
                     )}

@@ -385,8 +385,9 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           }
         >
           <div
+            style={{ borderWidth: "var(--border-width)" }}
             className={cn(
-              "inline-flex p-1 rounded-item border border-border bg-muted/50 gap-1",
+              "inline-flex p-1 rounded-item border-solid border-foreground/15 bg-muted/50 gap-1",
               toggleGroupDisabled && "opacity-45 pointer-events-none"
             )}
           >
@@ -439,7 +440,10 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       {/* #65 TRACE */}
       {show("trace") && (
         <ComponentDocCard id="trace" name="Trace">
-          <div className="w-full max-w-md rounded-box border border-border bg-muted/50 p-3 space-y-2 text-xs">
+          <div
+            style={{ borderWidth: "var(--border-width)" }}
+            className="ds-surface w-full max-w-md rounded-box border-solid border-foreground/15 bg-card p-3 space-y-2 text-xs"
+          >
             <button
               type="button"
               onClick={() => setTraceExpanded((e) => !e)}

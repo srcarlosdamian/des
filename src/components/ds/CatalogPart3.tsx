@@ -59,23 +59,38 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
         <ComponentDocCard id="kbd" name="Kbd">
           <div className="flex flex-wrap items-center gap-3 text-xs">
             <span className="inline-flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-[11px] shadow-control">
+              <kbd
+                style={{ borderWidth: "var(--badge-border-width)" }}
+                className="px-1.5 py-0.5 rounded bg-muted border-solid border-foreground/15 font-mono text-[11px] shadow-control"
+              >
                 ⌘
               </kbd>
-              <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-[11px] shadow-control">
+              <kbd
+                style={{ borderWidth: "var(--badge-border-width)" }}
+                className="px-1.5 py-0.5 rounded bg-muted border-solid border-foreground/15 font-mono text-[11px] shadow-control"
+              >
                 K
               </kbd>
               <span className="text-muted-foreground ml-1">Search</span>
             </span>
 
             <span className="inline-flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-[11px] shadow-control">
+              <kbd
+                style={{ borderWidth: "var(--badge-border-width)" }}
+                className="px-1.5 py-0.5 rounded bg-muted border-solid border-foreground/15 font-mono text-[11px] shadow-control"
+              >
                 ⇧
               </kbd>
-              <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-[11px] shadow-control">
+              <kbd
+                style={{ borderWidth: "var(--badge-border-width)" }}
+                className="px-1.5 py-0.5 rounded bg-muted border-solid border-foreground/15 font-mono text-[11px] shadow-control"
+              >
                 ⌘
               </kbd>
-              <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-[11px] shadow-control">
+              <kbd
+                style={{ borderWidth: "var(--badge-border-width)" }}
+                className="px-1.5 py-0.5 rounded bg-muted border-solid border-foreground/15 font-mono text-[11px] shadow-control"
+              >
                 E
               </kbd>
               <span className="text-muted-foreground ml-1">Export DESIGN.md</span>
@@ -95,7 +110,11 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             <input
               id="lbl-demo"
               placeholder="Design System v1"
-              className="w-full h-9 px-3 rounded-control border border-input bg-background text-xs"
+              style={{
+                borderWidth: "var(--control-border-width)",
+                backgroundColor: "var(--input-bg)",
+              }}
+              className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
             />
           </div>
         </ComponentDocCard>
@@ -127,7 +146,10 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       {show("menubar") && (
         <ComponentDocCard id="menubar" name="Menubar">
           <div className="relative inline-block">
-            <div className="inline-flex items-center gap-1 p-1 rounded-box border border-border bg-muted/60 text-xs">
+            <div
+              style={{ borderWidth: "var(--border-width)" }}
+              className="ds-surface inline-flex items-center gap-1 p-1 rounded-box border-solid border-foreground/15 bg-card text-xs"
+            >
               {["File", "Edit", "View", "Tokens"].map((menu) => (
                 <button
                   key={menu}
@@ -260,8 +282,12 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               defaultValue="des-preset"
               disabled={nativeDisabled}
               aria-label="Theme preset"
+              style={{
+                borderWidth: "var(--control-border-width)",
+                backgroundColor: "var(--input-bg)",
+              }}
               className={cn(
-                "w-full h-10 pl-3.5 pr-9 rounded-control border border-input bg-background text-xs font-medium appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-ring",
+                "w-full h-10 pl-3.5 pr-9 rounded-control border-solid border-foreground/15 text-xs font-medium appearance-none cursor-pointer focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25",
                 nativeInvalid && "border-red-500 ring-2 ring-red-500/20"
               )}
             >
@@ -310,7 +336,10 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               </span>
             </div>
             {navTab && (
-              <div className="grid grid-cols-2 gap-2 p-3 rounded-xl border border-border bg-muted/60">
+              <div
+                style={{ borderWidth: "var(--border-width)" }}
+                className="grid grid-cols-2 gap-2 p-3 rounded-card border-solid border-foreground/15 bg-popover shadow-elevated"
+              >
                 <div className="p-2 rounded-lg bg-background">
                   <div className="font-semibold">
                     {navTab === "foundations" ? "50–950 Scales" : "Core Primitives"}
@@ -406,14 +435,22 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     <span className="text-[10px] text-muted-foreground block">Width</span>
                     <input
                       defaultValue="1440px"
-                      className="w-full h-7 px-2 rounded border border-input bg-background font-mono text-[11px]"
+                      style={{
+                        borderWidth: "var(--control-border-width)",
+                        backgroundColor: "var(--input-bg)",
+                      }}
+                      className="w-full h-7 px-2 rounded-control border-solid border-foreground/15 font-mono text-[11px]"
                     />
                   </div>
                   <div>
                     <span className="text-[10px] text-muted-foreground block">Max Container</span>
                     <input
                       defaultValue="1152px"
-                      className="w-full h-7 px-2 rounded border border-input bg-background font-mono text-[11px]"
+                      style={{
+                        borderWidth: "var(--control-border-width)",
+                        backgroundColor: "var(--input-bg)",
+                      }}
+                      className="w-full h-7 px-2 rounded-control border-solid border-foreground/15 font-mono text-[11px]"
                     />
                   </div>
                 </div>
@@ -554,7 +591,10 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       {show("resizable") && (
         <ComponentDocCard id="resizable" name="Resizable">
           <div className="space-y-2 w-full max-w-md">
-            <div className="h-24 rounded-box border border-border overflow-hidden flex text-xs">
+            <div
+              style={{ borderWidth: "var(--border-width)" }}
+              className="ds-surface h-24 rounded-box border-solid border-foreground/15 bg-card overflow-hidden flex text-xs"
+            >
               <div
                 style={{ width: `${splitPct}%` }}
                 className="bg-muted/60 flex items-center justify-center font-mono text-[11px]"
@@ -584,7 +624,10 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       {/* #49 SCROLL AREA */}
       {show("scroll-area") && (
         <ComponentDocCard id="scroll-area" name="Scroll Area">
-          <div className="h-28 w-full max-w-sm overflow-y-auto rounded-box border border-border/70 bg-muted/40 p-3 space-y-1.5 text-xs">
+          <div
+            style={{ borderWidth: "var(--border-width)" }}
+            className="ds-surface h-28 w-full max-w-sm overflow-y-auto rounded-box border-solid border-foreground/15 bg-card p-3 space-y-1.5 text-xs"
+          >
             {Array.from({ length: 8 }, (_, i) => (
               <div key={i} className="flex justify-between font-mono text-[11px]">
                 <span>Token Step #{i + 1}</span>
