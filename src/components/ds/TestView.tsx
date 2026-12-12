@@ -167,10 +167,6 @@ export const TestView: React.FC = () => {
 
           {/* 3. Hero Card */}
           <Card className={cn("relative overflow-hidden", isMobile ? "p-5" : "p-7")}>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full bg-primary/15 blur-3xl"
-            />
             <div className="relative space-y-4">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="default">
