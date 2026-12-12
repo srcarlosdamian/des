@@ -7,6 +7,7 @@ import { Badge, ComponentDocCard, PlaygroundCheck, PlaygroundSelect } from "./DS
 import { LiveIcon } from "./LiveIcon";
 import { ColorInputControl } from "./ColorPickerShowcase";
 import { DatePickerShowcase } from "./DatePickerShowcase";
+import { DialogShowcase } from "./DialogShowcase";
 
 const FRAMEWORKS = [
   "Next.js App Router",
@@ -52,7 +53,6 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [ctxSubOpen, setCtxSubOpen] = useState(false);
   const [ctxShortcuts, setCtxShortcuts] = useState(true);
   const [ctxIcons, setCtxIcons] = useState(true);
-  const [dialogVariant, setDialogVariant] = useState<null | "form" | "quick">(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [ddOpen, setDdOpen] = useState(false);
   const [hoverOpen, setHoverOpen] = useState(false);
@@ -958,107 +958,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       {show("date-picker") && <DatePickerShowcase />}
 
       {/* #24 DIALOG */}
-      {show("dialog") && (
-        <ComponentDocCard id="dialog" name="Dialog">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Button size="sm" onClick={() => setDialogVariant("form")}>
-              Open Form Dialog
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setDialogVariant("quick")}
-            >
-              Open Quick Task Modal
-            </Button>
-          </div>
-
-          {dialogVariant && (
-            <div
-              className="fixed inset-0 z-50 bg-black/45 ds-overlay flex items-center justify-center p-4"
-              onClick={() => setDialogVariant(null)}
-            >
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-md rounded-card bg-popover text-popover-foreground border border-border p-6 shadow-modal space-y-4"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h4 className="ds-heading text-lg font-medium">
-                      {dialogVariant === "form"
-                        ? "Edit System Profile"
-                        : "New Task"}
-                    </h4>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {dialogVariant === "form"
-                        ? "Update workspace metadata and save changes."
-                        : "Minimalist task modal with quick metadata chips."}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setDialogVariant(null)}
-                    aria-label="Close"
-                    className="h-7 w-7 rounded-md hover:bg-muted flex items-center justify-center text-muted-foreground cursor-pointer"
-                  >
-                    <LiveIcon name="x" size={16} />
-                  </button>
-                </div>
-
-                {dialogVariant === "form" ? (
-                  <div className="space-y-3 text-xs">
-                    <div className="space-y-1">
-                      <label className="font-medium">System name</label>
-                      <input
-                        defaultValue={config.systemName}
-                        className="w-full h-9 px-3 rounded-control border border-input bg-background"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="font-medium">Repository URL</label>
-                      <input
-                        defaultValue="https://github.com/srcarlosdamian/des"
-                        className="w-full h-9 px-3 rounded-control border border-input bg-background font-mono text-[11px]"
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <div className="space-y-3 text-xs">
-                    <input
-                      placeholder="What needs to get done?"
-                      className="w-full text-base font-medium bg-transparent border-0 outline-none placeholder:text-muted-foreground"
-                    />
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      <Badge variant="soft">High Priority</Badge>
-                      <Badge variant="secondary">Release v2</Badge>
-                      <Badge variant="muted">Des Core</Badge>
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex justify-end gap-2 pt-2 border-t border-border/60">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setDialogVariant(null)}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    size="sm"
-                    onClick={() => {
-                      setDialogVariant(null);
-                      toast.success("Saved changes");
-                    }}
-                  >
-                    Save
-                  </Button>
-                </div>
-              </div>
-            </div>
-          )}
-        </ComponentDocCard>
-      )}
+      {show("dialog") && <DialogShowcase />}
 
       {/* #25 DIRECTION */}
       {show("direction") && (
