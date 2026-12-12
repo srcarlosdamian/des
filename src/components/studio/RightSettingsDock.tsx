@@ -1560,25 +1560,6 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
           {/* 4. BORDERS */}
           {activeTab === "borders" && (
             <>
-              <MinimalDropdown
-                label="Borders"
-                value={config.borderMode}
-                options={[
-                  { value: "none", label: "None · 0px (Borderless)" },
-                  { value: "subtle", label: "Subtle · 0.5px (Hairline)" },
-                  { value: "controls", label: "Minimal · Controls only" },
-                  { value: "surfaces", label: "Surfaces · Cards & panels" },
-                  { value: "all", label: "Enabled · All elements" },
-                ]}
-                onChange={(v) =>
-                  updateConfig({
-                    borderMode: v as BorderMode,
-                    borderCards: undefined,
-                    borderControls: undefined,
-                  })
-                }
-              />
-
               <details className="group pt-1">
                 <summary className="flex items-center justify-between text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer list-none select-none py-1">
                   <span>Per-group overrides</span>
