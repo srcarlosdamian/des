@@ -58,7 +58,7 @@ const StudioWorkspace: React.FC = () => {
       </button>
 
       {/* Desktop Left Sidebar (with embedded Des logo + Theme/Reset) */}
-      <div className="hidden lg:block h-full relative z-10">
+      <div className="hidden lg:block h-full">
         <LeftDocsNav />
       </div>
 
@@ -78,7 +78,7 @@ const StudioWorkspace: React.FC = () => {
       )}
 
       {/* Full-Height Center Canvas */}
-      <main ref={mainRef} className="flex-1 overflow-y-auto relative z-10">
+      <main ref={mainRef} className="flex-1 overflow-y-auto relative">
         <div className="max-w-4xl mx-auto px-6 sm:px-12 py-10 sm:py-14">
           {componentMatch ? (
             <ComponentDetailView slug={componentMatch} />
