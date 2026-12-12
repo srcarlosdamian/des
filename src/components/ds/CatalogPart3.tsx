@@ -339,19 +339,16 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               <LiveIcon name="chevron-left" size={14} /> Previous
             </Button>
             {[1, 2, 3, 4].map((n) => (
-              <button
+              <Button
                 key={n}
-                type="button"
+                size="icon-sm"
+                variant={page === n ? "default" : "ghost"}
                 disabled={pageDisabled}
                 onClick={() => setPage(n)}
-                className={`h-8 w-8 rounded-item font-mono text-xs cursor-pointer transition-colors ${
-                  page === n
-                    ? "bg-primary text-primary-foreground font-semibold"
-                    : "hover:bg-muted text-foreground"
-                }`}
+                className="font-mono text-xs"
               >
                 {n}
-              </button>
+              </Button>
             ))}
             <Button
               size="xs"

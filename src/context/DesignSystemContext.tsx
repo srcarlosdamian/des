@@ -1889,6 +1889,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     root.dataset.fillBadges = String(config.fillBadges !== false);
     root.dataset.fillTables = String(config.fillTables !== false);
     root.dataset.borderTables = String(tableBorderPx > 0);
+    root.dataset.borderButtons = String(buttonBorderPx > 0);
     root.style.setProperty(
       "--input-bg",
       inputsFilled

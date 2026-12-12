@@ -50,7 +50,7 @@ const buttonVariants = cva(
         subtle:
           "bg-muted text-foreground shadow-none hover:bg-accent active:scale-[0.98]",
         outline:
-          "border-solid border-[length:var(--button-border-width)] border-neutral-200 dark:border-neutral-800 bg-transparent text-foreground shadow-none hover:bg-muted active:scale-[0.98]",
+          "ds-btn-outline border-solid border-[length:var(--button-border-width)] border-neutral-200 dark:border-neutral-800 bg-transparent text-foreground shadow-none hover:bg-muted active:scale-[0.98]",
         ghost:
           "bg-transparent text-foreground shadow-none hover:bg-muted active:scale-[0.98]",
         "link-neutral":

@@ -428,16 +428,15 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       {show("tooltip") && (
         <ComponentDocCard id="tooltip" name="Tooltip">
           <div className="relative inline-flex items-center justify-center py-2">
-            <button
-              type="button"
+            <Button
+              variant="subtle"
               onMouseEnter={() => setTipVisible(true)}
               onMouseLeave={() => setTipVisible(false)}
               onFocus={() => setTipVisible(true)}
               onBlur={() => setTipVisible(false)}
-              className="h-9 px-3.5 rounded-control bg-muted hover:bg-accent text-xs font-medium cursor-pointer"
             >
               Hover to preview tooltip
-            </button>
+            </Button>
             {tipVisible && (
               <div className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground text-background px-2.5 py-1 text-[11px] font-medium shadow-raised">
                 Quick action · ⌘T

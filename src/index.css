@@ -340,6 +340,14 @@ html[data-fill-inputs="false"] select.rounded-control {
   background-color: hsl(var(--background)) !important;
 }
 
+/* Outline buttons fallback to a subtle neutral fill when button borders are disabled (0px) */
+html[data-border-buttons="false"] .ds-btn-outline {
+  background-color: hsl(var(--muted));
+}
+html[data-border-buttons="false"] .ds-btn-outline:hover {
+  background-color: hsl(var(--accent));
+}
+
 /* Tables: controlled independently by Apply fill to -> Tables and Apply borders to -> Tables */
 .ds-table-container {
   border-width: var(--table-border-width);

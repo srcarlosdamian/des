@@ -986,7 +986,11 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               type="button"
               disabled={dateDisabled}
               onClick={() => setDateOpen((o) => !o)}
-              className="inline-flex items-center justify-between gap-2.5 h-10 min-w-[200px] px-3.5 rounded-control border border-input bg-background shadow-input text-xs font-medium text-foreground hover:bg-muted/50 transition-colors cursor-pointer"
+              style={{
+                borderWidth: "var(--control-border-width)",
+                backgroundColor: "var(--input-bg)",
+              }}
+              className="inline-flex items-center justify-between gap-2.5 h-10 min-w-[200px] px-3.5 rounded-control border-solid border-foreground/15 shadow-input text-xs font-medium text-foreground hover:bg-muted/50 transition-colors cursor-pointer"
             >
               <span className="inline-flex items-center gap-2">
                 <LiveIcon name="calendar" size={14} className="text-muted-foreground" />

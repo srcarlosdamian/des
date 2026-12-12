@@ -2132,15 +2132,15 @@ export function QuickActions() {
             const lines = snippet.split("\n");
 
             const CopyTrigger = (
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="xs"
                 onClick={async () => {
                   await copyToClipboard(snippet);
                   setCopiedCode(true);
                   toast.success("Copied snippet");
                   setTimeout(() => setCopiedCode(false), 1500);
                 }}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-item text-[11px] text-muted-foreground hover:text-foreground hover:bg-background/60 transition-colors cursor-pointer"
                 aria-label="Copy code"
               >
                 {copiedCode ? (
@@ -2149,7 +2149,7 @@ export function QuickActions() {
                   <LiveIcon name="copy" size={12} />
                 )}
                 <span>{copiedCode ? "Copied" : "Copy"}</span>
-              </button>
+              </Button>
             );
 
             return (
@@ -2166,14 +2166,14 @@ export function QuickActions() {
                     </span>
                     <div className="flex items-center gap-1">
                       {codeVariant === "actions" && (
-                        <button
-                          type="button"
+                        <Button
+                          variant="ghost"
+                          size="xs"
                           onClick={() => toast.info("Formatted snippet")}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-item text-[11px] text-muted-foreground hover:text-foreground hover:bg-background/60 transition-colors cursor-pointer"
                         >
                           <LiveIcon name="sparkles" size={11} scaleWithSystem={false} />
                           <span>Format</span>
-                        </button>
+                        </Button>
                       )}
                       {codeCopyBtn && CopyTrigger}
                     </div>
