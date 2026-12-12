@@ -2199,7 +2199,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             return (
               <React.Fragment key={tab.id}>
                 {showDividerBefore && (
-                  <div className="w-8 h-px bg-foreground/12 dark:bg-white/15 my-1" />
+                  <div className="w-7 h-px bg-border my-1" />
                 )}
                 <button
                   type="button"
@@ -2222,25 +2222,25 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               </React.Fragment>
             );
           })}
-          <div className="w-full flex flex-col items-center gap-1 pt-2">
-            <div className="w-8 h-px bg-foreground/12 dark:bg-white/15 mb-1" />
-            <button
-              type="button"
-              onClick={() => handleIconClick("export")}
-              className={cn(
-                "w-full py-2 px-1 rounded-item flex flex-col items-center justify-center gap-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
-                isOpen && activeTab === "export"
-                  ? "bg-primary-soft text-foreground font-medium"
-                  : "text-muted-foreground hover:text-foreground hover:bg-accent/70"
-              )}
-              title="Export"
-            >
-              <LiveIcon name="download" size={14} scaleWithSystem={false} />
-              <span className="text-[10px] leading-none tracking-tight truncate max-w-full">
-                Export
-              </span>
-            </button>
-          </div>
+        </div>
+
+        <div className="w-full flex flex-col items-center gap-1 pt-2 border-t border-border/60">
+          <button
+            type="button"
+            onClick={() => handleIconClick("export")}
+            className={cn(
+              "w-full py-2 px-1 rounded-item flex flex-col items-center justify-center gap-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
+              isOpen && activeTab === "export"
+                ? "bg-primary-soft text-foreground font-medium"
+                : "text-muted-foreground hover:text-foreground hover:bg-accent/70"
+            )}
+            title="Export"
+          >
+            <LiveIcon name="download" size={14} scaleWithSystem={false} />
+            <span className="text-[10px] leading-none tracking-tight truncate max-w-full">
+              Export
+            </span>
+          </button>
         </div>
       </aside>
     </div>
