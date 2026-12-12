@@ -279,7 +279,11 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={tr(config.language, "Search components...")}
             aria-label={tr(config.language, "Search components...")}
-            className="w-full h-8 pl-8 pr-7 rounded-control border border-input bg-background/75 text-xs text-foreground placeholder:text-muted-foreground/75 outline-none focus:ring-2 focus:ring-ring transition-colors"
+            style={{
+              borderWidth: "var(--control-border-width)",
+              backgroundColor: "var(--input-bg)",
+            }}
+            className="w-full h-8 pl-8 pr-7 rounded-control border-solid border-foreground/15 text-xs text-foreground placeholder:text-muted-foreground/75 outline-none focus:ring-2 focus:ring-ring transition-colors"
           />
           {searchQuery && (
             <button

@@ -165,7 +165,11 @@ const MinimalDropdown: React.FC<{
           setOpen((prev) => !prev);
           setQuery("");
         }}
-        className="w-full h-9 px-3 rounded-control border border-input bg-background hover:bg-muted/60 shadow-input text-xs text-foreground flex items-center justify-between gap-2 transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+        style={{
+          borderWidth: "var(--control-border-width)",
+          backgroundColor: "var(--input-bg)",
+        }}
+        className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 hover:bg-muted/60 shadow-input text-xs text-foreground flex items-center justify-between gap-2 transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
       >
         <span className="flex items-center gap-2 min-w-0 truncate">
           {current?.swatchHexes && current.swatchHexes.length > 0 ? (
@@ -204,7 +208,10 @@ const MinimalDropdown: React.FC<{
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 top-[58px] z-50 rounded-box border border-border bg-popover text-popover-foreground shadow-floating overflow-hidden">
+        <div
+          style={{ borderWidth: "var(--border-width)" }}
+          className="absolute left-0 right-0 top-[58px] z-50 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground shadow-elevated overflow-hidden"
+        >
           {searchable && (
             <div className="p-1.5 border-b border-border/60 flex items-center gap-1.5">
               <LiveIcon
@@ -355,7 +362,13 @@ const ColorHexPicker: React.FC<{
     contrastRatio >= 7 ? "AAA" : contrastRatio >= 4.5 ? "AA" : "AA+";
 
   return (
-    <div className="flex items-center gap-2 h-9 px-2 rounded-control border border-input bg-background shadow-input">
+    <div
+      style={{
+        borderWidth: "var(--control-border-width)",
+        backgroundColor: "var(--input-bg)",
+      }}
+      className="flex items-center gap-2 h-9 px-2 rounded-control border-solid border-foreground/15 shadow-input"
+    >
       <label
         className="relative h-5 w-5 rounded-full shrink-0 cursor-pointer ring-1 ring-inset ring-black/15 dark:ring-white/20 overflow-hidden"
         style={{ backgroundColor: safeColor }}
@@ -2416,7 +2429,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     updateConfig({ systemName: e.target.value || "Des" })
                   }
                   placeholder="Des"
-                  className="w-full h-9 px-3 rounded-control border border-input bg-background shadow-input text-xs font-medium text-foreground outline-none focus:ring-2 focus:ring-ring"
+                  style={{
+                    borderWidth: "var(--control-border-width)",
+                    backgroundColor: "var(--input-bg)",
+                  }}
+                  className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 shadow-input text-xs font-medium text-foreground outline-none focus:ring-2 focus:ring-ring"
                 />
               </div>
 
