@@ -41,6 +41,12 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [cmdIcons, setCmdIcons] = useState(true);
   const [cmdDialogOpen, setCmdDialogOpen] = useState(false);
   const [ctxPos, setCtxPos] = useState<{ x: number; y: number } | null>(null);
+  const [ctxBookmarks, setCtxBookmarks] = useState(true);
+  const [ctxUrls, setCtxUrls] = useState(false);
+  const [ctxPerson, setCtxPerson] = useState<"pedro" | "colm">("pedro");
+  const [ctxSubOpen, setCtxSubOpen] = useState(false);
+  const [ctxShortcuts, setCtxShortcuts] = useState(true);
+  const [ctxIcons, setCtxIcons] = useState(true);
   const [sortAsc, setSortAsc] = useState(true);
   const [tableFilter, setTableFilter] = useState("");
   const [pickedDate, setPickedDate] = useState("2026-12-09");
@@ -665,37 +671,193 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #21 CONTEXT MENU */}
       {show("context-menu") && (
-        <ComponentDocCard id="context-menu" name="Context Menu">
+        <ComponentDocCard
+          id="context-menu"
+          name="Context Menu"
+          toolbar={
+            <div className="flex flex-wrap items-center gap-3.5 w-full">
+              <PlaygroundCheck label="Shortcuts" checked={ctxShortcuts} onChange={setCtxShortcuts} />
+              <PlaygroundCheck label="Icons" checked={ctxIcons} onChange={setCtxIcons} />
+              <Button
+                variant="outline"
+                size="sm"
+                className="ml-auto"
+                onClick={() =>
+                  setCtxPos((p) => (p ? null : { x: 140, y: 16 }))
+                }
+              >
+                {ctxPos ? "Close menu" : "Preview menu"}
+              </Button>
+            </div>
+          }
+        >
           <div
             onContextMenu={(e) => {
               e.preventDefault();
               const rect = e.currentTarget.getBoundingClientRect();
               setCtxPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+              setCtxSubOpen(false);
             }}
-            onClick={() => setCtxPos(null)}
-            className="relative h-28 w-full max-w-md rounded-box border border-dashed border-border bg-muted/50 flex items-center justify-center text-xs text-muted-foreground select-none cursor-context-menu"
+            onClick={() => {
+              setCtxPos(null);
+              setCtxSubOpen(false);
+            }}
+            className="relative h-56 w-full max-w-md rounded-box border border-dashed border-border bg-muted/40 flex items-center justify-center text-xs text-muted-foreground select-none cursor-context-menu"
           >
             Right-click anywhere inside this area
             {ctxPos && (
               <div
-                style={{ left: Math.min(ctxPos.x, 160), top: Math.min(ctxPos.y, 20) }}
-                className="absolute z-30 w-44 rounded-lg border border-border bg-popover p-1 shadow-floating text-xs text-foreground"
+                style={{
+                  left: Math.min(ctxPos.x, 180),
+                  top: Math.min(ctxPos.y, 12),
+                  borderWidth: "var(--border-width)",
+                }}
+                onClick={(e) => e.stopPropagation()}
+                className="absolute z-30 w-56 rounded-box border-solid border-border bg-popover p-1 shadow-floating text-xs text-popover-foreground space-y-0.5"
               >
+                {[
+                  { label: "Back", shortcut: "⌘[", icon: "arrow-left" },
+                  { label: "Forward", shortcut: "⌘]", icon: "arrow-right" },
+                  { label: "Reload", shortcut: "⌘R", icon: "rotate-ccw" },
+                ].map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => {
+                      toast.info(item.label);
+                      setCtxPos(null);
+                    }}
+                    className="w-full px-2.5 py-1.5 rounded-item hover:bg-accent flex items-center justify-between cursor-pointer transition-colors"
+                  >
+                    <span className="flex items-center gap-2">
+                      {ctxIcons && (
+                        <LiveIcon name={item.icon} size={13} className="text-muted-foreground" />
+                      )}
+                      <span>{item.label}</span>
+                    </span>
+                    {ctxShortcuts && (
+                      <span className="font-mono text-[10px] text-muted-foreground">
+                        {item.shortcut}
+                      </span>
+                    )}
+                  </button>
+                ))}
+
+                {/* Submenu */}
+                <div
+                  className="relative"
+                  onMouseEnter={() => setCtxSubOpen(true)}
+                  onMouseLeave={() => setCtxSubOpen(false)}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setCtxSubOpen((s) => !s)}
+                    className="w-full px-2.5 py-1.5 rounded-item hover:bg-accent flex items-center justify-between cursor-pointer transition-colors"
+                  >
+                    <span className="flex items-center gap-2">
+                      {ctxIcons && (
+                        <LiveIcon name="sliders" size={13} className="text-muted-foreground" />
+                      )}
+                      <span>More Tools</span>
+                    </span>
+                    <LiveIcon name="chevron-right" size={13} className="text-muted-foreground" />
+                  </button>
+                  {ctxSubOpen && (
+                    <div
+                      style={{ borderWidth: "var(--border-width)" }}
+                      className="absolute left-full top-0 ml-1 w-44 rounded-box border-solid border-border bg-popover p-1 shadow-floating text-xs space-y-0.5"
+                    >
+                      {["Save Page As...", "Create Shortcut...", "Developer Tools"].map((sub) => (
+                        <button
+                          key={sub}
+                          type="button"
+                          onClick={() => {
+                            toast.info(sub);
+                            setCtxPos(null);
+                          }}
+                          className="w-full text-left px-2.5 py-1.5 rounded-item hover:bg-accent cursor-pointer transition-colors"
+                        >
+                          {sub}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="my-1 h-px bg-border/60" />
+
+                {/* Checkboxes */}
                 <button
                   type="button"
-                  onClick={() => toast.success("Copied CSS classes")}
-                  className="w-full px-2.5 py-1.5 rounded hover:bg-muted flex items-center justify-between cursor-pointer"
+                  onClick={() => setCtxBookmarks((v) => !v)}
+                  className="w-full px-2.5 py-1.5 rounded-item hover:bg-accent flex items-center justify-between cursor-pointer transition-colors"
                 >
-                  <span>Copy CSS tokens</span>
-                  <span className="font-mono text-[10px] text-muted-foreground">⌘C</span>
+                  <span className="flex items-center gap-2">
+                    <span className="w-3.5 flex items-center justify-center">
+                      {ctxBookmarks && <LiveIcon name="check" size={12} className="text-primary" />}
+                    </span>
+                    <span>Show Bookmarks</span>
+                  </span>
+                  {ctxShortcuts && (
+                    <span className="font-mono text-[10px] text-muted-foreground">⇧⌘B</span>
+                  )}
                 </button>
                 <button
                   type="button"
-                  onClick={() => toast.info("Duplicated node")}
-                  className="w-full px-2.5 py-1.5 rounded hover:bg-muted flex items-center justify-between cursor-pointer"
+                  onClick={() => setCtxUrls((v) => !v)}
+                  className="w-full px-2.5 py-1.5 rounded-item hover:bg-accent flex items-center justify-between cursor-pointer transition-colors"
                 >
-                  <span>Duplicate item</span>
-                  <span className="font-mono text-[10px] text-muted-foreground">⌘D</span>
+                  <span className="flex items-center gap-2">
+                    <span className="w-3.5 flex items-center justify-center">
+                      {ctxUrls && <LiveIcon name="check" size={12} className="text-primary" />}
+                    </span>
+                    <span>Show Full URLs</span>
+                  </span>
+                </button>
+
+                <div className="my-1 h-px bg-border/60" />
+                <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                  People
+                </div>
+
+                {/* Radio items */}
+                {[
+                  { id: "pedro" as const, name: "Pedro Duarte" },
+                  { id: "colm" as const, name: "Colm Tuite" },
+                ].map((person) => (
+                  <button
+                    key={person.id}
+                    type="button"
+                    onClick={() => setCtxPerson(person.id)}
+                    className="w-full px-2.5 py-1.5 rounded-item hover:bg-accent flex items-center gap-2 cursor-pointer transition-colors"
+                  >
+                    <span className="w-3.5 flex items-center justify-center">
+                      {ctxPerson === person.id && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                      )}
+                    </span>
+                    <span>{person.name}</span>
+                  </button>
+                ))}
+
+                <div className="my-1 h-px bg-border/60" />
+
+                {/* Destructive */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    toast.error("Deleted item");
+                    setCtxPos(null);
+                  }}
+                  className="w-full px-2.5 py-1.5 rounded-item hover:bg-red-500/10 text-red-950 dark:text-red-200 flex items-center justify-between cursor-pointer transition-colors"
+                >
+                  <span className="flex items-center gap-2">
+                    {ctxIcons && <LiveIcon name="trash" size={13} />}
+                    <span>Delete</span>
+                  </span>
+                  {ctxShortcuts && (
+                    <span className="font-mono text-[10px] opacity-75">⌘⌫</span>
+                  )}
                 </button>
               </div>
             )}
