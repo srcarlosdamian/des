@@ -17,13 +17,17 @@ export const Badge: React.FC<{
   children: React.ReactNode;
   className?: string;
 }> = ({ variant = "secondary", children, className }) => {
+  const { config } = useDesignSystem();
+  const noFill = config.fillBadges === false;
   const styles = {
-    default: "bg-primary text-primary-foreground",
-    secondary: "bg-secondary-soft text-foreground",
-    tertiary: "bg-tertiary-soft text-foreground",
-    destructive: "bg-red-500/15 dark:bg-red-500/20 text-red-700 dark:text-red-300",
-    soft: "bg-primary-soft text-foreground",
-    muted: "bg-foreground/[0.08] text-foreground",
+    default: noFill ? "bg-transparent text-primary" : "bg-primary text-primary-foreground",
+    secondary: noFill ? "bg-transparent text-foreground" : "bg-secondary-soft text-foreground",
+    tertiary: noFill ? "bg-transparent text-foreground" : "bg-tertiary-soft text-foreground",
+    destructive: noFill
+      ? "bg-transparent text-red-700 dark:text-red-300"
+      : "bg-red-500/15 dark:bg-red-500/20 text-red-700 dark:text-red-300",
+    soft: noFill ? "bg-transparent text-foreground" : "bg-primary-soft text-foreground",
+    muted: noFill ? "bg-transparent text-foreground" : "bg-foreground/[0.08] text-foreground",
     outline: "border-solid border-[length:var(--badge-border-width)] border-input bg-transparent text-foreground",
   }[variant];
 
@@ -91,6 +95,8 @@ export const Card: React.FC<{
         "ds-surface rounded-card shadow-card border border-border transition-all",
         resolved === "glass"
           ? "ds-glass-panel"
+          : config.fillCards === false
+          ? "bg-transparent"
           : resolved === "flat"
           ? "bg-muted"
           : resolved === "tonal"
@@ -174,7 +180,6 @@ export const Input: React.FC<
     invalid?: boolean;
   }
 > = ({ leadingIcon, invalid, className, style, ...rest }) => {
-  const { config } = useDesignSystem();
   return (
     <div className="relative flex items-center w-full">
       {leadingIcon && (
@@ -186,14 +191,13 @@ export const Input: React.FC<
       )}
       <input
         {...rest}
-        style={{ borderWidth: "var(--control-border-width)", ...style }}
+        style={{
+          borderWidth: "var(--control-border-width)",
+          backgroundColor: "var(--input-bg)",
+          ...style,
+        }}
         className={cn(
           "w-full h-9 pr-3 rounded-control border-solid border-foreground/15 text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors",
-          config.borderMode === "none" || config.borderMode === "surfaces"
-            ? "bg-foreground/[0.045] dark:bg-white/[0.06]"
-            : config.borderMode === "all"
-            ? "bg-foreground/[0.03] dark:bg-white/[0.04]"
-            : "bg-background",
           leadingIcon ? "pl-9" : "pl-3",
           invalid && "border-red-500 ring-2 ring-red-500/20",
           className
@@ -209,27 +213,19 @@ export const Select: React.FC<{
   onChange: (next: string) => void;
   className?: string;
 }> = ({ value, options, onChange, className }) => {
-  const { config } = useDesignSystem();
   const [open, setOpen] = useState(false);
   const selected = options.find((o) => o.value === value) ?? options[0];
-
-  const bgCls =
-    config.borderMode === "none" || config.borderMode === "surfaces"
-      ? "bg-foreground/[0.045] dark:bg-white/[0.06]"
-      : config.borderMode === "all"
-      ? "bg-foreground/[0.03] dark:bg-white/[0.04]"
-      : "bg-background";
 
   return (
     <div className={cn("relative w-full", className)}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        style={{ borderWidth: "var(--control-border-width)" }}
-        className={cn(
-          "w-full h-9 px-3 rounded-control border-solid border-foreground/15 text-sm text-foreground flex items-center justify-between gap-2 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors cursor-pointer",
-          bgCls
-        )}
+        style={{
+          borderWidth: "var(--control-border-width)",
+          backgroundColor: "var(--input-bg)",
+        }}
+        className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 text-sm text-foreground flex items-center justify-between gap-2 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors cursor-pointer"
       >
         <span className="truncate">{selected?.label ?? value}</span>
         <LiveIcon

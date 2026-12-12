@@ -1465,6 +1465,82 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   className="w-full accent-primary cursor-pointer"
                 />
               </div>
+
+              <details className="group pt-1" open>
+                <summary className="flex items-center justify-between text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer list-none select-none py-1">
+                  <span>Apply fill to</span>
+                  <LiveIcon
+                    name="chevron-down"
+                    size={13}
+                    scaleWithSystem={false}
+                    className="transition-transform group-open:rotate-180"
+                  />
+                </summary>
+                <div className="space-y-2.5 pt-2 pb-1">
+                  {(() => {
+                    const inputsFilled =
+                      config.fillInputs ??
+                      (config.borderMode === "none" ||
+                        config.borderMode === "surfaces" ||
+                        config.borderControls === false);
+                    return [
+                      {
+                        label: "Cards & panels",
+                        checked: config.fillCards !== false,
+                        toggle: () =>
+                          updateConfig({
+                            fillCards: !(config.fillCards !== false),
+                            presetId: "custom",
+                          }),
+                      },
+                      {
+                        label: "Inputs & selects",
+                        checked: inputsFilled,
+                        toggle: () =>
+                          updateConfig({
+                            fillInputs: !inputsFilled,
+                            presetId: "custom",
+                          }),
+                      },
+                      {
+                        label: "Badges & tags",
+                        checked: config.fillBadges !== false,
+                        toggle: () =>
+                          updateConfig({
+                            fillBadges: !(config.fillBadges !== false),
+                            presetId: "custom",
+                          }),
+                      },
+                    ];
+                  })().map((item) => (
+                    <div
+                      key={item.label}
+                      className="flex items-center justify-between gap-2"
+                    >
+                      <span className="text-xs text-foreground">
+                        {item.label}
+                      </span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={item.checked}
+                        onClick={item.toggle}
+                        className={cn(
+                          "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
+                          item.checked ? "bg-primary" : "bg-muted"
+                        )}
+                      >
+                        <div
+                          className={cn(
+                            "h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
+                            item.checked ? "translate-x-3.5" : "translate-x-0"
+                          )}
+                        />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </details>
             </>
           )}
 

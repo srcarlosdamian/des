@@ -117,6 +117,9 @@ export interface DesignSystemConfig {
   cardRadiusPx: number;
   borderWidthPx: number;
   surfaceStyle: SurfaceStyle;
+  fillCards?: boolean;
+  fillInputs?: boolean;
+  fillBadges?: boolean;
 
   // Shadows
   hasShadow: boolean;
@@ -1753,6 +1756,21 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     root.style.setProperty("--control-border-width", `${controlBorderPx}px`);
     root.style.setProperty("--button-border-width", `${buttonBorderPx}px`);
     root.style.setProperty("--badge-border-width", `${badgeBorderPx}px`);
+
+    const inputsFilled =
+      config.fillInputs ??
+      (effectiveMode === "none" || effectiveMode === "surfaces" || controlBorderPx === 0);
+    root.dataset.fillCards = String(config.fillCards !== false);
+    root.dataset.fillInputs = String(inputsFilled);
+    root.dataset.fillBadges = String(config.fillBadges !== false);
+    root.style.setProperty(
+      "--input-bg",
+      inputsFilled
+        ? isDark
+          ? "rgba(255, 255, 255, 0.06)"
+          : "hsl(var(--foreground) / 0.045)"
+        : "hsl(var(--background))"
+    );
 
     const shadows = computeShadows(
       config.hasShadow,
