@@ -1337,6 +1337,63 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               config.borderControls ??
               (config.borderMode !== "none" &&
                 config.borderMode !== "surfaces");
+            const buttonsOn = config.borderButtons ?? inputsOn;
+            const badgesOn = config.borderBadges ?? cardsOn;
+
+            const borderTargets = [
+              {
+                label: "Cards & panels",
+                checked: cardsOn,
+                toggle: () =>
+                  updateConfig({
+                    borderCards: !cardsOn,
+                    borderMode:
+                      !cardsOn && config.borderMode === "none"
+                        ? "surfaces"
+                        : config.borderMode,
+                    presetId: "custom",
+                  }),
+              },
+              {
+                label: "Inputs & selects",
+                checked: inputsOn,
+                toggle: () =>
+                  updateConfig({
+                    borderControls: !inputsOn,
+                    borderMode:
+                      !inputsOn && config.borderMode === "none"
+                        ? "controls"
+                        : config.borderMode,
+                    presetId: "custom",
+                  }),
+              },
+              {
+                label: "Buttons",
+                checked: buttonsOn,
+                toggle: () =>
+                  updateConfig({
+                    borderButtons: !buttonsOn,
+                    borderMode:
+                      !buttonsOn && config.borderMode === "none"
+                        ? "controls"
+                        : config.borderMode,
+                    presetId: "custom",
+                  }),
+              },
+              {
+                label: "Badges & tags",
+                checked: badgesOn,
+                toggle: () =>
+                  updateConfig({
+                    borderBadges: !badgesOn,
+                    borderMode:
+                      !badgesOn && config.borderMode === "none"
+                        ? "surfaces"
+                        : config.borderMode,
+                    presetId: "custom",
+                  }),
+              },
+            ];
 
             return (
             <>
@@ -1351,73 +1408,37 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   />
                 </summary>
                 <div className="space-y-2.5 pt-2 pb-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs text-foreground">
-                      Cards &amp; surfaces
-                    </span>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={cardsOn}
-                      onClick={() =>
-                        updateConfig({
-                          borderCards: !cardsOn,
-                          borderMode:
-                            !cardsOn && config.borderMode === "none"
-                              ? "surfaces"
-                              : config.borderMode,
-                          presetId: "custom",
-                        })
-                      }
-                      className={cn(
-                        "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
-                        cardsOn ? "bg-primary" : "bg-muted"
-                      )}
+                  {borderTargets.map((item) => (
+                    <div
+                      key={item.label}
+                      className="flex items-center justify-between gap-2"
                     >
-                      <div
+                      <span className="text-xs text-foreground">
+                        {item.label}
+                      </span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={item.checked}
+                        onClick={item.toggle}
                         className={cn(
-                          "h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
-                          cardsOn ? "translate-x-3.5" : "translate-x-0"
+                          "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
+                          item.checked ? "bg-primary" : "bg-muted"
                         )}
-                      />
-                    </button>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs text-foreground">
-                      Inputs &amp; controls
-                    </span>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={inputsOn}
-                      onClick={() =>
-                        updateConfig({
-                          borderControls: !inputsOn,
-                          borderMode:
-                            !inputsOn && config.borderMode === "none"
-                              ? "controls"
-                              : config.borderMode,
-                          presetId: "custom",
-                        })
-                      }
-                      className={cn(
-                        "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
-                        inputsOn ? "bg-primary" : "bg-muted"
-                      )}
-                    >
-                      <div
-                        className={cn(
-                          "h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
-                          inputsOn ? "translate-x-3.5" : "translate-x-0"
-                        )}
-                      />
-                    </button>
-                  </div>
+                      >
+                        <div
+                          className={cn(
+                            "h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
+                            item.checked ? "translate-x-3.5" : "translate-x-0"
+                          )}
+                        />
+                      </button>
+                    </div>
+                  ))}
                 </div>
               </details>
 
-              {(cardsOn || inputsOn) && (
+              {(cardsOn || inputsOn || buttonsOn || badgesOn) && (
                 <MinimalDropdown
                   label="Border width"
                   value={String(config.borderWidthPx)}

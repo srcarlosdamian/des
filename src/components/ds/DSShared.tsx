@@ -24,7 +24,7 @@ export const Badge: React.FC<{
     destructive: "bg-red-500/15 dark:bg-red-500/20 text-red-700 dark:text-red-300",
     soft: "bg-primary-soft text-foreground",
     muted: "bg-foreground/[0.08] text-foreground",
-    outline: "border border-input bg-transparent text-foreground",
+    outline: "border-solid border-[length:var(--badge-border-width)] border-input bg-transparent text-foreground",
   }[variant];
 
   return (

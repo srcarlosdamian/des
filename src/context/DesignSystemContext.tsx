@@ -111,6 +111,8 @@ export interface DesignSystemConfig {
   borderMode: BorderMode;
   borderCards?: boolean;
   borderControls?: boolean;
+  borderButtons?: boolean;
+  borderBadges?: boolean;
   controlRadiusPx: number;
   cardRadiusPx: number;
   borderWidthPx: number;
@@ -1726,9 +1728,24 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
           : 0
         : baseControlBorderPx;
 
+    const buttonBorderPx =
+      config.borderButtons !== undefined
+        ? config.borderButtons
+          ? activeWidth
+          : 0
+        : controlBorderPx;
+    const badgeBorderPx =
+      config.borderBadges !== undefined
+        ? config.borderBadges
+          ? activeWidth
+          : 0
+        : surfaceBorderPx;
+
     root.dataset.borders = effectiveMode;
     root.style.setProperty("--border-width", `${surfaceBorderPx}px`);
     root.style.setProperty("--control-border-width", `${controlBorderPx}px`);
+    root.style.setProperty("--button-border-width", `${buttonBorderPx}px`);
+    root.style.setProperty("--badge-border-width", `${badgeBorderPx}px`);
 
     const shadows = computeShadows(
       config.hasShadow,
