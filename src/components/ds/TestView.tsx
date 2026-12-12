@@ -263,7 +263,7 @@ export const TestView: React.FC = () => {
                     type="text"
                     value={nameValue}
                     onChange={(e) => setNameValue(e.target.value)}
-                    className="w-full h-9 px-3 rounded-control border border-input bg-background text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    className="w-full h-9 px-3 rounded-control border border-input bg-foreground/[0.045] dark:bg-white/[0.06] text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors"
                   />
                 </div>
 
@@ -275,7 +275,7 @@ export const TestView: React.FC = () => {
                     type="email"
                     value={emailValue}
                     onChange={(e) => setEmailValue(e.target.value)}
-                    className="w-full h-9 px-3 rounded-control border border-input bg-background text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    className="w-full h-9 px-3 rounded-control border border-input bg-foreground/[0.045] dark:bg-white/[0.06] text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors"
                   />
                 </div>
 
@@ -286,7 +286,7 @@ export const TestView: React.FC = () => {
                   <select
                     value={selectedRole}
                     onChange={(e) => setSelectedRole(e.target.value)}
-                    className="w-full h-9 px-3 rounded-control border border-input bg-background text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    className="w-full h-9 px-3 rounded-control border border-input bg-foreground/[0.045] dark:bg-white/[0.06] text-xs text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors"
                   >
                     <option value="Designer">Designer</option>
                     <option value="Developer">Developer</option>
@@ -319,15 +319,27 @@ export const TestView: React.FC = () => {
                 </div>
 
                 {/* Checkbox */}
-                <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={acceptedTerms}
-                    onChange={(e) => setAcceptedTerms(e.target.checked)}
-                    className="rounded accent-primary"
-                  />
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={acceptedTerms}
+                  onClick={() => setAcceptedTerms((v) => !v)}
+                  className="flex items-center gap-2.5 text-xs text-muted-foreground cursor-pointer text-left"
+                >
+                  <span
+                    className={cn(
+                      "h-4 w-4 rounded-item flex items-center justify-center shrink-0 transition-colors",
+                      acceptedTerms
+                        ? "bg-primary text-primary-foreground shadow-control"
+                        : "border border-input bg-foreground/[0.045] dark:bg-white/[0.06]"
+                    )}
+                  >
+                    {acceptedTerms && (
+                      <LiveIcon name="check" size={11} scaleWithSystem={false} />
+                    )}
+                  </span>
                   <span>I agree to the terms and conditions</span>
-                </label>
+                </button>
 
                 <button
                   type="button"
