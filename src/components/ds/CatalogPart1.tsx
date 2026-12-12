@@ -742,7 +742,7 @@ export function QuickActions() {
                 items: [
                   { label: "Solid", cls: "bg-primary text-primary-foreground", dot: "bg-primary-foreground" },
                   { label: "Soft", cls: "bg-primary/15 text-primary-700 dark:text-primary-300", dot: "bg-primary" },
-                  { label: "Outline", cls: "border-solid border-[1px] border-primary/50 bg-transparent text-primary-700 dark:text-primary-300", dot: "bg-primary" },
+                  { label: "Outline", cls: "border-solid border-[length:var(--border-width)] border-primary/50 bg-transparent text-primary-700 dark:text-primary-300", dot: "bg-primary" },
                 ],
               },
               ...(config.colorCount >= 2
@@ -752,7 +752,7 @@ export function QuickActions() {
                       items: [
                         { label: "Solid", cls: "bg-secondary text-secondary-foreground", dot: "bg-secondary-foreground" },
                         { label: "Soft", cls: "bg-secondary/15 text-secondary-700 dark:text-secondary-300", dot: "bg-secondary" },
-                        { label: "Outline", cls: "border-solid border-[1px] border-secondary/50 bg-transparent text-secondary-700 dark:text-secondary-300", dot: "bg-secondary" },
+                        { label: "Outline", cls: "border-solid border-[length:var(--border-width)] border-secondary/50 bg-transparent text-secondary-700 dark:text-secondary-300", dot: "bg-secondary" },
                       ],
                     },
                   ]
@@ -764,7 +764,7 @@ export function QuickActions() {
                       items: [
                         { label: "Solid", cls: "bg-tertiary text-tertiary-foreground", dot: "bg-tertiary-foreground" },
                         { label: "Soft", cls: "bg-tertiary/15 text-tertiary-700 dark:text-tertiary-300", dot: "bg-tertiary" },
-                        { label: "Outline", cls: "border-solid border-[1px] border-tertiary/50 bg-transparent text-tertiary-700 dark:text-tertiary-300", dot: "bg-tertiary" },
+                        { label: "Outline", cls: "border-solid border-[length:var(--border-width)] border-tertiary/50 bg-transparent text-tertiary-700 dark:text-tertiary-300", dot: "bg-tertiary" },
                       ],
                     },
                   ]
@@ -774,16 +774,16 @@ export function QuickActions() {
                 items: [
                   { label: "Solid", cls: "bg-foreground text-background", dot: "bg-background" },
                   { label: "Soft", cls: "bg-muted text-foreground", dot: "bg-foreground/60" },
-                  { label: "Outline", cls: "border-solid border-[1px] border-neutral-300 dark:border-neutral-700 bg-transparent text-foreground", dot: "bg-foreground/60" },
+                  { label: "Outline", cls: "border-solid border-[length:var(--border-width)] border-neutral-300 dark:border-neutral-700 bg-transparent text-foreground", dot: "bg-foreground/60" },
                 ],
               },
               {
                 role: "Status",
                 items: [
-                  { label: "Success", cls: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-solid border-[1px] border-emerald-500/30", dot: "bg-emerald-500" },
-                  { label: "Warning", cls: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-solid border-[1px] border-amber-500/30", dot: "bg-amber-500" },
-                  { label: "Destructive", cls: "bg-red-500/15 text-red-700 dark:text-red-300 border-solid border-[1px] border-red-500/30", dot: "bg-red-500" },
-                  { label: "Info", cls: "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-solid border-[1px] border-blue-500/30", dot: "bg-blue-500" },
+                  { label: "Success", cls: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-solid border-[length:var(--border-width)] border-emerald-500/30", dot: "bg-emerald-500" },
+                  { label: "Warning", cls: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-solid border-[length:var(--border-width)] border-amber-500/30", dot: "bg-amber-500" },
+                  { label: "Destructive", cls: "bg-red-500/15 text-red-700 dark:text-red-300 border-solid border-[length:var(--border-width)] border-red-500/30", dot: "bg-red-500" },
+                  { label: "Info", cls: "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-solid border-[length:var(--border-width)] border-blue-500/30", dot: "bg-blue-500" },
                 ],
               },
             ];
@@ -1058,7 +1058,7 @@ export function QuickActions() {
                         className={cn(
                           "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] transition-colors cursor-pointer",
                           bubbleLiked
-                            ? "bg-primary/15 text-primary border-solid border-[1px] border-primary/30"
+                            ? "bg-primary/15 text-primary border-solid border-[length:var(--border-width)] border-primary/30"
                             : "bg-muted hover:bg-accent text-foreground"
                         )}
                       >
