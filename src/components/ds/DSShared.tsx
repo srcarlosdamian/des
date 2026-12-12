@@ -288,16 +288,6 @@ export const ComponentDocCard: React.FC<{
   return (
     <div id={`comp-${id}`} className="space-y-3">
       <div className="relative w-full rounded-xl ring-1 ring-inset ring-foreground/[0.06] dark:ring-white/[0.07] bg-background">
-        {/* Ambient chromatic light refraction field (visible only when Glass / Ambient Light is active) */}
-        <div
-          aria-hidden="true"
-          className="ds-stage-ambient pointer-events-none absolute inset-0 rounded-xl overflow-hidden"
-        >
-          <div className="absolute -top-16 -left-12 h-48 w-48 rounded-full bg-primary/20 dark:bg-primary/25 blur-3xl" />
-          <div className="absolute -bottom-16 -right-10 h-48 w-48 rounded-full bg-secondary/20 dark:bg-secondary/25 blur-3xl" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-40 w-56 rounded-full bg-tertiary/15 dark:bg-tertiary/20 blur-3xl" />
-        </div>
-
         {toolbar && (
           <div className="relative z-10 px-4 py-2 bg-muted/35 border-b border-px border-foreground/[0.06] dark:border-white/[0.07] flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             {toolbar}
