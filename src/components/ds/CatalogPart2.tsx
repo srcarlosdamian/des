@@ -671,7 +671,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
             const dialogOverlay = cmdDialogOpen && (
               <div
-                className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-start justify-center pt-24 p-4"
+                className="fixed inset-0 z-50 bg-black/40 ds-overlay flex items-start justify-center pt-24 p-4"
                 onClick={() => setCmdDialogOpen(false)}
               >
                 <div
@@ -1138,7 +1138,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
           {dialogVariant && (
             <div
-              className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4"
+              className="fixed inset-0 z-50 bg-black/45 ds-overlay flex items-center justify-center p-4"
               onClick={() => setDialogVariant(null)}
             >
               <div

@@ -579,7 +579,7 @@ export const TestView: React.FC = () => {
       {/* Dialog / Modal */}
       {dialogOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/40 ds-overlay flex items-center justify-center p-4"
           onClick={() => setDialogOpen(false)}
         >
           <div className="w-full max-w-sm" onClick={(e) => e.stopPropagation()}>

@@ -305,7 +305,7 @@ export function QuickActions() {
 
           {alertDialogOpen && (
             <div
-              className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4"
+              className="fixed inset-0 z-50 bg-black/45 ds-overlay flex items-center justify-center p-4"
               role="alertdialog"
               aria-modal="true"
             >

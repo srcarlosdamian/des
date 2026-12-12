@@ -54,7 +54,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/35 ds-overlay flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div

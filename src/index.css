@@ -306,6 +306,13 @@ html.dark[data-material="liquid"][data-material-popovers="true"] .bg-popover {
   );
 }
 
+/* Modal / Dialog / Sheet backdrop overlay: flat when matte, blurred only when glass/liquid effect is active */
+html[data-material="glass"][data-material-popovers="true"] .ds-overlay,
+html[data-material="liquid"][data-material-popovers="true"] .ds-overlay {
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.25));
+  backdrop-filter: blur(calc(var(--glass-blur) * 0.25));
+}
+
 /* Accessible glass buttons when Material Buttons is enabled */
 html[data-material="glass"][data-material-buttons="true"] .ds-btn-primary,
 html[data-material="liquid"][data-material-buttons="true"] .ds-btn-primary {

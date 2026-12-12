@@ -55,7 +55,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
           {sheetOpen && (
             <div
-              className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex justify-end"
+              className="fixed inset-0 z-50 bg-black/40 ds-overlay flex justify-end"
               onClick={() => setSheetOpen(false)}
             >
               <div
