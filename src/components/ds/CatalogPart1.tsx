@@ -226,7 +226,7 @@ export function QuickActions() {
                 descClass: "opacity-85",
               },
               destructive: {
-                box: "bg-red-500/10 border-[length:var(--border-width)] border-solid border-red-500/25 text-red-700 dark:text-red-300",
+                box: "bg-red-500/10 border-[length:var(--border-width)] border-solid border-red-500/25 text-red-950 dark:text-red-200",
                 icon: "alert" as const,
                 iconClass: "",
                 title: "Destructive warning",
@@ -476,7 +476,7 @@ export function QuickActions() {
               className={cn(
                 "group inline-flex items-center rounded-box border-solid transition-colors w-full max-w-xs",
                 attachStatus === "error"
-                  ? "bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-300"
+                  ? "bg-red-500/10 border-red-500/30 text-red-950 dark:text-red-200"
                   : "bg-muted border-foreground/15 text-foreground",
                 attachSize === "xs"
                   ? "gap-2 px-2 py-1 text-[11px]"
@@ -1152,7 +1152,7 @@ export function QuickActions() {
                       <button
                         type="button"
                         onClick={() => setBubbleStatus("sending")}
-                        className="inline-flex items-center gap-1 text-red-500 hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1 text-red-900 dark:text-red-300 hover:underline cursor-pointer"
                       >
                         <LiveIcon name="alert-triangle" size={10} />
                         <span>Failed · Retry</span>
@@ -2049,13 +2049,20 @@ export function QuickActions() {
                         <span
                           className={cn(
                             "block font-medium",
-                            isInvalid ? "text-red-500" : checked ? "text-foreground" : "text-muted-foreground"
+                            isInvalid ? "text-red-950 dark:text-red-200" : checked ? "text-foreground" : "text-muted-foreground"
                           )}
                         >
                           {item.label}
                         </span>
                         {checkboxDesc && (
-                          <span className="block text-[11px] text-muted-foreground leading-snug">
+                          <span
+                            className={cn(
+                              "block text-[11px] leading-snug",
+                              isInvalid
+                                ? "text-red-950/80 dark:text-red-200/80"
+                                : "text-muted-foreground"
+                            )}
+                          >
                             {item.desc}
                           </span>
                         )}

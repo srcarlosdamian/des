@@ -214,7 +214,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               <LiveIcon name="chevrons-up-down" size={14} className="text-muted-foreground" />
             </button>
             {comboInvalid && (
-              <p className="mt-1.5 text-[11px] text-red-600 dark:text-red-400">
+              <p className="mt-1.5 text-[11px] text-red-950 dark:text-red-200">
                 Please choose a supported target framework.
               </p>
             )}
@@ -789,7 +789,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               )}
             />
             {fieldStatus === "invalid" ? (
-              <p className="text-[11px] text-red-600 dark:text-red-400">
+              <p className="text-[11px] text-red-950 dark:text-red-200">
                 Slug must contain only lowercase letters, numbers, and hyphens.
               </p>
             ) : (
@@ -924,7 +924,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               <p
                 className={cn(
                   "text-[11px]",
-                  inputStatus === "invalid" ? "text-red-500" : "text-muted-foreground"
+                  inputStatus === "invalid" ? "text-red-950 dark:text-red-200" : "text-muted-foreground"
                 )}
               >
                 {inputStatus === "invalid"
@@ -1016,7 +1016,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   aria-label={`Digit ${i + 1}`}
                   className={cn(
                     "h-10 w-9 text-center font-mono text-sm font-semibold rounded-item border border-input bg-background focus:outline-none focus:ring-2 focus:ring-ring",
-                    otpInvalid && "border-red-500 ring-2 ring-red-500/20 text-red-600 dark:text-red-400"
+                    otpInvalid && "border-red-500 ring-2 ring-red-500/20 text-red-950 dark:text-red-200"
                   )}
                 />
               </React.Fragment>
