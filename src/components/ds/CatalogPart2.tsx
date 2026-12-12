@@ -8,6 +8,7 @@ import { LiveIcon } from "./LiveIcon";
 import { ColorInputControl } from "./ColorPickerShowcase";
 import { DatePickerShowcase } from "./DatePickerShowcase";
 import { DialogShowcase } from "./DialogShowcase";
+import { DrawerShowcase } from "./DrawerShowcase";
 
 const FRAMEWORKS = [
   "Next.js App Router",
@@ -53,7 +54,6 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [ctxSubOpen, setCtxSubOpen] = useState(false);
   const [ctxShortcuts, setCtxShortcuts] = useState(true);
   const [ctxIcons, setCtxIcons] = useState(true);
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [ddOpen, setDdOpen] = useState(false);
   const [hoverOpen, setHoverOpen] = useState(false);
   const [otp, setOtp] = useState(["4", "8", "2", "9", "", ""]);
@@ -961,43 +961,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       {show("dialog") && <DialogShowcase />}
 
       {/* #26 DRAWER */}
-      {show("drawer") && (
-        <ComponentDocCard id="drawer" name="Drawer">
-          <Button size="sm" variant="outline" onClick={() => setDrawerOpen(true)}>
-            Open Drawer
-          </Button>
-
-          {drawerOpen && (
-            <div
-              className="fixed inset-0 z-50 bg-black/45 flex items-end justify-center"
-              onClick={() => setDrawerOpen(false)}
-            >
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-lg rounded-t-2xl bg-popover border-t border-x border-border p-6 space-y-4 shadow-modal"
-              >
-                <div className="w-10 h-1.5 rounded-full bg-accent mx-auto" />
-                <div className="text-center space-y-1">
-                  <h4 className="ds-heading text-lg font-medium">
-                    Des Token Sync
-                  </h4>
-                  <p className="text-xs text-muted-foreground">
-                    Thumb-friendly bottom drawer for quick mobile actions.
-                  </p>
-                </div>
-                <div className="flex justify-center gap-2">
-                  <Button variant="outline" size="sm" onClick={() => setDrawerOpen(false)}>
-                    Close
-                  </Button>
-                  <Button size="sm" onClick={() => setDrawerOpen(false)}>
-                    Sync Now
-                  </Button>
-                </div>
-              </div>
-            </div>
-          )}
-        </ComponentDocCard>
-      )}
+      {show("drawer") && <DrawerShowcase />}
 
       {/* #27 DROPDOWN MENU */}
       {show("dropdown-menu") && (
