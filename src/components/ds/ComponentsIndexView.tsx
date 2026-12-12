@@ -6,7 +6,6 @@ import { RouteLink } from "@/lib/router";
 export const ComponentsIndexView: React.FC = () => {
   const [atomicFilter, setAtomicFilter] = useState<"All" | AtomicLevel>("All");
 
-  const newItems = ALL_CATALOG_ITEMS.filter((c) => c.isNew);
   const filteredItems =
     atomicFilter === "All"
       ? ALL_CATALOG_ITEMS
@@ -59,9 +58,6 @@ export const ComponentsIndexView: React.FC = () => {
               className="text-sm text-foreground/90 hover:text-foreground hover:underline underline-offset-4 py-0.5 inline-flex items-center gap-2"
             >
               <span>{item.name}</span>
-              {item.isNew && (
-                <span className="h-1.5 w-1.5 rounded-full bg-tertiary shrink-0" />
-              )}
             </RouteLink>
           ))}
         </div>
