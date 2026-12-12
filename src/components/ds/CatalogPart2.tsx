@@ -62,7 +62,6 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [otp, setOtp] = useState(["4", "8", "2", "9", "", ""]);
   const [comboDisabled, setComboDisabled] = useState(false);
   const [comboInvalid, setComboInvalid] = useState(false);
-  const [fieldStatus, setFieldStatus] = useState<"default" | "focus" | "invalid" | "disabled">("default");
 
   const comboRef = useRef<HTMLDivElement>(null);
   const cmdSearchRef = useRef<HTMLDivElement>(null);
@@ -88,15 +87,13 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       document.removeEventListener("keydown", onKey);
     };
   }, [comboOpen, cmdDialogOpen, cmdTrigger]);
-  const [fieldRequired, setFieldRequired] = useState(true);
+  const [inputRequired, setInputRequired] = useState(false);
   const [inputStatus, setInputStatus] = useState<"default" | "focus" | "invalid" | "disabled">("default");
-  const [inputVariant, setInputVariant] = useState<"text" | "color">("text");
+  const [inputVariant, setInputVariant] = useState<"text" | "color" | "group">("text");
   const [inputWithIcon, setInputWithIcon] = useState(true);
   const [inputWithLabel, setInputWithLabel] = useState(false);
   const [inputWithHelper, setInputWithHelper] = useState(false);
   const [inputInlineButton, setInputInlineButton] = useState(false);
-  const [groupInvalid, setGroupInvalid] = useState(false);
-  const [groupDisabled, setGroupDisabled] = useState(false);
   const [otpInvalid, setOtpInvalid] = useState(false);
   const [otpDisabled, setOtpDisabled] = useState(false);
 
@@ -1140,73 +1137,6 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
         </ComponentDocCard>
       )}
 
-      {/* #29 FIELD */}
-      {show("field") && (
-        <ComponentDocCard
-          id="field"
-          name="Field"
-          toolbar={
-            <>
-              <PlaygroundSelect
-                label="Status"
-                value={fieldStatus}
-                options={[
-                  { value: "default", label: "Default" },
-                  { value: "focus", label: "Focus" },
-                  { value: "invalid", label: "Invalid" },
-                  { value: "disabled", label: "Disabled" },
-                ]}
-                onChange={(v) => setFieldStatus(v as typeof fieldStatus)}
-              />
-              <div className="flex flex-wrap items-center gap-3.5">
-                <PlaygroundCheck label="Required" checked={fieldRequired} onChange={setFieldRequired} />
-                <PlaygroundCheck
-                  label="Invalid"
-                  checked={fieldStatus === "invalid"}
-                  onChange={(next) => setFieldStatus(next ? "invalid" : "default")}
-                />
-                <PlaygroundCheck
-                  label="Disabled"
-                  checked={fieldStatus === "disabled"}
-                  onChange={(next) => setFieldStatus(next ? "disabled" : "default")}
-                />
-              </div>
-            </>
-          }
-        >
-          <div
-            className={cn(
-              "space-y-1.5 text-xs w-full max-w-sm",
-              fieldStatus === "disabled" && "opacity-45 pointer-events-none"
-            )}
-          >
-            <label htmlFor="demo-field" className="font-medium text-foreground block">
-              System slug {fieldRequired && <span className="text-red-500">*</span>}
-            </label>
-            <input
-              id="demo-field"
-              disabled={fieldStatus === "disabled"}
-              defaultValue="des-design-system"
-              aria-invalid={fieldStatus === "invalid"}
-              className={cn(
-                "w-full h-10 px-3.5 rounded-control border border-input bg-background font-mono text-xs focus:outline-none focus:ring-2 focus:ring-ring",
-                fieldStatus === "focus" && "ring-2 ring-ring",
-                fieldStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20"
-              )}
-            />
-            {fieldStatus === "invalid" ? (
-              <p className="text-[11px] text-red-950 dark:text-red-200">
-                Slug must contain only lowercase letters, numbers, and hyphens.
-              </p>
-            ) : (
-              <p className="text-[11px] text-muted-foreground">
-                Used as the canonical identifier in <code className="font-mono">DESIGN.md</code>.
-              </p>
-            )}
-          </div>
-        </ComponentDocCard>
-      )}
-
       {/* #30 HOVER CARD */}
       {show("hover-card") && (
         <ComponentDocCard id="hover-card" name="Hover Card">
@@ -1258,6 +1188,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 options={[
                   { value: "text", label: "Text" },
                   { value: "color", label: "Color" },
+                  { value: "group", label: "Group" },
                 ]}
                 onChange={(v) => setInputVariant(v as typeof inputVariant)}
               />
@@ -1274,6 +1205,9 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               />
               <div className="flex flex-wrap items-center gap-3.5">
                 <PlaygroundCheck label="Label" checked={inputWithLabel} onChange={setInputWithLabel} />
+                {inputWithLabel && (
+                  <PlaygroundCheck label="Required" checked={inputRequired} onChange={setInputRequired} />
+                )}
                 <PlaygroundCheck label="Helper text" checked={inputWithHelper} onChange={setInputWithHelper} />
                 {inputVariant === "text" && (
                   <PlaygroundCheck label="Leading icon" checked={inputWithIcon} onChange={setInputWithIcon} />
@@ -1296,15 +1230,61 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           <div className="w-full max-w-md space-y-1.5">
             {inputWithLabel && (
               <label
-                htmlFor={inputVariant === "color" ? "input-color-playground" : "input-playground"}
+                htmlFor={
+                  inputVariant === "color"
+                    ? "input-color-playground"
+                    : inputVariant === "group"
+                    ? "input-group-playground"
+                    : "input-playground"
+                }
                 className="text-xs font-medium text-foreground block"
               >
-                {inputVariant === "color" ? "Brand color" : "Email"}
+                {inputVariant === "color"
+                  ? "Brand color"
+                  : inputVariant === "group"
+                  ? "Workspace URL"
+                  : "Email"}{" "}
+                {inputRequired && <span className="text-red-500">*</span>}
               </label>
             )}
             <div className="flex flex-col sm:flex-row gap-2 w-full">
               {inputVariant === "color" ? (
                 <ColorInputControl id="input-color-playground" status={inputStatus} />
+              ) : inputVariant === "group" ? (
+                <div
+                  style={{
+                    borderWidth: "var(--control-border-width)",
+                    backgroundColor: "var(--input-bg)",
+                  }}
+                  className={cn(
+                    "input-group-shell flex-1 flex items-center h-9 rounded-control border-solid border-foreground/15 overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 transition-colors",
+                    inputStatus === "focus" && "border-primary ring-2 ring-primary/25",
+                    inputStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20",
+                    inputStatus === "disabled" && "opacity-45 pointer-events-none"
+                  )}
+                >
+                  <span className="px-3 h-full flex items-center bg-muted/70 border-r border-foreground/10 font-mono text-[11px] text-muted-foreground select-none">
+                    https://
+                  </span>
+                  <input
+                    id="input-group-playground"
+                    disabled={inputStatus === "disabled"}
+                    aria-invalid={inputStatus === "invalid"}
+                    defaultValue="des.system/tokens"
+                    className="flex-1 min-w-0 px-3 bg-transparent outline-none text-xs text-foreground"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    disabled={inputStatus === "disabled"}
+                    onClick={() => toast.success("Copied URL")}
+                    className="mr-1 shrink-0"
+                    aria-label="Copy URL"
+                  >
+                    <LiveIcon name="link" size={13} />
+                  </Button>
+                </div>
               ) : (
                 <div
                   className={cn(
@@ -1325,14 +1305,12 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     disabled={inputStatus === "disabled"}
                     aria-invalid={inputStatus === "invalid"}
                     placeholder="team@des.system"
-                    style={{ borderWidth: "var(--control-border-width)" }}
+                    style={{
+                      borderWidth: "var(--control-border-width)",
+                      backgroundColor: "var(--input-bg)",
+                    }}
                     className={cn(
                       "w-full h-9 pr-3 rounded-control border-solid border-foreground/15 text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors",
-                      config.borderMode === "none" || config.borderMode === "surfaces"
-                        ? "bg-foreground/[0.045] dark:bg-white/[0.06]"
-                        : config.borderMode === "all"
-                        ? "bg-foreground/[0.03] dark:bg-white/[0.04]"
-                        : "bg-background",
                       inputWithIcon ? "pl-9" : "pl-3",
                       inputStatus === "focus" && "border-primary ring-2 ring-primary/25",
                       inputStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20"
@@ -1342,7 +1320,11 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               )}
               {inputInlineButton && (
                 <Button disabled={inputStatus === "disabled"}>
-                  {inputVariant === "color" ? "Apply" : "Subscribe"}
+                  {inputVariant === "color"
+                    ? "Apply"
+                    : inputVariant === "group"
+                    ? "Save"
+                    : "Subscribe"}
                 </Button>
               )}
             </div>
@@ -1357,57 +1339,15 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   ? inputStatus === "invalid"
                     ? "Please enter a valid hex color."
                     : "Pick a color token or adjust opacity."
+                  : inputVariant === "group"
+                  ? inputStatus === "invalid"
+                    ? "Domain slug must use lowercase letters and hyphens."
+                    : "Used as the canonical identifier in DESIGN.md."
                   : inputStatus === "invalid"
                   ? "Please enter a valid email address."
                   : "We will never share your email with anyone else."}
               </p>
             )}
-          </div>
-        </ComponentDocCard>
-      )}
-
-      {/* #32 INPUT GROUP */}
-      {show("input-group") && (
-        <ComponentDocCard
-          id="input-group"
-          name="Input Group"
-          toolbar={
-            <div className="flex flex-wrap items-center gap-3.5">
-              <PlaygroundCheck label="Invalid" checked={groupInvalid} onChange={setGroupInvalid} />
-              <PlaygroundCheck label="Disabled" checked={groupDisabled} onChange={setGroupDisabled} />
-            </div>
-          }
-        >
-          <div
-            className={cn(
-              "space-y-2.5 text-xs w-full max-w-md",
-              groupDisabled && "opacity-45 pointer-events-none"
-            )}
-          >
-            <div
-              className={cn(
-                "input-group-shell flex items-center h-10 rounded-control border border-input bg-background overflow-hidden focus-within:ring-2 focus-within:ring-ring",
-                groupInvalid && "border-red-500 ring-2 ring-red-500/20"
-              )}
-            >
-              <span className="px-3 h-full flex items-center bg-muted border-r border-border font-mono text-[11px] text-muted-foreground">
-                https://
-              </span>
-              <input
-                disabled={groupDisabled}
-                defaultValue="des.system/tokens"
-                className="flex-1 px-3 bg-transparent outline-none text-xs"
-              />
-              <button
-                type="button"
-                disabled={groupDisabled}
-                onClick={() => toast.success("Copied URL")}
-                className="px-2.5 h-full hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer flex items-center justify-center"
-                aria-label="Copy URL"
-              >
-                <LiveIcon name="link" size={14} />
-              </button>
-            </div>
           </div>
         </ComponentDocCard>
       )}
