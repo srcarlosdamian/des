@@ -56,6 +56,9 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [ctxShortcuts, setCtxShortcuts] = useState(true);
   const [ctxIcons, setCtxIcons] = useState(true);
   const [hoverOpen, setHoverOpen] = useState(false);
+  const [emptyVariant, setEmptyVariant] = useState<"default" | "outline" | "avatar" | "search">("default");
+  const [emptyWithActions, setEmptyWithActions] = useState(true);
+  const [emptyQuery, setEmptyQuery] = useState("tokens-v3");
   const [otp, setOtp] = useState(["4", "8", "2", "9", "", ""]);
   const [comboDisabled, setComboDisabled] = useState(false);
   const [comboInvalid, setComboInvalid] = useState(false);
@@ -965,22 +968,159 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #28 EMPTY */}
       {show("empty") && (
-        <ComponentDocCard id="empty" name="Empty">
-          <div className="py-3 text-center space-y-2.5">
-            <div className="h-9 w-9 rounded-item bg-muted mx-auto flex items-center justify-center text-muted-foreground">
-              <LiveIcon name="inbox" size={16} />
-            </div>
-            <div className="space-y-0.5">
-              <h4 className="text-xs font-semibold text-foreground">
-                No archived items
+        <ComponentDocCard
+          id="empty"
+          name="Empty"
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Variant"
+                value={emptyVariant}
+                options={[
+                  { value: "default", label: "Default" },
+                  { value: "outline", label: "Dashed Outline" },
+                  { value: "avatar", label: "Avatar Group" },
+                  { value: "search", label: "Search" },
+                ]}
+                onChange={(v) => setEmptyVariant(v as typeof emptyVariant)}
+              />
+              <PlaygroundCheck
+                label="Actions"
+                checked={emptyWithActions}
+                onChange={setEmptyWithActions}
+              />
+            </>
+          }
+        >
+          <div
+            style={
+              emptyVariant === "outline"
+                ? { borderWidth: "max(1px, var(--border-width))" }
+                : { borderWidth: "var(--border-width)" }
+            }
+            className={cn(
+              "w-full max-w-md rounded-card p-7 text-center space-y-4 transition-colors",
+              emptyVariant === "outline"
+                ? "border-dashed border-foreground/20 bg-transparent"
+                : "ds-surface border-solid border-foreground/15 shadow-card"
+            )}
+          >
+            {emptyVariant === "avatar" ? (
+              <div className="flex items-center justify-center -space-x-2">
+                {[
+                  { initials: "CD", cls: "bg-primary text-primary-foreground" },
+                  { initials: "DS", cls: "bg-secondary text-secondary-foreground" },
+                  { initials: "+3", cls: "bg-muted text-muted-foreground" },
+                ].map((av) => (
+                  <span
+                    key={av.initials}
+                    className={cn(
+                      "h-9 w-9 rounded-full ring-2 ring-background flex items-center justify-center text-xs font-semibold",
+                      av.cls
+                    )}
+                  >
+                    {av.initials}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <div className="h-10 w-10 rounded-item bg-muted mx-auto flex items-center justify-center text-muted-foreground">
+                <LiveIcon
+                  name={
+                    emptyVariant === "outline"
+                      ? "upload"
+                      : emptyVariant === "search"
+                      ? "search"
+                      : "folder"
+                  }
+                  size={18}
+                />
+              </div>
+            )}
+
+            <div className="space-y-1">
+              <h4 className="ds-heading text-sm font-semibold text-foreground">
+                {emptyVariant === "outline"
+                  ? "Cloud storage empty"
+                  : emptyVariant === "avatar"
+                  ? "No team members yet"
+                  : emptyVariant === "search"
+                  ? "No matching components"
+                  : "No projects yet"}
               </h4>
-              <p className="text-[11px] text-muted-foreground">
-                Create your first reusable block to populate this list.
+              <p className="text-xs text-muted-foreground max-w-xs mx-auto">
+                {emptyVariant === "outline"
+                  ? "Upload assets to your workspace to sync them across presets."
+                  : emptyVariant === "avatar"
+                  ? "Invite collaborators to review tokens and components."
+                  : emptyVariant === "search"
+                  ? `No results found for "${emptyQuery || "..."}". Try another term.`
+                  : "You haven't created any projects yet. Get started by creating your first one."}
               </p>
             </div>
-            <Button size="xs" onClick={() => toast.success("Started creation flow")}>
-              <LiveIcon name="plus" size={14} /> Create item
-            </Button>
+
+            {emptyVariant === "search" && (
+              <div className="max-w-xs mx-auto">
+                <input
+                  type="search"
+                  value={emptyQuery}
+                  onChange={(e) => setEmptyQuery(e.target.value)}
+                  placeholder="Search tokens..."
+                  style={{
+                    borderWidth: "var(--control-border-width)",
+                    backgroundColor: "var(--input-bg)",
+                  }}
+                  className="w-full h-8 px-3 rounded-control border-solid border-foreground/15 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+                />
+              </div>
+            )}
+
+            {emptyWithActions && (
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                {emptyVariant === "outline" ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => toast.info("Opened file picker")}
+                  >
+                    <LiveIcon name="upload" size={14} /> Upload files
+                  </Button>
+                ) : emptyVariant === "search" ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setEmptyQuery("")}
+                  >
+                    Clear search
+                  </Button>
+                ) : (
+                  <>
+                    <Button
+                      size="sm"
+                      onClick={() =>
+                        toast.success(
+                          emptyVariant === "avatar"
+                            ? "Invite modal opened"
+                            : "Created new project"
+                        )
+                      }
+                    >
+                      <LiveIcon name="plus" size={14} />
+                      {emptyVariant === "avatar" ? "Invite members" : "Create project"}
+                    </Button>
+                    {emptyVariant === "default" && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => toast.info("Imported project")}
+                      >
+                        Import
+                      </Button>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
           </div>
         </ComponentDocCard>
       )}
