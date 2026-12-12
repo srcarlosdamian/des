@@ -22,7 +22,17 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [collapsibleType, setCollapsibleType] = useState<"list" | "text" | "media">("list");
   const [comboOpen, setComboOpen] = useState(false);
   const [comboSearch, setComboSearch] = useState("");
-  const [comboVal, setComboVal] = useState(FRAMEWORKS[1]);
+  const [comboVal, setComboVal] = useState<string | null>(FRAMEWORKS[1]);
+  const [comboVariant, setComboVariant] = useState<
+    "basic" | "multiple" | "groups" | "custom"
+  >("basic");
+  const [comboMultiVals, setComboMultiVals] = useState<string[]>([
+    FRAMEWORKS[0],
+    FRAMEWORKS[1],
+  ]);
+  const [comboWithSearch, setComboWithSearch] = useState(true);
+  const [comboClearable, setComboClearable] = useState(true);
+  const [comboWithIcon, setComboWithIcon] = useState(false);
   const [cmdQuery, setCmdQuery] = useState("");
   const [ctxPos, setCtxPos] = useState<{ x: number; y: number } | null>(null);
   const [sortAsc, setSortAsc] = useState(true);
@@ -187,65 +197,255 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="combobox"
           name="Combobox"
           toolbar={
-            <div className="flex flex-wrap items-center gap-3.5">
-              <PlaygroundCheck label="Invalid" checked={comboInvalid} onChange={setComboInvalid} />
-              <PlaygroundCheck
-                label="Disabled"
-                checked={comboDisabled}
-                onChange={(next) => {
-                  setComboDisabled(next);
-                  if (next) setComboOpen(false);
-                }}
+            <>
+              <PlaygroundSelect
+                label="Variant"
+                value={comboVariant}
+                options={[
+                  { value: "basic", label: "Basic" },
+                  { value: "multiple", label: "Multiple" },
+                  { value: "groups", label: "Groups" },
+                  { value: "custom", label: "Custom items" },
+                ]}
+                onChange={(v) => setComboVariant(v as typeof comboVariant)}
               />
-            </div>
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+                <PlaygroundCheck label="Search" checked={comboWithSearch} onChange={setComboWithSearch} />
+                <PlaygroundCheck label="Clear" checked={comboClearable} onChange={setComboClearable} />
+                <PlaygroundCheck label="Icon" checked={comboWithIcon} onChange={setComboWithIcon} />
+                <PlaygroundCheck label="Invalid" checked={comboInvalid} onChange={setComboInvalid} />
+                <PlaygroundCheck
+                  label="Disabled"
+                  checked={comboDisabled}
+                  onChange={(next) => {
+                    setComboDisabled(next);
+                    if (next) setComboOpen(false);
+                  }}
+                />
+              </div>
+            </>
           }
         >
-          <div className={cn("relative w-full max-w-xs", comboDisabled && "opacity-45 pointer-events-none")}>
-            <button
-              type="button"
-              disabled={comboDisabled}
-              onClick={() => setComboOpen((o) => !o)}
-              className={cn(
-                "w-full h-10 px-3.5 rounded-control border border-input bg-background shadow-input flex items-center justify-between text-xs font-medium cursor-pointer",
-                comboInvalid && "border-red-500 ring-2 ring-red-500/20"
-              )}
-            >
-              <span>{comboVal}</span>
-              <LiveIcon name="chevrons-up-down" size={14} className="text-muted-foreground" />
-            </button>
-            {comboInvalid && (
-              <p className="mt-1.5 text-[11px] text-red-950 dark:text-red-200">
-                Please choose a supported target framework.
-              </p>
-            )}
-            {comboOpen && !comboDisabled && (
-              <div className="absolute left-0 right-0 top-full mt-1.5 rounded-box border border-border bg-popover text-popover-foreground shadow-floating p-1.5 space-y-1 z-30">
-                <input
-                  type="text"
-                  value={comboSearch}
-                  onChange={(e) => setComboSearch(e.target.value)}
-                  placeholder="Filter framework..."
-                  className="w-full h-8 px-2.5 text-xs rounded bg-muted border-0 outline-none"
-                />
-                {FRAMEWORKS.filter((f) =>
-                  f.toLowerCase().includes(comboSearch.toLowerCase())
-                ).map((fw) => (
-                  <button
-                    key={fw}
-                    type="button"
-                    onClick={() => {
-                      setComboVal(fw);
+          {(() => {
+            const comboItems = [
+              { id: FRAMEWORKS[0], label: FRAMEWORKS[0], group: "Full-stack", desc: "SSR + Server Actions", icon: "layers" },
+              { id: FRAMEWORKS[1], label: FRAMEWORKS[1], group: "Bundlers", desc: "Fast HMR & SPA", icon: "zap" },
+              { id: FRAMEWORKS[2], label: FRAMEWORKS[2], group: "Content", desc: "Zero-JS by default", icon: "sparkles" },
+              { id: FRAMEWORKS[3], label: FRAMEWORKS[3], group: "Full-stack", desc: "Nested routing & loaders", icon: "git-branch" },
+              { id: FRAMEWORKS[4], label: FRAMEWORKS[4], group: "Full-stack", desc: "Type-safe full-stack", icon: "sliders" },
+            ];
+            const query = comboWithSearch ? comboSearch.trim().toLowerCase() : "";
+            const filtered = comboItems.filter((item) =>
+              item.label.toLowerCase().includes(query)
+            );
+            const hasSelection =
+              comboVariant === "multiple"
+                ? comboMultiVals.length > 0
+                : Boolean(comboVal);
+
+            const toggleMulti = (id: string) => {
+              setComboMultiVals((prev) =>
+                prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+              );
+            };
+
+            const groups = Array.from(new Set(filtered.map((i) => i.group)));
+
+            const renderOption = (item: (typeof comboItems)[number]) => {
+              const selected =
+                comboVariant === "multiple"
+                  ? comboMultiVals.includes(item.id)
+                  : comboVal === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    if (comboVariant === "multiple") {
+                      toggleMulti(item.id);
+                    } else {
+                      setComboVal(item.id);
                       setComboOpen(false);
-                    }}
-                    className="w-full px-2.5 py-1.5 rounded text-xs flex items-center justify-between hover:bg-muted cursor-pointer"
+                    }
+                  }}
+                  className={cn(
+                    "w-full px-2.5 py-1.5 rounded-item text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer",
+                    selected
+                      ? "bg-primary-soft/70 text-foreground font-medium"
+                      : "text-foreground hover:bg-accent"
+                  )}
+                >
+                  <span className="flex items-center gap-2 min-w-0 text-left">
+                    {comboVariant === "custom" && (
+                      <span className="h-6 w-6 rounded-item bg-muted flex items-center justify-center shrink-0 text-muted-foreground">
+                        <LiveIcon name={item.icon} size={12} scaleWithSystem={false} />
+                      </span>
+                    )}
+                    <span className="min-w-0">
+                      <span className="block truncate">{item.label}</span>
+                      {comboVariant === "custom" && (
+                        <span className="block text-[10px] text-muted-foreground truncate">
+                          {item.desc}
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                  {selected && (
+                    <LiveIcon name="check" size={13} className="text-primary shrink-0" />
+                  )}
+                </button>
+              );
+            };
+
+            return (
+              <div className={cn("relative w-full max-w-xs", comboDisabled && "opacity-45 pointer-events-none")}>
+                <div
+                  style={{
+                    borderWidth: "var(--control-border-width)",
+                    backgroundColor: "var(--input-bg)",
+                  }}
+                  className={cn(
+                    "w-full min-h-9 px-3 py-1.5 rounded-control border-solid border-foreground/15 shadow-input flex items-center justify-between gap-2 transition-colors",
+                    comboOpen && "border-primary ring-2 ring-primary/25",
+                    comboInvalid && "border-red-500 ring-2 ring-red-500/20"
+                  )}
+                >
+                  <button
+                    type="button"
+                    disabled={comboDisabled}
+                    onClick={() => setComboOpen((o) => !o)}
+                    className="flex-1 flex items-center gap-2 min-w-0 text-left text-xs cursor-pointer focus:outline-none"
                   >
-                    <span>{fw}</span>
-                    {comboVal === fw && <LiveIcon name="check" size={14} className="text-primary-600" />}
+                    {comboWithIcon && (
+                      <LiveIcon
+                        name="layers"
+                        size={14}
+                        className="text-muted-foreground shrink-0"
+                      />
+                    )}
+                    {comboVariant === "multiple" ? (
+                      comboMultiVals.length > 0 ? (
+                        <div className="flex flex-wrap gap-1">
+                          {comboMultiVals.map((val) => (
+                            <span
+                              key={val}
+                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-item bg-foreground/[0.08] text-foreground text-[11px] leading-none"
+                            >
+                              <span>{val.split(" ")[0]}</span>
+                              <span
+                                role="button"
+                                tabIndex={0}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleMulti(val);
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" || e.key === " ") {
+                                    e.stopPropagation();
+                                    toggleMulti(val);
+                                  }
+                                }}
+                                className="text-muted-foreground hover:text-foreground cursor-pointer"
+                              >
+                                <LiveIcon name="x" size={10} scaleWithSystem={false} />
+                              </span>
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="text-muted-foreground">Select frameworks...</span>
+                      )
+                    ) : comboVal ? (
+                      <span className="truncate font-medium text-foreground">{comboVal}</span>
+                    ) : (
+                      <span className="text-muted-foreground">Select framework...</span>
+                    )}
                   </button>
-                ))}
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    {comboClearable && hasSelection && (
+                      <button
+                        type="button"
+                        aria-label="Clear selection"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (comboVariant === "multiple") {
+                            setComboMultiVals([]);
+                          } else {
+                            setComboVal(null);
+                          }
+                        }}
+                        className="h-5 w-5 rounded-item text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center cursor-pointer"
+                      >
+                        <LiveIcon name="x" size={11} scaleWithSystem={false} />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={comboDisabled}
+                      onClick={() => setComboOpen((o) => !o)}
+                      className="text-muted-foreground hover:text-foreground cursor-pointer"
+                    >
+                      <LiveIcon name="chevrons-up-down" size={14} />
+                    </button>
+                  </div>
+                </div>
+
+                {comboInvalid && (
+                  <p className="mt-1.5 text-[11px] text-red-950 dark:text-red-200">
+                    Please choose a supported target framework.
+                  </p>
+                )}
+
+                {comboOpen && !comboDisabled && (
+                  <div
+                    style={{ borderWidth: "var(--border-width)" }}
+                    className="absolute left-0 right-0 top-full mt-1.5 rounded-box border-solid border-border bg-popover text-popover-foreground shadow-floating p-1.5 space-y-1 z-30"
+                  >
+                    {comboWithSearch && (
+                      <div className="relative flex items-center">
+                        <LiveIcon
+                          name="search"
+                          size={12}
+                          className="text-muted-foreground absolute left-2.5 pointer-events-none"
+                        />
+                        <input
+                          type="text"
+                          value={comboSearch}
+                          onChange={(e) => setComboSearch(e.target.value)}
+                          placeholder="Search framework..."
+                          className="w-full h-8 pl-7 pr-2.5 text-xs rounded-item bg-muted/70 border-0 outline-none text-foreground placeholder:text-muted-foreground"
+                        />
+                      </div>
+                    )}
+
+                    {filtered.length === 0 ? (
+                      <div className="py-4 text-center text-[11px] text-muted-foreground">
+                        No framework found.
+                      </div>
+                    ) : comboVariant === "groups" ? (
+                      <div className="space-y-1.5 pt-0.5">
+                        {groups.map((grp) => (
+                          <div key={grp} className="space-y-0.5">
+                            <div className="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                              {grp}
+                            </div>
+                            {filtered
+                              .filter((i) => i.group === grp)
+                              .map(renderOption)}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="space-y-0.5 pt-0.5">
+                        {filtered.map(renderOption)}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
