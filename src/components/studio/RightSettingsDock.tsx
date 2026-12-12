@@ -2212,26 +2212,32 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
         <div className="w-full flex flex-col items-center gap-1.5">
           {RIGHT_TABS.map((tab) => {
             const active = isOpen && activeTab === tab.id;
+            const showDividerBefore =
+              tab.id === "borders" || tab.id === "icons";
             return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => handleIconClick(tab.id)}
-                className={cn(
-                  "w-full py-2 px-1 rounded-item flex flex-col items-center justify-center gap-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
-                  active
-                    ? config.colorCount >= 2
-                      ? "bg-secondary-soft text-foreground font-medium"
-                      : "bg-primary-soft text-foreground font-medium"
-                    : "text-muted-foreground hover:text-foreground hover:bg-accent/70"
+              <React.Fragment key={tab.id}>
+                {showDividerBefore && (
+                  <div className="w-8 h-px bg-foreground/12 dark:bg-white/15 my-1" />
                 )}
-                title={tab.label}
-              >
-                <LiveIcon name={tab.iconName} size={14} scaleWithSystem={false} />
-                <span className="text-[10px] leading-none tracking-tight truncate max-w-full">
-                  {tab.label}
-                </span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => handleIconClick(tab.id)}
+                  className={cn(
+                    "w-full py-2 px-1 rounded-item flex flex-col items-center justify-center gap-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
+                    active
+                      ? config.colorCount >= 2
+                        ? "bg-secondary-soft text-foreground font-medium"
+                        : "bg-primary-soft text-foreground font-medium"
+                      : "text-muted-foreground hover:text-foreground hover:bg-accent/70"
+                  )}
+                  title={tab.label}
+                >
+                  <LiveIcon name={tab.iconName} size={14} scaleWithSystem={false} />
+                  <span className="text-[10px] leading-none tracking-tight truncate max-w-full">
+                    {tab.label}
+                  </span>
+                </button>
+              </React.Fragment>
             );
           })}
           <div className="w-full flex flex-col items-center gap-1 pt-2">
