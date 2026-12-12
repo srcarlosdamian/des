@@ -2058,6 +2058,7 @@ const RAW_FONTS: RawFontTuple[] = [
   ["Tabular","s","sans","tabular@1",0],
   ["Tac One","g","sans","400",0],
   ["Tagesschrift","g","display","400",0],
+  ["Tahoma","n","sans","Tahoma, Geneva, 'MS Sans Serif', Verdana, sans-serif",0],
   ["Tai Heritage Pro","g","serif","400;700",0],
   ["Tajawal","g","sans","300;400;500;700;800",0],
   ["Tangerine","g","handwriting","400;700",0],
