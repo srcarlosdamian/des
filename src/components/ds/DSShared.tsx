@@ -306,9 +306,9 @@ export const ComponentDocCard: React.FC<{
   const meta = ALL_CATALOG_ITEMS.find((c) => c.id === id);
   return (
     <div id={`comp-${id}`} className="space-y-3">
-      <div className="relative w-full rounded-xl ring-1 ring-inset ring-foreground/[0.06] dark:ring-white/[0.07] bg-background">
+      <div className="relative w-full rounded-xl border border-foreground/[0.07] dark:border-white/[0.08] bg-background">
         {toolbar && (
-          <div className="relative z-10 px-4 py-2 bg-muted/35 border-b border-px border-foreground/[0.06] dark:border-white/[0.07] flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="relative z-10 px-4 py-2 rounded-t-[11px] bg-muted/35 border-b border-foreground/[0.06] dark:border-white/[0.07] flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             {toolbar}
           </div>
         )}
