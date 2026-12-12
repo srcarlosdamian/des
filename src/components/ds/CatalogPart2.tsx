@@ -727,9 +727,17 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 variant="outline"
                 size="sm"
                 className="ml-auto"
-                onClick={() =>
-                  setCtxPos((p) => (p ? null : { x: 140, y: 16 }))
-                }
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  setCtxPos((p) =>
+                    p
+                      ? null
+                      : {
+                          x: Math.min(rect.left, window.innerWidth - 240),
+                          y: Math.min(rect.bottom + 8, window.innerHeight - 360),
+                        }
+                  );
+                }}
               >
                 {ctxPos ? "Close menu" : "Preview menu"}
               </Button>
@@ -739,8 +747,10 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           <div
             onContextMenu={(e) => {
               e.preventDefault();
-              const rect = e.currentTarget.getBoundingClientRect();
-              setCtxPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+              setCtxPos({
+                x: Math.min(e.clientX, window.innerWidth - 240),
+                y: Math.min(e.clientY, window.innerHeight - 360),
+              });
               setCtxSubOpen(false);
             }}
             onClick={() => {
@@ -751,15 +761,30 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           >
             Right-click anywhere inside this area
             {ctxPos && (
-              <div
-                style={{
-                  left: Math.min(ctxPos.x, 180),
-                  top: Math.min(ctxPos.y, 12),
-                  borderWidth: "var(--border-width)",
-                }}
-                onClick={(e) => e.stopPropagation()}
-                className="absolute z-30 w-56 rounded-box border-solid border-border bg-popover p-1 shadow-floating text-xs text-popover-foreground space-y-0.5"
-              >
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => {
+                    setCtxPos(null);
+                    setCtxSubOpen(false);
+                  }}
+                  onContextMenu={(e) => {
+                    e.preventDefault();
+                    setCtxPos({
+                      x: Math.min(e.clientX, window.innerWidth - 240),
+                      y: Math.min(e.clientY, window.innerHeight - 360),
+                    });
+                  }}
+                />
+                <div
+                  style={{
+                    left: ctxPos.x,
+                    top: ctxPos.y,
+                    borderWidth: "var(--border-width)",
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="fixed z-50 w-56 rounded-box border-solid border-border bg-popover p-1 shadow-floating text-xs text-popover-foreground space-y-0.5"
+                >
                 {[
                   { label: "Back", shortcut: "⌘[", icon: "arrow-left" },
                   { label: "Forward", shortcut: "⌘]", icon: "arrow-right" },
@@ -905,6 +930,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   )}
                 </button>
               </div>
+              </>
             )}
           </div>
         </ComponentDocCard>
