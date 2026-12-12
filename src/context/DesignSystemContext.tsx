@@ -388,6 +388,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       headingTracking: "0em",
       baseFontSizePx: 16,
       borderMode: "subtle",
+      borderCards: false,
+      borderControls: true,
       controlRadiusPx: 12,
       cardRadiusPx: 16,
       borderWidthPx: 0.5,
