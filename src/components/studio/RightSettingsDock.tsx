@@ -441,13 +441,44 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
   const [fontFilterGroup, setFontFilterGroup] = useState<string>("all");
   const [openColorSection, setOpenColorSection] = useState<
     "roles" | "primary" | "secondary" | "tertiary" | "neutrals" | "gradients" | null
-  >("roles");
+  >(() => {
+    try {
+      const s = localStorage.getItem("des_right_dock_color_sec");
+      return s === "null" ? null : (s as "roles" | "primary" | "secondary" | "tertiary" | "neutrals" | "gradients") || "roles";
+    } catch {
+      return "roles";
+    }
+  });
   const [openFontSection, setOpenFontSection] = useState<
     "families" | "scale" | null
-  >("families");
+  >(() => {
+    try {
+      const s = localStorage.getItem("des_right_dock_font_sec");
+      return s === "null" ? null : (s as "families" | "scale") || "families";
+    } catch {
+      return "families";
+    }
+  });
   const [openEffectSection, setOpenEffectSection] = useState<
     "surface" | "buttons" | null
-  >("surface");
+  >(() => {
+    try {
+      const s = localStorage.getItem("des_right_dock_effect_sec");
+      return s === "null" ? null : (s as "surface" | "buttons") || "surface";
+    } catch {
+      return "surface";
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("des_right_dock_color_sec", String(openColorSection));
+      localStorage.setItem("des_right_dock_font_sec", String(openFontSection));
+      localStorage.setItem("des_right_dock_effect_sec", String(openEffectSection));
+    } catch {
+      // ignore storage errors
+    }
+  }, [openColorSection, openFontSection, openEffectSection]);
   const [exportFormat, setExportFormat] = useState<ExportFormat>("md");
   const [exportScope, setExportScope] = useState<ExportScope>("full");
   const [exportDelivery, setExportDelivery] =
