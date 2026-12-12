@@ -5,8 +5,10 @@ import { cn } from "@/lib/utils";
 import { ComponentDocCard, PlaygroundSelect } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 
-type DrawerVariant = "goal" | "scrollable" | "form";
+type DrawerVariant = "goal" | "scrollable" | "sides" | "form";
 type DrawerSide = "bottom" | "top" | "left" | "right";
+
+const GOAL_BARS = [400, 300, 200, 300, 200, 278, 189, 239, 300, 200, 278, 189, 349];
 
 export const DrawerShowcase: React.FC = () => {
   const [variant, setVariant] = useState<DrawerVariant>("goal");
@@ -34,18 +36,26 @@ export const DrawerShowcase: React.FC = () => {
 
   const panelShapeClass =
     side === "bottom"
-      ? "w-full max-w-lg rounded-t-card border-t border-x"
+      ? "w-full max-w-lg rounded-t-card border-t border-x max-h-[85dvh] flex flex-col"
       : side === "top"
-      ? "w-full max-w-lg rounded-b-card border-b border-x"
+      ? "w-full max-w-lg rounded-b-card border-b border-x max-h-[85dvh] flex flex-col"
       : side === "left"
       ? "h-full w-full max-w-sm rounded-r-card border-r flex flex-col"
       : "h-full w-full max-w-sm rounded-l-card border-l flex flex-col";
 
   const borderStyle: React.CSSProperties =
     side === "bottom"
-      ? { borderTopWidth: "var(--border-width)", borderLeftWidth: "var(--border-width)", borderRightWidth: "var(--border-width)" }
+      ? {
+          borderTopWidth: "var(--border-width)",
+          borderLeftWidth: "var(--border-width)",
+          borderRightWidth: "var(--border-width)",
+        }
       : side === "top"
-      ? { borderBottomWidth: "var(--border-width)", borderLeftWidth: "var(--border-width)", borderRightWidth: "var(--border-width)" }
+      ? {
+          borderBottomWidth: "var(--border-width)",
+          borderLeftWidth: "var(--border-width)",
+          borderRightWidth: "var(--border-width)",
+        }
       : side === "left"
       ? { borderRightWidth: "var(--border-width)" }
       : { borderLeftWidth: "var(--border-width)" };
@@ -61,36 +71,62 @@ export const DrawerShowcase: React.FC = () => {
             value={variant}
             options={[
               { value: "goal", label: "Basic · Goal" },
-              { value: "scrollable", label: "Scrollable" },
-              { value: "form", label: "Form" },
+              { value: "scrollable", label: "Scrollable Content" },
+              { value: "sides", label: "Sides (Top / Right / Bottom / Left)" },
+              { value: "form", label: "Responsive Form" },
             ]}
             onChange={(v) => {
               setVariant(v as DrawerVariant);
               setOpen(false);
             }}
           />
-          <PlaygroundSelect
-            label="Side"
-            value={side}
-            options={[
-              { value: "bottom", label: "Bottom" },
-              { value: "top", label: "Top" },
-              { value: "left", label: "Left" },
-              { value: "right", label: "Right" },
-            ]}
-            onChange={(v) => {
-              setSide(v as DrawerSide);
-              setOpen(false);
-            }}
-          />
+          {variant !== "sides" && (
+            <PlaygroundSelect
+              label="Side"
+              value={side}
+              options={[
+                { value: "bottom", label: "Bottom" },
+                { value: "top", label: "Top" },
+                { value: "left", label: "Left" },
+                { value: "right", label: "Right" },
+              ]}
+              onChange={(v) => {
+                setSide(v as DrawerSide);
+                setOpen(false);
+              }}
+            />
+          )}
         </>
       }
     >
-      <div className="flex flex-wrap items-center gap-2.5">
-        <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-          Open Drawer
-        </Button>
-      </div>
+      {variant === "sides" ? (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {(["top", "right", "bottom", "left"] as const).map((dir) => (
+            <Button
+              key={dir}
+              size="sm"
+              variant="outline"
+              className="capitalize"
+              onClick={() => {
+                setSide(dir);
+                setOpen(true);
+              }}
+            >
+              {dir}
+            </Button>
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+            {variant === "scrollable"
+              ? "Scrollable Content"
+              : variant === "form"
+              ? "Edit Profile"
+              : "Open Drawer"}
+          </Button>
+        </div>
+      )}
 
       {open && (
         <div
@@ -106,7 +142,7 @@ export const DrawerShowcase: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
             style={borderStyle}
             className={cn(
-              "bg-popover text-popover-foreground border-solid border-foreground/15 p-6 space-y-4 shadow-modal",
+              "bg-popover text-popover-foreground border-solid border-foreground/15 p-6 gap-4 shadow-modal",
               panelShapeClass
             )}
           >
@@ -114,88 +150,99 @@ export const DrawerShowcase: React.FC = () => {
               <div className="w-10 h-1.5 rounded-full bg-muted-foreground/25 mx-auto shrink-0" />
             )}
 
-            <div className="space-y-1">
+            <div className="space-y-1 shrink-0">
               <h4 className="ds-heading text-lg font-medium">
                 {variant === "goal"
                   ? "Move Goal"
-                  : variant === "scrollable"
-                  ? "Release Notes"
-                  : "Edit Profile"}
+                  : variant === "form"
+                  ? "Edit profile"
+                  : "Move Goal"}
               </h4>
               <p className="text-xs text-muted-foreground">
                 {variant === "goal"
                   ? "Set your daily activity goal."
-                  : variant === "scrollable"
-                  ? "Review the latest design system updates."
-                  : "Make changes to your workspace profile here."}
+                  : variant === "form"
+                  ? "Make changes to your profile here. Click save when you're done."
+                  : "Set your daily activity goal."}
               </p>
             </div>
 
             {variant === "goal" && (
-              <div className="py-2 flex items-center justify-center gap-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon-sm"
-                  aria-label="Decrease goal"
-                  disabled={goal <= 200}
-                  onClick={() => setGoal((g) => Math.max(200, g - 10))}
-                >
-                  <LiveIcon name="minus" size={14} />
-                </Button>
-                <div className="text-center min-w-[110px]">
-                  <div className="text-3xl font-bold tracking-tight tabular-nums text-foreground">
-                    {goal}
+              <div className="space-y-4 py-1">
+                <div className="flex items-center justify-center gap-4">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-sm"
+                    className="rounded-full"
+                    aria-label="Decrease goal"
+                    disabled={goal <= 200}
+                    onClick={() => setGoal((g) => Math.max(200, g - 10))}
+                  >
+                    <LiveIcon name="minus" size={14} />
+                  </Button>
+                  <div className="text-center min-w-[120px]">
+                    <div className="text-4xl font-bold tracking-tight tabular-nums text-foreground">
+                      {goal}
+                    </div>
+                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                      Calories/day
+                    </div>
                   </div>
-                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                    Calories/day
-                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-sm"
+                    className="rounded-full"
+                    aria-label="Increase goal"
+                    disabled={goal >= 400}
+                    onClick={() => setGoal((g) => Math.min(400, g + 10))}
+                  >
+                    <LiveIcon name="plus" size={14} />
+                  </Button>
                 </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon-sm"
-                  aria-label="Increase goal"
-                  disabled={goal >= 400}
-                  onClick={() => setGoal((g) => Math.min(400, g + 10))}
-                >
-                  <LiveIcon name="plus" size={14} />
-                </Button>
+
+                <div className="h-20 flex items-end justify-between gap-1.5 px-2">
+                  {GOAL_BARS.map((val, idx) => {
+                    const pct = Math.min(
+                      100,
+                      Math.max(20, Math.round((val / 400) * (goal / 350) * 100))
+                    );
+                    return (
+                      <div
+                        key={idx}
+                        style={{ height: `${pct}%` }}
+                        className="flex-1 rounded-t-sm bg-primary/80 transition-all"
+                      />
+                    );
+                  })}
+                </div>
               </div>
             )}
 
-            {variant === "scrollable" && (
-              <div className="max-h-48 overflow-y-auto pr-2 space-y-3 text-xs text-muted-foreground leading-relaxed flex-1">
-                <p>
-                  All surface, border, and elevation tokens are synchronized across
-                  buttons, inputs, popovers, and drawers without duplicating CSS
-                  overrides.
-                </p>
-                <p>
-                  Side-anchored drawers support bottom, top, left, and right
-                  directions while respecting active glass and shadow scopes.
-                </p>
-                <p>
-                  Keyboard navigation and Escape dismissal are enabled by default
-                  alongside backdrop click-to-close behavior.
-                </p>
-                <p>
-                  Exported CSS and JSON tokens remain aligned with every live
-                  change made in the studio inspector.
-                </p>
+            {(variant === "scrollable" || variant === "sides") && (
+              <div className="flex-1 min-h-0 overflow-y-auto pr-2 space-y-3 text-xs text-muted-foreground leading-relaxed max-h-60">
+                {Array.from({ length: 6 }, (_, i) => (
+                  <p key={i}>
+                    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do
+                    eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut
+                    enim ad minim veniam, quis nostrud exercitation ullamco laboris
+                    nisi ut aliquip ex ea commodo consequat.
+                  </p>
+                ))}
               </div>
             )}
 
             {variant === "form" && (
               <div className="space-y-3 text-xs flex-1">
                 <div className="space-y-1.5">
-                  <label htmlFor="drawer-email" className="font-medium block">
-                    Email
+                  <label htmlFor="drawer-name" className="font-medium block">
+                    Name
                   </label>
                   <input
-                    id="drawer-email"
-                    type="email"
-                    defaultValue="team@des.system"
+                    id="drawer-name"
+                    type="text"
+                    defaultValue="Des Studio"
                     style={{
                       borderWidth: "var(--control-border-width)",
                       backgroundColor: "var(--input-bg)",
@@ -204,13 +251,13 @@ export const DrawerShowcase: React.FC = () => {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor="drawer-role" className="font-medium block">
-                    Workspace handle
+                  <label htmlFor="drawer-username" className="font-medium block">
+                    Username
                   </label>
                   <input
-                    id="drawer-role"
+                    id="drawer-username"
                     type="text"
-                    defaultValue="@des-core"
+                    defaultValue="@des-system"
                     style={{
                       borderWidth: "var(--control-border-width)",
                       backgroundColor: "var(--input-bg)",
@@ -221,7 +268,7 @@ export const DrawerShowcase: React.FC = () => {
               </div>
             )}
 
-            <div className="flex flex-col gap-2 pt-1 mt-auto">
+            <div className="flex flex-col gap-2 pt-1 mt-auto shrink-0">
               <Button
                 size="sm"
                 className="w-full"
@@ -232,7 +279,7 @@ export const DrawerShowcase: React.FC = () => {
                       ? `Goal set to ${goal} cal/day`
                       : variant === "form"
                       ? "Saved profile changes"
-                      : "Confirmed"
+                      : "Submitted"
                   );
                 }}
               >
