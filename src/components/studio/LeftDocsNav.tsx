@@ -304,27 +304,27 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
       <div className="flex-1 overflow-y-auto px-3.5 pb-5">
         <nav className="space-y-0.5" aria-label="Documentation">
           <RouteLink
-            to="/ui"
+            to="/"
             onClick={onNavigate}
             className={navItemClass(
-              pathname === "/ui" || pathname === "/ui/introduction"
+              pathname === "/" || pathname === "/ui" || pathname === "/ui/introduction"
             )}
           >
             <span>{tr(config.language, "Introduction")}</span>
           </RouteLink>
 
           <RouteLink
-            to="/ui/components"
+            to="/components"
             onClick={onNavigate}
-            className={navItemClass(pathname === "/ui/components" || pathname === "/components")}
+            className={navItemClass(pathname === "/components" || pathname === "/ui/components")}
           >
             <span>{tr(config.language, "Components")}</span>
           </RouteLink>
 
           <RouteLink
-            to="/ui/test"
+            to="/test"
             onClick={onNavigate}
-            className={navItemClass(pathname === "/ui/test")}
+            className={navItemClass(pathname === "/test" || pathname === "/ui/test")}
           >
             <span>Test</span>
           </RouteLink>

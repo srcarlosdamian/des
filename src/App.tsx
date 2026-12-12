@@ -34,7 +34,7 @@ const StudioWorkspace: React.FC = () => {
 
   const isComponentsIndex =
     cleanPath === "/ui/components" || cleanPath === "/components";
-  const isTestView = cleanPath === "/ui/test";
+  const isTestView = cleanPath === "/test" || cleanPath === "/ui/test";
   const componentMatch = cleanPath.startsWith("/ui/components/")
     ? cleanPath.slice("/ui/components/".length)
     : cleanPath.startsWith("/components/")
