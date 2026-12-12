@@ -460,13 +460,13 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
     }
   });
   const [openEffectSection, setOpenEffectSection] = useState<
-    "surface" | "buttons" | null
+    "backgrounds" | "surface" | "buttons" | null
   >(() => {
     try {
       const s = localStorage.getItem("des_right_dock_effect_sec");
-      return s === "null" ? null : (s as "surface" | "buttons") || "surface";
+      return s === "null" ? null : (s as "backgrounds" | "surface" | "buttons") || "backgrounds";
     } catch {
-      return "surface";
+      return "backgrounds";
     }
   });
 
@@ -1626,40 +1626,40 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             </>
           )}
 
-          {/* 6. EFFECTS (GLASS, CRYSTAL, GRADIENTS & SPECULAR) */}
+          {/* 6. EFFECTS (SURFACES, GLASS & FINISH) */}
           {activeTab === "effects" && (
             <div className="divide-y divide-foreground/[0.08] dark:divide-white/[0.08]">
-              {/* Surface & Glass Accordion (open by default) */}
+              {/* Surfaces & Backgrounds Accordion */}
               <div className="py-0.5">
                 <button
                   type="button"
                   onClick={() =>
                     setOpenEffectSection((prev) =>
-                      prev === "surface" ? null : "surface"
+                      prev === "backgrounds" ? null : "backgrounds"
                     )
                   }
                   className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
                 >
-                  <span>Surface & Glass</span>
+                  <span>Surfaces &amp; Backgrounds</span>
                   <LiveIcon
                     name="chevron-down"
                     size={13}
                     scaleWithSystem={false}
                     className={cn(
                       "text-muted-foreground transition-transform duration-150",
-                      openEffectSection === "surface" && "rotate-180"
+                      openEffectSection === "backgrounds" && "rotate-180"
                     )}
                   />
                 </button>
-                {openEffectSection === "surface" && (
+                {openEffectSection === "backgrounds" && (
                   <div className="pb-3.5 pt-1 px-1 space-y-2.5">
                     <MinimalDropdown
                       label="Card fill"
                       value={config.surfaceStyle}
                       options={[
-                        { value: "flat", label: "Flat (Muted fill)" },
-                        { value: "outline", label: "Canvas (Clean fill)" },
-                        { value: "tonal", label: "Tonal (Primary tint)" },
+                        { value: "flat", label: "Flat · Muted" },
+                        { value: "outline", label: "Clean · Canvas" },
+                        { value: "tonal", label: "Tonal · Primary tint" },
                       ]}
                       onChange={(v) =>
                         updateConfig({ surfaceStyle: v as SurfaceStyle })
@@ -1668,30 +1668,36 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
                     {(() => {
                       const darkTones = [
-                        { value: "oled", label: "OLED (0%)" },
-                        { value: "carbon", label: "Carbon" },
-                        { value: "onyx", label: "Onyx" },
-                        { value: "obsidian", label: "Obsidian" },
-                        { value: "charcoal", label: "Charcoal" },
-                        { value: "graphite", label: "Graphite" },
-                        { value: "deep", label: "Deep" },
-                        { value: "balanced", label: "Balanced" },
-                        { value: "elevated", label: "Elevated" },
-                        { value: "soft", label: "Soft" },
-                        { value: "mist", label: "Mist" },
+                        { value: "oled", label: "OLED (0%)", pureWhite: false },
+                        { value: "carbon", label: "Carbon", pureWhite: false },
+                        { value: "onyx", label: "Onyx", pureWhite: false },
+                        { value: "obsidian", label: "Obsidian", pureWhite: false },
+                        { value: "charcoal", label: "Charcoal", pureWhite: false },
+                        { value: "graphite", label: "Graphite", pureWhite: false },
+                        { value: "deep", label: "Deep", pureWhite: false },
+                        { value: "balanced", label: "Balanced", pureWhite: false },
+                        { value: "elevated", label: "Elevated", pureWhite: false },
+                        { value: "soft", label: "Soft", pureWhite: false },
+                        { value: "mist", label: "Mist", pureWhite: false },
                       ] as const;
                       const lightTones = [
-                        { value: "deep", label: "Crisp" },
-                        { value: "balanced", label: "Balanced" },
-                        { value: "elevated", label: "Elevated" },
-                        { value: "soft", label: "Soft" },
-                        { value: "mist", label: "Tinted" },
+                        { value: "deep", label: "Pure white", pureWhite: true },
+                        { value: "deep", label: "Crisp", pureWhite: false },
+                        { value: "balanced", label: "Balanced", pureWhite: false },
+                        { value: "elevated", label: "Elevated", pureWhite: false },
+                        { value: "soft", label: "Soft", pureWhite: false },
+                        { value: "mist", label: "Tinted", pureWhite: false },
                       ] as const;
                       const tones = resolvedMode === "dark" ? darkTones : lightTones;
-                      const idx = Math.max(
-                        0,
-                        tones.findIndex((t) => t.value === config.neutralTone)
-                      );
+                      const rawIdx =
+                        resolvedMode === "light" && config.canvasPureWhite
+                          ? 0
+                          : tones.findIndex(
+                              (t) =>
+                                t.value === config.neutralTone &&
+                                t.pureWhite === (resolvedMode === "light" ? config.canvasPureWhite : false)
+                            );
+                      const idx = Math.max(0, rawIdx);
                       return (
                         <div className="space-y-1.5 pt-1">
                           <div className="flex items-center justify-between text-[11px]">
@@ -1713,6 +1719,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                               if (next) {
                                 updateConfig({
                                   neutralTone: next.value,
+                                  canvasPureWhite: next.pureWhite,
                                   presetId: "custom",
                                 });
                               }
@@ -1749,21 +1756,34 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         className="w-full accent-primary cursor-pointer"
                       />
                     </div>
+                  </div>
+                )}
+              </div>
 
-                    {resolvedMode === "light" && (
-                      <MinimalDropdown
-                        label="Background"
-                        value={config.canvasPureWhite ? "white" : "tinted"}
-                        options={[
-                          { value: "white", label: "Pure white (#FFFFFF)" },
-                          { value: "tinted", label: "Soft tint (50)" },
-                        ]}
-                        onChange={(v) =>
-                          updateConfig({ canvasPureWhite: v === "white" })
-                        }
-                      />
+              {/* Material & Glass Accordion */}
+              <div className="py-0.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenEffectSection((prev) =>
+                      prev === "surface" ? null : "surface"
+                    )
+                  }
+                  className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
+                >
+                  <span>Material &amp; Glass</span>
+                  <LiveIcon
+                    name="chevron-down"
+                    size={13}
+                    scaleWithSystem={false}
+                    className={cn(
+                      "text-muted-foreground transition-transform duration-150",
+                      openEffectSection === "surface" && "rotate-180"
                     )}
-
+                  />
+                </button>
+                {openEffectSection === "surface" && (
+                  <div className="pb-3.5 pt-1 px-1 space-y-2.5">
                     <MinimalDropdown
                       label="Surface material"
                       value={config.materialMode}
@@ -1811,31 +1831,35 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       />
                     )}
 
-                    <MinimalDropdown
-                      label="Specular rim"
-                      value={config.specularRim}
-                      options={[
-                        { value: "off", label: "Off" },
-                        { value: "subtle", label: "Subtle · Soft edge" },
-                        { value: "crisp", label: "Crisp · 3D glass rim" },
-                      ]}
-                      onChange={(v) =>
-                        updateConfig({ specularRim: v as SpecularRim })
-                      }
-                    />
+                    {config.materialMode !== "matte" && (
+                      <>
+                        <MinimalDropdown
+                          label="Specular rim"
+                          value={config.specularRim}
+                          options={[
+                            { value: "off", label: "Off" },
+                            { value: "subtle", label: "Subtle · Soft edge" },
+                            { value: "crisp", label: "Crisp · 3D glass rim" },
+                          ]}
+                          onChange={(v) =>
+                            updateConfig({ specularRim: v as SpecularRim })
+                          }
+                        />
 
-                    <MinimalDropdown
-                      label="Ambient light"
-                      value={config.ambientGlow}
-                      options={[
-                        { value: "none", label: "Off · Pure canvas" },
-                        { value: "subtle", label: "Subtle · Soft aura" },
-                        { value: "aurora", label: "Aurora · Multi-tone mesh" },
-                      ]}
-                      onChange={(v) =>
-                        updateConfig({ ambientGlow: v as AmbientGlow })
-                      }
-                    />
+                        <MinimalDropdown
+                          label="Ambient light"
+                          value={config.ambientGlow}
+                          options={[
+                            { value: "none", label: "Off · Pure canvas" },
+                            { value: "subtle", label: "Subtle · Soft aura" },
+                            { value: "aurora", label: "Aurora · Multi-tone mesh" },
+                          ]}
+                          onChange={(v) =>
+                            updateConfig({ ambientGlow: v as AmbientGlow })
+                          }
+                        />
+                      </>
+                    )}
                   </div>
                 )}
               </div>
