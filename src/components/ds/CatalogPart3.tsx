@@ -125,7 +125,10 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               ))}
             </div>
             {activeMenu && (
-              <div className="absolute left-0 top-full mt-1.5 w-48 rounded-lg border border-border bg-popover p-1 shadow-floating text-xs z-30">
+              <div
+                style={{ borderWidth: "var(--border-width)" }}
+                className="absolute left-0 top-full mt-1.5 w-48 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-1 shadow-elevated text-xs z-30"
+              >
                 <button
                   type="button"
                   onClick={() => {
@@ -374,7 +377,10 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               Set dimensions
             </Button>
             {popOpen && (
-              <div className="absolute left-0 top-full mt-2 w-64 rounded-card border border-border bg-popover p-3.5 shadow-floating text-xs space-y-2.5 z-30">
+              <div
+                style={{ borderWidth: "var(--border-width)" }}
+                className="absolute left-0 top-full mt-2 w-64 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-3.5 shadow-elevated text-xs space-y-2.5 z-30"
+              >
                 <div className="font-semibold">Canvas Dimensions</div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
@@ -603,7 +609,10 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               <LiveIcon name="chevron-down" size={14} className="text-muted-foreground" />
             </button>
             {selectOpen && !selectDisabled && (
-              <div className="absolute left-0 right-0 top-full mt-1.5 rounded-box border border-border bg-popover p-1 shadow-floating space-y-0.5 z-30">
+              <div
+                style={{ borderWidth: "var(--border-width)" }}
+                className="absolute left-0 right-0 top-full mt-1.5 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-1 shadow-elevated space-y-0.5 z-30"
+              >
                 {[
                   "America/New_York (EST)",
                   "America/Los_Angeles (PST)",

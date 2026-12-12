@@ -9,6 +9,7 @@ import { ColorInputControl } from "./ColorPickerShowcase";
 import { DatePickerShowcase } from "./DatePickerShowcase";
 import { DialogShowcase } from "./DialogShowcase";
 import { DrawerShowcase } from "./DrawerShowcase";
+import { DropdownMenuShowcase } from "./DropdownMenuShowcase";
 
 const FRAMEWORKS = [
   "Next.js App Router",
@@ -54,7 +55,6 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [ctxSubOpen, setCtxSubOpen] = useState(false);
   const [ctxShortcuts, setCtxShortcuts] = useState(true);
   const [ctxIcons, setCtxIcons] = useState(true);
-  const [ddOpen, setDdOpen] = useState(false);
   const [hoverOpen, setHoverOpen] = useState(false);
   const [otp, setOtp] = useState(["4", "8", "2", "9", "", ""]);
   const [comboDisabled, setComboDisabled] = useState(false);
@@ -63,7 +63,6 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
   const comboRef = useRef<HTMLDivElement>(null);
   const cmdSearchRef = useRef<HTMLDivElement>(null);
-  const ddRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
@@ -72,13 +71,11 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       if (cmdDialogOpen && cmdTrigger === "search" && !cmdSearchRef.current?.contains(target)) {
         setCmdDialogOpen(false);
       }
-      if (ddOpen && !ddRef.current?.contains(target)) setDdOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setComboOpen(false);
         setCmdDialogOpen(false);
-        setDdOpen(false);
       }
     };
     document.addEventListener("mousedown", onDown);
@@ -87,7 +84,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [comboOpen, cmdDialogOpen, cmdTrigger, ddOpen]);
+  }, [comboOpen, cmdDialogOpen, cmdTrigger]);
   const [fieldRequired, setFieldRequired] = useState(true);
   const [inputStatus, setInputStatus] = useState<"default" | "focus" | "invalid" | "disabled">("default");
   const [inputVariant, setInputVariant] = useState<"text" | "color">("text");
@@ -964,55 +961,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       {show("drawer") && <DrawerShowcase />}
 
       {/* #27 DROPDOWN MENU */}
-      {show("dropdown-menu") && (
-        <ComponentDocCard id="dropdown-menu" name="Dropdown Menu">
-          <div ref={ddRef} className="relative inline-block">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setDdOpen((o) => !o)}
-            >
-              <span>File actions</span>
-              <LiveIcon name="chevrons-up-down" size={14} className="text-muted-foreground" />
-            </Button>
-            {ddOpen && (
-              <div className="absolute left-0 top-full mt-1.5 w-48 rounded-xl border border-border bg-popover p-1.5 shadow-floating text-xs space-y-0.5 z-30">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDdOpen(false);
-                    toast.success("Duplicated preset");
-                  }}
-                  className="w-full px-2.5 py-1.5 rounded-md hover:bg-muted flex items-center gap-2 cursor-pointer"
-                >
-                  <LiveIcon name="copy" size={14} className="text-muted-foreground" />
-                  <span>Duplicate preset</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDdOpen(false);
-                    toast.info("Opened contrast audit");
-                  }}
-                  className="w-full px-2.5 py-1.5 rounded-md hover:bg-muted flex items-center gap-2 cursor-pointer"
-                >
-                  <LiveIcon name="eye" size={14} className="text-muted-foreground" />
-                  <span>Audit contrast</span>
-                </button>
-                <div className="my-1 border-t border-border/60" />
-                <button
-                  type="button"
-                  onClick={() => setDdOpen(false)}
-                  className="w-full px-2.5 py-1.5 rounded-md hover:bg-red-500/10 text-red-600 flex items-center gap-2 cursor-pointer"
-                >
-                  <LiveIcon name="trash" size={14} />
-                  <span>Archive</span>
-                </button>
-              </div>
-            )}
-          </div>
-        </ComponentDocCard>
-      )}
+      {show("dropdown-menu") && <DropdownMenuShowcase />}
 
       {/* #28 EMPTY */}
       {show("empty") && (
@@ -1119,7 +1068,10 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               @des/core
             </button>
             {hoverOpen && (
-              <div className="absolute left-0 top-full mt-2 w-64 rounded-card border border-border bg-popover p-3.5 shadow-floating text-xs space-y-1.5 z-30">
+              <div
+                style={{ borderWidth: "var(--border-width)" }}
+                className="absolute left-0 top-full mt-2 w-64 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-3.5 shadow-elevated text-xs space-y-1.5 z-30"
+              >
                 <div className="flex items-center gap-2">
                   <div className="h-7 w-7 rounded-md bg-primary text-primary-foreground flex items-center justify-center font-mono font-bold text-[10px]">
                     Des
