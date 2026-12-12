@@ -47,25 +47,6 @@ export const ComponentsIndexView: React.FC = () => {
         </div>
       </div>
 
-      {atomicFilter === "All" && (
-        <section className="space-y-4">
-          <h2 className="text-sm font-semibold text-foreground">
-            New Components
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-4">
-            {newItems.map((item) => (
-              <RouteLink
-                key={item.id}
-                to={`/components/${item.id}`}
-                className="text-sm text-foreground hover:underline underline-offset-4 py-0.5 inline-flex items-center gap-2"
-              >
-                <span>{item.name}</span>
-              </RouteLink>
-            ))}
-          </div>
-        </section>
-      )}
-
       <section className="space-y-4">
         <h2 className="text-sm font-semibold text-foreground">
           {atomicFilter === "All" ? "All Components" : `${atomicFilter}s`}
