@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { Badge, ComponentDocCard, PlaygroundCheck, PlaygroundSelect } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 import { ColorInputControl } from "./ColorPickerShowcase";
+import { DatePickerShowcase } from "./DatePickerShowcase";
 
 const FRAMEWORKS = [
   "Next.js App Router",
@@ -51,8 +52,6 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [ctxSubOpen, setCtxSubOpen] = useState(false);
   const [ctxShortcuts, setCtxShortcuts] = useState(true);
   const [ctxIcons, setCtxIcons] = useState(true);
-  const [pickedDate, setPickedDate] = useState("2026-12-09");
-  const [dateOpen, setDateOpen] = useState(false);
   const [dialogVariant, setDialogVariant] = useState<null | "form" | "quick">(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [ddOpen, setDdOpen] = useState(false);
@@ -60,12 +59,10 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [otp, setOtp] = useState(["4", "8", "2", "9", "", ""]);
   const [comboDisabled, setComboDisabled] = useState(false);
   const [comboInvalid, setComboInvalid] = useState(false);
-  const [dateDisabled, setDateDisabled] = useState(false);
   const [fieldStatus, setFieldStatus] = useState<"default" | "focus" | "invalid" | "disabled">("default");
 
   const comboRef = useRef<HTMLDivElement>(null);
   const cmdSearchRef = useRef<HTMLDivElement>(null);
-  const dateRef = useRef<HTMLDivElement>(null);
   const ddRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -75,14 +72,12 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       if (cmdDialogOpen && cmdTrigger === "search" && !cmdSearchRef.current?.contains(target)) {
         setCmdDialogOpen(false);
       }
-      if (dateOpen && !dateRef.current?.contains(target)) setDateOpen(false);
       if (ddOpen && !ddRef.current?.contains(target)) setDdOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setComboOpen(false);
         setCmdDialogOpen(false);
-        setDateOpen(false);
         setDdOpen(false);
       }
     };
@@ -92,7 +87,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [comboOpen, cmdDialogOpen, cmdTrigger, dateOpen, ddOpen]);
+  }, [comboOpen, cmdDialogOpen, cmdTrigger, ddOpen]);
   const [fieldRequired, setFieldRequired] = useState(true);
   const [inputStatus, setInputStatus] = useState<"default" | "focus" | "invalid" | "disabled">("default");
   const [inputVariant, setInputVariant] = useState<"text" | "color">("text");
@@ -960,96 +955,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #22 DATA TABLE */}
       {/* #23 DATE PICKER */}
-      {show("date-picker") && (
-        <ComponentDocCard
-          id="date-picker"
-          name="Date Picker"
-          toolbar={
-            <PlaygroundCheck
-              label="Disabled"
-              checked={dateDisabled}
-              onChange={(next) => {
-                setDateDisabled(next);
-                if (next) setDateOpen(false);
-              }}
-            />
-          }
-        >
-          <div
-            ref={dateRef}
-            className={cn(
-              "relative inline-flex items-center gap-2",
-              dateDisabled && "opacity-45 pointer-events-none"
-            )}
-          >
-            <button
-              type="button"
-              disabled={dateDisabled}
-              onClick={() => setDateOpen((o) => !o)}
-              style={{
-                borderWidth: "var(--control-border-width)",
-                backgroundColor: "var(--input-bg)",
-              }}
-              className="inline-flex items-center justify-between gap-2.5 h-10 min-w-[200px] px-3.5 rounded-control border-solid border-foreground/15 shadow-input text-xs font-medium text-foreground hover:bg-muted/50 transition-colors cursor-pointer"
-            >
-              <span className="inline-flex items-center gap-2">
-                <LiveIcon name="calendar" size={14} className="text-muted-foreground" />
-                <span>{pickedDate}</span>
-              </span>
-              <LiveIcon name="chevron-down" size={13} className="text-muted-foreground" />
-            </button>
-
-            <Badge variant="soft">Due: {pickedDate}</Badge>
-
-            {dateOpen && !dateDisabled && (
-              <div className="absolute left-0 top-full mt-1.5 w-64 rounded-box border border-border bg-popover text-popover-foreground shadow-floating p-3 z-30 space-y-2.5">
-                <div className="flex items-center justify-between text-xs font-medium">
-                  <span>December 2026</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPickedDate("2026-12-09");
-                      setDateOpen(false);
-                    }}
-                    className="text-[11px] text-primary-600 dark:text-primary-300 hover:underline cursor-pointer"
-                  >
-                    Today
-                  </button>
-                </div>
-                <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-mono text-muted-foreground">
-                  {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
-                    <span key={d}>{d}</span>
-                  ))}
-                </div>
-                <div className="grid grid-cols-7 gap-1 text-center text-xs">
-                  {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => {
-                    const iso = `2026-12-${String(day).padStart(2, "0")}`;
-                    const selected = pickedDate === iso;
-                    return (
-                      <button
-                        key={day}
-                        type="button"
-                        onClick={() => {
-                          setPickedDate(iso);
-                          setDateOpen(false);
-                        }}
-                        className={cn(
-                          "h-7 w-7 rounded-item font-mono text-[11px] flex items-center justify-center transition-colors cursor-pointer",
-                          selected
-                            ? "bg-primary text-primary-foreground font-semibold"
-                            : "hover:bg-muted text-foreground"
-                        )}
-                      >
-                        {day}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-        </ComponentDocCard>
-      )}
+      {show("date-picker") && <DatePickerShowcase />}
 
       {/* #24 DIALOG */}
       {show("dialog") && (
