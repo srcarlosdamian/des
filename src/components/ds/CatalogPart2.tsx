@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useDesignSystem } from "@/context/DesignSystemContext";
@@ -63,6 +63,37 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [comboInvalid, setComboInvalid] = useState(false);
   const [dateDisabled, setDateDisabled] = useState(false);
   const [fieldStatus, setFieldStatus] = useState<"default" | "focus" | "invalid" | "disabled">("default");
+
+  const comboRef = useRef<HTMLDivElement>(null);
+  const cmdSearchRef = useRef<HTMLDivElement>(null);
+  const dateRef = useRef<HTMLDivElement>(null);
+  const ddRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (comboOpen && !comboRef.current?.contains(target)) setComboOpen(false);
+      if (cmdDialogOpen && cmdTrigger === "search" && !cmdSearchRef.current?.contains(target)) {
+        setCmdDialogOpen(false);
+      }
+      if (dateOpen && !dateRef.current?.contains(target)) setDateOpen(false);
+      if (ddOpen && !ddRef.current?.contains(target)) setDdOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setComboOpen(false);
+        setCmdDialogOpen(false);
+        setDateOpen(false);
+        setDdOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [comboOpen, cmdDialogOpen, cmdTrigger, dateOpen, ddOpen]);
   const [fieldRequired, setFieldRequired] = useState(true);
   const [inputStatus, setInputStatus] = useState<"default" | "focus" | "invalid" | "disabled">("default");
   const [inputWithIcon, setInputWithIcon] = useState(true);
@@ -313,7 +344,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             };
 
             return (
-              <div className={cn("relative w-full max-w-xs", comboDisabled && "opacity-45 pointer-events-none")}>
+              <div ref={comboRef} className={cn("relative w-full max-w-xs", comboDisabled && "opacity-45 pointer-events-none")}>
                 <div
                   style={{
                     borderWidth: "var(--control-border-width)",
@@ -675,7 +706,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
             if (cmdTrigger === "search") {
               return (
-                <div className="relative w-full max-w-md">
+                <div ref={cmdSearchRef} className="relative w-full max-w-md">
                   <div
                     style={{
                       borderWidth: "var(--control-border-width)",
@@ -1016,6 +1047,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           }
         >
           <div
+            ref={dateRef}
             className={cn(
               "relative inline-flex items-center gap-2",
               dateDisabled && "opacity-45 pointer-events-none"
@@ -1266,7 +1298,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       {/* #27 DROPDOWN MENU */}
       {show("dropdown-menu") && (
         <ComponentDocCard id="dropdown-menu" name="Dropdown Menu">
-          <div className="relative inline-block">
+          <div ref={ddRef} className="relative inline-block">
             <Button
               size="sm"
               variant="outline"

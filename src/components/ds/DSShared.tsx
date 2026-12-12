@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { cn, copyToClipboard } from "@/lib/utils";
 import { useDesignSystem } from "@/context/DesignSystemContext";
@@ -214,10 +214,29 @@ export const Select: React.FC<{
   className?: string;
 }> = ({ value, options, onChange, className }) => {
   const [open, setOpen] = useState(false);
+  const selectRef = useRef<HTMLDivElement>(null);
   const selected = options.find((o) => o.value === value) ?? options[0];
 
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!selectRef.current?.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   return (
-    <div className={cn("relative w-full", className)}>
+    <div ref={selectRef} className={cn("relative w-full", className)}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
