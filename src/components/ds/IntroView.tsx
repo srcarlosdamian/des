@@ -1,36 +1,32 @@
 import React from "react";
 import { toast } from "sonner";
-import {
-  useDesignSystem,
-  type ColorCount,
-} from "@/context/DesignSystemContext";
+import { useDesignSystem } from "@/context/DesignSystemContext";
 import type { ShadeEntry, ShadeStep } from "@/lib/colorEngine";
 import { cn, copyToClipboard } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { LiveIcon, UNIVERSAL_ICONS } from "./LiveIcon";
-import { Badge, Card } from "./DSShared";
+import { Badge } from "./DSShared";
 
 function CompactScale({
   label,
-  roleTag,
+  baseHex,
   entries,
   activeStep,
 }: {
   label: string;
-  roleTag?: string;
+  baseHex: string;
   entries: ShadeEntry[];
   activeStep?: ShadeStep;
 }) {
   return (
     <div className="space-y-2">
-      <div className="flex items-baseline justify-between">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="text-xs font-medium text-foreground">{label}</span>
-          {roleTag && (
-            <span className="font-mono text-[10px] text-muted-foreground">
-              {roleTag}
-            </span>
-          )}
+          <span className="font-mono text-[10px] text-muted-foreground">
+            Base {baseHex.toUpperCase()}
+            {activeStep ? ` · Step ${activeStep}` : ""}
+          </span>
         </div>
         <span className="font-mono text-[11px] text-muted-foreground">50 – 950</span>
       </div>
@@ -85,51 +81,85 @@ function CompactScale({
   );
 }
 
+interface TypeScaleItem {
+  token: string;
+  role: string;
+  rem: number;
+  lineHeight: string;
+  isHeading: boolean;
+  sample: string;
+}
+
+const TAILWIND_TYPE_SCALE: TypeScaleItem[] = [
+  { token: "text-5xl", role: "Display", rem: 3, lineHeight: "1.0", isHeading: true, sample: "Visual Clarity" },
+  { token: "text-4xl", role: "H1 · Page Title", rem: 2.25, lineHeight: "1.11", isHeading: true, sample: "Design System Contract" },
+  { token: "text-3xl", role: "H2 · Section", rem: 1.875, lineHeight: "1.2", isHeading: true, sample: "Foundations & Surfaces" },
+  { token: "text-2xl", role: "H3 · Panel", rem: 1.5, lineHeight: "1.33", isHeading: true, sample: "Component Specifications" },
+  { token: "text-xl", role: "H4 · Card Title", rem: 1.25, lineHeight: "1.4", isHeading: true, sample: "Interactive Controls" },
+  { token: "text-lg", role: "Lead", rem: 1.125, lineHeight: "1.55", isHeading: false, sample: "Lead copy for AI-generated product interfaces." },
+  { token: "text-base", role: "Body", rem: 1, lineHeight: "1.5", isHeading: false, sample: "Default body text with balanced contrast and legible rhythm across screens." },
+  { token: "text-sm", role: "Small · UI", rem: 0.875, lineHeight: "1.43", isHeading: false, sample: "Secondary descriptions, form labels, table rows, and helper text." },
+  { token: "text-xs", role: "Caption", rem: 0.75, lineHeight: "1.33", isHeading: false, sample: "Badges, metadata timestamps, keyboard shortcuts, and micro-labels." },
+];
+
 export const IntroView: React.FC = () => {
-  const { config, scales, updateConfig, revolveColors } = useDesignSystem();
+  const { config, scales, updateConfig } = useDesignSystem();
 
   const previewIcons =
     config.iconCategory === "all"
       ? UNIVERSAL_ICONS.slice(0, 12)
       : UNIVERSAL_ICONS.filter((i) => i.category === config.iconCategory);
 
-  const chartSeries = [
-    { label: "W1", p: 46, s: 32, t: 24 },
-    { label: "W2", p: 64, s: 48, t: 36 },
-    { label: "W3", p: 58, s: 70, t: 44 },
-    { label: "W4", p: 84, s: 62, t: 54 },
-    { label: "W5", p: 94, s: 76, t: 68 },
-  ];
-
   return (
     <div className="space-y-14">
-      <header className="space-y-2">
-        <h1 className="ds-heading text-3xl sm:text-4xl text-foreground">
-          Introduction
-        </h1>
-        <p className="text-sm text-muted-foreground max-w-xl">
-          Real-time configurable design system built on open components and live tokens.
-        </p>
+      <header className="space-y-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="soft">Exclusively for Vibe Coding</Badge>
+          <a
+            href="https://srcarlosdamian.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-mono text-[11px] text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
+          >
+            <span>By Carlos Damian · UX Designer</span>
+            <LiveIcon name="arrow-up-right" size={11} scaleWithSystem={false} />
+          </a>
+        </div>
+
+        <div className="space-y-2">
+          <h1 className="ds-heading text-3xl sm:text-4xl text-foreground">
+            Introduction
+          </h1>
+          <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
+            <strong>{config.systemName}</strong> is not a traditional developer-only
+            framework — it is designed exclusively for <strong>vibe coding</strong>.
+            Dial in your colors, typography, surfaces, borders, shadows, and effects
+            visually, select only the components your project needs, and export a
+            clean <code className="font-mono text-xs text-foreground">DESIGN.md</code>{" "}
+            or token spec ready for AI tools without prompt bloat.
+          </p>
+        </div>
       </header>
 
       <section className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h2 className="ds-heading text-lg text-foreground">Colors</h2>
-
-          {/* Color count and revolve controls are managed in the right settings dock */}
+          <span className="font-mono text-[11px] text-muted-foreground">
+            Click any swatch to copy hex
+          </span>
         </div>
 
         <div className="space-y-5">
           <CompactScale
             label="Primary"
-            roleTag="Actions & Focus"
+            baseHex={config.primaryHex}
             entries={scales.primary}
             activeStep={config.primaryStepUsed}
           />
           {config.colorCount >= 2 && (
             <CompactScale
               label="Secondary"
-              roleTag="Navigation & Containers"
+              baseHex={config.secondaryHex}
               entries={scales.secondary}
               activeStep={config.secondaryStepUsed}
             />
@@ -137,162 +167,88 @@ export const IntroView: React.FC = () => {
           {config.colorCount === 3 && (
             <CompactScale
               label="Tertiary"
-              roleTag="Accents & Highlights"
+              baseHex={config.tertiaryHex}
               entries={scales.tertiary}
               activeStep={config.tertiaryStepUsed}
             />
           )}
-          <CompactScale label="Neutrals" roleTag="Surfaces & Ink" entries={scales.neutral} />
-        </div>
-
-        {/* Live Role Distribution Preview (Adapts automatically to 1, 2, or 3 colors) */}
-        <div className="grid sm:grid-cols-3 gap-3.5 pt-2">
-          {/* Role 1: Primary CTA & Progress */}
-          <Card className="p-4 flex flex-col justify-between gap-4">
-            <div className="flex items-start justify-between gap-2">
-              <div className="space-y-0.5">
-                <span className="font-mono text-[10px] text-muted-foreground uppercase">
-                  Primary Role
-                </span>
-                <div className="ds-heading text-xl text-foreground">
-                  98.4% Ready
-                </div>
-              </div>
-              <span className="h-7 w-7 rounded-item bg-primary-soft text-primary-600 dark:text-primary-300 flex items-center justify-center">
-                <LiveIcon name="sparkles" size={14} />
-              </span>
-            </div>
-
-            <div className="space-y-3">
-              <div className="h-1.5 w-full rounded-full bg-accent overflow-hidden">
-                <div className="h-full w-[82%] rounded-full bg-primary transition-colors" />
-              </div>
-              <div className="flex items-center gap-2">
-                <Button size="xs" variant="default" className="flex-1">
-                  Publish
-                </Button>
-                <Button size="xs" variant="tonal">
-                  Preview
-                </Button>
-              </div>
-            </div>
-          </Card>
-
-          {/* Role 2: Secondary Navigation & Supporting Chips */}
-          <Card className="p-4 flex flex-col justify-between gap-4">
-            <div className="flex items-start justify-between gap-2">
-              <div className="space-y-0.5">
-                <span className="font-mono text-[10px] text-muted-foreground uppercase">
-                  {config.colorCount >= 2 ? "Secondary Role" : "Neutral Support"}
-                </span>
-                <div className="ds-heading text-xl text-foreground">
-                  Navigation
-                </div>
-              </div>
-              <Badge variant="secondary">
-                {config.colorCount >= 2 ? "Tonal" : "Mono"}
-              </Badge>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between px-2.5 py-1.5 rounded-item bg-secondary-soft text-foreground text-xs font-medium transition-colors">
-                <span className="inline-flex items-center gap-1.5">
-                  <LiveIcon name="layers" size={14} />
-                  <span>Design Tokens</span>
-                </span>
-                <LiveIcon name="arrow-up-right" size={14} className="opacity-75" />
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Button size="xs" variant="secondary" className="flex-1">
-                  Secondary
-                </Button>
-                <Button size="xs" variant="outline">
-                  Filter
-                </Button>
-              </div>
-            </div>
-          </Card>
-
-          {/* Role 3: Multi-Role Harmony & Data Series */}
-          <Card className="p-4 flex flex-col justify-between gap-3">
-            <div className="flex items-start justify-between gap-2">
-              <div className="space-y-0.5">
-                <span className="font-mono text-[10px] text-muted-foreground uppercase">
-                  {config.colorCount === 3
-                    ? "Tertiary & Balance"
-                    : config.colorCount === 2
-                    ? "Dual-Tone Balance"
-                    : "Single-Hue Balance"}
-                </span>
-                <div className="ds-heading text-xl text-foreground">
-                  {config.colorCount} {config.colorCount === 1 ? "Role" : "Roles"}
-                </div>
-              </div>
-              <Badge
-                variant={
-                  config.colorCount === 3
-                    ? "tertiary"
-                    : config.colorCount === 2
-                    ? "secondary"
-                    : "soft"
-                }
-              >
-                {config.harmonyMode === "manual" ? "Active" : config.harmonyMode}
-              </Badge>
-            </div>
-
-            <div className="h-16 flex items-end gap-2 pt-1">
-              {chartSeries.map((d) => (
-                <div
-                  key={d.label}
-                  className="flex-1 h-full flex items-end justify-center gap-0.5"
-                >
-                  <span
-                    className="flex-1 rounded-t-xs bg-primary transition-all"
-                    style={{ height: `${d.p}%` }}
-                  />
-                  {config.colorCount >= 2 && (
-                    <span
-                      className="flex-1 rounded-t-xs bg-secondary transition-all"
-                      style={{ height: `${d.s}%` }}
-                    />
-                  )}
-                  {config.colorCount === 3 && (
-                    <span
-                      className="flex-1 rounded-t-xs bg-tertiary transition-all"
-                      style={{ height: `${d.t}%` }}
-                    />
-                  )}
-                </div>
-              ))}
-            </div>
-          </Card>
+          <CompactScale
+            label="Neutrals"
+            baseHex={config.neutralHex}
+            entries={scales.neutral}
+          />
         </div>
       </section>
 
       <section className="space-y-4">
-        <div className="flex items-baseline justify-between">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="ds-heading text-lg text-foreground">Typography</h2>
           <span className="font-mono text-xs text-muted-foreground">
-            {config.displayFont} · {config.bodyFont} · {config.monoFont}
+            {config.displayFont} · {config.bodyFont} · {config.monoFont} · Base {config.baseFontSizePx}px
           </span>
         </div>
 
-        <div className="py-2 space-y-4">
-          <div className="ds-heading text-4xl sm:text-5xl text-foreground leading-[1.06]">
-            Display · Visual Clarity
-          </div>
-          <div className="ds-heading text-2xl sm:text-3xl text-foreground leading-[1.15]">
-            H1 · Primary Page Heading
-          </div>
-          <div className="ds-heading text-xl text-foreground leading-[1.25]">
-            H2 · Section Heading
-          </div>
-          <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
-            Clean body copy with balanced ink contrast and clear hierarchy.
-          </p>
-          <div className="font-mono text-xs text-foreground tabular-nums">
-            DES-01 · --radius: {config.controlRadiusPx}px · 99.98%
+        <div
+          style={{ borderWidth: "var(--border-width)" }}
+          className="ds-surface rounded-card border-solid border-foreground/15 bg-card divide-y divide-border/50"
+        >
+          {TAILWIND_TYPE_SCALE.map((item) => {
+            const px = Math.round(item.rem * config.baseFontSizePx);
+            return (
+              <div
+                key={item.token}
+                className="px-4 py-3.5 flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-5"
+              >
+                <div className="w-48 shrink-0 space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <code className="font-mono text-[11px] font-semibold text-primary">
+                      {item.token}
+                    </code>
+                    <span className="text-[11px] text-muted-foreground">
+                      {item.role}
+                    </span>
+                  </div>
+                  <div className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                    {px}px / {item.rem}rem · lh {item.lineHeight}
+                    {item.isHeading ? ` · w${config.headingWeight}` : ""}
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    fontSize: `${px}px`,
+                    lineHeight: item.lineHeight,
+                  }}
+                  className={cn(
+                    "min-w-0 flex-1 truncate",
+                    item.isHeading
+                      ? "ds-heading text-foreground"
+                      : "text-foreground/90"
+                  )}
+                >
+                  {item.sample}
+                </div>
+              </div>
+            );
+          })}
+
+          <div className="px-4 py-3.5 flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-5">
+            <div className="w-48 shrink-0 space-y-0.5">
+              <div className="flex items-center gap-2">
+                <code className="font-mono text-[11px] font-semibold text-primary">
+                  font-mono
+                </code>
+                <span className="text-[11px] text-muted-foreground">
+                  Code & Tokens
+                </span>
+              </div>
+              <div className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                {Math.round(0.75 * config.baseFontSizePx)}px / 0.75rem · tabular-nums
+              </div>
+            </div>
+            <div className="font-mono text-xs text-foreground tabular-nums truncate">
+              --radius: {config.controlRadiusPx}px · --radius-card: {config.cardRadiusPx}px · 99.98%
+            </div>
           </div>
         </div>
       </section>
@@ -361,8 +317,9 @@ export const IntroView: React.FC = () => {
           ].map((tier) => (
             <div
               key={tier.level}
+              style={{ borderWidth: "var(--border-width)" }}
               className={cn(
-                "h-20 rounded-box border border-border p-3 flex flex-col justify-between transition-shadow",
+                "h-20 rounded-box border-solid border-foreground/15 p-3 flex flex-col justify-between transition-shadow",
                 tier.cls
               )}
             >

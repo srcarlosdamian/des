@@ -445,6 +445,8 @@ ${scaleYaml(scales.neutral)}
 
 # ${config.systemName} — Design System (\`DESIGN.md\`)
 
+> Designed for vibe coding with AI assistants · Created by Carlos Damian (https://srcarlosdamian.com)
+
 ## Core Tokens & Guidelines
 - **Canvas & Surfaces:** Canvas \`${config.canvasPureWhite ? "#FFFFFF" : scales.neutral[0].hex}\`, light-gray sidebars (\`#F9F9F9\`), card style \`${config.surfaceStyle}\`.
 - **Borders & Line Work:** Mode \`${effectiveBorderMode}\` (surface border \`${surfaceBorderPx}px\`, control border \`${controlBorderPx}px\`).${
