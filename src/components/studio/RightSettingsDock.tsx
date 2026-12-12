@@ -1918,28 +1918,18 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 </button>
                 {openEffectSection === "surface" && (
                   <div className="pb-3.5 pt-1 px-1 space-y-2.5">
-                    <MinimalDropdown
-                      label="Surface material"
-                      value={config.materialMode}
-                      options={[
-                        { value: "matte", label: "Matte · Solid" },
-                        { value: "glass", label: "Frosted Glass" },
-                        { value: "liquid", label: "Liquid Crystal" },
-                      ]}
-                      onChange={(v) =>
-                        updateConfig({ materialMode: v as MaterialMode })
-                      }
-                    />
-
-                    {(config.materialMode !== "matte" ||
-                      config.buttonFillStyle === "glass") && (() => {
+                    {(() => {
                         const blurs = [
+                          { value: 0 as const, label: "0px · Off (Matte)" },
                           { value: 8 as const, label: "8px · Soft" },
                           { value: 14 as const, label: "14px · Balanced" },
                           { value: 22 as const, label: "22px · Deep" },
                           { value: 32 as const, label: "32px · Ultra" },
                         ];
-                        const idx = Math.max(0, blurs.findIndex((b) => b.value === config.glassBlurPx));
+                        const idx =
+                          config.materialMode === "matte"
+                            ? 0
+                            : Math.max(1, blurs.findIndex((b) => b.value === config.glassBlurPx));
                         return (
                           <div className="space-y-1.5 pt-1">
                             <div className="flex items-center justify-between text-[11px]">
@@ -1954,7 +1944,15 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                               value={idx}
                               onChange={(e) => {
                                 const next = blurs[Number(e.target.value)];
-                                if (next) updateConfig({ glassBlurPx: next.value });
+                                if (!next) return;
+                                if (next.value === 0) {
+                                  updateConfig({ materialMode: "matte" });
+                                } else {
+                                  updateConfig({
+                                    materialMode: config.specularRim === "crisp" ? "liquid" : "glass",
+                                    glassBlurPx: next.value,
+                                  });
+                                }
                               }}
                               className="w-full accent-primary cursor-pointer"
                             />
@@ -2014,7 +2012,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                                 value={idx}
                                 onChange={(e) => {
                                   const next = rims[Number(e.target.value)];
-                                  if (next) updateConfig({ specularRim: next.value });
+                                  if (next) {
+                                    updateConfig({
+                                      specularRim: next.value,
+                                      materialMode: next.value === "crisp" ? "liquid" : "glass",
+                                    });
+                                  }
                                 }}
                                 className="w-full accent-primary cursor-pointer"
                               />
