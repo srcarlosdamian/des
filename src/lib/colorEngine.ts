@@ -162,7 +162,7 @@ export function resolveAccessiblePair(
   bgHex: string,
   darkInkHex: string,
   inkMode: "auto" | "dark" | "light" = "auto",
-  minRatio = 4.5
+  minRatio = 3.0
 ): { bgHex: string; fgHex: string; ratio: number; adjusted: boolean } {
   const lightInkHex = "#FFFFFF";
   const ratioWithDark = getContrastRatio(bgHex, darkInkHex);
