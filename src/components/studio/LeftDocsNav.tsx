@@ -400,12 +400,12 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
               filteredComponents.length > 0 ? (
                 <div className="space-y-0.5">
                   {filteredComponents.map((comp) => {
-                    const target = `/ui/components/${comp.id}`;
+                    const target = `/components/${comp.id}`;
                     const isActive = pathname === target;
                     return (
                       <RouteLink
                         key={comp.id}
-                        to={`/ui/components/${comp.id}`}
+                        to={`/components/${comp.id}`}
                         onClick={onNavigate}
                         className={navItemClass(isActive)}
                       >
@@ -433,12 +433,12 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
                   .slice()
                   .sort((a, b) => a.name.localeCompare(b.name))
                   .map((comp) => {
-                    const target = `/ui/components/${comp.id}`;
+                    const target = `/components/${comp.id}`;
                     const isActive = pathname === target;
                     return (
                       <RouteLink
                         key={comp.id}
-                        to={`/ui/components/${comp.id}`}
+                        to={`/components/${comp.id}`}
                         onClick={onNavigate}
                         className={navItemClass(isActive)}
                       >
