@@ -25,7 +25,6 @@ const COMPONENT_GROUPS: NavGroupDef[] = [
     items: [
       "button",
       "checkbox",
-      "color-picker",
       "combobox",
       "date-picker",
       "field",

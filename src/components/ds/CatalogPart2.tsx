@@ -5,6 +5,7 @@ import { useDesignSystem } from "@/context/DesignSystemContext";
 import { cn } from "@/lib/utils";
 import { Badge, ComponentDocCard, PlaygroundCheck, PlaygroundSelect } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
+import { ColorInputControl } from "./ColorPickerShowcase";
 
 const FRAMEWORKS = [
   "Next.js App Router",
@@ -96,6 +97,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   }, [comboOpen, cmdDialogOpen, cmdTrigger, dateOpen, ddOpen]);
   const [fieldRequired, setFieldRequired] = useState(true);
   const [inputStatus, setInputStatus] = useState<"default" | "focus" | "invalid" | "disabled">("default");
+  const [inputVariant, setInputVariant] = useState<"text" | "color">("text");
   const [inputWithIcon, setInputWithIcon] = useState(true);
   const [inputWithLabel, setInputWithLabel] = useState(false);
   const [inputWithHelper, setInputWithHelper] = useState(false);
@@ -1478,6 +1480,15 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           toolbar={
             <>
               <PlaygroundSelect
+                label="Type"
+                value={inputVariant}
+                options={[
+                  { value: "text", label: "Text" },
+                  { value: "color", label: "Color" },
+                ]}
+                onChange={(v) => setInputVariant(v as typeof inputVariant)}
+              />
+              <PlaygroundSelect
                 label="Status"
                 value={inputStatus}
                 options={[
@@ -1491,7 +1502,9 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               <div className="flex flex-wrap items-center gap-3.5">
                 <PlaygroundCheck label="Label" checked={inputWithLabel} onChange={setInputWithLabel} />
                 <PlaygroundCheck label="Helper text" checked={inputWithHelper} onChange={setInputWithHelper} />
-                <PlaygroundCheck label="Leading icon" checked={inputWithIcon} onChange={setInputWithIcon} />
+                {inputVariant === "text" && (
+                  <PlaygroundCheck label="Leading icon" checked={inputWithIcon} onChange={setInputWithIcon} />
+                )}
                 <PlaygroundCheck label="Inline button" checked={inputInlineButton} onChange={setInputInlineButton} />
                 <PlaygroundCheck
                   label="Invalid"
@@ -1510,48 +1523,54 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           <div className="w-full max-w-md space-y-1.5">
             {inputWithLabel && (
               <label
-                htmlFor="input-playground"
+                htmlFor={inputVariant === "color" ? "input-color-playground" : "input-playground"}
                 className="text-xs font-medium text-foreground block"
               >
-                Email
+                {inputVariant === "color" ? "Brand color" : "Email"}
               </label>
             )}
             <div className="flex flex-col sm:flex-row gap-2 w-full">
-              <div
-                className={cn(
-                  "relative flex-1 flex items-center",
-                  inputStatus === "disabled" && "opacity-45 pointer-events-none"
-                )}
-              >
-                {inputWithIcon && (
-                  <LiveIcon
-                    name="mail"
-                    size={15}
-                    className="text-muted-foreground absolute left-3 pointer-events-none"
-                  />
-                )}
-                <input
-                  id="input-playground"
-                  type="email"
-                  disabled={inputStatus === "disabled"}
-                  aria-invalid={inputStatus === "invalid"}
-                  placeholder="team@des.system"
-                  style={{ borderWidth: "var(--control-border-width)" }}
+              {inputVariant === "color" ? (
+                <ColorInputControl id="input-color-playground" status={inputStatus} />
+              ) : (
+                <div
                   className={cn(
-                    "w-full h-9 pr-3 rounded-control border-solid border-foreground/15 text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors",
-                    config.borderMode === "none" || config.borderMode === "surfaces"
-                      ? "bg-foreground/[0.045] dark:bg-white/[0.06]"
-                      : config.borderMode === "all"
-                      ? "bg-foreground/[0.03] dark:bg-white/[0.04]"
-                      : "bg-background",
-                    inputWithIcon ? "pl-9" : "pl-3",
-                    inputStatus === "focus" && "border-primary ring-2 ring-primary/25",
-                    inputStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20"
+                    "relative flex-1 flex items-center",
+                    inputStatus === "disabled" && "opacity-45 pointer-events-none"
                   )}
-                />
-              </div>
+                >
+                  {inputWithIcon && (
+                    <LiveIcon
+                      name="mail"
+                      size={15}
+                      className="text-muted-foreground absolute left-3 pointer-events-none"
+                    />
+                  )}
+                  <input
+                    id="input-playground"
+                    type="email"
+                    disabled={inputStatus === "disabled"}
+                    aria-invalid={inputStatus === "invalid"}
+                    placeholder="team@des.system"
+                    style={{ borderWidth: "var(--control-border-width)" }}
+                    className={cn(
+                      "w-full h-9 pr-3 rounded-control border-solid border-foreground/15 text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors",
+                      config.borderMode === "none" || config.borderMode === "surfaces"
+                        ? "bg-foreground/[0.045] dark:bg-white/[0.06]"
+                        : config.borderMode === "all"
+                        ? "bg-foreground/[0.03] dark:bg-white/[0.04]"
+                        : "bg-background",
+                      inputWithIcon ? "pl-9" : "pl-3",
+                      inputStatus === "focus" && "border-primary ring-2 ring-primary/25",
+                      inputStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20"
+                    )}
+                  />
+                </div>
+              )}
               {inputInlineButton && (
-                <Button disabled={inputStatus === "disabled"}>Subscribe</Button>
+                <Button disabled={inputStatus === "disabled"}>
+                  {inputVariant === "color" ? "Apply" : "Subscribe"}
+                </Button>
               )}
             </div>
             {inputWithHelper && (
@@ -1561,7 +1580,11 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   inputStatus === "invalid" ? "text-red-950 dark:text-red-200" : "text-muted-foreground"
                 )}
               >
-                {inputStatus === "invalid"
+                {inputVariant === "color"
+                  ? inputStatus === "invalid"
+                    ? "Please enter a valid hex color."
+                    : "Pick a color token or adjust opacity."
+                  : inputStatus === "invalid"
                   ? "Please enter a valid email address."
                   : "We will never share your email with anyone else."}
               </p>
