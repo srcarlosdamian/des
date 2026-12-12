@@ -91,13 +91,11 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   }, [comboOpen, cmdDialogOpen, cmdTrigger]);
   const [inputRequired, setInputRequired] = useState(false);
   const [inputStatus, setInputStatus] = useState<"default" | "focus" | "invalid" | "disabled">("default");
-  const [inputVariant, setInputVariant] = useState<"text" | "color" | "group">("text");
+  const [inputVariant, setInputVariant] = useState<"text" | "color" | "group" | "otp">("text");
   const [inputWithIcon, setInputWithIcon] = useState(true);
   const [inputWithLabel, setInputWithLabel] = useState(false);
   const [inputWithHelper, setInputWithHelper] = useState(false);
   const [inputInlineButton, setInputInlineButton] = useState(false);
-  const [otpInvalid, setOtpInvalid] = useState(false);
-  const [otpDisabled, setOtpDisabled] = useState(false);
 
   return (
     <>
@@ -462,7 +460,45 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                           </div>
                         ))}
                       </div>
-                    ) : (
+                    ) : inputVariant === "otp" ? (
+                <div
+                  className={cn(
+                    "flex items-center gap-1.5",
+                    inputStatus === "disabled" && "opacity-45 pointer-events-none"
+                  )}
+                >
+                  {otp.map((digit, i) => (
+                    <React.Fragment key={i}>
+                      {i === 3 && (
+                        <span className="text-muted-foreground font-mono px-0.5">—</span>
+                      )}
+                      <input
+                        id={i === 0 ? "input-otp-0" : undefined}
+                        type="text"
+                        disabled={inputStatus === "disabled"}
+                        aria-invalid={inputStatus === "invalid"}
+                        inputMode="numeric"
+                        maxLength={1}
+                        value={digit}
+                        onChange={(e) => {
+                          const val = e.target.value.replace(/\D/g, "").slice(0, 1);
+                          setOtp((prev) => prev.map((d, idx) => (idx === i ? val : d)));
+                        }}
+                        aria-label={`Digit ${i + 1}`}
+                        style={{
+                          borderWidth: "var(--control-border-width)",
+                          backgroundColor: "var(--input-bg)",
+                        }}
+                        className={cn(
+                          "h-9 w-9 text-center font-mono text-sm font-semibold rounded-control border-solid border-foreground/15 text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors",
+                          inputStatus === "focus" && i === 0 && "border-primary ring-2 ring-primary/25",
+                          inputStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20 text-red-950 dark:text-red-200"
+                        )}
+                      />
+                    </React.Fragment>
+                  ))}
+                </div>
+              ) : (
                       <div className="space-y-0.5 pt-0.5">
                         {filtered.map(renderOption)}
                       </div>
@@ -555,7 +591,45 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     >
                       <LiveIcon name="x" size={12} scaleWithSystem={false} />
                     </button>
-                  ) : (
+                  ) : inputVariant === "otp" ? (
+                <div
+                  className={cn(
+                    "flex items-center gap-1.5",
+                    inputStatus === "disabled" && "opacity-45 pointer-events-none"
+                  )}
+                >
+                  {otp.map((digit, i) => (
+                    <React.Fragment key={i}>
+                      {i === 3 && (
+                        <span className="text-muted-foreground font-mono px-0.5">—</span>
+                      )}
+                      <input
+                        id={i === 0 ? "input-otp-0" : undefined}
+                        type="text"
+                        disabled={inputStatus === "disabled"}
+                        aria-invalid={inputStatus === "invalid"}
+                        inputMode="numeric"
+                        maxLength={1}
+                        value={digit}
+                        onChange={(e) => {
+                          const val = e.target.value.replace(/\D/g, "").slice(0, 1);
+                          setOtp((prev) => prev.map((d, idx) => (idx === i ? val : d)));
+                        }}
+                        aria-label={`Digit ${i + 1}`}
+                        style={{
+                          borderWidth: "var(--control-border-width)",
+                          backgroundColor: "var(--input-bg)",
+                        }}
+                        className={cn(
+                          "h-9 w-9 text-center font-mono text-sm font-semibold rounded-control border-solid border-foreground/15 text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors",
+                          inputStatus === "focus" && i === 0 && "border-primary ring-2 ring-primary/25",
+                          inputStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20 text-red-950 dark:text-red-200"
+                        )}
+                      />
+                    </React.Fragment>
+                  ))}
+                </div>
+              ) : (
                     <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0">
                       ⌘K
                     </kbd>
@@ -617,7 +691,45 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                         </div>
                       ))}
                     </div>
-                  ) : (
+                  ) : inputVariant === "otp" ? (
+                <div
+                  className={cn(
+                    "flex items-center gap-1.5",
+                    inputStatus === "disabled" && "opacity-45 pointer-events-none"
+                  )}
+                >
+                  {otp.map((digit, i) => (
+                    <React.Fragment key={i}>
+                      {i === 3 && (
+                        <span className="text-muted-foreground font-mono px-0.5">—</span>
+                      )}
+                      <input
+                        id={i === 0 ? "input-otp-0" : undefined}
+                        type="text"
+                        disabled={inputStatus === "disabled"}
+                        aria-invalid={inputStatus === "invalid"}
+                        inputMode="numeric"
+                        maxLength={1}
+                        value={digit}
+                        onChange={(e) => {
+                          const val = e.target.value.replace(/\D/g, "").slice(0, 1);
+                          setOtp((prev) => prev.map((d, idx) => (idx === i ? val : d)));
+                        }}
+                        aria-label={`Digit ${i + 1}`}
+                        style={{
+                          borderWidth: "var(--control-border-width)",
+                          backgroundColor: "var(--input-bg)",
+                        }}
+                        className={cn(
+                          "h-9 w-9 text-center font-mono text-sm font-semibold rounded-control border-solid border-foreground/15 text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors",
+                          inputStatus === "focus" && i === 0 && "border-primary ring-2 ring-primary/25",
+                          inputStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20 text-red-950 dark:text-red-200"
+                        )}
+                      />
+                    </React.Fragment>
+                  ))}
+                </div>
+              ) : (
                     <div className="space-y-0.5">
                       {filtered.map((item) => (
                         <button
@@ -1107,7 +1219,45 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   >
                     Clear search
                   </Button>
-                ) : (
+                ) : inputVariant === "otp" ? (
+                <div
+                  className={cn(
+                    "flex items-center gap-1.5",
+                    inputStatus === "disabled" && "opacity-45 pointer-events-none"
+                  )}
+                >
+                  {otp.map((digit, i) => (
+                    <React.Fragment key={i}>
+                      {i === 3 && (
+                        <span className="text-muted-foreground font-mono px-0.5">—</span>
+                      )}
+                      <input
+                        id={i === 0 ? "input-otp-0" : undefined}
+                        type="text"
+                        disabled={inputStatus === "disabled"}
+                        aria-invalid={inputStatus === "invalid"}
+                        inputMode="numeric"
+                        maxLength={1}
+                        value={digit}
+                        onChange={(e) => {
+                          const val = e.target.value.replace(/\D/g, "").slice(0, 1);
+                          setOtp((prev) => prev.map((d, idx) => (idx === i ? val : d)));
+                        }}
+                        aria-label={`Digit ${i + 1}`}
+                        style={{
+                          borderWidth: "var(--control-border-width)",
+                          backgroundColor: "var(--input-bg)",
+                        }}
+                        className={cn(
+                          "h-9 w-9 text-center font-mono text-sm font-semibold rounded-control border-solid border-foreground/15 text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors",
+                          inputStatus === "focus" && i === 0 && "border-primary ring-2 ring-primary/25",
+                          inputStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20 text-red-950 dark:text-red-200"
+                        )}
+                      />
+                    </React.Fragment>
+                  ))}
+                </div>
+              ) : (
                   <>
                     <Button
                       size="sm"
@@ -1248,7 +1398,45 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                         <span>Updated 2m ago</span>
                       </div>
                     </>
-                  ) : (
+                  ) : inputVariant === "otp" ? (
+                <div
+                  className={cn(
+                    "flex items-center gap-1.5",
+                    inputStatus === "disabled" && "opacity-45 pointer-events-none"
+                  )}
+                >
+                  {otp.map((digit, i) => (
+                    <React.Fragment key={i}>
+                      {i === 3 && (
+                        <span className="text-muted-foreground font-mono px-0.5">—</span>
+                      )}
+                      <input
+                        id={i === 0 ? "input-otp-0" : undefined}
+                        type="text"
+                        disabled={inputStatus === "disabled"}
+                        aria-invalid={inputStatus === "invalid"}
+                        inputMode="numeric"
+                        maxLength={1}
+                        value={digit}
+                        onChange={(e) => {
+                          const val = e.target.value.replace(/\D/g, "").slice(0, 1);
+                          setOtp((prev) => prev.map((d, idx) => (idx === i ? val : d)));
+                        }}
+                        aria-label={`Digit ${i + 1}`}
+                        style={{
+                          borderWidth: "var(--control-border-width)",
+                          backgroundColor: "var(--input-bg)",
+                        }}
+                        className={cn(
+                          "h-9 w-9 text-center font-mono text-sm font-semibold rounded-control border-solid border-foreground/15 text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors",
+                          inputStatus === "focus" && i === 0 && "border-primary ring-2 ring-primary/25",
+                          inputStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20 text-red-950 dark:text-red-200"
+                        )}
+                      />
+                    </React.Fragment>
+                  ))}
+                </div>
+              ) : (
                     <>
                       <div className="flex items-start gap-3">
                         <div className="h-9 w-9 shrink-0 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-mono font-bold text-xs">
@@ -1291,6 +1479,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   { value: "text", label: "Text" },
                   { value: "color", label: "Color" },
                   { value: "group", label: "Group" },
+                  { value: "otp", label: "OTP" },
                 ]}
                 onChange={(v) => setInputVariant(v as typeof inputVariant)}
               />
@@ -1337,6 +1526,8 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     ? "input-color-playground"
                     : inputVariant === "group"
                     ? "input-group-playground"
+                    : inputVariant === "otp"
+                    ? "input-otp-0"
                     : "input-playground"
                 }
                 className="text-xs font-medium text-foreground block"
@@ -1345,6 +1536,8 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   ? "Brand color"
                   : inputVariant === "group"
                   ? "Workspace URL"
+                  : inputVariant === "otp"
+                  ? "Verification code"
                   : "Email"}{" "}
                 {inputRequired && <span className="text-red-500">*</span>}
               </label>
@@ -1387,6 +1580,44 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     <LiveIcon name="link" size={13} />
                   </Button>
                 </div>
+              ) : inputVariant === "otp" ? (
+                <div
+                  className={cn(
+                    "flex items-center gap-1.5",
+                    inputStatus === "disabled" && "opacity-45 pointer-events-none"
+                  )}
+                >
+                  {otp.map((digit, i) => (
+                    <React.Fragment key={i}>
+                      {i === 3 && (
+                        <span className="text-muted-foreground font-mono px-0.5">—</span>
+                      )}
+                      <input
+                        id={i === 0 ? "input-otp-0" : undefined}
+                        type="text"
+                        disabled={inputStatus === "disabled"}
+                        aria-invalid={inputStatus === "invalid"}
+                        inputMode="numeric"
+                        maxLength={1}
+                        value={digit}
+                        onChange={(e) => {
+                          const val = e.target.value.replace(/\D/g, "").slice(0, 1);
+                          setOtp((prev) => prev.map((d, idx) => (idx === i ? val : d)));
+                        }}
+                        aria-label={`Digit ${i + 1}`}
+                        style={{
+                          borderWidth: "var(--control-border-width)",
+                          backgroundColor: "var(--input-bg)",
+                        }}
+                        className={cn(
+                          "h-9 w-9 text-center font-mono text-sm font-semibold rounded-control border-solid border-foreground/15 text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors",
+                          inputStatus === "focus" && i === 0 && "border-primary ring-2 ring-primary/25",
+                          inputStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20 text-red-950 dark:text-red-200"
+                        )}
+                      />
+                    </React.Fragment>
+                  ))}
+                </div>
               ) : (
                 <div
                   className={cn(
@@ -1426,6 +1657,8 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     ? "Apply"
                     : inputVariant === "group"
                     ? "Save"
+                    : inputVariant === "otp"
+                    ? "Verify"
                     : "Subscribe"}
                 </Button>
               )}
@@ -1445,54 +1678,15 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   ? inputStatus === "invalid"
                     ? "Domain slug must use lowercase letters and hyphens."
                     : "Used as the canonical identifier in DESIGN.md."
+                  : inputVariant === "otp"
+                  ? inputStatus === "invalid"
+                    ? "Invalid verification code. Please try again."
+                    : "Enter the 6-digit code sent to your email."
                   : inputStatus === "invalid"
                   ? "Please enter a valid email address."
                   : "We will never share your email with anyone else."}
               </p>
             )}
-          </div>
-        </ComponentDocCard>
-      )}
-
-      {/* #33 INPUT OTP */}
-      {show("input-otp") && (
-        <ComponentDocCard
-          id="input-otp"
-          name="Input OTP"
-          toolbar={
-            <div className="flex flex-wrap items-center gap-3.5">
-              <PlaygroundCheck label="Invalid" checked={otpInvalid} onChange={setOtpInvalid} />
-              <PlaygroundCheck label="Disabled" checked={otpDisabled} onChange={setOtpDisabled} />
-            </div>
-          }
-        >
-          <div
-            className={cn(
-              "flex items-center justify-center gap-1.5",
-              otpDisabled && "opacity-45 pointer-events-none"
-            )}
-          >
-            {otp.map((digit, i) => (
-              <React.Fragment key={i}>
-                {i === 3 && <span className="text-muted-foreground font-mono px-0.5">—</span>}
-                <input
-                  type="text"
-                  disabled={otpDisabled}
-                  inputMode="numeric"
-                  maxLength={1}
-                  value={digit}
-                  onChange={(e) => {
-                    const val = e.target.value.replace(/\D/g, "").slice(0, 1);
-                    setOtp((prev) => prev.map((d, idx) => (idx === i ? val : d)));
-                  }}
-                  aria-label={`Digit ${i + 1}`}
-                  className={cn(
-                    "h-10 w-9 text-center font-mono text-sm font-semibold rounded-item border border-input bg-background focus:outline-none focus:ring-2 focus:ring-ring",
-                    otpInvalid && "border-red-500 ring-2 ring-red-500/20 text-red-950 dark:text-red-200"
-                  )}
-                />
-              </React.Fragment>
-            ))}
           </div>
         </ComponentDocCard>
       )}

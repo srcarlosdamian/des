@@ -28,7 +28,6 @@ const COMPONENT_GROUPS: NavGroupDef[] = [
       "combobox",
       "date-picker",
       "input",
-      "input-otp",
       "label",
       "native-select",
       "radio-group",
