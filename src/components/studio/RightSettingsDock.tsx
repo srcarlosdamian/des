@@ -1590,7 +1590,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 {openEffectSection === "surface" && (
                   <div className="pb-3.5 pt-1 px-1 space-y-2.5">
                     <MinimalDropdown
-                      label="Card surface"
+                      label="Card fill"
                       value={config.surfaceStyle}
                       options={[
                         { value: "flat", label: "Flat (Muted fill)" },
@@ -1662,7 +1662,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     <div className="space-y-1.5 pt-1">
                       <div className="flex items-center justify-between text-[11px]">
                         <span className="text-muted-foreground">
-                          Surface lightness
+                          Brightness
                         </span>
                         <span className="font-mono text-foreground">
                           {config.surfaceLightnessOffset > 0
@@ -1688,7 +1688,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
                     {resolvedMode === "light" && (
                       <MinimalDropdown
-                        label="Canvas"
+                        label="Background"
                         value={config.canvasPureWhite ? "white" : "tinted"}
                         options={[
                           { value: "white", label: "Pure white (#FFFFFF)" },
