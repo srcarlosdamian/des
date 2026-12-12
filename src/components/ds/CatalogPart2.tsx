@@ -19,7 +19,7 @@ const FRAMEWORKS = [
 
 export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds }) => {
   const show = (id: string) => visibleIds.has(id);
-  const { config, updateConfig } = useDesignSystem();
+  const { config } = useDesignSystem();
 
   const [collapsibleOpen, setCollapsibleOpen] = useState(false);
   const [collapsibleType, setCollapsibleType] = useState<"list" | "text" | "media">("list");
@@ -959,41 +959,6 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #24 DIALOG */}
       {show("dialog") && <DialogShowcase />}
-
-      {/* #25 DIRECTION */}
-      {show("direction") && (
-        <ComponentDocCard id="direction" name="Direction">
-          <div
-            dir={config.direction}
-            className="w-full max-w-sm flex items-center justify-between gap-3 text-xs"
-          >
-            <div className="flex items-center gap-2.5">
-              <span className="h-7 w-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-mono text-[10px]">
-                DS
-              </span>
-              <div>
-                <div className="font-medium text-foreground">
-                  {config.direction.toUpperCase()} Layout
-                </div>
-                <div className="text-[11px] text-muted-foreground">
-                  {config.direction === "ltr" ? "Left-to-right flow" : "Right-to-left flow"}
-                </div>
-              </div>
-            </div>
-            <Button
-              size="xs"
-              variant="outline"
-              onClick={() =>
-                updateConfig({
-                  direction: config.direction === "ltr" ? "rtl" : "ltr",
-                })
-              }
-            >
-              Switch to {config.direction === "ltr" ? "RTL" : "LTR"}
-            </Button>
-          </div>
-        </ComponentDocCard>
-      )}
 
       {/* #26 DRAWER */}
       {show("drawer") && (
