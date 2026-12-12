@@ -30,7 +30,6 @@ export const ALL_CATALOG_ITEMS: CatalogItem[] = [
   { id: "context-menu", name: "Context Menu", atomic: "Molecule", shortDesc: "Floating action menu triggered on right-click." },
   { id: "date-picker", name: "Date Picker", atomic: "Molecule", shortDesc: "Formatted date input control." },
   { id: "dialog", name: "Dialog", atomic: "Organism", shortDesc: "Modal window overlaid on the primary canvas." },
-  { id: "display", name: "Display", atomic: "Organism", shortDesc: "Unified layout, sorting, and filtering popover.", isNew: true },
   { id: "drawer", name: "Drawer", atomic: "Organism", shortDesc: "Bottom slide-up panel with grabber handle." },
   { id: "dropdown-menu", name: "Dropdown Menu", atomic: "Molecule", shortDesc: "Contextual menu of actions triggered by a button." },
   { id: "empty", name: "Empty", atomic: "Molecule", shortDesc: "Clean empty-state placeholder with primary action." },

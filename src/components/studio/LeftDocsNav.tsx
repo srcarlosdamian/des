@@ -47,7 +47,6 @@ const COMPONENT_GROUPS: NavGroupDef[] = [
     label: "Navigation & Layout",
     items: [
       "breadcrumb",
-      "display",
       "menubar",
       "navigation-menu",
       "pagination",

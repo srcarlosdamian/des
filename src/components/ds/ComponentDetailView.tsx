@@ -4,7 +4,6 @@ import { CatalogPart1 } from "./CatalogPart1";
 import { CatalogPart2 } from "./CatalogPart2";
 import { CatalogPart3 } from "./CatalogPart3";
 import { CatalogPart4 } from "./CatalogPart4";
-import { DisplayOrganismDemo } from "./DisplayOrganismDemo";
 import { Badge } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 import { useDesignSystem } from "@/context/DesignSystemContext";
@@ -72,7 +71,6 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
       <div>
         <CatalogPart1 visibleIds={visibleSet} />
         <CatalogPart2 visibleIds={visibleSet} />
-        <DisplayOrganismDemo visibleIds={visibleSet} />
         <CatalogPart3 visibleIds={visibleSet} />
         <CatalogPart4 visibleIds={visibleSet} />
       </div>
