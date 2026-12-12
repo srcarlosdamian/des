@@ -1850,15 +1850,16 @@ export function QuickActions() {
                             )}
                             style={{ height: `${chartStacked ? Math.min(d.p, 65) : d.p}%` }}
                           />
-                          {config.colorCount >= 2 && (
-                            <div
-                              className={cn(
-                                "w-full bg-secondary transition-all",
-                                chartStacked ? "rounded-t" : "rounded-t"
-                              )}
-                              style={{ height: `${d.s}%` }}
-                            />
-                          )}
+                          <div
+                            className={cn(
+                              "w-full transition-all",
+                              config.colorCount >= 2
+                                ? "bg-secondary"
+                                : "bg-foreground/25",
+                              chartStacked ? "rounded-t" : "rounded-t"
+                            )}
+                            style={{ height: `${d.s}%` }}
+                          />
                         </div>
                         <span className="font-mono text-[10px] text-muted-foreground">
                           {d.m}
@@ -1887,19 +1888,21 @@ export function QuickActions() {
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       />
-                      {config.colorCount >= 2 && (
-                        <path
-                          d={
-                            chartType === "step"
-                              ? "M0,82 H55 V72 H115 V68 H175 V58 H235 V48 H300 V36"
-                              : "M0,82 L55,72 L115,68 L175,58 L235,48 L300,36"
-                          }
-                          fill="none"
-                          stroke="hsl(var(--secondary))"
-                          strokeWidth="1.75"
-                          strokeDasharray="4 3"
-                        />
-                      )}
+                      <path
+                        d={
+                          chartType === "step"
+                            ? "M0,82 H55 V72 H115 V68 H175 V58 H235 V48 H300 V36"
+                            : "M0,82 L55,72 L115,68 L175,58 L235,48 L300,36"
+                        }
+                        fill="none"
+                        stroke={
+                          config.colorCount >= 2
+                            ? "hsl(var(--secondary))"
+                            : "hsl(var(--foreground) / 0.35)"
+                        }
+                        strokeWidth="1.75"
+                        strokeDasharray="4 3"
+                      />
                       {chartTooltip && (
                         <circle
                           cx="175"
@@ -1925,12 +1928,17 @@ export function QuickActions() {
                       <span className="h-2 w-2 rounded-full bg-primary" />
                       <span>Primary</span>
                     </span>
-                    {config.colorCount >= 2 && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="h-2 w-2 rounded-full bg-secondary" />
-                        <span>Secondary</span>
-                      </span>
-                    )}
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        className={cn(
+                          "h-2 w-2 rounded-full",
+                          config.colorCount >= 2
+                            ? "bg-secondary"
+                            : "bg-foreground/30"
+                        )}
+                      />
+                      <span>{config.colorCount >= 2 ? "Secondary" : "Neutral"}</span>
+                    </span>
                   </div>
                 )}
               </div>
