@@ -337,7 +337,7 @@ html[data-fill-inputs="true"] select.rounded-control {
 html[data-fill-inputs="false"] input.rounded-control,
 html[data-fill-inputs="false"] textarea.rounded-control,
 html[data-fill-inputs="false"] select.rounded-control {
-  background-color: hsl(var(--background)) !important;
+  background-color: transparent !important;
 }
 
 /* Outline buttons fallback to a subtle neutral fill when button borders are disabled (0px) */

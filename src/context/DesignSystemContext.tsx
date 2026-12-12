@@ -1898,7 +1898,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         ? isDark
           ? "rgba(255, 255, 255, 0.06)"
           : "hsl(var(--foreground) / 0.045)"
-        : "hsl(var(--background))"
+        : "transparent"
     );
 
     const shadows = computeShadows(
