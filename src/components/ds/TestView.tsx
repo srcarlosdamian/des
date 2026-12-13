@@ -161,7 +161,7 @@ export const TestView: React.FC = () => {
                   )}
                 >
                   <div className="space-y-3">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-medium">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-foreground/15 text-[11px] font-medium">
                       {config.systemName} · Vibe Coding Kit
                     </span>
                     <h2 className="ds-heading text-2xl sm:text-3xl font-bold tracking-tight">
@@ -182,7 +182,7 @@ export const TestView: React.FC = () => {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="text-primary-foreground hover:bg-white/15"
+                      className="text-primary-foreground hover:bg-primary-foreground/15"
                       onClick={() => toast.info("Opened live documentation")}
                     >
                       View components
@@ -194,7 +194,7 @@ export const TestView: React.FC = () => {
                 <div className="rounded-card bg-neutral-950 text-white p-6 shadow-card flex flex-col justify-between gap-5">
                   <div className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-2 font-semibold text-sm">
-                      <span className="h-7 w-7 rounded-control bg-primary text-primary-foreground flex items-center justify-center">
+                      <span className="h-7 w-7 rounded-control bg-primary text-primary-foreground ring-1 ring-white/15 flex items-center justify-center">
                         <LiveIcon name="layers" size={14} scaleWithSystem={false} />
                       </span>
                       <span>{config.systemName}</span>
@@ -212,7 +212,7 @@ export const TestView: React.FC = () => {
                   <Button
                     size="xs"
                     variant="default"
-                    className="w-full"
+                    className="w-full ring-1 ring-white/15"
                     onClick={() => toast.success("Copied dark banner snippet")}
                   >
                     Try dark surface
@@ -261,7 +261,7 @@ export const TestView: React.FC = () => {
 
                 {/* Bento 2: 24/7 Chat Support */}
                 <div className="space-y-3">
-                  <div className="rounded-card bg-primary/90 p-4 flex flex-col justify-between min-h-[214px]">
+                  <div className="rounded-card bg-tertiary-soft/80 p-4 flex flex-col justify-between min-h-[214px]">
                     <Card className="p-3.5 space-y-3 flex-1 flex flex-col justify-between">
                       <div className="flex items-start gap-2.5">
                         <span className="h-7 w-7 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center shrink-0">
@@ -414,7 +414,7 @@ export const TestView: React.FC = () => {
                 <div className="h-36 rounded-card bg-primary text-primary-foreground p-5 flex flex-col justify-between shadow-card">
                   <span className="font-mono text-[10px] opacity-75">PRIMARY FILL</span>
                   <div className="flex items-center gap-2.5">
-                    <span className="h-8 w-8 rounded-control bg-white/20 flex items-center justify-center">
+                    <span className="h-8 w-8 rounded-control bg-primary-foreground/15 flex items-center justify-center">
                       <LiveIcon name="layers" size={16} scaleWithSystem={false} />
                     </span>
                     <span className="ds-heading text-lg font-bold truncate">
@@ -427,7 +427,7 @@ export const TestView: React.FC = () => {
                 <div className="h-36 rounded-card bg-neutral-950 text-white p-5 flex flex-col justify-between shadow-card">
                   <span className="font-mono text-[10px] text-white/60">DARK INK</span>
                   <div className="flex items-center gap-2.5">
-                    <span className="h-8 w-8 rounded-control bg-primary text-primary-foreground flex items-center justify-center">
+                    <span className="h-8 w-8 rounded-control bg-primary text-primary-foreground ring-1 ring-white/15 flex items-center justify-center">
                       <LiveIcon name="layers" size={16} scaleWithSystem={false} />
                     </span>
                     <span className="ds-heading text-lg font-bold truncate">
@@ -795,8 +795,10 @@ export const TestView: React.FC = () => {
                     >
                       <div
                         className={cn(
-                          "h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
-                          wallpaperTint ? "translate-x-3.5" : "translate-x-0"
+                          "h-3.5 w-3.5 rounded-full shadow-sm transition-transform",
+                          wallpaperTint
+                            ? "bg-primary-foreground translate-x-3.5"
+                            : "bg-background translate-x-0"
                         )}
                       />
                     </button>
