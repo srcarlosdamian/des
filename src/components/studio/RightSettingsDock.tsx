@@ -81,6 +81,51 @@ interface DropdownOption {
 
 const DROPDOWN_PAGE_SIZE = 80;
 
+const AI_PRESET_PROMPT = `Analyze the attached UI screenshot(s) and generate ONLY a valid JSON preset for Des Design System (.uid format). Do not include any explanation outside the JSON.
+
+Return this exact JSON structure using the closest matching values from the allowed options:
+{
+  "name": "Brand or UI Name",
+  "config": {
+    "mode": "light" | "dark",
+    "colorCount": 1 | 2 | 3,
+    "primaryHex": "#HEX",
+    "secondaryHex": "#HEX",
+    "tertiaryHex": "#HEX",
+    "neutralHex": "#HEX",
+    "neutralTone": "balanced" | "elevated" | "oled" | "soft",
+    "canvasPureWhite": true | false,
+    "displayFont": "Inter" | "Plus Jakarta Sans" | "Sora" | "Roboto" | "Apple SF Pro" | "Segoe UI" | "IBM Plex Sans" | "DM Sans" | "Space Grotesk",
+    "bodyFont": "Inter" | "Roboto" | "Apple SF Pro" | "Segoe UI" | "IBM Plex Sans" | "DM Sans" | "Archivo",
+    "monoFont": "JetBrains Mono" | "IBM Plex Mono" | "Roboto Mono" | "System Mono",
+    "headingWeight": "300" | "400" | "500" | "600" | "700",
+    "baseFontSizePx": 14 | 15 | 16,
+    "surfaceStyle": "flat" | "outline" | "tonal",
+    "fillCards": true | false,
+    "fillInputs": true | false,
+    "fillBadges": true | false,
+    "fillTables": true | false,
+    "borderMode": "none" | "subtle" | "controls" | "surfaces" | "all",
+    "borderCards": true | false,
+    "borderControls": true | false,
+    "borderButtons": true | false,
+    "borderBadges": true | false,
+    "borderTables": true | false,
+    "borderWidthPx": 0 | 0.5 | 1 | 1.5 | 2,
+    "controlRadiusPx": 0 | 4 | 6 | 8 | 10 | 12 | 16 | 20 | 9999,
+    "cardRadiusPx": 0 | 4 | 8 | 12 | 16 | 20 | 24,
+    "hasShadow": true | false,
+    "shadowSize": "xs" | "sm" | "md" | "lg" | "hard",
+    "shadowStrength": "soft" | "normal" | "medium" | "strong",
+    "materialMode": "matte" | "glass" | "liquid",
+    "glassBlurPx": 8 | 14 | 22 | 32,
+    "glassOpacity": "dense" | "balanced" | "sheer",
+    "buttonFillStyle": "solid" | "gradient-linear" | "gradient-blend" | "glass",
+    "specularRim": "off" | "subtle" | "crisp",
+    "iconLibrary": "lucide" | "phosphor" | "material" | "ionicons" | "remix" | "tabler" | "carbon"
+  }
+}`;
+
 const SwatchTriplet: React.FC<{ hexes: string[]; borderClass?: string }> = ({
   hexes,
   borderClass = "border-popover",
@@ -434,6 +479,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
     scales,
     updateConfig,
     applyPreset,
+    importPresetJson,
     revolveColors,
     resetConfig,
   } = useDesignSystem();
@@ -514,6 +560,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
   const [exportDelivery, setExportDelivery] =
     useState<ExportDelivery>("download");
   const [exportDone, setExportDone] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importText, setImportText] = useState("");
+  const [importError, setImportError] = useState<string | null>(null);
+  const [promptCopied, setPromptCopied] = useState(false);
   const [includeOpen, setIncludeOpen] = useState(false);
   const [includeQuery, setIncludeQuery] = useState("");
   const [includedComponentIds, setIncludedComponentIds] = useState<string[]>(() => {
@@ -795,6 +845,52 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   })
                 }
               />
+
+              <div
+                style={{ borderWidth: "var(--border-width)" }}
+                className="ds-surface rounded-card border-solid border-foreground/15 bg-card p-3 space-y-2.5 mt-1"
+              >
+                <div className="space-y-0.5">
+                  <div className="text-xs font-semibold text-foreground">
+                    Create from image with AI
+                  </div>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    1. Copy prompt · 2. Drop screenshot in ChatGPT/Claude/Gemini · 3. Import JSON here.
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="outline"
+                    onClick={async () => {
+                      await copyToClipboard(AI_PRESET_PROMPT);
+                      setPromptCopied(true);
+                      toast.success("Copied AI preset prompt");
+                      setTimeout(() => setPromptCopied(false), 1600);
+                    }}
+                  >
+                    <LiveIcon
+                      name={promptCopied ? "check" : "copy"}
+                      size={12}
+                      scaleWithSystem={false}
+                    />
+                    <span>{promptCopied ? "Copied" : "Copy prompt"}</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="default"
+                    onClick={() => {
+                      setImportError(null);
+                      setImportModalOpen(true);
+                    }}
+                  >
+                    <LiveIcon name="upload" size={12} scaleWithSystem={false} />
+                    <span>Import .uid</span>
+                  </Button>
+                </div>
+              </div>
             </>
           )}
 
@@ -2851,6 +2947,125 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
           </button>
         </div>
       </aside>
+
+      {importModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/45 ds-overlay flex items-center justify-center p-4"
+          onClick={() => setImportModalOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+            style={{ borderWidth: "var(--border-width)" }}
+            className="w-full max-w-md rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-5 shadow-modal space-y-3.5"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="ds-heading text-base font-semibold">
+                  Import Preset (.uid / JSON)
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Paste the JSON generated by your AI or upload a <code className="font-mono">.uid</code> file.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => setImportModalOpen(false)}
+                aria-label="Close"
+              >
+                <LiveIcon name="x" size={14} scaleWithSystem={false} />
+              </Button>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-primary hover:underline cursor-pointer">
+                <LiveIcon name="file" size={12} scaleWithSystem={false} />
+                <span>Load .uid / .json file</span>
+                <input
+                  type="file"
+                  accept=".uid,.json,application/json"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      if (typeof reader.result === "string") {
+                        setImportText(reader.result);
+                        setImportError(null);
+                      }
+                    };
+                    reader.readAsText(file);
+                  }}
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setImportText("");
+                  setImportError(null);
+                }}
+                className="text-[11px] text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                Clear
+              </button>
+            </div>
+
+            <textarea
+              value={importText}
+              onChange={(e) => {
+                setImportText(e.target.value);
+                if (importError) setImportError(null);
+              }}
+              placeholder='{ "name": "My UI", "config": { "primaryHex": "#3B82F6", ... } }'
+              rows={7}
+              style={{
+                borderWidth: "var(--control-border-width)",
+                backgroundColor: "var(--input-bg)",
+              }}
+              className="w-full p-3 rounded-control border-solid border-foreground/15 font-mono text-[11px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary resize-y"
+            />
+
+            {importError && (
+              <p className="text-[11px] text-red-950 dark:text-red-200">
+                {importError}
+              </p>
+            )}
+
+            <div className="flex justify-end gap-2 pt-1">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setImportModalOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                disabled={!importText.trim()}
+                onClick={() => {
+                  const res = importPresetJson(importText);
+                  if (!res.ok) {
+                    setImportError(res.error ?? "Invalid JSON");
+                    return;
+                  }
+                  setImportModalOpen(false);
+                  toast.success(
+                    res.name ? `Applied preset "${res.name}"` : "Applied imported preset"
+                  );
+                }}
+              >
+                Apply Preset
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

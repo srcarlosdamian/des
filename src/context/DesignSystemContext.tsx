@@ -1019,6 +1019,7 @@ interface DesignSystemContextValue {
   scales: ComputedScales;
   updateConfig: (partial: Partial<DesignSystemConfig>) => void;
   applyPreset: (presetId: string) => void;
+  importPresetJson: (raw: string) => { ok: boolean; name?: string; error?: string };
   revolveColors: () => void;
   resetConfig: () => void;
 }
@@ -1374,6 +1375,57 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       }
       return next;
     });
+  };
+
+  const importPresetJson = (
+    raw: string
+  ): { ok: boolean; name?: string; error?: string } => {
+    try {
+      const cleaned = raw
+        .trim()
+        .replace(/^```(?:json|uid)?\s*/i, "")
+        .replace(/\s*```$/i, "")
+        .trim();
+      const parsed = JSON.parse(cleaned) as Record<string, unknown>;
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return { ok: false, error: "Expected a JSON object." };
+      }
+
+      const rawCfg =
+        parsed.config &&
+        typeof parsed.config === "object" &&
+        !Array.isArray(parsed.config)
+          ? (parsed.config as Partial<DesignSystemConfig>)
+          : (parsed as Partial<DesignSystemConfig>);
+
+      const importedName =
+        typeof parsed.name === "string" && parsed.name.trim()
+          ? parsed.name.trim()
+          : typeof rawCfg.systemName === "string" && rawCfg.systemName.trim()
+          ? rawCfg.systemName.trim()
+          : undefined;
+
+      setConfig((prev) => {
+        const next: DesignSystemConfig = {
+          ...DEFAULT_CONFIG,
+          ...rawCfg,
+          systemName: importedName ?? prev.systemName,
+          language: prev.language,
+          presetMode: toPresetMode(rawCfg.presetMode ?? rawCfg.mode),
+          mode: prev.mode,
+          presetId: "custom",
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+      return { ok: true, name: importedName };
+    } catch {
+      return { ok: false, error: "Invalid JSON. Paste the JSON returned by your AI or a .uid file." };
+    }
   };
 
   const revolveColors = () => {
@@ -2171,6 +2223,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         scales,
         updateConfig,
         applyPreset,
+        importPresetJson,
         revolveColors,
         resetConfig,
       }}
