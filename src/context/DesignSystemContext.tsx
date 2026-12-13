@@ -51,6 +51,9 @@ export type ButtonGlow = "none" | "soft" | "vivid";
 export type GradientAngle = "135deg" | "90deg" | "180deg" | "25deg";
 export type SpecularRim = "off" | "subtle" | "crisp";
 export type AmbientGlow = "none" | "subtle" | "aurora";
+export type InputVariant = "outline-box" | "filled-underline" | "bevel";
+export type BorderContrast = "hairline" | "balanced" | "high";
+export type DensityMode = "compact" | "comfortable" | "spacious";
 
 /** Viewing mode chosen by the user (top-left dropdown in UID). "preset" follows the preset's own mode. */
 export type ThemeMode = "preset" | "system" | "light" | "dark";
@@ -73,6 +76,7 @@ export interface DesignSystemConfig {
   primaryHex: string;
   primaryStepUsed: ShadeStep;
   primaryInkMode: PrimaryInkMode;
+  adaptPrimaryStepInDark?: boolean;
   secondaryScaleKey: string;
   secondaryHex: string;
   secondaryStepUsed: ShadeStep;
@@ -115,8 +119,12 @@ export interface DesignSystemConfig {
   borderBadges?: boolean;
   borderTables?: boolean;
   controlRadiusPx: number;
+  buttonRadiusPx?: number;
   cardRadiusPx: number;
   borderWidthPx: number;
+  borderContrast?: BorderContrast;
+  inputVariant?: InputVariant;
+  density?: DensityMode;
   surfaceStyle: SurfaceStyle;
   fillCards?: boolean;
   fillInputs?: boolean;
@@ -176,6 +184,7 @@ export const DEFAULT_CONFIG: DesignSystemConfig = {
   primaryHex: "#5B5DF1",
   primaryStepUsed: "500",
   primaryInkMode: "light",
+  adaptPrimaryStepInDark: false,
   secondaryScaleKey: "custom",
   secondaryHex: "#308266",
   secondaryStepUsed: "500",
@@ -202,6 +211,9 @@ export const DEFAULT_CONFIG: DesignSystemConfig = {
   controlRadiusPx: 8,
   cardRadiusPx: 16,
   borderWidthPx: 0,
+  borderContrast: "balanced",
+  inputVariant: "outline-box",
+  density: "comfortable",
   surfaceStyle: "flat",
 
   hasShadow: false,
@@ -228,6 +240,40 @@ export const DEFAULT_CONFIG: DesignSystemConfig = {
 
 const toPresetMode = (m: ThemeMode | undefined): PresetMode =>
   m === "dark" || m === "light" || m === "system" ? m : "light";
+
+function resolvePrimaryStepForMode(
+  step: ShadeStep,
+  inkMode: PrimaryInkMode,
+  primarySat: number,
+  isDark: boolean,
+  adaptInDark?: boolean
+): { step: ShadeStep; inkMode: PrimaryInkMode; isDarkAchromatic: boolean } {
+  const isDarkAchromatic = isDark && primarySat <= 8 && Number(step) >= 800;
+  if (isDarkAchromatic) {
+    return {
+      step: step === "950" ? "50" : "100",
+      inkMode: "dark",
+      isDarkAchromatic: true,
+    };
+  }
+  if (isDark && adaptInDark && primarySat > 8) {
+    const darkMap: Partial<Record<ShadeStep, ShadeStep>> = {
+      "950": "500",
+      "900": "500",
+      "800": "400",
+      "700": "400",
+      "600": "400",
+      "500": "300",
+    };
+    const nextStep = darkMap[step] ?? step;
+    return {
+      step: nextStep,
+      inkMode: nextStep === "300" ? "auto" : inkMode,
+      isDarkAchromatic: false,
+    };
+  }
+  return { step, inkMode, isDarkAchromatic: false };
+}
 
 export const DESIGN_PRESETS: DesignSystemPreset[] = [
   {
@@ -287,6 +333,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       primaryHex: "#D97757",
       primaryStepUsed: "600",
       primaryInkMode: "light",
+      adaptPrimaryStepInDark: true,
       secondaryScaleKey: "custom",
       secondaryHex: "#D4A27F",
       secondaryStepUsed: "400",
@@ -308,7 +355,9 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderButtons: true,
       borderBadges: false,
       borderTables: true,
+      borderContrast: "hairline",
       controlRadiusPx: 10,
+      buttonRadiusPx: 9999,
       cardRadiusPx: 14,
       borderWidthPx: 0.5,
       surfaceStyle: "outline",
@@ -362,6 +411,9 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderButtons: true,
       borderBadges: false,
       borderTables: true,
+      borderContrast: "balanced",
+      inputVariant: "filled-underline",
+      density: "compact",
       controlRadiusPx: 0,
       cardRadiusPx: 0,
       borderWidthPx: 1,
@@ -407,6 +459,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderButtons: true,
       borderBadges: true,
       borderTables: true,
+      borderContrast: "hairline",
+      density: "compact",
       controlRadiusPx: 6,
       cardRadiusPx: 10,
       borderWidthPx: 0.5,
@@ -441,6 +495,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       primaryHex: "#6750A4",
       primaryStepUsed: "600",
       primaryInkMode: "light",
+      adaptPrimaryStepInDark: true,
       secondaryScaleKey: "custom",
       secondaryHex: "#625B71",
       secondaryStepUsed: "600",
@@ -465,7 +520,9 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderButtons: true,
       borderBadges: true,
       borderTables: false,
-      controlRadiusPx: 9999,
+      density: "spacious",
+      controlRadiusPx: 12,
+      buttonRadiusPx: 9999,
       cardRadiusPx: 24,
       borderWidthPx: 1,
       surfaceStyle: "tonal",
@@ -514,7 +571,9 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderButtons: false,
       borderBadges: false,
       borderTables: true,
+      borderContrast: "hairline",
       controlRadiusPx: 10,
+      buttonRadiusPx: 9999,
       cardRadiusPx: 14,
       borderWidthPx: 0.5,
       surfaceStyle: "outline",
@@ -555,6 +614,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       primaryHex: "#0078D4",
       primaryStepUsed: "600",
       primaryInkMode: "light",
+      adaptPrimaryStepInDark: true,
       secondaryScaleKey: "custom",
       secondaryHex: "#00B7C3",
       secondaryStepUsed: "600",
@@ -742,6 +802,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderButtons: true,
       borderBadges: false,
       borderTables: true,
+      borderContrast: "hairline",
+      density: "compact",
       controlRadiusPx: 6,
       cardRadiusPx: 10,
       borderWidthPx: 1,
@@ -789,7 +851,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderButtons: false,
       borderBadges: false,
       borderTables: false,
-      controlRadiusPx: 9999,
+      controlRadiusPx: 10,
+      buttonRadiusPx: 9999,
       cardRadiusPx: 8,
       borderWidthPx: 0,
       surfaceStyle: "flat",
@@ -838,7 +901,10 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderButtons: true,
       borderBadges: true,
       borderTables: true,
+      borderContrast: "balanced",
+      density: "spacious",
       controlRadiusPx: 10,
+      buttonRadiusPx: 9999,
       cardRadiusPx: 16,
       borderWidthPx: 1,
       surfaceStyle: "outline",
@@ -948,6 +1014,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderButtons: false,
       borderBadges: true,
       borderTables: true,
+      borderContrast: "hairline",
       controlRadiusPx: 10,
       cardRadiusPx: 16,
       borderWidthPx: 0.5,
@@ -1007,7 +1074,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderButtons: true,
       borderBadges: true,
       borderTables: true,
-      controlRadiusPx: 9999,
+      controlRadiusPx: 10,
+      buttonRadiusPx: 9999,
       cardRadiusPx: 20,
       borderWidthPx: 1,
       surfaceStyle: "flat",
@@ -1050,6 +1118,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderButtons: true,
       borderBadges: true,
       borderTables: true,
+      borderContrast: "high",
       controlRadiusPx: 2,
       cardRadiusPx: 2,
       borderWidthPx: 1,
@@ -1091,6 +1160,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderButtons: false,
       borderBadges: true,
       borderTables: true,
+      borderContrast: "hairline",
       controlRadiusPx: 9999,
       cardRadiusPx: 28,
       borderWidthPx: 0.5,
@@ -1153,6 +1223,9 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderButtons: true,
       borderBadges: true,
       borderTables: true,
+      borderContrast: "high",
+      inputVariant: "bevel",
+      density: "compact",
       controlRadiusPx: 0,
       cardRadiusPx: 0,
       borderWidthPx: 2,
@@ -1747,18 +1820,16 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
 ];
 
     const { s: primarySat } = hexToHslTuple(config.primaryHex);
-    const isDarkAchromaticPrimary =
-      resolvedMode === "dark" &&
-      primarySat <= 8 &&
-      Number(config.primaryStepUsed) >= 800;
-    const effectivePrimaryStep: ShadeStep = isDarkAchromaticPrimary
-      ? config.primaryStepUsed === "950"
-        ? "50"
-        : "100"
-      : config.primaryStepUsed;
-    const effectivePrimaryInkMode: PrimaryInkMode = isDarkAchromaticPrimary
-      ? "dark"
-      : config.primaryInkMode;
+    const {
+      step: effectivePrimaryStep,
+      inkMode: effectivePrimaryInkMode,
+    } = resolvePrimaryStepForMode(
+      config.primaryStepUsed,
+      config.primaryInkMode,
+      primarySat,
+      resolvedMode === "dark",
+      config.adaptPrimaryStepInDark
+    );
 
     const primaryActive = byStep(primary, effectivePrimaryStep);
     const darkInk = byStep(neutral, "950").hex;
@@ -1820,6 +1891,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     config.primaryHex,
     config.primaryStepUsed,
     config.primaryInkMode,
+    config.adaptPrimaryStepInDark,
     config.secondaryScaleKey,
     config.secondaryHex,
     config.secondaryStepUsed,
@@ -1920,8 +1992,15 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       root.style.setProperty("--muted-foreground", n("600"));
       root.style.setProperty("--accent", n("100"));
       root.style.setProperty("--accent-foreground", n("950"));
-      root.style.setProperty("--border", n("200"));
-      root.style.setProperty("--input", n("200"));
+      const borderContrast = config.borderContrast ?? "balanced";
+      const lightBorder =
+        borderContrast === "hairline"
+          ? `${n("200")} / 0.58`
+          : borderContrast === "high"
+          ? n("400")
+          : n("200");
+      root.style.setProperty("--border", lightBorder);
+      root.style.setProperty("--input", lightBorder);
     } else {
       const [nHue = "0", nSat = "0%"] = n("950").split(" ");
       const darkBg =
@@ -2019,21 +2098,31 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       root.style.setProperty("--muted-foreground", n("400"));
       root.style.setProperty("--accent", darkInteractive);
       root.style.setProperty("--accent-foreground", n("50"));
-      root.style.setProperty("--border", darkInteractive);
-      root.style.setProperty("--input", darkInteractive);
+      const borderContrast = config.borderContrast ?? "balanced";
+      const darkBorder =
+        borderContrast === "hairline"
+          ? `${darkInteractive} / 0.58`
+          : borderContrast === "high"
+          ? n("500")
+          : darkInteractive;
+      root.style.setProperty("--border", darkBorder);
+      root.style.setProperty("--input", darkBorder);
     }
 
     const { s: primarySat } = hexToHslTuple(config.primaryHex);
-    const isDarkAchromaticPrimary =
-      isDark && primarySat <= 8 && Number(config.primaryStepUsed) >= 800;
-    const effectivePrimaryStep: ShadeStep = isDarkAchromaticPrimary
-      ? config.primaryStepUsed === "950"
-        ? "50"
-        : "100"
-      : config.primaryStepUsed;
+    const {
+      step: effectivePrimaryStep,
+      isDarkAchromatic: isDarkAchromaticPrimary,
+    } = resolvePrimaryStepForMode(
+      config.primaryStepUsed,
+      config.primaryInkMode,
+      primarySat,
+      isDark,
+      config.adaptPrimaryStepInDark
+    );
     const primaryHoverHsl = isDarkAchromaticPrimary
       ? p("200")
-      : p(nextStepMap[config.primaryStepUsed]);
+      : p(nextStepMap[effectivePrimaryStep]);
     const primarySoftHsl = isDark
       ? primarySat <= 8
         ? p("800")
@@ -2082,7 +2171,9 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     root.style.setProperty("--warning", "42 82% 49%");
     root.style.setProperty("--warning-foreground", n("950"));
 
+    const buttonRadius = config.buttonRadiusPx ?? config.controlRadiusPx;
     root.style.setProperty("--radius", `${config.controlRadiusPx}px`);
+    root.style.setProperty("--radius-button", `${buttonRadius}px`);
     root.style.setProperty(
       "--radius-box",
       `${config.controlRadiusPx >= 999 ? 20 : Math.min(config.controlRadiusPx, 16)}px`
@@ -2092,6 +2183,19 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       `${config.controlRadiusPx >= 999 ? 9999 : Math.min(config.controlRadiusPx, 14)}px`
     );
     root.style.setProperty("--radius-card", `${config.cardRadiusPx}px`);
+
+    const activeDensity: DensityMode = config.density ?? "comfortable";
+    root.dataset.density = activeDensity;
+    root.dataset.inputVariant = config.inputVariant ?? "outline-box";
+    root.dataset.borderContrast = config.borderContrast ?? "balanced";
+    root.style.setProperty(
+      "--density-control-h",
+      activeDensity === "compact"
+        ? "32px"
+        : activeDensity === "spacious"
+        ? "42px"
+        : "36px"
+    );
 
     const effectiveMode: BorderMode =
       config.borderMode === "none" || config.borderWidthPx === 0

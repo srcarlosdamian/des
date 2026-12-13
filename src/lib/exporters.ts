@@ -8,8 +8,9 @@ import {
   getFontStylesheetUrls,
 } from "@/lib/fontCatalog";
 import { ALL_CATALOG_ITEMS } from "@/components/ds/CatalogRegistry";
+import { buildStandaloneHtmlDocument } from "@/lib/htmlExporter";
 
-export type ExportFormat = "md" | "html" | "css" | "json" | "figma" | "uid";
+export type ExportFormat = "md" | "html" | "css" | "json" | "figma" | "uid" | "prompt";
 export type ExportScope = "full" | "tokens" | "compact";
 export type ExportDelivery = "download" | "copy" | "preview";
 
@@ -110,9 +111,13 @@ export function generateCssTokens(
         : ""
     }
   --radius: ${config.controlRadiusPx === 9999 ? "9999px" : `${config.controlRadiusPx}px`};
+  --radius-button: ${(config.buttonRadiusPx ?? config.controlRadiusPx) === 9999 ? "9999px" : `${config.buttonRadiusPx ?? config.controlRadiusPx}px`};
   --radius-card: ${config.cardRadiusPx}px;
   --border-width: ${surfaceBorderPx}px;
   --control-border-width: ${controlBorderPx}px;
+  --border-contrast: ${config.borderContrast ?? "balanced"};
+  --input-variant: ${config.inputVariant ?? "outline-box"};
+  --density: ${config.density ?? "comfortable"};
   --shadow-control: ${shadows.control};
   --shadow-card: ${shadows.card};
   --shadow-modal: ${shadows.modal};
@@ -145,9 +150,13 @@ ${cssVarsScale("neutral", scales.neutral)}
   --muted: var(--neutral-50);
   --accent: var(--neutral-100);
   --radius: ${config.controlRadiusPx === 9999 ? "9999px" : `${config.controlRadiusPx}px`};
+  --radius-button: ${(config.buttonRadiusPx ?? config.controlRadiusPx) === 9999 ? "9999px" : `${config.buttonRadiusPx ?? config.controlRadiusPx}px`};
   --radius-card: ${config.cardRadiusPx}px;
   --border-width: ${surfaceBorderPx}px;
   --control-border-width: ${controlBorderPx}px;
+  --border-contrast: ${config.borderContrast ?? "balanced"};
+  --input-variant: ${config.inputVariant ?? "outline-box"};
+  --density: ${config.density ?? "comfortable"};
   --shadow-input: ${shadows.input};
   --shadow-control: ${shadows.control};
   --shadow-card: ${shadows.card};
@@ -228,9 +237,13 @@ export function generateJsonTokens(
     },
     geometry: {
       borders: effectiveBorderMode,
+      borderContrast: config.borderContrast ?? "balanced",
+      inputVariant: config.inputVariant ?? "outline-box",
+      density: config.density ?? "comfortable",
       surfaceBorderPx,
       controlBorderPx,
       controlRadiusPx: config.controlRadiusPx,
+      buttonRadiusPx: config.buttonRadiusPx ?? config.controlRadiusPx,
       cardRadiusPx: config.cardRadiusPx,
       surfaceStyle: config.surfaceStyle,
     },
@@ -496,9 +509,13 @@ ${cssVarsScale("neutral", scales.neutral)}
   --muted: var(--neutral-50);
   --accent: var(--neutral-100);
   --radius: ${config.controlRadiusPx === 9999 ? "9999px" : `${config.controlRadiusPx}px`};
+  --radius-button: ${(config.buttonRadiusPx ?? config.controlRadiusPx) === 9999 ? "9999px" : `${config.buttonRadiusPx ?? config.controlRadiusPx}px`};
   --radius-card: ${config.cardRadiusPx}px;
   --border-width: ${surfaceBorderPx}px;
   --control-border-width: ${controlBorderPx}px;
+  --border-contrast: ${config.borderContrast ?? "balanced"};
+  --input-variant: ${config.inputVariant ?? "outline-box"};
+  --density: ${config.density ?? "comfortable"};
   --shadow-input: ${shadows.input};
   --shadow-control: ${shadows.control};
   --shadow-card: ${shadows.card};
@@ -521,190 +538,50 @@ export function generateStandaloneHtml(
   scope: ExportScope = "full",
   includedComponentIds?: string[]
 ): string {
+  return buildStandaloneHtmlDocument(config, scales, scope, includedComponentIds);
+}
+
+export function generateChatAiPrompt(
+  config: DesignSystemConfig,
+  scales: ComputedScales,
+  scope: ExportScope = "full",
+  includedComponentIds?: string[]
+): string {
   const selectedComponents = includedComponentIds
     ? ALL_CATALOG_ITEMS.filter((c) => includedComponentIds.includes(c.id))
     : ALL_CATALOG_ITEMS;
-  const fontUrls = collectFontUrls(config);
-  const isDark = config.mode === "dark";
-  const bgHex = isDark
-    ? "#121212"
-    : config.canvasPureWhite
-    ? "#FFFFFF"
-    : scales.neutral[0].hex;
-  const fgHex = isDark ? scales.neutral[0].hex : scales.neutral[10].hex;
-  const mutedBgHex = isDark ? "#1C1C1E" : scales.neutral[0].hex;
-  const accentBgHex = isDark ? "#27272A" : scales.neutral[1].hex;
-  const borderHex = isDark ? "#303036" : scales.neutral[2].hex;
-  const mutedFgHex = isDark ? scales.neutral[4].hex : scales.neutral[6].hex;
-  const radiusCtrl =
-    config.controlRadiusPx === 9999 ? "9999px" : `${config.controlRadiusPx}px`;
-  const { effectiveBorderMode, effectiveWidthPx, shadows } =
-    resolveExportGeometry(config);
-  const surfaceBorderCss =
-    effectiveBorderMode === "all"
-      ? `${effectiveWidthPx}px solid var(--border)`
-      : "0px solid transparent";
-  const controlBorderCss =
-    effectiveBorderMode === "none"
-      ? "0px solid transparent"
-      : `${effectiveWidthPx}px solid var(--border)`;
+  const btnRadius = config.buttonRadiusPx ?? config.controlRadiusPx;
+  const btnRadiusLabel = btnRadius === 9999 ? "full pill (9999px)" : `${btnRadius}px`;
+  const ctrlRadiusLabel =
+    config.controlRadiusPx === 9999 ? "full pill (9999px)" : `${config.controlRadiusPx}px`;
 
-  const renderScaleSwatches = (title: string, arr: typeof scales.primary) => `
-    <div style="margin-bottom:24px;">
-      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-        <strong style="font-size:14px;">${title}</strong>
-        <span style="font-family:var(--font-mono);font-size:11px;color:${mutedFgHex};">50 – 950</span>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(11,1fr);gap:6px;">
-        ${arr
-          .map(
-            (s) => `
-          <div onclick="navigator.clipboard.writeText('${s.hex}')" style="cursor:pointer;border-radius:${Math.min(
-              config.controlRadiusPx,
-              10
-            )}px;overflow:hidden;background:${mutedBgHex};">
-            <div style="height:44px;background:${s.hex};padding:4px 6px;display:flex;align-items:flex-end;font-family:var(--font-mono);font-size:10px;color:${
-              s.isLight ? "#18181B" : "#FFFFFF"
-            };">${s.step}</div>
-            <div style="padding:4px 6px;font-family:var(--font-mono);font-size:9px;color:${mutedFgHex};">${s.hex}</div>
-          </div>`
-          )
-          .join("")}
-      </div>
-    </div>
-  `;
+  return `Use the following visual design system for everything you build in this chat. Do NOT invent random colors, fonts, or corner radii.
 
-  const buttonsAndCatalogSection =
-    scope === "full"
-      ? `
-    <section class="section">
-      <h2 style="font-size:22px;margin-bottom:16px;">Buttons</h2>
-      <div class="card" style="display:flex;flex-wrap:wrap;gap:10px;">
-        <span class="btn btn-default">Primary</span>
-        <span class="btn btn-tonal">Soft</span>
-        ${config.colorCount >= 2 ? '<span class="btn btn-secondary">Secondary</span>' : ""}
-        ${config.colorCount === 3 ? '<span class="btn btn-tertiary">Tertiary</span>' : ""}
-        <span class="btn btn-surface">Surface</span>
-        <span class="btn btn-outline">Outline</span>
-      </div>
-    </section>
-
-    <section class="section">
-      <h2 style="font-size:22px;margin-bottom:16px;">Components (${selectedComponents.length})</h2>
-      <div class="card" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;font-size:13px;">
-        ${selectedComponents
-          .map(
-            (c) =>
-              `<div style="display:flex;justify-content:space-between;gap:8px;"><span>${c.name}</span><span style="font-family:var(--font-mono);font-size:11px;color:var(--muted-foreground);">${c.atomic}</span></div>`
-          )
-          .join("")}
-      </div>
-    </section>`
-      : "";
-
-  const colorsSection =
-    scope === "compact"
-      ? ""
-      : `
-    <section class="section">
-      <h2 style="font-size:22px;margin-bottom:16px;">Colors</h2>
-      ${renderScaleSwatches("Primary", scales.primary)}
-      ${config.colorCount >= 2 ? renderScaleSwatches("Secondary", scales.secondary) : ""}
-      ${config.colorCount === 3 ? renderScaleSwatches("Tertiary", scales.tertiary) : ""}
-      ${renderScaleSwatches("Neutrals", scales.neutral)}
-    </section>`;
-
-  return `<!DOCTYPE html>
-<html lang="en" dir="${config.direction}">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${config.systemName}</title>
-  ${fontUrls.map((u) => `<link rel="stylesheet" href="${u}" />`).join("\n  ")}
-  <style>
-    :root {
-      --background: ${bgHex};
-      --foreground: ${fgHex};
-      --muted: ${mutedBgHex};
-      --muted-foreground: ${mutedFgHex};
-      --accent: ${accentBgHex};
-      --border: ${borderHex};
-      --primary: ${scales.primaryActiveHex};
-      --primary-foreground: ${scales.primaryForegroundHex};
-      --primary-soft: ${scales.primary[1].hex};
-      --secondary: ${scales.secondaryActiveHex};
-      --secondary-foreground: ${scales.secondaryForegroundHex};
-      --tertiary: ${scales.tertiaryActiveHex};
-      --tertiary-foreground: ${scales.tertiaryForegroundHex};
-      --radius: ${radiusCtrl};
-      --radius-card: ${config.cardRadiusPx}px;
-      --shadow-control: ${shadows.control};
-      --shadow-card: ${shadows.card};
-      --shadow-raised: ${shadows.raised};
-      --font-display: ${getCssFontFamilyValue(config.displayFont, "sans")};
-      --font-sans: ${getCssFontFamilyValue(config.bodyFont, "sans")};
-      --font-mono: ${getCssFontFamilyValue(config.monoFont, "mono")};
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: var(--background);
-      color: var(--foreground);
-      font-family: var(--font-sans);
-      font-size: ${config.baseFontSizePx}px;
-      line-height: 1.55;
-      padding: 48px 24px 80px;
-    }
-    .container { max-width: 960px; margin: 0 auto; }
-    h1, h2 {
-      font-family: var(--font-display);
-      font-weight: ${config.headingWeight};
-      letter-spacing: ${config.headingTracking};
-    }
-    .section { margin-top: 48px; }
-    .card {
-      background: ${
-        config.surfaceStyle === "tonal"
-          ? "var(--primary-soft)"
-          : config.surfaceStyle === "outline" && effectiveBorderMode === "all"
-          ? "var(--background)"
-          : "var(--muted)"
-      };
-      border: ${surfaceBorderCss};
-      border-radius: var(--radius-card);
-      box-shadow: var(--shadow-card);
-      padding: 24px;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 36px;
-      padding: 0 14px;
-      border-radius: var(--radius);
-      font-size: 13px;
-      font-weight: 500;
-      border: 1px solid transparent;
-    }
-    .btn-default { background: var(--primary); color: var(--primary-foreground); box-shadow: var(--shadow-control); }
-    .btn-secondary { background: var(--secondary); color: var(--secondary-foreground); box-shadow: var(--shadow-control); }
-    .btn-tertiary { background: var(--tertiary); color: var(--tertiary-foreground); box-shadow: var(--shadow-control); }
-    .btn-surface { background: var(--accent); color: var(--foreground); box-shadow: var(--shadow-control); }
-    .btn-tonal { background: var(--primary-soft); color: var(--foreground); }
-    .btn-elevated { background: var(--background); color: var(--primary); box-shadow: var(--shadow-raised); border: ${surfaceBorderCss}; }
-    .btn-outline { background: ${
-      effectiveBorderMode === "none" ? "var(--background)" : "transparent"
-    }; border: ${controlBorderCss}; color: var(--foreground); box-shadow: var(--shadow-control); }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <h1 style="font-size:40px;margin-bottom:8px;">${config.systemName}</h1>
-    <p style="color:var(--muted-foreground);font-size:14px;">${config.displayFont} · ${config.bodyFont} · ${config.monoFont} · ${config.colorCount} ${
-    config.colorCount === 1 ? "Color" : "Colors"
-  }</p>${colorsSection}${buttonsAndCatalogSection}
-  </div>
-</body>
-</html>`;
+DESIGN SYSTEM: ${config.systemName}
+- Theme mode: ${config.mode}
+- Palette:
+  * Primary brand color: ${scales.primaryActiveHex} (text on primary: ${scales.primaryForegroundHex})
+  ${config.colorCount >= 2 ? `* Secondary color: ${scales.secondaryActiveHex} (text on secondary: ${scales.secondaryForegroundHex})\n  ` : ""}${config.colorCount === 3 ? `* Accent/Tertiary color: ${scales.tertiaryActiveHex}\n  ` : ""}* Neutral tone: ${config.neutralTone} (base ${config.neutralHex})
+- Typography:
+  * Headings: "${config.displayFont}" (weight ${config.headingWeight})
+  * Body text: "${config.bodyFont}" (${config.baseFontSizePx}px base)
+  * Code / numbers: "${config.monoFont}"
+- Shape & Feel:
+  * Buttons radius: ${btnRadiusLabel}
+  * Inputs & selects radius: ${ctrlRadiusLabel} (${config.inputVariant ?? "outline-box"} style)
+  * Cards & modals radius: ${config.cardRadiusPx}px (${config.surfaceStyle} surface)
+  * Borders: ${config.borderWidthPx}px (${config.borderContrast ?? "balanced"} contrast)
+  * Spacing density: ${config.density ?? "comfortable"}
+  * Shadows: ${config.hasShadow ? `${config.shadowSize} (${config.shadowStrength})` : "none (flat)"}
+  * Material: ${config.materialMode}
+${
+  scope === "full" && selectedComponents.length > 0
+    ? `\nCOMPONENTS TO USE (${selectedComponents.length}):\n${selectedComponents
+        .map((c) => `- ${c.name}: ${c.shortDesc}`)
+        .join("\n")}`
+    : ""
+}
+`;
 }
 
 export function buildExportArtifact(
@@ -724,12 +601,19 @@ export function buildExportArtifact(
         content: generateDesignMd(config, scales, scope, includedComponentIds),
         formatLabel: "DESIGN.md",
       };
+    case "prompt":
+      return {
+        filename: `${slug}-ai-prompt.txt`,
+        mimeType: "text/plain;charset=utf-8",
+        content: generateChatAiPrompt(config, scales, scope, includedComponentIds),
+        formatLabel: "Chat Prompt",
+      };
     case "html":
       return {
-        filename: `${slug}.html`,
+        filename: `${slug}-design-system.html`,
         mimeType: "text/html;charset=utf-8",
         content: generateStandaloneHtml(config, scales, scope, includedComponentIds),
-        formatLabel: "HTML",
+        formatLabel: "HTML Kit",
       };
     case "css":
       return {
@@ -800,6 +684,7 @@ export function buildExportArtifact(
           primaryHex: scales.primaryActiveHex,
           primaryStepUsed: config.primaryStepUsed,
           primaryInkMode: config.primaryInkMode,
+          adaptPrimaryStepInDark: config.adaptPrimaryStepInDark ?? false,
           ...(config.colorCount >= 2
             ? {
                 secondaryScaleKey: config.secondaryScaleKey,
@@ -825,7 +710,13 @@ export function buildExportArtifact(
           headingTracking: config.headingTracking,
           baseFontSizePx: config.baseFontSizePx,
           borderMode: config.borderMode,
+          borderContrast: config.borderContrast ?? "balanced",
+          inputVariant: config.inputVariant ?? "outline-box",
+          density: config.density ?? "comfortable",
           controlRadiusPx: config.controlRadiusPx,
+          ...(config.buttonRadiusPx !== undefined
+            ? { buttonRadiusPx: config.buttonRadiusPx }
+            : {}),
           cardRadiusPx: config.cardRadiusPx,
           borderWidthPx: config.borderWidthPx,
           surfaceStyle: config.surfaceStyle,

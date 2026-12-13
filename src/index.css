@@ -21,9 +21,11 @@
     --input: 0 0% 86%;
     --ring: 240 42% 67%;
     --radius: 8px;
+    --radius-button: 8px;
     --radius-box: 8px;
     --radius-item: 8px;
     --radius-card: 16px;
+    --density-control-h: 36px;
     --border-width: 0px;
     --control-border-width: 0px;
     --shadow-input: 0 0 #0000;
@@ -338,6 +340,66 @@ html[data-fill-inputs="false"] input.rounded-control,
 html[data-fill-inputs="false"] textarea.rounded-control,
 html[data-fill-inputs="false"] select.rounded-control {
   background-color: transparent !important;
+}
+
+/* Input structural variants: filled-underline (IBM Carbon / Material Filled) & bevel (Win98) */
+html[data-input-variant="filled-underline"] input.rounded-control,
+html[data-input-variant="filled-underline"] textarea.rounded-control,
+html[data-input-variant="filled-underline"] select.rounded-control,
+html[data-input-variant="filled-underline"] .input-group-shell.border-input {
+  border-top-width: 0px !important;
+  border-left-width: 0px !important;
+  border-right-width: 0px !important;
+  border-bottom-width: max(var(--control-border-width), 1.5px) !important;
+  border-bottom-left-radius: 0px !important;
+  border-bottom-right-radius: 0px !important;
+  background-color: hsl(var(--foreground) / 0.045) !important;
+}
+html.dark[data-input-variant="filled-underline"] input.rounded-control,
+html.dark[data-input-variant="filled-underline"] textarea.rounded-control,
+html.dark[data-input-variant="filled-underline"] select.rounded-control,
+html.dark[data-input-variant="filled-underline"] .input-group-shell.border-input {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+html[data-input-variant="bevel"] input.rounded-control,
+html[data-input-variant="bevel"] textarea.rounded-control,
+html[data-input-variant="bevel"] select.rounded-control,
+html[data-input-variant="bevel"] .input-group-shell.border-input {
+  box-shadow: inset 1px 1px 0 hsl(var(--foreground) / 0.55),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+
+/* Border contrast modulation for controls & cards using border-foreground/15 */
+html[data-border-contrast="hairline"] .border-foreground\/15 {
+  border-color: hsl(var(--foreground) / 0.085);
+}
+html[data-border-contrast="high"] .border-foreground\/15 {
+  border-color: hsl(var(--foreground) / 0.36);
+}
+
+/* Spatial density scaling for primary buttons, inputs, and table rows */
+html[data-density="compact"] .ds-btn-density,
+html[data-density="compact"] input.rounded-control.h-9,
+html[data-density="compact"] select.rounded-control.h-9 {
+  height: var(--density-control-h);
+}
+html[data-density="spacious"] .ds-btn-density,
+html[data-density="spacious"] input.rounded-control.h-9,
+html[data-density="spacious"] select.rounded-control.h-9 {
+  height: var(--density-control-h);
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+html[data-density="compact"] .ds-table-row td,
+html[data-density="compact"] .ds-table-row th {
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+}
+html[data-density="spacious"] .ds-table-row td,
+html[data-density="spacious"] .ds-table-row th {
+  padding-top: 0.9rem;
+  padding-bottom: 0.9rem;
 }
 
 /* Outline buttons fallback to a subtle neutral fill when button borders are disabled (0px) */

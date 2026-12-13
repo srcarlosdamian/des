@@ -91,6 +91,7 @@ export default {
         md: "var(--radius-box)",
         sm: "var(--radius-item)",
         control: "var(--radius)",
+        button: "var(--radius-button)",
         box: "var(--radius-box)",
         item: "var(--radius-item)",
         card: "var(--radius-card)",

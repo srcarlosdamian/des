@@ -4,15 +4,18 @@ import {
   DESIGN_PRESETS,
   useDesignSystem,
   type AmbientGlow,
+  type BorderContrast,
   type BorderMode,
   type ButtonFillStyle,
   type ButtonGlow,
   type ColorCount,
+  type DensityMode,
   type GlassOpacity,
   type GradientAngle,
   type IconContainerStyle,
   type IconLibraryChoice,
   type IconVariantStyle,
+  type InputVariant,
   type MaterialMode,
   type PrimaryInkMode,
   type ShadowSize,
@@ -78,6 +81,50 @@ interface DropdownOption {
   fontPreview?: string;
   meta?: string;
 }
+
+const CORE_COMPONENT_IDS = [
+  "button",
+  "input",
+  "select",
+  "card",
+  "dialog",
+  "badge",
+  "table",
+  "alert",
+];
+
+const FORMS_DATA_COMPONENT_IDS = [
+  "button",
+  "input",
+  "textarea",
+  "select",
+  "checkbox",
+  "radio-group",
+  "switch",
+  "slider",
+  "date-picker",
+  "combobox",
+  "card",
+  "table",
+  "badge",
+];
+
+const NAV_OVERLAY_COMPONENT_IDS = [
+  "button",
+  "tabs",
+  "accordion",
+  "breadcrumb",
+  "pagination",
+  "dialog",
+  "drawer",
+  "dropdown-menu",
+  "popover",
+  "tooltip",
+  "command",
+  "alert",
+];
+
+type ExportUseCase = "code-agent" | "chat-ai" | "developer" | "designer" | "custom";
 
 const DROPDOWN_PAGE_SIZE = 80;
 
@@ -555,6 +602,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
       // ignore storage errors
     }
   }, [openColorSection, openFontSection, openEffectSection]);
+  const [exportUseCase, setExportUseCase] = useState<ExportUseCase>("code-agent");
   const [exportFormat, setExportFormat] = useState<ExportFormat>("md");
   const [exportScope, setExportScope] = useState<ExportScope>("full");
   const [exportDelivery, setExportDelivery] =
@@ -1045,6 +1093,34 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           updateConfig({ primaryInkMode: m as PrimaryInkMode })
                         }
                       />
+
+                      <div className="flex items-center justify-between gap-2 pt-0.5">
+                        <span className="text-[11px] text-muted-foreground">
+                          Adapt step in Dark Mode
+                        </span>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={Boolean(config.adaptPrimaryStepInDark)}
+                          onClick={() =>
+                            updateConfig({
+                              adaptPrimaryStepInDark: !config.adaptPrimaryStepInDark,
+                              presetId: "custom",
+                            })
+                          }
+                          className={cn(
+                            "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
+                            config.adaptPrimaryStepInDark ? "bg-primary" : "bg-muted"
+                          )}
+                        >
+                          <div
+                            className={cn(
+                              "h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
+                              config.adaptPrimaryStepInDark ? "translate-x-3.5" : "translate-x-0"
+                            )}
+                          />
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -1533,6 +1609,22 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         updateConfig({ baseFontSizePx: Number(px) })
                       }
                     />
+
+                    <MinimalDropdown
+                      label="Density"
+                      value={config.density ?? "comfortable"}
+                      options={[
+                        { value: "compact", label: "Compact · 32px" },
+                        { value: "comfortable", label: "Default · 36px" },
+                        { value: "spacious", label: "Spacious · 42px" },
+                      ]}
+                      onChange={(v) =>
+                        updateConfig({
+                          density: v as DensityMode,
+                          presetId: "custom",
+                        })
+                      }
+                    />
                   </div>
                 )}
               </div>
@@ -1880,19 +1972,52 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               </details>
 
               {(cardsOn || inputsOn || buttonsOn || badgesOn || tablesOn) && (
-                <MinimalDropdown
-                  label="Border width"
-                  value={String(config.borderWidthPx)}
-                  options={[
-                    { value: "0", label: "0px · None" },
-                    { value: "0.5", label: "0.5px · Ultra-thin" },
-                    { value: "1", label: "1px · Hairline" },
-                    { value: "1.5", label: "1.5px · Medium" },
-                    { value: "2", label: "2px · Bold" },
-                  ]}
-                  onChange={(v) => updateConfig({ borderWidthPx: Number(v) })}
-                />
+                <>
+                  <MinimalDropdown
+                    label="Border width"
+                    value={String(config.borderWidthPx)}
+                    options={[
+                      { value: "0", label: "0px · None" },
+                      { value: "0.5", label: "0.5px · Ultra-thin" },
+                      { value: "1", label: "1px · Hairline" },
+                      { value: "1.5", label: "1.5px · Medium" },
+                      { value: "2", label: "2px · Bold" },
+                    ]}
+                    onChange={(v) => updateConfig({ borderWidthPx: Number(v) })}
+                  />
+                  <MinimalDropdown
+                    label="Border contrast"
+                    value={config.borderContrast ?? "balanced"}
+                    options={[
+                      { value: "hairline", label: "Hairline · ~9%" },
+                      { value: "balanced", label: "Balanced · Default" },
+                      { value: "high", label: "High · Crisp" },
+                    ]}
+                    onChange={(v) =>
+                      updateConfig({
+                        borderContrast: v as BorderContrast,
+                        presetId: "custom",
+                      })
+                    }
+                  />
+                </>
               )}
+
+              <MinimalDropdown
+                label="Input style"
+                value={config.inputVariant ?? "outline-box"}
+                options={[
+                  { value: "outline-box", label: "Box · Full outline" },
+                  { value: "filled-underline", label: "Underline · Carbon / M3" },
+                  { value: "bevel", label: "Bevel · Retro 3D" },
+                ]}
+                onChange={(v) =>
+                  updateConfig({
+                    inputVariant: v as InputVariant,
+                    presetId: "custom",
+                  })
+                }
+              />
 
               <details className="group pt-1" open>
                 <summary className="flex items-center justify-between text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer list-none select-none py-1">
@@ -1906,7 +2031,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 </summary>
                 <div className="space-y-2.5 pt-1.5">
               <MinimalDropdown
-                label="Control radius"
+                label="Input & control radius"
                 value={String(config.controlRadiusPx)}
                 options={[
                   { value: "0", label: "0px · Sharp" },
@@ -1920,6 +2045,32 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   { value: "9999", label: "9999px · Pill" },
                 ]}
                 onChange={(v) => updateConfig({ controlRadiusPx: Number(v) })}
+              />
+
+              <MinimalDropdown
+                label="Button radius"
+                value={
+                  config.buttonRadiusPx === undefined
+                    ? "linked"
+                    : String(config.buttonRadiusPx)
+                }
+                options={[
+                  { value: "linked", label: `Linked (${config.controlRadiusPx === 9999 ? "Pill" : `${config.controlRadiusPx}px`})` },
+                  { value: "0", label: "0px · Sharp" },
+                  { value: "4", label: "4px · Subtle" },
+                  { value: "6", label: "6px · Compact" },
+                  { value: "8", label: "8px · Default" },
+                  { value: "10", label: "10px · Medium" },
+                  { value: "12", label: "12px · Soft" },
+                  { value: "16", label: "16px · Rounded" },
+                  { value: "9999", label: "9999px · Pill" },
+                ]}
+                onChange={(v) =>
+                  updateConfig({
+                    buttonRadiusPx: v === "linked" ? undefined : Number(v),
+                    presetId: "custom",
+                  })
+                }
               />
 
               <MinimalDropdown
@@ -2609,17 +2760,58 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               </div>
 
               <MinimalDropdown
+                label="Use case"
+                value={exportUseCase}
+                options={[
+                  { value: "code-agent", label: "Codex / Cursor / Agent" },
+                  { value: "chat-ai", label: "Claude / ChatGPT (No-code)" },
+                  { value: "developer", label: "Developer (HTML + CSS)" },
+                  { value: "designer", label: "Designer (Styleguide / Figma)" },
+                  { value: "custom", label: "Custom" },
+                ]}
+                onChange={(v) => {
+                  const next = v as ExportUseCase;
+                  setExportUseCase(next);
+                  if (next === "code-agent") {
+                    setExportFormat("md");
+                    setExportScope("full");
+                    setIncludedComponentIds(CORE_COMPONENT_IDS);
+                    setExportDelivery("download");
+                  } else if (next === "chat-ai") {
+                    setExportFormat("prompt");
+                    setExportScope("full");
+                    setIncludedComponentIds(CORE_COMPONENT_IDS);
+                    setExportDelivery("copy");
+                  } else if (next === "developer") {
+                    setExportFormat("html");
+                    setExportScope("full");
+                    setIncludedComponentIds(ALL_CATALOG_ITEMS.map((c) => c.id));
+                    setExportDelivery("download");
+                  } else if (next === "designer") {
+                    setExportFormat("html");
+                    setExportScope("full");
+                    setIncludedComponentIds(ALL_CATALOG_ITEMS.map((c) => c.id));
+                    setExportDelivery("download");
+                  }
+                }}
+              />
+
+              <MinimalDropdown
                 label="Format"
                 value={exportFormat}
                 options={[
-                  { value: "md", label: "DESIGN.md", meta: ".md" },
-                  { value: "html", label: "Standalone HTML", meta: ".html" },
+                  { value: "md", label: "DESIGN.md (Agents)", meta: ".md" },
+                  { value: "prompt", label: "Chat AI Prompt", meta: ".txt" },
+                  { value: "html", label: "HTML Design System", meta: ".html" },
                   { value: "css", label: "CSS Variables", meta: ".css" },
                   { value: "json", label: "JSON Tokens", meta: ".json" },
                   { value: "figma", label: "Figma (Tokens JSON)", meta: ".json" },
                   { value: "uid", label: "Des Preset (.uid)", meta: ".uid" },
                 ]}
-                onChange={(v) => setExportFormat(v as ExportFormat)}
+                onChange={(v) => {
+                  setExportFormat(v as ExportFormat);
+                  setExportUseCase("custom");
+                }}
               />
 
               <div ref={includeRef} className={cn("space-y-1 relative", includeOpen ? "z-50" : "z-auto")}>
@@ -2660,93 +2852,95 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   </Button>
                 </div>
 
-                {includeOpen && (
+                {includeOpen && (() => {
+                  const allCount = ALL_CATALOG_ITEMS.length;
+                  const presetKey =
+                    exportScope === "tokens"
+                      ? "tokens"
+                      : exportScope === "compact"
+                      ? "compact"
+                      : includedComponentIds.length === allCount
+                      ? "all"
+                      : includedComponentIds.length === CORE_COMPONENT_IDS.length &&
+                        CORE_COMPONENT_IDS.every((id) =>
+                          includedComponentIds.includes(id)
+                        )
+                      ? "core"
+                      : includedComponentIds.length ===
+                          FORMS_DATA_COMPONENT_IDS.length &&
+                        FORMS_DATA_COMPONENT_IDS.every((id) =>
+                          includedComponentIds.includes(id)
+                        )
+                      ? "forms"
+                      : includedComponentIds.length ===
+                          NAV_OVERLAY_COMPONENT_IDS.length &&
+                        NAV_OVERLAY_COMPONENT_IDS.every((id) =>
+                          includedComponentIds.includes(id)
+                        )
+                      ? "nav"
+                      : includedComponentIds.length === 0
+                      ? "none"
+                      : "custom";
+
+                  return (
                   <div
                     style={{ borderWidth: "var(--border-width)" }}
                     className="absolute left-0 right-0 top-[58px] z-50 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground shadow-elevated p-3 space-y-3"
                   >
-                    <div className="space-y-1.5">
-                      <span className="block text-[11px] font-medium text-muted-foreground">
-                        Scope
-                      </span>
-                      <div className="grid grid-cols-3 gap-1 p-1 rounded-control bg-muted/70">
-                        {(exportFormat === "css"
+                    <MinimalDropdown
+                      label="Preset"
+                      value={presetKey}
+                      options={
+                        exportFormat === "css"
                           ? [
-                              { id: "full" as const, label: "Full 50–950" },
-                              { id: "compact" as const, label: "Active" },
+                              { value: "all", label: "Full 50–950 scales" },
+                              { value: "compact", label: "Active tokens only" },
                             ]
                           : [
-                              { id: "full" as const, label: "Full" },
-                              { id: "tokens" as const, label: "Tokens" },
-                              { id: "compact" as const, label: "Compact" },
+                              { value: "all", label: `All components (${allCount})` },
+                              { value: "core", label: "Core essentials (8)" },
+                              { value: "forms", label: "Forms & Data (13)" },
+                              { value: "nav", label: "Navigation & Overlays (12)" },
+                              { value: "tokens", label: "Foundations & Tokens only" },
+                              { value: "compact", label: "Compact spec" },
+                              { value: "none", label: "No components (0)" },
+                              ...(presetKey === "custom"
+                                ? [{ value: "custom", label: `Custom (${includedComponentIds.length})` }]
+                                : []),
                             ]
-                        ).map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => setExportScope(opt.id)}
-                            className={cn(
-                              "h-6 rounded-sm text-[11px] font-medium transition-colors cursor-pointer",
-                              exportScope === opt.id
-                                ? "bg-background text-foreground shadow-sm"
-                                : "text-muted-foreground hover:text-foreground"
-                            )}
-                          >
-                            {opt.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                      }
+                      onChange={(val) => {
+                        setExportUseCase("custom");
+                        if (val === "tokens") {
+                          setExportScope("tokens");
+                        } else if (val === "compact") {
+                          setExportScope("compact");
+                        } else {
+                          setExportScope("full");
+                          if (val === "all") {
+                            setIncludedComponentIds(ALL_CATALOG_ITEMS.map((c) => c.id));
+                          } else if (val === "core") {
+                            setIncludedComponentIds(CORE_COMPONENT_IDS);
+                          } else if (val === "forms") {
+                            setIncludedComponentIds(FORMS_DATA_COMPONENT_IDS);
+                          } else if (val === "nav") {
+                            setIncludedComponentIds(NAV_OVERLAY_COMPONENT_IDS);
+                          } else if (val === "none") {
+                            setIncludedComponentIds([]);
+                          }
+                        }
+                      }}
+                    />
 
                     {exportScope === "full" &&
                       exportFormat !== "css" &&
                       exportFormat !== "figma" &&
                       exportFormat !== "uid" && (
                         <div className="space-y-2 border-t border-border/60 pt-2.5">
-                          <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center justify-between">
                             <span className="text-[11px] font-medium text-muted-foreground">
-                              Components ({includedComponentIds.length}/{ALL_CATALOG_ITEMS.length})
+                              Components ({includedComponentIds.length}/{allCount})
                             </span>
-                            <div className="flex items-center gap-1.5 text-[10px]">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setIncludedComponentIds(
-                                    ALL_CATALOG_ITEMS.map((c) => c.id)
-                                  )
-                                }
-                                className="text-primary hover:underline cursor-pointer"
-                              >
-                                All
-                              </button>
-                              <span className="text-muted-foreground/50">·</span>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setIncludedComponentIds([
-                                    "button",
-                                    "input",
-                                    "select",
-                                    "card",
-                                    "dialog",
-                                    "badge",
-                                    "table",
-                                    "alert",
-                                  ])
-                                }
-                                className="text-primary hover:underline cursor-pointer"
-                              >
-                                Core
-                              </button>
-                              <span className="text-muted-foreground/50">·</span>
-                              <button
-                                type="button"
-                                onClick={() => setIncludedComponentIds([])}
-                                className="text-muted-foreground hover:text-foreground cursor-pointer"
-                              >
-                                None
-                              </button>
-                            </div>
                           </div>
 
                           <input
@@ -2812,7 +3006,8 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         </div>
                       )}
                   </div>
-                )}
+                  );
+                })()}
               </div>
 
               <MinimalDropdown
