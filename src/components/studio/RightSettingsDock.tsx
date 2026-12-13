@@ -184,15 +184,16 @@ const SwatchTriplet: React.FC<{ hexes: string[]; borderClass?: string }> = ({
         <span
           key={idx}
           className={cn(
-            "w-3 h-3 rounded-full border ring-1 ring-inset ring-black/15 dark:ring-white/20",
+            "relative w-3 h-3 rounded-full border ring-1 ring-inset ring-black/15 dark:ring-white/20",
             borderClass
           )}
-          style={{ backgroundColor: hx }}
+          style={{ backgroundColor: hx, zIndex: 3 - idx }}
         />
       ) : (
         <span
           key={idx}
-          className="w-3 h-3 rounded-full border border-dashed border-foreground/25 dark:border-white/25 bg-background/60"
+          className="relative w-3 h-3 rounded-full border border-dashed border-foreground/25 dark:border-white/25 bg-popover"
+          style={{ zIndex: 3 - idx }}
         />
       );
     })}
