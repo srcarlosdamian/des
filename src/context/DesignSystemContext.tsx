@@ -1192,7 +1192,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
   },
   {
     id: "macos-aqua",
-    name: "Mac OS X Aqua",
+    name: "Mac OS 2001",
     group: "Retro",
     config: {
       mode: "light",
