@@ -61,6 +61,7 @@ export type ThemeMode = "preset" | "system" | "light" | "dark";
 /** The design mode that belongs to the preset itself (right sidebar, exported in .uid). */
 export type PresetMode = "system" | "light" | "dark";
 export type AppLanguage = "en" | "es";
+export type TextCaseMode = "natural" | "labels-upper" | "ui-upper" | "lowercase";
 
 export interface DesignSystemConfig {
   systemName: string;
@@ -111,6 +112,7 @@ export interface DesignSystemConfig {
   headingWeight: "300" | "400" | "500" | "600" | "700" | "800";
   headingTracking: "-0.04em" | "-0.03em" | "-0.02em" | "-0.01em" | "0em";
   baseFontSizePx: number;
+  textCase?: TextCaseMode;
 
   // Borders & Surfaces
   borderMode: BorderMode;
@@ -215,6 +217,7 @@ export const DEFAULT_CONFIG: DesignSystemConfig = {
   borderContrast: "balanced",
   inputVariant: "outline-box",
   density: "comfortable",
+  textCase: "natural",
   surfaceStyle: "flat",
 
   hasShadow: false,
@@ -483,6 +486,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderContrast: "balanced",
       inputVariant: "filled-underline",
       density: "compact",
+      textCase: "labels-upper",
       controlRadiusPx: 0,
       cardRadiusPx: 0,
       borderWidthPx: 1,
@@ -702,6 +706,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       headingWeight: "600",
       headingTracking: "-0.01em",
       baseFontSizePx: 14,
+      textCase: "labels-upper",
       borderMode: "all",
       borderCards: true,
       borderControls: true,
@@ -868,6 +873,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       headingWeight: "600",
       headingTracking: "-0.01em",
       baseFontSizePx: 14,
+      textCase: "labels-upper",
       borderMode: "all",
       borderCards: true,
       borderControls: false,
@@ -1140,6 +1146,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       headingWeight: "400",
       headingTracking: "0em",
       baseFontSizePx: 14,
+      textCase: "labels-upper",
       borderMode: "all",
       borderCards: true,
       borderControls: true,
@@ -1190,6 +1197,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       headingTracking: "-0.02em",
       baseFontSizePx: 14,
       density: "compact",
+      textCase: "labels-upper",
       borderMode: "all",
       borderCards: true,
       borderControls: true,
@@ -1342,6 +1350,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       headingWeight: "600",
       headingTracking: "-0.01em",
       baseFontSizePx: 14,
+      textCase: "labels-upper",
       borderMode: "all",
       borderCards: true,
       borderControls: true,
@@ -1471,6 +1480,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderContrast: "high",
       inputVariant: "outline-box",
       density: "compact",
+      textCase: "ui-upper",
       controlRadiusPx: 0,
       cardRadiusPx: 0,
       borderWidthPx: 2,
@@ -1525,6 +1535,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       headingTracking: "0em",
       baseFontSizePx: 15,
       density: "compact",
+      textCase: "ui-upper",
       borderMode: "all",
       borderCards: true,
       borderControls: true,
@@ -1782,6 +1793,7 @@ const VALID_BORDER_MODE = new Set<BorderMode>(["none", "subtle", "controls", "su
 const VALID_BORDER_CONTRAST = new Set<BorderContrast>(["hairline", "balanced", "high"]);
 const VALID_INPUT_VARIANT = new Set<InputVariant>(["outline-box", "filled-underline", "bevel"]);
 const VALID_DENSITY = new Set<DensityMode>(["compact", "comfortable", "spacious"]);
+const VALID_TEXT_CASE = new Set<TextCaseMode>(["natural", "labels-upper", "ui-upper", "lowercase"]);
 const VALID_SURFACE = new Set<SurfaceStyle>(["flat", "outline", "tonal"]);
 const VALID_INK = new Set<PrimaryInkMode>(["dark", "auto", "light"]);
 const VALID_BTN_FILL = new Set<ButtonFillStyle>([
@@ -1840,6 +1852,7 @@ export function sanitizePartialConfig(raw: Record<string, unknown>): Partial<Des
   if (VALID_BORDER_CONTRAST.has(raw.borderContrast as BorderContrast)) out.borderContrast = raw.borderContrast as BorderContrast;
   if (VALID_INPUT_VARIANT.has(raw.inputVariant as InputVariant)) out.inputVariant = raw.inputVariant as InputVariant;
   if (VALID_DENSITY.has(raw.density as DensityMode)) out.density = raw.density as DensityMode;
+  if (VALID_TEXT_CASE.has(raw.textCase as TextCaseMode)) out.textCase = raw.textCase as TextCaseMode;
   if (VALID_SURFACE.has(raw.surfaceStyle as SurfaceStyle)) out.surfaceStyle = raw.surfaceStyle as SurfaceStyle;
   for (const k of [
     "borderCards", "borderControls", "borderButtons", "borderBadges", "borderTables",
@@ -2745,6 +2758,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
 
     const activeDensity: DensityMode = config.density ?? "comfortable";
     root.dataset.density = activeDensity;
+    root.dataset.textCase = config.textCase ?? "natural";
     root.dataset.inputVariant = config.inputVariant ?? "outline-box";
     root.dataset.borderContrast = config.borderContrast ?? "balanced";
     root.style.setProperty(

@@ -411,6 +411,26 @@ html[data-density="spacious"] .ds-table-row th {
   padding-bottom: 0.9rem;
 }
 
+/* Grouped text-case modes scoped to preview canvas */
+html[data-text-case="labels-upper"] main .ds-badge,
+html[data-text-case="labels-upper"] main th {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+html[data-text-case="ui-upper"] main .ds-heading,
+html[data-text-case="ui-upper"] main .ds-btn,
+html[data-text-case="ui-upper"] main .ds-badge,
+html[data-text-case="ui-upper"] main th {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+html[data-text-case="lowercase"] main .ds-heading,
+html[data-text-case="lowercase"] main .ds-btn,
+html[data-text-case="lowercase"] main .ds-badge,
+html[data-text-case="lowercase"] main th {
+  text-transform: lowercase;
+}
+
 /* Outline buttons fallback to a subtle neutral fill when button borders are disabled (0px) */
 html[data-border-buttons="false"] .ds-btn-outline {
   background-color: hsl(var(--muted));

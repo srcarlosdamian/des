@@ -11,6 +11,7 @@ import {
   type ButtonGlow,
   type ColorCount,
   type DensityMode,
+  type TextCaseMode,
   type GlassOpacity,
   type GradientAngle,
   type IconContainerStyle,
@@ -192,6 +193,7 @@ Return this exact JSON structure using the closest matching values:
     "headingWeight": "300" | "400" | "500" | "600" | "700",
     "headingTracking": "-0.04em" | "-0.03em" | "-0.02em" | "-0.01em" | "0em",
     "baseFontSizePx": 14 | 15 | 16,
+    "textCase": "natural" | "labels-upper" | "ui-upper" | "lowercase",
     "surfaceStyle": "flat" | "outline" | "tonal",
     "fillCards": true | false,
     "fillInputs": true | false,
@@ -1730,6 +1732,23 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       onChange={(v) =>
                         updateConfig({
                           density: v as DensityMode,
+                          presetId: "custom",
+                        })
+                      }
+                    />
+
+                    <MinimalDropdown
+                      label="Text case"
+                      value={config.textCase ?? "natural"}
+                      options={[
+                        { value: "natural", label: "Natural · Mixed case" },
+                        { value: "labels-upper", label: "Labels & badges · UPPER" },
+                        { value: "ui-upper", label: "UI & headings · UPPER" },
+                        { value: "lowercase", label: "Minimal · lowercase" },
+                      ]}
+                      onChange={(v) =>
+                        updateConfig({
+                          textCase: v as TextCaseMode,
                           presetId: "custom",
                         })
                       }

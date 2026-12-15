@@ -34,7 +34,7 @@ export const Badge: React.FC<{
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-item text-xs font-medium leading-none",
+        "ds-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-item text-xs font-medium leading-none",
         styles,
         className
       )}

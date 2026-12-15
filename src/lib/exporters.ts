@@ -219,6 +219,7 @@ ${cssVarsScale("neutral", scales.neutral)}
   --border-contrast: ${config.borderContrast ?? "balanced"};
   --input-variant: ${config.inputVariant ?? "outline-box"};
   --density: ${config.density ?? "comfortable"};
+  --text-case: ${config.textCase ?? "natural"};
   --shadow-input: ${shadows.input};
   --shadow-control: ${shadows.control};
   --shadow-card: ${shadows.card};
@@ -615,6 +616,7 @@ ${cssVarsScale("neutral", scales.neutral)}
   --border-contrast: ${config.borderContrast ?? "balanced"};
   --input-variant: ${config.inputVariant ?? "outline-box"};
   --density: ${config.density ?? "comfortable"};
+  --text-case: ${config.textCase ?? "natural"};
   --shadow-input: ${shadows.input};
   --shadow-control: ${shadows.control};
   --shadow-card: ${shadows.card};
