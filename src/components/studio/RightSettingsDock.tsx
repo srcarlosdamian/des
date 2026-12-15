@@ -131,7 +131,12 @@ const DROPDOWN_PAGE_SIZE = 80;
 
 const AI_PRESET_PROMPT = `Analyze the provided UI reference — whether it is screenshot(s)/image(s), a Figma link/design, a website URL, or a brand/style description — and return ONLY a single \`\`\`json code block containing a valid JSON preset for Des Design System (.uid format). Do not include any prose or explanation before or after the code block.
 
-First, extract the exact visual properties into "_vision" (canvas background, primary CTA button fill/text, secondary CTA/accent, tertiary illustration/badge accent, heading font style, and light/dark mode) from the image, Figma tokens, live site CSS, or described aesthetic BEFORE mapping them into "config".
+SOURCE INSPECTION (do this BEFORE filling "_vision"):
+- If a website URL is provided: ACTUALLY fetch/open the page and inspect its HTML, CSS stylesheets, Google Fonts <link>s, CSS custom properties (:root / --*), background/surface colors, primary CTA button fill, border-radius, borders, and shadows. Do NOT guess from the brand name or fall back to generic black/white + Inter.
+- If a Figma link/file is provided: Inspect the actual frame fills, typography styles, corner radii, strokes, and shadows.
+- If screenshot(s) are provided: Sample the exact visible colors, font style (serif vs sans), radii, and surfaces directly from the image.
+
+First, record the extracted properties into "_vision" (canvas background, primary CTA button fill/text, secondary CTA/accent, tertiary illustration/badge accent, heading font style, and light/dark mode) BEFORE mapping them into "config".
 
 STRICT VISUAL RULES (read carefully before choosing values):
 1. Mode (Light vs Dark): Inspect the main canvas/page background of the reference. If the UI is dark-themed (dark background with light text), YOU MUST set "mode": "dark" and pick a dark neutralTone ("oled", "obsidian", "carbon", "charcoal", or "graphite"). If light-themed, set "mode": "light" (use "elevated" for warm/off-white cream canvases like #FAF8F2 and set "canvasPureWhite": false; use "balanced" + "canvasPureWhite": true only for pure #FFFFFF).
