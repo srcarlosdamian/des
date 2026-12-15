@@ -149,7 +149,7 @@ export const IntroView: React.FC = () => {
             Introduction
           </h1>
           <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
-            <strong>{config.systemName}</strong> is not a traditional developer-only
+            <strong>Des</strong> is not a traditional developer-only
             framework — it is designed exclusively for <strong>vibe coding</strong>.
             Dial in your colors, typography, surfaces, borders, shadows, and effects
             visually, select only the components your project needs, and export a
