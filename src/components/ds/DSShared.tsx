@@ -19,8 +19,15 @@ export const Badge: React.FC<{
 }> = ({ variant = "secondary", children, className }) => {
   const { config } = useDesignSystem();
   const noFill = config.fillBadges === false;
+  const isMinimalColor = config.colorUsage === "minimal";
   const styles = {
-    default: noFill ? "bg-transparent text-primary" : "bg-primary text-primary-foreground",
+    default: noFill
+      ? isMinimalColor
+        ? "bg-transparent text-foreground"
+        : "bg-transparent text-primary"
+      : isMinimalColor
+      ? "bg-foreground/10 text-foreground"
+      : "bg-primary text-primary-foreground",
     secondary: noFill ? "bg-transparent text-foreground" : "bg-secondary-soft text-foreground",
     tertiary: noFill ? "bg-transparent text-foreground" : "bg-tertiary-soft text-foreground",
     destructive: noFill

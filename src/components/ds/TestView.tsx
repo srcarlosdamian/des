@@ -156,25 +156,42 @@ export const TestView: React.FC = () => {
               <div className={cn("grid gap-4", isMobile ? "grid-cols-1" : "lg:grid-cols-3")}>
                 <div
                   className={cn(
-                    "rounded-card bg-primary text-primary-foreground p-6 sm:p-7 shadow-card flex flex-col justify-between gap-6",
+                    "rounded-card p-6 sm:p-7 shadow-card flex flex-col justify-between gap-6",
+                    config.colorUsage === "minimal"
+                      ? "bg-card text-foreground border border-border"
+                      : "bg-primary text-primary-foreground",
                     !isMobile && "lg:col-span-2"
                   )}
                 >
                   <div className="space-y-3">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-foreground/15 text-[11px] font-medium">
+                    <span
+                      className={cn(
+                        "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium",
+                        config.colorUsage === "minimal"
+                          ? "bg-muted text-muted-foreground"
+                          : "bg-primary-foreground/15"
+                      )}
+                    >
                       {config.systemName} · Vibe Coding Kit
                     </span>
                     <h2 className="ds-heading text-2xl sm:text-3xl font-bold tracking-tight">
                       Take control of your product UI
                     </h2>
-                    <p className="text-xs sm:text-sm opacity-90 max-w-lg leading-relaxed">
+                    <p
+                      className={cn(
+                        "text-xs sm:text-sm max-w-lg leading-relaxed",
+                        config.colorUsage === "minimal"
+                          ? "text-muted-foreground"
+                          : "opacity-90"
+                      )}
+                    >
                       Test strong brand fills, soft surfaces, typography hierarchy, and real components in one place before exporting your AI spec.
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2.5">
                     <Button
                       size="sm"
-                      variant="surface"
+                      variant={config.colorUsage === "minimal" ? "default" : "surface"}
                       onClick={() => setDialogOpen(true)}
                     >
                       Get started
@@ -182,7 +199,11 @@ export const TestView: React.FC = () => {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="text-primary-foreground hover:bg-primary-foreground/15"
+                      className={
+                        config.colorUsage === "minimal"
+                          ? "text-foreground hover:bg-accent"
+                          : "text-primary-foreground hover:bg-primary-foreground/15"
+                      }
                       onClick={() => toast.info("Opened live documentation")}
                     >
                       View components

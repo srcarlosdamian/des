@@ -2849,6 +2849,10 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         ? isDark
           ? n("900")
           : n("100")
+        : activeColorUsage === "expressive"
+        ? isDark
+          ? p("900")
+          : p("100")
         : primarySoftHsl;
 
     root.style.setProperty("--primary", hexToHslCss(scales.primaryActiveHex));
@@ -2856,19 +2860,10 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     root.style.setProperty("--primary-soft", effectivePrimarySoft);
     root.style.setProperty("--primary-foreground", hexToHslCss(scales.primaryForegroundHex));
 
-    if (config.colorCount >= 2) {
+    if (config.colorCount >= 2 && activeColorUsage !== "minimal") {
       root.style.setProperty("--secondary", hexToHslCss(scales.secondaryActiveHex));
       root.style.setProperty("--secondary-hover", sec(nextStepMap[config.secondaryStepUsed]));
-      root.style.setProperty(
-        "--secondary-soft",
-        activeColorUsage === "minimal"
-          ? isDark
-            ? n("900")
-            : n("100")
-          : isDark
-          ? sec("900")
-          : sec("100")
-      );
+      root.style.setProperty("--secondary-soft", isDark ? sec("900") : sec("100"));
       root.style.setProperty("--secondary-foreground", hexToHslCss(scales.secondaryForegroundHex));
     } else {
       root.style.setProperty("--secondary", isDark ? n("800") : n("200"));
@@ -2877,34 +2872,21 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       root.style.setProperty("--secondary-foreground", isDark ? n("50") : n("950"));
     }
 
-    if (config.colorCount === 3) {
+    if (config.colorCount === 3 && activeColorUsage !== "minimal") {
       root.style.setProperty("--tertiary", hexToHslCss(scales.tertiaryActiveHex));
       root.style.setProperty("--tertiary-hover", ter(nextStepMap[config.tertiaryStepUsed]));
-      root.style.setProperty(
-        "--tertiary-soft",
-        activeColorUsage === "minimal"
-          ? isDark
-            ? n("900")
-            : n("100")
-          : isDark
-          ? ter("900")
-          : ter("100")
-      );
+      root.style.setProperty("--tertiary-soft", isDark ? ter("900") : ter("100"));
       root.style.setProperty("--tertiary-foreground", hexToHslCss(scales.tertiaryForegroundHex));
-    } else if (config.colorCount === 2) {
+    } else if (config.colorCount >= 2 && activeColorUsage !== "minimal") {
       root.style.setProperty("--tertiary", hexToHslCss(scales.secondaryActiveHex));
       root.style.setProperty("--tertiary-hover", sec(nextStepMap[config.secondaryStepUsed]));
-      root.style.setProperty(
-        "--tertiary-soft",
-        activeColorUsage === "minimal"
-          ? isDark
-            ? n("900")
-            : n("100")
-          : isDark
-          ? sec("900")
-          : sec("100")
-      );
+      root.style.setProperty("--tertiary-soft", isDark ? sec("900") : sec("100"));
       root.style.setProperty("--tertiary-foreground", hexToHslCss(scales.secondaryForegroundHex));
+    } else if (activeColorUsage === "minimal") {
+      root.style.setProperty("--tertiary", isDark ? n("700") : n("300"));
+      root.style.setProperty("--tertiary-hover", isDark ? n("600") : n("400"));
+      root.style.setProperty("--tertiary-soft", isDark ? n("900") : n("100"));
+      root.style.setProperty("--tertiary-foreground", isDark ? n("50") : n("950"));
     } else {
       root.style.setProperty("--tertiary", hexToHslCss(scales.primaryActiveHex));
       root.style.setProperty("--tertiary-hover", primaryHoverHsl);
