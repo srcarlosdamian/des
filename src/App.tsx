@@ -27,6 +27,28 @@ class ViewErrorBoundary extends React.Component<
     return { error };
   }
 
+  componentDidCatch(error: Error) {
+    const msg = error?.message || "";
+    if (
+      /Failed to fetch dynamically imported module|Importing a module script failed|Unable to preload CSS|Loading chunk/i.test(
+        msg
+      )
+    ) {
+      try {
+        const last = Number(sessionStorage.getItem("des_chunk_reload_at") || "0");
+        const now = Date.now();
+        if (now - last >= 15000) {
+          sessionStorage.setItem("des_chunk_reload_at", String(now));
+          const url = new URL(window.location.href);
+          url.searchParams.set("_v", String(now));
+          window.location.replace(url.toString());
+        }
+      } catch {
+        // ignore
+      }
+    }
+  }
+
   componentDidUpdate(prevProps: { resetKey: string }) {
     if (prevProps.resetKey !== this.props.resetKey && this.state.error) {
       this.setState({ error: null });
