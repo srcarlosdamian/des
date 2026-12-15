@@ -164,15 +164,15 @@
   mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 58%, transparent 100%);
 }
 
-/* Minimalist 5px Scrollbars (hidden when idle, visible on hover) */
+/* Minimalist 5px Scrollbars (hidden when idle & on hover; visible only while actively scrolling) */
 * {
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
 }
-*:hover {
+.is-scrolling {
   scrollbar-color: hsl(var(--neutral-300) / 0.45) transparent;
 }
-.dark *:hover {
+.dark .is-scrolling {
   scrollbar-color: hsl(var(--neutral-600) / 0.45) transparent;
 }
 ::-webkit-scrollbar {
@@ -186,13 +186,15 @@
   background: transparent;
   border-radius: 9999px;
 }
-*:hover::-webkit-scrollbar-thumb {
+.is-scrolling::-webkit-scrollbar-thumb,
+::-webkit-scrollbar-thumb:active {
   background: hsl(var(--neutral-300) / 0.45);
 }
-*:hover::-webkit-scrollbar-thumb:hover {
+.is-scrolling::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--neutral-400) / 0.75);
 }
-.dark *:hover::-webkit-scrollbar-thumb {
+.dark .is-scrolling::-webkit-scrollbar-thumb,
+.dark ::-webkit-scrollbar-thumb:active {
   background: hsl(var(--neutral-600) / 0.45);
 }
 
