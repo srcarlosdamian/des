@@ -315,16 +315,26 @@ function buildStrictComplianceRules(
       ? "Apply `uppercase` + `tracking-wide` to UI labels, buttons, badges, and section headers while keeping body paragraphs in natural case."
       : "Use lowercase styling (`text-transform: lowercase`) for UI labels and headings where specified, keeping body copy readable.";
 
+  const colorUsage = config.colorUsage ?? "balanced";
+  const colorUsageRule =
+    colorUsage === "minimal"
+      ? "Minimal (~10% accent / 90% neutral, Airbnb/Linear style): reserve `--primary` strictly for primary CTAs, active focus rings, and 1 key indicator per view. Keep secondary buttons, badges, category icons, sidebar active states, and data cards in neutral surfaces (`--muted` / `--foreground` / `--border`). Do NOT flood cards or metadata tags with brand color."
+      : colorUsage === "expressive"
+      ? "Expressive (60%+ accent): use rich tonal surfaces, tinted badges, icon tiles, and multi-role secondary/tertiary accents across cards, charts, and highlights."
+      : "Balanced (~30% accent): use `--primary` for primary CTAs and active states, with subtle tinted badges and charts.";
+
   return `## Strict Implementation & Refactoring Rules (Anti-Drift)
-- **Existing Codebases / Refactors:** If applying this system to an already-built app or UI, first audit and **replace** hardcoded Tailwind color, border, radius, and casing classes (e.g. \`border-zinc-*\`, \`border-gray-*\`, \`border-white/*\`, \`bg-zinc-*\`, \`bg-gray-*\`, \`rounded-lg\`, hardcoded hexes, or unrequested \`uppercase\`) with the semantic tokens below. Do NOT layer new styles over old ones.
+- **Existing Codebases / Refactors:** If applying this system to an already-built app or UI, first audit and **replace** hardcoded Tailwind color, border, radius, font, weight, and casing classes (e.g. \`border-zinc-*\`, \`border-gray-*\`, \`border-white/*\`, \`bg-zinc-*\`, \`bg-gray-*\`, \`rounded-lg\`, \`font-bold\`, hardcoded hexes, or unrequested \`uppercase\`) with the semantic tokens below. Do NOT layer new styles over old ones.
+- **Color Usage Budget (\`${colorUsage}\`):** ${colorUsageRule}
 - **Border Color & Per-Surface Widths:** ${borderContrastRule} Per-surface widths: Cards \`${surfaceBorderPx}px\`, Inputs/Controls \`${controlBorderPx}px\`, Buttons \`${
     config.borderButtons ? `${controlBorderPx}px` : "0px (solid/tonal buttons MUST have border: none)"
   }\`, Badges \`${config.borderBadges ? `${controlBorderPx}px` : "0px"}\`, Tables \`${
     config.borderTables !== false ? `${surfaceBorderPx}px` : "0px"
   }\`.
+- **Fonts & Weights:** Always load the Web Fonts \`<link>\` stylesheets (if listed) in \`index.html\` / root layout and bind \`--font-display\` (\`${config.displayFont}\`), \`--font-sans\` (\`${config.bodyFont}\`), and \`--font-mono\` (\`${config.monoFont}\`). Set heading weights explicitly to \`${config.headingWeight}\` (tracking \`${config.headingTracking}\`) and body base size to \`${config.baseFontSizePx}px\` — remove conflicting \`font-bold\` (\`700\`) utilities if the preset specifies a lighter heading weight.
 - **Typography Case:** ${textCaseRule}
 - **Surface Hierarchy (${mode} active):** Canvas \`${active.bgHex}\`, Sidebar \`${active.sidebarHex}\`, Card \`${active.cardHex}\`, Muted/Accent \`${active.mutedHex}\`, Border \`${active.borderHex}\`. Never leave avatars, badges, or cards transparent-on-transparent when fills are enabled, and keep ghost/tonal/soft buttons flush (\`0dp\`).
-- **Pre-Delivery Self-Check:** Before finishing, verify: (1) zero hardcoded \`border-gray-*\`/\`border-zinc-*\`/\`border-white/*\` classes remain, (2) border brightness matches \`${borderContrast}\` (\`${active.borderHex}\`), (3) text casing matches \`${textCase}\`, and (4) button/card radii and shadows match the tokens.`;
+- **Pre-Delivery Self-Check:** Before finishing, verify: (1) zero hardcoded \`border-gray-*\`/\`border-zinc-*\`/\`border-white/*\` classes remain, (2) border brightness matches \`${borderContrast}\` (\`${active.borderHex}\`), (3) color restraint matches \`${colorUsage}\`, (4) fonts (\`${config.displayFont}\` / \`${config.bodyFont}\`) and heading weight (\`${config.headingWeight}\`) are loaded and applied, (5) text casing matches \`${textCase}\`, and (6) button/card radii and shadows match the tokens.`;
 }
 
 export function generateCssTokens(
@@ -475,6 +485,7 @@ ${cssVarsScale("neutral", scales.neutral)}
   --input-variant: ${config.inputVariant ?? "outline-box"};
   --density: ${config.density ?? "comfortable"};
   --text-case: ${config.textCase ?? "natural"};
+  --color-usage: ${config.colorUsage ?? "balanced"};
   --shadow-input: ${shadows.input};
   --shadow-control: ${shadows.control};
   --shadow-card: ${shadows.card};
@@ -846,6 +857,7 @@ slug: "${slug}"
 schema: "designmd/v2"
 default_mode: "${mode}"
 direction: "${config.direction}"
+color_usage: "${config.colorUsage ?? "balanced"}"
 
 fonts:
   display: "${config.displayFont}"
@@ -1001,6 +1013,7 @@ ${cssVarsScale("neutral", scales.neutral)}
   --input-variant: ${config.inputVariant ?? "outline-box"};
   --density: ${config.density ?? "comfortable"};
   --text-case: ${config.textCase ?? "natural"};
+  --color-usage: ${config.colorUsage ?? "balanced"};
   --shadow-input: ${shadows.input};
   --shadow-control: ${shadows.control};
   --shadow-card: ${shadows.card};
@@ -1070,6 +1083,13 @@ DESIGN SYSTEM: ${config.systemName}
   ${config.colorCount >= 2 ? `* Secondary color: ${scales.secondaryActiveHex} (text on secondary: ${scales.secondaryForegroundHex})\n  ` : ""}${config.colorCount === 3 ? `* Accent/Tertiary color: ${scales.tertiaryActiveHex}\n  ` : ""}* Light surfaces: canvas ${surfaces.light.bgHex}, sidebar ${surfaces.light.sidebarHex}, card ${surfaces.light.cardHex}, border ${surfaces.light.borderHex}
   * Dark surfaces: canvas ${surfaces.dark.bgHex}, sidebar ${surfaces.dark.sidebarHex}, card ${surfaces.dark.cardHex}, border ${surfaces.dark.borderHex}
   * Neutral tone: ${config.neutralTone} (base ${config.neutralHex})
+  * Color usage budget: ${config.colorUsage ?? "balanced"} (${
+    config.colorUsage === "minimal"
+      ? "~10% accent / 90% neutral"
+      : config.colorUsage === "expressive"
+      ? "60%+ accent coverage"
+      : "~30% accent coverage"
+  })
 - Typography & Icons:
   * Headings: "${config.displayFont}" (weight ${config.headingWeight}, tracking ${config.headingTracking})
   * Body text: "${config.bodyFont}" (${config.baseFontSizePx}px base)
@@ -1275,6 +1295,7 @@ export function buildExportArtifact(
           neutralScaleKey: config.neutralScaleKey,
           neutralHex: config.neutralHex,
           neutralTone: config.neutralTone,
+          colorUsage: config.colorUsage ?? "balanced",
           canvasPureWhite: config.canvasPureWhite,
           surfaceLightnessOffset: config.surfaceLightnessOffset,
           displayFont: config.displayFont,

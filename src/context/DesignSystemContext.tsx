@@ -55,6 +55,7 @@ export type AmbientGlow = "none" | "subtle" | "aurora";
 export type InputVariant = "outline-box" | "filled-underline" | "bevel";
 export type BorderContrast = "hairline" | "balanced" | "high";
 export type DensityMode = "compact" | "comfortable" | "spacious";
+export type ColorUsage = "minimal" | "balanced" | "expressive";
 
 /** Viewing mode chosen by the user (top-left dropdown in UID). "preset" follows the preset's own mode. */
 export type ThemeMode = "preset" | "system" | "light" | "dark";
@@ -104,6 +105,7 @@ export interface DesignSystemConfig {
   accentHex: string;
   canvasPureWhite: boolean;
   surfaceLightnessOffset: number;
+  colorUsage?: ColorUsage;
 
   // Typography
   displayFont: string;
@@ -202,6 +204,7 @@ export const DEFAULT_CONFIG: DesignSystemConfig = {
   accentHex: "#A9ADE2",
   canvasPureWhite: true,
   surfaceLightnessOffset: 0,
+  colorUsage: "balanced",
 
   displayFont: "Sora",
   bodyFont: "Archivo",
@@ -297,6 +300,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       neutralTone: "balanced",
       canvasPureWhite: true,
       surfaceLightnessOffset: 0,
+      colorUsage: "minimal",
       displayFont: "Inter",
       bodyFont: "Inter",
       monoFont: "JetBrains Mono",
@@ -810,6 +814,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       neutralTone: "balanced",
       canvasPureWhite: true,
       surfaceLightnessOffset: 0,
+      colorUsage: "minimal",
       displayFont: "Inter",
       bodyFont: "Inter",
       monoFont: "JetBrains Mono",
@@ -867,6 +872,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       neutralTone: "balanced",
       canvasPureWhite: true,
       surfaceLightnessOffset: 0,
+      colorUsage: "minimal",
       displayFont: "Inter",
       bodyFont: "Inter",
       monoFont: "JetBrains Mono",
@@ -967,6 +973,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       neutralTone: "balanced",
       canvasPureWhite: true,
       surfaceLightnessOffset: 0,
+      colorUsage: "minimal",
       displayFont: "Figtree",
       bodyFont: "Figtree",
       monoFont: "JetBrains Mono",
@@ -1027,6 +1034,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       neutralTone: "oled",
       canvasPureWhite: true,
       surfaceLightnessOffset: 0,
+      colorUsage: "minimal",
       displayFont: "Plus Jakarta Sans",
       bodyFont: "Inter",
       monoFont: "JetBrains Mono",
@@ -1140,6 +1148,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       neutralTone: "oled",
       canvasPureWhite: true,
       surfaceLightnessOffset: 0,
+      colorUsage: "minimal",
       displayFont: "DotGothic16",
       bodyFont: "Inter",
       monoFont: "Space Mono",
@@ -1239,6 +1248,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       neutralTone: "balanced",
       canvasPureWhite: true,
       surfaceLightnessOffset: 0,
+      colorUsage: "minimal",
       displayFont: "Source Serif 4",
       bodyFont: "Inter",
       monoFont: "JetBrains Mono",
@@ -1854,6 +1864,7 @@ const VALID_BLUR = new Set<8 | 14 | 22 | 32>([8, 14, 22, 32]);
 const VALID_MATERIAL = new Set<MaterialMode>(["matte", "glass", "liquid"]);
 const VALID_BORDER_MODE = new Set<BorderMode>(["none", "subtle", "controls", "surfaces", "all"]);
 const VALID_BORDER_CONTRAST = new Set<BorderContrast>(["hairline", "balanced", "high"]);
+const VALID_COLOR_USAGE = new Set<ColorUsage>(["minimal", "balanced", "expressive"]);
 const VALID_INPUT_VARIANT = new Set<InputVariant>(["outline-box", "filled-underline", "bevel"]);
 const VALID_DENSITY = new Set<DensityMode>(["compact", "comfortable", "spacious"]);
 const VALID_TEXT_CASE = new Set<TextCaseMode>(["natural", "labels-upper", "ui-upper", "lowercase"]);
@@ -1944,6 +1955,7 @@ export function sanitizePartialConfig(raw: Record<string, unknown>): Partial<Des
   }
   if (VALID_BORDER_MODE.has(raw.borderMode as BorderMode)) out.borderMode = raw.borderMode as BorderMode;
   if (VALID_BORDER_CONTRAST.has(raw.borderContrast as BorderContrast)) out.borderContrast = raw.borderContrast as BorderContrast;
+  if (VALID_COLOR_USAGE.has(raw.colorUsage as ColorUsage)) out.colorUsage = raw.colorUsage as ColorUsage;
   if (VALID_INPUT_VARIANT.has(raw.inputVariant as InputVariant)) out.inputVariant = raw.inputVariant as InputVariant;
   if (VALID_DENSITY.has(raw.density as DensityMode)) out.density = raw.density as DensityMode;
   if (VALID_TEXT_CASE.has(raw.textCase as TextCaseMode)) out.textCase = raw.textCase as TextCaseMode;
@@ -2829,15 +2841,34 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         : p("900")
       : p("100");
 
+    const activeColorUsage: ColorUsage = config.colorUsage ?? "balanced";
+    root.dataset.colorUsage = activeColorUsage;
+
+    const effectivePrimarySoft =
+      activeColorUsage === "minimal"
+        ? isDark
+          ? n("900")
+          : n("100")
+        : primarySoftHsl;
+
     root.style.setProperty("--primary", hexToHslCss(scales.primaryActiveHex));
     root.style.setProperty("--primary-hover", primaryHoverHsl);
-    root.style.setProperty("--primary-soft", primarySoftHsl);
+    root.style.setProperty("--primary-soft", effectivePrimarySoft);
     root.style.setProperty("--primary-foreground", hexToHslCss(scales.primaryForegroundHex));
 
     if (config.colorCount >= 2) {
       root.style.setProperty("--secondary", hexToHslCss(scales.secondaryActiveHex));
       root.style.setProperty("--secondary-hover", sec(nextStepMap[config.secondaryStepUsed]));
-      root.style.setProperty("--secondary-soft", isDark ? sec("900") : sec("100"));
+      root.style.setProperty(
+        "--secondary-soft",
+        activeColorUsage === "minimal"
+          ? isDark
+            ? n("900")
+            : n("100")
+          : isDark
+          ? sec("900")
+          : sec("100")
+      );
       root.style.setProperty("--secondary-foreground", hexToHslCss(scales.secondaryForegroundHex));
     } else {
       root.style.setProperty("--secondary", isDark ? n("800") : n("200"));
@@ -2849,17 +2880,35 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     if (config.colorCount === 3) {
       root.style.setProperty("--tertiary", hexToHslCss(scales.tertiaryActiveHex));
       root.style.setProperty("--tertiary-hover", ter(nextStepMap[config.tertiaryStepUsed]));
-      root.style.setProperty("--tertiary-soft", isDark ? ter("900") : ter("100"));
+      root.style.setProperty(
+        "--tertiary-soft",
+        activeColorUsage === "minimal"
+          ? isDark
+            ? n("900")
+            : n("100")
+          : isDark
+          ? ter("900")
+          : ter("100")
+      );
       root.style.setProperty("--tertiary-foreground", hexToHslCss(scales.tertiaryForegroundHex));
     } else if (config.colorCount === 2) {
       root.style.setProperty("--tertiary", hexToHslCss(scales.secondaryActiveHex));
       root.style.setProperty("--tertiary-hover", sec(nextStepMap[config.secondaryStepUsed]));
-      root.style.setProperty("--tertiary-soft", isDark ? sec("900") : sec("100"));
+      root.style.setProperty(
+        "--tertiary-soft",
+        activeColorUsage === "minimal"
+          ? isDark
+            ? n("900")
+            : n("100")
+          : isDark
+          ? sec("900")
+          : sec("100")
+      );
       root.style.setProperty("--tertiary-foreground", hexToHslCss(scales.secondaryForegroundHex));
     } else {
       root.style.setProperty("--tertiary", hexToHslCss(scales.primaryActiveHex));
       root.style.setProperty("--tertiary-hover", primaryHoverHsl);
-      root.style.setProperty("--tertiary-soft", primarySoftHsl);
+      root.style.setProperty("--tertiary-soft", effectivePrimarySoft);
       root.style.setProperty("--tertiary-foreground", hexToHslCss(scales.primaryForegroundHex));
     }
 

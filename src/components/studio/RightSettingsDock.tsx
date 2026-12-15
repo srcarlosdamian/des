@@ -10,6 +10,7 @@ import {
   type ButtonFillStyle,
   type ButtonGlow,
   type ColorCount,
+  type ColorUsage,
   type DensityMode,
   type TextCaseMode,
   type GlassOpacity,
@@ -186,6 +187,7 @@ Return this exact JSON structure using the closest matching values:
     "tertiaryStepUsed": "300" | "400" | "500" | "600" | "900",
     "neutralHex": "#HEX",
     "neutralTone": "balanced" | "elevated" | "oled" | "obsidian" | "soft",
+    "colorUsage": "minimal" | "balanced" | "expressive",
     "canvasPureWhite": true | false,
     "displayFont": "Any Google Font (e.g. Inter, Plus Jakarta Sans, Sora, DM Sans, Space Grotesk, Manrope, Outfit, Newsreader, Playfair Display, Fraunces, Instrument Serif, Lora) | Apple SF Pro | Segoe UI | System UI",
     "bodyFont": "Any Google Font (e.g. Inter, Roboto, DM Sans, Plus Jakarta Sans, IBM Plex Sans, Manrope, Archivo) | Apple SF Pro | Segoe UI | System UI",
@@ -1132,6 +1134,21 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         onChange={(v) =>
                           updateConfig({
                             colorCount: Number(v) as ColorCount,
+                            presetId: "custom",
+                          })
+                        }
+                      />
+                      <MinimalSlider
+                        label="Color usage"
+                        value={config.colorUsage ?? "balanced"}
+                        options={[
+                          { value: "minimal", label: "Minimal · ~10%" },
+                          { value: "balanced", label: "Balanced · ~30%" },
+                          { value: "expressive", label: "Expressive · 60%+" },
+                        ]}
+                        onChange={(v) =>
+                          updateConfig({
+                            colorUsage: v as ColorUsage,
                             presetId: "custom",
                           })
                         }
