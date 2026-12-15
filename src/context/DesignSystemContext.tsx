@@ -2369,7 +2369,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       const borderContrast = config.borderContrast ?? "balanced";
       const lightBorder =
         borderContrast === "hairline"
-          ? `${n("200")} / 0.42`
+          ? n("100")
           : borderContrast === "high"
           ? n("400")
           : n("200");
@@ -2475,7 +2475,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       const borderContrast = config.borderContrast ?? "balanced";
       const darkBorder =
         borderContrast === "hairline"
-          ? `${darkInteractive} / 0.45`
+          ? `${nHue} ${nSat} 12%`
           : borderContrast === "high"
           ? n("500")
           : darkInteractive;
