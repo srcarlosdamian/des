@@ -333,6 +333,19 @@ export const IntroView: React.FC = () => {
           ))}
         </div>
       </section>
+
+      <footer className="pt-6 border-t border-border/50 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-muted-foreground">
+        <span>Des v{typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "1.0.0"}</span>
+        <span>
+          Updated{" "}
+          {typeof __BUILD_TIME__ !== "undefined"
+            ? new Date(__BUILD_TIME__).toLocaleString(undefined, {
+                dateStyle: "medium",
+                timeStyle: "short",
+              })
+            : "just now"}
+        </span>
+      </footer>
     </div>
   );
 };
