@@ -1,9 +1,10 @@
 import React from "react";
+import { toast } from "sonner";
 import { useDesignSystem } from "@/context/DesignSystemContext";
-import { Badge, TokenChip } from "./DSShared";
+import { Badge } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 import { RouteLink } from "@/lib/router";
-import { cn } from "@/lib/utils";
+import { cn, copyToClipboard } from "@/lib/utils";
 
 export type StyleSection = "color" | "typography" | "spacing" | "elevation";
 
@@ -122,14 +123,28 @@ export const StylesView: React.FC<{ section?: string }> = ({ section }) => {
                 <div className="grid grid-cols-6 sm:grid-cols-11 gap-1.5">
                   {row.entries.map((e) => (
                     <div key={e.step} className="space-y-1">
-                      <TokenChip
-                        value={e.hex}
-                        label=""
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await copyToClipboard(e.hex);
+                          toast.success(`Copied ${e.hex}`);
+                        }}
+                        title={`--${row.prefix}-${e.step}: ${e.hex}`}
+                        aria-label={`Copy ${row.label} ${e.step} (${e.hex})`}
+                        style={{
+                          backgroundColor: e.hex,
+                          color: e.isLight ? "#171717" : "#FFFFFF",
+                        }}
                         className={cn(
-                          "w-full h-10 rounded-item border border-foreground/10 p-0 justify-center text-[10px]",
-                          e.step === row.activeStep && "ring-2 ring-primary ring-offset-1 ring-offset-background"
+                          "w-full h-10 rounded-item border border-foreground/15 flex items-center justify-center font-mono text-[10px] cursor-pointer transition-transform hover:scale-[1.03]",
+                          e.step === row.activeStep &&
+                            "ring-2 ring-primary ring-offset-2 ring-offset-background font-semibold"
                         )}
-                      />
+                      >
+                        <span className="opacity-0 hover:opacity-100 transition-opacity">
+                          {e.hex}
+                        </span>
+                      </button>
                       <div className="text-center font-mono text-[10px] text-muted-foreground">
                         {e.step}
                       </div>
