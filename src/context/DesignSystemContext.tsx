@@ -4,6 +4,7 @@ import {
   clampNeutralHex,
   deriveHarmonyHexes,
   generateScaleFromHex,
+  getContrastRatio,
   hexToHslCss,
   hexToHslTuple,
   hslToHex,
@@ -360,7 +361,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       buttonRadiusPx: 9999,
       cardRadiusPx: 14,
       borderWidthPx: 0.5,
-      surfaceStyle: "outline",
+      surfaceStyle: "flat",
       fillCards: true,
       fillInputs: false,
       fillBadges: true,
@@ -647,7 +648,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       buttonRadiusPx: 9999,
       cardRadiusPx: 14,
       borderWidthPx: 0.5,
-      surfaceStyle: "outline",
+      surfaceStyle: "flat",
       fillCards: true,
       fillInputs: true,
       fillBadges: true,
@@ -770,7 +771,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       controlRadiusPx: 6,
       cardRadiusPx: 10,
       borderWidthPx: 0.5,
-      surfaceStyle: "outline",
+      surfaceStyle: "flat",
       fillCards: true,
       fillInputs: false,
       fillBadges: true,
@@ -1035,7 +1036,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       controlRadiusPx: 10,
       cardRadiusPx: 16,
       borderWidthPx: 0.5,
-      surfaceStyle: "outline",
+      surfaceStyle: "flat",
       fillCards: true,
       fillInputs: true,
       fillBadges: true,
@@ -2324,6 +2325,28 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     const sec = (step: ShadeStep) => scales.secondary.find((s) => s.step === step)!.hsl;
     const ter = (step: ShadeStep) => scales.tertiary.find((s) => s.step === step)!.hsl;
 
+    const hslCssToHex = (hslCss: string): string => {
+      const parts = hslCss.trim().split(/\s+/);
+      const h = parseFloat(parts[0] ?? "0") || 0;
+      const s = parseFloat(parts[1] ?? "0") || 0;
+      const l = parseFloat(parts[2] ?? "50") || 0;
+      return hslToHex(h, s, l);
+    };
+    const pickAccessibleMuted = (
+      surfaceHsls: string[],
+      candidates: ShadeStep[]
+    ): string => {
+      const surfaceHexes = surfaceHsls.map(hslCssToHex);
+      for (const step of candidates) {
+        const entry = scales.neutral.find((e) => e.step === step);
+        if (!entry) continue;
+        if (surfaceHexes.every((bgHex) => getContrastRatio(bgHex, entry.hex) >= 4.5)) {
+          return entry.hsl;
+        }
+      }
+      return n(candidates[candidates.length - 1]);
+    };
+
     const nextStepMap: Record<ShadeStep, ShadeStep> = {
       "50": "100",
       "100": "200",
@@ -2375,12 +2398,14 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         const nextL = Math.max(0, Math.min(100, Math.round(l + delta)));
         return `${parts[0]} ${parts[1]} ${nextL}%`;
       };
-      root.style.setProperty("--background", shiftL(lightBg));
+      const shiftedBg = shiftL(lightBg);
+      const shiftedCard = shiftL(lightCard);
+      root.style.setProperty("--background", shiftedBg);
       root.style.setProperty("--sidebar-bg", shiftL(lightSidebar));
       root.style.setProperty("--foreground", n("950"));
-      root.style.setProperty("--card", shiftL(lightCard));
+      root.style.setProperty("--card", shiftedCard);
       root.style.setProperty("--card-foreground", n("950"));
-      root.style.setProperty("--popover", shiftL(lightCard));
+      root.style.setProperty("--popover", shiftedCard);
       root.style.setProperty("--popover-foreground", n("950"));
       const lightMuted =
         config.neutralTone === "elevated"
@@ -2391,7 +2416,10 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
           ? n("300")
           : n("50");
       root.style.setProperty("--muted", shiftL(lightMuted));
-      root.style.setProperty("--muted-foreground", n("600"));
+      root.style.setProperty(
+        "--muted-foreground",
+        pickAccessibleMuted([shiftedBg, shiftedCard], ["600", "700", "800", "900", "950"])
+      );
       root.style.setProperty("--accent", n("100"));
       root.style.setProperty("--accent-foreground", n("950"));
       const borderContrast = config.borderContrast ?? "balanced";
@@ -2489,15 +2517,20 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         const nextL = Math.max(0, Math.min(100, Math.round(l + delta)));
         return `${parts[0]} ${parts[1]} ${nextL}%`;
       };
-      root.style.setProperty("--background", shiftL(darkBg));
+      const shiftedDarkBg = shiftL(darkBg);
+      const shiftedDarkCard = shiftL(darkCard);
+      root.style.setProperty("--background", shiftedDarkBg);
       root.style.setProperty("--sidebar-bg", shiftL(darkSidebar));
       root.style.setProperty("--foreground", n("50"));
-      root.style.setProperty("--card", shiftL(darkCard));
+      root.style.setProperty("--card", shiftedDarkCard);
       root.style.setProperty("--card-foreground", n("50"));
-      root.style.setProperty("--popover", shiftL(darkCard));
+      root.style.setProperty("--popover", shiftedDarkCard);
       root.style.setProperty("--popover-foreground", n("50"));
       root.style.setProperty("--muted", shiftL(darkInteractive));
-      root.style.setProperty("--muted-foreground", n("300"));
+      root.style.setProperty(
+        "--muted-foreground",
+        pickAccessibleMuted([shiftedDarkBg, shiftedDarkCard], ["300", "200", "100", "50"])
+      );
       root.style.setProperty("--accent", darkInteractive);
       root.style.setProperty("--accent-foreground", n("50"));
       const borderContrast = config.borderContrast ?? "balanced";
