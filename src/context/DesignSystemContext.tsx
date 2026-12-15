@@ -1614,6 +1614,10 @@ export function sanitizePartialConfig(raw: Record<string, unknown>): Partial<Des
   }
   if (raw.mode === "light" || raw.mode === "dark" || raw.mode === "system" || raw.mode === "preset") {
     out.mode = raw.mode;
+  } else if (raw.theme === "dark" || raw.appearance === "dark" || raw.colorScheme === "dark" || raw.darkMode === true) {
+    out.mode = "dark";
+  } else if (raw.theme === "light" || raw.appearance === "light" || raw.colorScheme === "light" || raw.darkMode === false) {
+    out.mode = "light";
   }
   if (raw.presetMode === "light" || raw.presetMode === "dark" || raw.presetMode === "system") {
     out.presetMode = raw.presetMode;
@@ -1940,14 +1944,20 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
           ? parsed.name.trim().slice(0, 60)
           : cleanCfg.systemName;
 
+      const DARK_ONLY_TONES = new Set(["oled", "carbon", "onyx", "obsidian", "charcoal", "graphite"]);
+      const explicitMode = cleanCfg.presetMode ?? (cleanCfg.mode && cleanCfg.mode !== "preset" ? cleanCfg.mode : undefined);
+      const inferredMode: "system" | "light" | "dark" =
+        explicitMode ??
+        (cleanCfg.neutralTone && DARK_ONLY_TONES.has(cleanCfg.neutralTone) ? "dark" : "light");
+
       setConfig((prev) => {
         const next: DesignSystemConfig = {
           ...DEFAULT_CONFIG,
           ...cleanCfg,
           systemName: importedName ?? prev.systemName,
           language: prev.language,
-          presetMode: toPresetMode(cleanCfg.presetMode ?? cleanCfg.mode),
-          mode: cleanCfg.mode ?? "preset",
+          presetMode: toPresetMode(inferredMode),
+          mode: "preset",
           presetId: "custom",
         };
         try {

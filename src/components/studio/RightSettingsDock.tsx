@@ -132,9 +132,10 @@ const DROPDOWN_PAGE_SIZE = 80;
 const AI_PRESET_PROMPT = `Analyze the attached UI screenshot(s) and generate ONLY a valid JSON preset for Des Design System (.uid format). Do not include any explanation or markdown outside the JSON.
 
 STRICT VISUAL RULES (read carefully before choosing values):
-1. Effects & Gradients: Default to "materialMode": "matte", "buttonFillStyle": "solid", "buttonGlow": "none", "specularRim": "off", "ambientGlow": "none". ONLY use "glass"/"liquid" if the UI visibly has frosted translucent panels with background blur. ONLY use "gradient-blend" or "glossy" if primary buttons genuinely have a visible gradient or glossy sheen. Never invent gradients, aurora glows, or glass on flat/clean UIs.
-2. Colors: Set "colorCount" to 1 if there is only one brand accent color (do not invent secondary/tertiary colors). Use "primaryInkMode": "auto". If primaryHex is very dark/black (#000000–#262626), set "primaryStepUsed": "900"; otherwise use "500" or "600".
-3. Surfaces & Borders: Use "surfaceStyle": "outline" when cards sit on a white/tinted canvas with borders, "flat" for soft gray/muted cards without borders, "tonal" for primary-tinted surfaces. Match "borderWidthPx" (0, 0.5, 1, 2) and "borderContrast" ("hairline" for subtle ~9% lines, "balanced" for standard, "high" for bold outlines).
+1. Mode (Light vs Dark): Inspect the main canvas/page background of the screenshot. If the UI is dark-themed (dark background with light text), YOU MUST set "mode": "dark" and pick a dark neutralTone ("oled", "obsidian", "carbon", "charcoal", or "graphite"). If light-themed, set "mode": "light".
+2. Effects & Gradients: Default to "materialMode": "matte", "buttonFillStyle": "solid", "buttonGlow": "none", "specularRim": "off", "ambientGlow": "none". ONLY use "glass"/"liquid" if the UI visibly has frosted translucent panels with background blur. ONLY use "gradient-blend" or "glossy" if primary buttons genuinely have a visible gradient or glossy sheen. Never invent gradients, aurora glows, or glass on flat/clean UIs.
+3. Colors: Set "colorCount" to 1 if there is only one brand accent color (do not invent secondary/tertiary colors). Use "primaryInkMode": "auto". If primaryHex is very dark/black (#000000–#262626), set "primaryStepUsed": "900"; otherwise use "500" or "600".
+4. Surfaces & Borders: Use "surfaceStyle": "outline" when cards sit on a white/tinted canvas with borders, "flat" for soft gray/muted cards without borders, "tonal" for primary-tinted surfaces. Match "borderWidthPx" (0, 0.5, 1, 2) and "borderContrast" ("hairline" for subtle ~5% lines, "balanced" for standard, "high" for bold outlines).
 
 Return this exact JSON structure using the closest matching values:
 {
@@ -925,6 +926,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 ]}
                 onChange={(v) =>
                   updateConfig({
+                    mode: "preset",
                     presetMode: v as "system" | "light" | "dark",
                     presetId: config.presetId,
                   })
