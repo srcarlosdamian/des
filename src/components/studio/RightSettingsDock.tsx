@@ -143,6 +143,11 @@ STRICT VISUAL RULES (read carefully before choosing values):
 3. Typography (Serif vs Sans): Look closely at the main headings. If headings have serifs/editorial contrast, pick a serif for "displayFont" ("Newsreader", "Playfair Display", "Fraunces", "Instrument Serif", or "Lora") — do NOT default to Inter. Otherwise pick the closest sans-serif ("Inter", "Plus Jakarta Sans", "Sora", "DM Sans", "Space Grotesk", "Apple SF Pro", etc.).
 4. Effects & Gradients: Default to "materialMode": "matte", "buttonFillStyle": "solid", "buttonGlow": "none", "specularRim": "off", "ambientGlow": "none". ONLY use "glass"/"liquid" if the UI visibly has frosted translucent panels with background blur. ONLY use "gradient-blend" or "glossy" if primary buttons genuinely have a visible gradient or glossy sheen.
 5. Surfaces & Borders: Use "surfaceStyle": "outline" when cards sit on a white/tinted canvas with borders, "flat" for soft gray/muted cards without borders, "tonal" for primary-tinted surfaces. Match "borderWidthPx" (0, 0.5, 1, 2) and "borderContrast" ("hairline" for subtle ~5% lines, "balanced" for standard, "high" for bold outlines).
+6. Common Sense, Visibility & Legibility (CRITICAL):
+   - NEVER make components invisible: every card, input, table, badge, and avatar MUST have EITHER a visible fill ("fillCards"/"fillInputs"/"fillBadges": true) OR a visible border ("borderCards"/"borderControls"/"borderBadges": true with "borderWidthPx" >= 0.5). Never set both fill and border to false on the same component.
+   - Keep "fillBadges": true by default so avatars, pills, and tags always have a visible surface/container.
+   - If "surfaceStyle" is "outline", "borderCards": true and "borderWidthPx" >= 0.5 are mandatory. If "surfaceStyle" is "flat" or "tonal", "fillCards": true is mandatory.
+   - Always ensure high text legibility (>= 4.5:1 WCAG contrast). Use "auto" for ink modes unless you are certain "light" or "dark" ink contrasts cleanly.
 
 Return this exact JSON structure using the closest matching values:
 {

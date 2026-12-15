@@ -2026,6 +2026,26 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         }
       }
 
+      // Guard: common-sense visibility — never leave cards, inputs, or badges/avatars
+      // with both fill=false and border=false (or outline surface without borders).
+      const hasBorderWidth = (cleanCfg.borderWidthPx ?? DEFAULT_CONFIG.borderWidthPx) > 0;
+      const effectiveBorderMode = cleanCfg.borderMode ?? DEFAULT_CONFIG.borderMode;
+      const bordersActive = hasBorderWidth && effectiveBorderMode !== "none";
+      if (cleanCfg.surfaceStyle === "outline" && !bordersActive) {
+        cleanCfg.borderMode = "subtle";
+        cleanCfg.borderWidthPx = cleanCfg.borderWidthPx && cleanCfg.borderWidthPx > 0 ? cleanCfg.borderWidthPx : 1;
+        cleanCfg.borderCards = true;
+      }
+      if (cleanCfg.fillCards === false && (!bordersActive || cleanCfg.borderCards === false)) {
+        cleanCfg.fillCards = true;
+      }
+      if (cleanCfg.fillInputs === false && (!bordersActive || cleanCfg.borderControls === false)) {
+        cleanCfg.fillInputs = true;
+      }
+      if (cleanCfg.fillBadges === false && (!bordersActive || cleanCfg.borderBadges === false)) {
+        cleanCfg.fillBadges = true;
+      }
+
       const importedName =
         typeof parsed.name === "string" && parsed.name.trim()
           ? parsed.name.trim().slice(0, 60)
