@@ -7,25 +7,11 @@ import { RightSettingsDock } from "@/components/studio/RightSettingsDock";
 import { ExportModal } from "@/components/studio/ExportModal";
 import { ALL_CATALOG_ITEMS } from "@/components/ds/CatalogRegistry";
 import { LiveIcon } from "@/components/ds/LiveIcon";
-import { lazyWithReload } from "@/lib/utils";
+import { IntroView } from "@/components/ds/IntroView";
+import { ComponentsIndexView } from "@/components/ds/ComponentsIndexView";
+import { TestView } from "@/components/ds/TestView";
+import { ComponentDetailView } from "@/components/ds/ComponentDetailView";
 import type { ExportFormat, ExportScope } from "@/lib/exporters";
-
-const IntroView = lazyWithReload(() =>
-  import("@/components/ds/IntroView").then((m) => ({ default: m.IntroView }))
-);
-const ComponentsIndexView = lazyWithReload(() =>
-  import("@/components/ds/ComponentsIndexView").then((m) => ({
-    default: m.ComponentsIndexView,
-  }))
-);
-const TestView = lazyWithReload(() =>
-  import("@/components/ds/TestView").then((m) => ({ default: m.TestView }))
-);
-const ComponentDetailView = lazyWithReload(() =>
-  import("@/components/ds/ComponentDetailView").then((m) => ({
-    default: m.ComponentDetailView,
-  }))
-);
 
 class ViewErrorBoundary extends React.Component<
   { children: React.ReactNode; resetKey: string },
@@ -62,7 +48,11 @@ class ViewErrorBoundary extends React.Component<
           <div className="flex items-center justify-center gap-2 pt-2">
             <button
               type="button"
-              onClick={() => window.location.reload()}
+              onClick={() => {
+                fetch(window.location.href, { cache: "reload" })
+                  .catch(() => {})
+                  .finally(() => window.location.reload());
+              }}
               className="h-8 px-3 rounded-button bg-primary text-primary-foreground text-xs font-medium cursor-pointer"
             >
               Reload page

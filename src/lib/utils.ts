@@ -26,6 +26,7 @@ export function lazyWithReload<T extends React.ComponentType<any>>(
           const last = Number(sessionStorage.getItem("des_chunk_reload_at") || "0");
           if (Date.now() - last > 10000) {
             sessionStorage.setItem("des_chunk_reload_at", String(Date.now()));
+            await fetch(window.location.href, { cache: "reload" }).catch(() => {});
             window.location.reload();
             return new Promise<never>(() => {});
           }
