@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import { Toaster } from "sonner";
 import { DesignSystemProvider } from "@/context/DesignSystemContext";
 import { RouterProvider, useRouter } from "@/lib/router";
@@ -7,20 +7,21 @@ import { RightSettingsDock } from "@/components/studio/RightSettingsDock";
 import { ExportModal } from "@/components/studio/ExportModal";
 import { ALL_CATALOG_ITEMS } from "@/components/ds/CatalogRegistry";
 import { LiveIcon } from "@/components/ds/LiveIcon";
+import { lazyWithReload } from "@/lib/utils";
 import type { ExportFormat, ExportScope } from "@/lib/exporters";
 
-const IntroView = lazy(() =>
+const IntroView = lazyWithReload(() =>
   import("@/components/ds/IntroView").then((m) => ({ default: m.IntroView }))
 );
-const ComponentsIndexView = lazy(() =>
+const ComponentsIndexView = lazyWithReload(() =>
   import("@/components/ds/ComponentsIndexView").then((m) => ({
     default: m.ComponentsIndexView,
   }))
 );
-const TestView = lazy(() =>
+const TestView = lazyWithReload(() =>
   import("@/components/ds/TestView").then((m) => ({ default: m.TestView }))
 );
-const ComponentDetailView = lazy(() =>
+const ComponentDetailView = lazyWithReload(() =>
   import("@/components/ds/ComponentDetailView").then((m) => ({
     default: m.ComponentDetailView,
   }))

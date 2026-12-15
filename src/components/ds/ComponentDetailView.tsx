@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useMemo, useState } from "react";
+import React, { Suspense, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ALL_CATALOG_ITEMS } from "./CatalogRegistry";
 import { Badge } from "./DSShared";
@@ -6,18 +6,18 @@ import { LiveIcon } from "./LiveIcon";
 import { Button } from "@/components/ui/button";
 import { useDesignSystem } from "@/context/DesignSystemContext";
 import { RouteLink } from "@/lib/router";
-import { copyToClipboard } from "@/lib/utils";
+import { copyToClipboard, lazyWithReload } from "@/lib/utils";
 
-const CatalogPart1 = lazy(() =>
+const CatalogPart1 = lazyWithReload(() =>
   import("./CatalogPart1").then((m) => ({ default: m.CatalogPart1 }))
 );
-const CatalogPart2 = lazy(() =>
+const CatalogPart2 = lazyWithReload(() =>
   import("./CatalogPart2").then((m) => ({ default: m.CatalogPart2 }))
 );
-const CatalogPart3 = lazy(() =>
+const CatalogPart3 = lazyWithReload(() =>
   import("./CatalogPart3").then((m) => ({ default: m.CatalogPart3 }))
 );
-const CatalogPart4 = lazy(() =>
+const CatalogPart4 = lazyWithReload(() =>
   import("./CatalogPart4").then((m) => ({ default: m.CatalogPart4 }))
 );
 

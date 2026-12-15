@@ -1,5 +1,43 @@
+import React from "react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+
+/** Wrap React.lazy to auto-reload once when a stale deploy chunk 404s. */
+export function lazyWithReload<T extends React.ComponentType<any>>(
+  factory: () => Promise<{ default: T }>
+): React.LazyExoticComponent<T> {
+  return React.lazy(async () => {
+    try {
+      const mod = await factory();
+      try {
+        sessionStorage.removeItem("des_chunk_reload_at");
+      } catch {
+        // ignore
+      }
+      return mod;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      const isChunkError =
+        /failed to fetch dynamically imported module|importing a module script failed|loading chunk|loading css chunk/i.test(
+          msg
+        );
+      if (isChunkError && typeof window !== "undefined") {
+        try {
+          const last = Number(sessionStorage.getItem("des_chunk_reload_at") || "0");
+          if (Date.now() - last > 10000) {
+            sessionStorage.setItem("des_chunk_reload_at", String(Date.now()));
+            window.location.reload();
+            return new Promise<never>(() => {});
+          }
+        } catch {
+          window.location.reload();
+          return new Promise<never>(() => {});
+        }
+      }
+      throw err;
+    }
+  });
+}
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
