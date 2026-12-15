@@ -36,6 +36,7 @@ export function Example${tag}() {
 export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
   const { config } = useDesignSystem();
   const [copied, setCopied] = useState(false);
+  const [snippetOpen, setSnippetOpen] = useState(false);
   const index = ALL_CATALOG_ITEMS.findIndex((c) => c.id === slug);
   const current = index >= 0 ? ALL_CATALOG_ITEMS[index] : null;
   const prev = index > 0 ? ALL_CATALOG_ITEMS[index - 1] : null;
@@ -141,23 +142,53 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
         </div>
       </Suspense>
 
-      {/* Copyable Code Snippet */}
+      {/* Collapsible Copyable Code Snippet */}
       <div
         style={{ borderWidth: "var(--border-width)" }}
         className="rounded-card border-solid border-foreground/15 bg-card overflow-hidden"
       >
-        <div className="px-4 py-2.5 border-b border-border/60 flex items-center justify-between text-xs">
-          <span className="font-mono text-muted-foreground">
-            Usage · {current.id}.tsx
+        <div
+          role="button"
+          tabIndex={0}
+          aria-expanded={snippetOpen}
+          onClick={() => setSnippetOpen((v) => !v)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setSnippetOpen((v) => !v);
+            }
+          }}
+          className={
+            "px-4 py-2.5 flex items-center justify-between text-xs cursor-pointer select-none hover:bg-muted/40 transition-colors" +
+            (snippetOpen ? " border-b border-border/60" : "")
+          }
+        >
+          <span className="inline-flex items-center gap-2 font-mono text-muted-foreground">
+            <LiveIcon
+              name="chevron-down"
+              size={14}
+              scaleWithSystem={false}
+              className={`transition-transform duration-150 ${snippetOpen ? "rotate-180" : ""}`}
+            />
+            <span>Usage · {current.id}.tsx</span>
           </span>
-          <Button size="xs" variant="ghost" onClick={handleCopySnippet}>
+          <Button
+            size="xs"
+            variant="ghost"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleCopySnippet();
+            }}
+          >
             <LiveIcon name={copied ? "check" : "copy"} size={13} />
             <span>{copied ? "Copied" : "Copy"}</span>
           </Button>
         </div>
-        <pre className="p-4 text-xs font-mono text-foreground overflow-x-auto leading-relaxed">
-          <code>{snippet}</code>
-        </pre>
+        {snippetOpen && (
+          <pre className="p-4 text-xs font-mono text-foreground overflow-x-auto leading-relaxed">
+            <code>{snippet}</code>
+          </pre>
+        )}
       </div>
 
       {/* Clean Bottom Prev / Next Links */}
