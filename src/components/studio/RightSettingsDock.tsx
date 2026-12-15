@@ -140,7 +140,10 @@ STRICT VISUAL RULES (read carefully before choosing values):
    - If the main CTA is black/near-black (#000000–#262626), set "primaryHex" to that exact dark hex, MUST set "primaryStepUsed": "950" or "900", and "primaryInkMode": "light" (NEVER use "500" or "600" for black/charcoal, because 500 turns it medium gray!).
    - Put the second most prominent UI color (e.g., secondary CTA button or second brand hue) in "secondaryHex" with "secondaryStepUsed": "400" or "300" if pastel/bright, or "500"/"600" if saturated; set "secondaryInkMode": "dark" if dark text sits on it.
    - Put any third accent color (illustrations, badges, highlights) in "tertiaryHex" with "colorCount": 3. Set "colorCount": 1 only if there is truly one accent color.
-3. Typography (Serif vs Sans): Look closely at the main headings. If headings have serifs/editorial contrast, pick a serif for "displayFont" ("Newsreader", "Playfair Display", "Fraunces", "Instrument Serif", or "Lora") — do NOT default to Inter. Otherwise pick the closest sans-serif ("Inter", "Plus Jakarta Sans", "Sora", "DM Sans", "Space Grotesk", "Apple SF Pro", etc.).
+3. Typography (Google Fonts or Built-in System Fonts ONLY):
+   - ALWAYS pick a real Google Font (e.g. "Inter", "Plus Jakarta Sans", "Sora", "DM Sans", "Space Grotesk", "Manrope", "Outfit", "Geist", "Roboto", "IBM Plex Sans", "Newsreader", "Playfair Display", "Fraunces", "Instrument Serif", "Lora", "JetBrains Mono", "IBM Plex Mono", "Roboto Mono") OR one of our built-in system fonts ("Apple SF Pro", "Segoe UI", "System UI", "System Mono").
+   - NEVER output proprietary/paid font names (e.g. "SF Pro Display", "Helvetica Neue", "Söhne", "GT America", "Product Sans", "Camera Plain") — always map them to the closest Google Font or "Apple SF Pro" / "Segoe UI" so Des can load and render it live.
+   - Serif vs Sans: If headings have serifs/editorial contrast, pick a Google Fonts serif for "displayFont" ("Newsreader", "Playfair Display", "Fraunces", "Instrument Serif", "Lora") — do NOT default to Inter.
 4. Effects & Gradients: Default to "materialMode": "matte", "buttonFillStyle": "solid", "buttonGlow": "none", "specularRim": "off", "ambientGlow": "none". ONLY use "glass"/"liquid" if the UI visibly has frosted translucent panels with background blur. ONLY use "gradient-blend" or "glossy" if primary buttons genuinely have a visible gradient or glossy sheen.
 5. Surfaces & Borders: Use "surfaceStyle": "outline" when cards sit on a white/tinted canvas with borders, "flat" for soft gray/muted cards without borders, "tonal" for primary-tinted surfaces. Match "borderWidthPx" (0, 0.5, 1, 2) and "borderContrast" ("hairline" for subtle ~5% lines, "balanced" for standard, "high" for bold outlines).
 6. Common Sense, Visibility & Legibility (CRITICAL):
@@ -175,9 +178,9 @@ Return this exact JSON structure using the closest matching values:
     "neutralHex": "#HEX",
     "neutralTone": "balanced" | "elevated" | "oled" | "obsidian" | "soft",
     "canvasPureWhite": true | false,
-    "displayFont": "Inter" | "Plus Jakarta Sans" | "Sora" | "Roboto" | "Apple SF Pro" | "Segoe UI" | "IBM Plex Sans" | "DM Sans" | "Space Grotesk" | "Newsreader" | "Playfair Display" | "Fraunces" | "Instrument Serif" | "Lora",
-    "bodyFont": "Inter" | "Roboto" | "Apple SF Pro" | "Segoe UI" | "IBM Plex Sans" | "DM Sans" | "Archivo",
-    "monoFont": "JetBrains Mono" | "IBM Plex Mono" | "Roboto Mono" | "System Mono",
+    "displayFont": "Any Google Font (e.g. Inter, Plus Jakarta Sans, Sora, DM Sans, Space Grotesk, Manrope, Outfit, Newsreader, Playfair Display, Fraunces, Instrument Serif, Lora) | Apple SF Pro | Segoe UI | System UI",
+    "bodyFont": "Any Google Font (e.g. Inter, Roboto, DM Sans, Plus Jakarta Sans, IBM Plex Sans, Manrope, Archivo) | Apple SF Pro | Segoe UI | System UI",
+    "monoFont": "Any Google Font Mono (e.g. JetBrains Mono, IBM Plex Mono, Roboto Mono, Space Mono, Share Tech Mono) | System Mono",
     "headingWeight": "300" | "400" | "500" | "600" | "700",
     "baseFontSizePx": 14 | 15 | 16,
     "surfaceStyle": "flat" | "outline" | "tonal",
