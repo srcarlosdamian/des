@@ -300,10 +300,10 @@ function buildStrictComplianceRules(
   const borderContrast = config.borderContrast ?? "balanced";
   const borderContrastRule =
     borderContrast === "hairline"
-      ? `Borders are ultra-subtle hairlines (\`${active.borderHex}\` in ${mode}). NEVER brighten borders on cards, dividers, or active sidebar/nav items (\`border-white/*\`, \`border-zinc-700\`, \`border-gray-*\` are forbidden). Active navigation items use subtle surface fill (\`bg-accent\`), NOT bright outline borders.`
+      ? `Borders are ultra-subtle hairlines (\`${active.borderHex}\` in ${mode}). NEVER brighten borders on cards, dividers, or active sidebar/nav items (\`border-white/*\`, \`border-zinc-700\`, \`border-gray-*\`, or \`border-primary\` on nav rows are forbidden). Active/selected sidebar items, day pills, and list rows MUST use subtle neutral fill (\`bg-accent\`), NOT colored or bright outline borders.`
       : borderContrast === "high"
       ? `Borders are crisp high-contrast lines (\`${active.borderHex}\` in ${mode}). Use \`hsl(var(--border))\` consistently instead of arbitrary gray utilities.`
-      : `Borders use balanced contrast (\`${active.borderHex}\` in ${mode}). Always use \`hsl(var(--border))\` (\`border-border\`) and never invent brighter \`border-white/*\` or \`border-zinc-*\` overrides.`;
+      : `Borders use balanced contrast (\`${active.borderHex}\` in ${mode}). Always use \`hsl(var(--border))\` (\`border-border\`) and never invent brighter \`border-white/*\` or \`border-zinc-*\` overrides. Active sidebar/nav rows should use subtle fill (\`bg-accent\`) rather than \`border-primary\` boxes.`;
 
   const textCase = config.textCase ?? "natural";
   const textCaseRule =
@@ -318,7 +318,7 @@ function buildStrictComplianceRules(
   const colorUsage = config.colorUsage ?? "balanced";
   const colorUsageRule =
     colorUsage === "minimal"
-      ? "Minimal (~10% accent / 90% neutral, Airbnb/Linear style): reserve `--primary` strictly for primary CTAs, active focus rings, and 1 key indicator per view. Keep secondary buttons, badges, category icons, sidebar active states, and data cards in neutral surfaces (`--muted` / `--foreground` / `--border`). Do NOT flood cards or metadata tags with brand color."
+      ? "Minimal (~10% accent / 90% neutral, Airbnb/Linear style): reserve `--primary` strictly for **at most 1 Primary CTA per view/section** and active focus rings. Secondary choices/toggles use neutral `surface`/`outline` styles. Keep badges, metadata tags, subtitles, category icons, sidebar active states, and data cards in neutral surfaces (`--muted` / `--foreground` / `--border`) — replace any residual colored tags/text (`bg-orange-*`, `text-orange-*`, `bg-amber-*`, etc.) with neutral tokens."
       : colorUsage === "expressive"
       ? "Expressive (60%+ accent): use rich tonal surfaces, tinted badges, icon tiles, and multi-role secondary/tertiary accents across cards, charts, and highlights."
       : "Balanced (~30% accent): use `--primary` for primary CTAs and active states, with subtle tinted badges and charts.";
