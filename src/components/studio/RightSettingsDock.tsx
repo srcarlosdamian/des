@@ -2022,21 +2022,50 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     ]}
                     onChange={(v) => updateConfig({ borderWidthPx: Number(v) })}
                   />
-                  <MinimalDropdown
-                    label="Border contrast"
-                    value={config.borderContrast ?? "balanced"}
-                    options={[
+                  {(() => {
+                    const contrastSteps: {
+                      value: BorderContrast;
+                      label: string;
+                    }[] = [
                       { value: "hairline", label: "Hairline · ~5%" },
                       { value: "balanced", label: "Balanced · Default" },
                       { value: "high", label: "High · Crisp" },
-                    ]}
-                    onChange={(v) =>
-                      updateConfig({
-                        borderContrast: v as BorderContrast,
-                        presetId: "custom",
-                      })
-                    }
-                  />
+                    ];
+                    const current = config.borderContrast ?? "balanced";
+                    const idx = Math.max(
+                      0,
+                      contrastSteps.findIndex((s) => s.value === current)
+                    );
+                    return (
+                      <div className="space-y-1.5 pt-1">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="text-muted-foreground">
+                            Border contrast
+                          </span>
+                          <span className="font-mono text-foreground">
+                            {contrastSteps[idx]?.label ?? current}
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min={0}
+                          max={contrastSteps.length - 1}
+                          step={1}
+                          value={idx}
+                          onChange={(e) => {
+                            const next = contrastSteps[Number(e.target.value)];
+                            if (next) {
+                              updateConfig({
+                                borderContrast: next.value,
+                                presetId: "custom",
+                              });
+                            }
+                          }}
+                          className="w-full accent-primary cursor-pointer"
+                        />
+                      </div>
+                    );
+                  })()}
                 </>
               )}
 
