@@ -379,7 +379,7 @@ html[data-input-variant="bevel"] .input-group-shell.border-input {
 
 /* Border contrast modulation for controls & cards using border-foreground/15 */
 html[data-border-contrast="hairline"] .border-foreground\/15 {
-  border-color: hsl(var(--foreground) / 0.085);
+  border-color: hsl(var(--foreground) / 0.05);
 }
 html[data-border-contrast="high"] .border-foreground\/15 {
   border-color: hsl(var(--foreground) / 0.36);

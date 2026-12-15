@@ -628,7 +628,7 @@ export function buildStandaloneHtmlDocument(
       : "0 0% 100%";
 
   const borderAlpha =
-    borderContrast === "hairline" ? 0.1 : borderContrast === "high" ? 0.36 : 0.16;
+    borderContrast === "hairline" ? 0.06 : borderContrast === "high" ? 0.36 : 0.16;
   const glassSurfaceAlpha =
     glassOpacity === "dense" ? 0.8 : glassOpacity === "sheer" ? 0.44 : 0.64;
 

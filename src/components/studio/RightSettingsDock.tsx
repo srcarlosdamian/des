@@ -2026,7 +2026,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     label="Border contrast"
                     value={config.borderContrast ?? "balanced"}
                     options={[
-                      { value: "hairline", label: "Hairline · ~9%" },
+                      { value: "hairline", label: "Hairline · ~5%" },
                       { value: "balanced", label: "Balanced · Default" },
                       { value: "high", label: "High · Crisp" },
                     ]}

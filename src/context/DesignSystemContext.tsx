@@ -302,7 +302,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderMode: "subtle",
       borderCards: true,
       borderControls: true,
-      borderButtons: true,
+      borderButtons: false,
       borderBadges: false,
       borderTables: true,
       controlRadiusPx: 8,
@@ -352,7 +352,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderMode: "subtle",
       borderCards: true,
       borderControls: true,
-      borderButtons: true,
+      borderButtons: false,
       borderBadges: false,
       borderTables: true,
       borderContrast: "hairline",
@@ -745,7 +745,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderMode: "all",
       borderCards: true,
       borderControls: true,
-      borderButtons: true,
+      borderButtons: false,
       borderBadges: false,
       borderTables: true,
       controlRadiusPx: 6,
@@ -2272,7 +2272,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       const borderContrast = config.borderContrast ?? "balanced";
       const lightBorder =
         borderContrast === "hairline"
-          ? `${n("200")} / 0.58`
+          ? `${n("200")} / 0.42`
           : borderContrast === "high"
           ? n("400")
           : n("200");
@@ -2378,7 +2378,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       const borderContrast = config.borderContrast ?? "balanced";
       const darkBorder =
         borderContrast === "hairline"
-          ? `${darkInteractive} / 0.58`
+          ? `${darkInteractive} / 0.45`
           : borderContrast === "high"
           ? n("500")
           : darkInteractive;
