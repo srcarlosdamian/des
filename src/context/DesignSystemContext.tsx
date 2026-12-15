@@ -2382,7 +2382,15 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       root.style.setProperty("--card-foreground", n("950"));
       root.style.setProperty("--popover", shiftL(lightCard));
       root.style.setProperty("--popover-foreground", n("950"));
-      root.style.setProperty("--muted", shiftL(n("50")));
+      const lightMuted =
+        config.neutralTone === "elevated"
+          ? n("100")
+          : config.neutralTone === "soft"
+          ? n("200")
+          : config.neutralTone === "mist"
+          ? n("300")
+          : n("50");
+      root.style.setProperty("--muted", shiftL(lightMuted));
       root.style.setProperty("--muted-foreground", n("600"));
       root.style.setProperty("--accent", n("100"));
       root.style.setProperty("--accent-foreground", n("950"));
