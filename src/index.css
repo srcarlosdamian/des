@@ -391,12 +391,14 @@ html[data-density="compact"] input.rounded-control.h-9,
 html[data-density="compact"] select.rounded-control.h-9 {
   height: var(--density-control-h);
 }
-html[data-density="spacious"] .ds-btn-density,
-html[data-density="spacious"] input.rounded-control.h-9,
-html[data-density="spacious"] select.rounded-control.h-9 {
+html[data-density="spacious"] .ds-btn-density {
   height: var(--density-control-h);
   padding-left: 1rem;
   padding-right: 1rem;
+}
+html[data-density="spacious"] input.rounded-control.h-9,
+html[data-density="spacious"] select.rounded-control.h-9 {
+  height: var(--density-control-h);
 }
 html[data-density="compact"] .ds-table-row td,
 html[data-density="compact"] .ds-table-row th {
