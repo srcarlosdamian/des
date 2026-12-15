@@ -131,27 +131,46 @@ const DROPDOWN_PAGE_SIZE = 80;
 
 const AI_PRESET_PROMPT = `Analyze the attached UI screenshot(s) and generate ONLY a valid JSON preset for Des Design System (.uid format). Do not include any explanation or markdown outside the JSON.
 
+First, extract the exact visual properties into "_vision" (canvas background, primary CTA button fill/text, secondary CTA/accent, tertiary illustration/badge accent, heading font style, and light/dark mode) BEFORE mapping them into "config".
+
 STRICT VISUAL RULES (read carefully before choosing values):
-1. Mode (Light vs Dark): Inspect the main canvas/page background of the screenshot. If the UI is dark-themed (dark background with light text), YOU MUST set "mode": "dark" and pick a dark neutralTone ("oled", "obsidian", "carbon", "charcoal", or "graphite"). If light-themed, set "mode": "light".
-2. Effects & Gradients: Default to "materialMode": "matte", "buttonFillStyle": "solid", "buttonGlow": "none", "specularRim": "off", "ambientGlow": "none". ONLY use "glass"/"liquid" if the UI visibly has frosted translucent panels with background blur. ONLY use "gradient-blend" or "glossy" if primary buttons genuinely have a visible gradient or glossy sheen. Never invent gradients, aurora glows, or glass on flat/clean UIs.
-3. Colors: Set "colorCount" to 1 if there is only one brand accent color (do not invent secondary/tertiary colors). Use "primaryInkMode": "auto". If primaryHex is very dark/black (#000000–#262626), set "primaryStepUsed": "900"; otherwise use "500" or "600".
-4. Surfaces & Borders: Use "surfaceStyle": "outline" when cards sit on a white/tinted canvas with borders, "flat" for soft gray/muted cards without borders, "tonal" for primary-tinted surfaces. Match "borderWidthPx" (0, 0.5, 1, 2) and "borderContrast" ("hairline" for subtle ~5% lines, "balanced" for standard, "high" for bold outlines).
+1. Mode (Light vs Dark): Inspect the main canvas/page background of the screenshot. If the UI is dark-themed (dark background with light text), YOU MUST set "mode": "dark" and pick a dark neutralTone ("oled", "obsidian", "carbon", "charcoal", or "graphite"). If light-themed, set "mode": "light" (use "elevated" for warm/off-white cream canvases like #FAF8F2 and set "canvasPureWhite": false; use "balanced" + "canvasPureWhite": true only for pure #FFFFFF).
+2. Color Role Separation & Steps (CRITICAL):
+   - "primaryHex" MUST match the main CTA button / primary brand action (from _vision.primaryCtaBgHex).
+   - If the main CTA is black/near-black (#000000–#262626), set "primaryHex" to that exact dark hex, MUST set "primaryStepUsed": "950" or "900", and "primaryInkMode": "light" (NEVER use "500" or "600" for black/charcoal, because 500 turns it medium gray!).
+   - Put the second most prominent UI color (e.g., secondary CTA button or second brand hue) in "secondaryHex" with "secondaryStepUsed": "400" or "300" if pastel/bright, or "500"/"600" if saturated; set "secondaryInkMode": "dark" if dark text sits on it.
+   - Put any third accent color (illustrations, badges, highlights) in "tertiaryHex" with "colorCount": 3. Set "colorCount": 1 only if there is truly one accent color.
+3. Typography (Serif vs Sans): Look closely at the main headings. If headings have serifs/editorial contrast, pick a serif for "displayFont" ("Newsreader", "Playfair Display", "Fraunces", "Instrument Serif", or "Lora") — do NOT default to Inter. Otherwise pick the closest sans-serif ("Inter", "Plus Jakarta Sans", "Sora", "DM Sans", "Space Grotesk", "Apple SF Pro", etc.).
+4. Effects & Gradients: Default to "materialMode": "matte", "buttonFillStyle": "solid", "buttonGlow": "none", "specularRim": "off", "ambientGlow": "none". ONLY use "glass"/"liquid" if the UI visibly has frosted translucent panels with background blur. ONLY use "gradient-blend" or "glossy" if primary buttons genuinely have a visible gradient or glossy sheen.
+5. Surfaces & Borders: Use "surfaceStyle": "outline" when cards sit on a white/tinted canvas with borders, "flat" for soft gray/muted cards without borders, "tonal" for primary-tinted surfaces. Match "borderWidthPx" (0, 0.5, 1, 2) and "borderContrast" ("hairline" for subtle ~5% lines, "balanced" for standard, "high" for bold outlines).
 
 Return this exact JSON structure using the closest matching values:
 {
+  "_vision": {
+    "canvasBgHex": "#HEX",
+    "primaryCtaBgHex": "#HEX",
+    "primaryCtaTextHex": "#HEX",
+    "secondaryCtaOrAccentHex": "#HEX",
+    "tertiaryAccentHex": "#HEX",
+    "headingStyle": "serif" | "sans" | "mono",
+    "isDarkMode": false
+  },
   "name": "Brand or UI Name",
   "config": {
     "mode": "light" | "dark",
     "colorCount": 1 | 2 | 3,
     "primaryHex": "#HEX",
-    "primaryStepUsed": "400" | "500" | "600" | "800" | "900",
+    "primaryStepUsed": "300" | "400" | "500" | "600" | "800" | "900" | "950",
     "primaryInkMode": "auto" | "light" | "dark",
     "secondaryHex": "#HEX",
+    "secondaryStepUsed": "300" | "400" | "500" | "600" | "900",
+    "secondaryInkMode": "auto" | "light" | "dark",
     "tertiaryHex": "#HEX",
+    "tertiaryStepUsed": "300" | "400" | "500" | "600" | "900",
     "neutralHex": "#HEX",
     "neutralTone": "balanced" | "elevated" | "oled" | "obsidian" | "soft",
     "canvasPureWhite": true | false,
-    "displayFont": "Inter" | "Plus Jakarta Sans" | "Sora" | "Roboto" | "Apple SF Pro" | "Segoe UI" | "IBM Plex Sans" | "DM Sans" | "Space Grotesk" | "Newsreader",
+    "displayFont": "Inter" | "Plus Jakarta Sans" | "Sora" | "Roboto" | "Apple SF Pro" | "Segoe UI" | "IBM Plex Sans" | "DM Sans" | "Space Grotesk" | "Newsreader" | "Playfair Display" | "Fraunces" | "Instrument Serif" | "Lora",
     "bodyFont": "Inter" | "Roboto" | "Apple SF Pro" | "Segoe UI" | "IBM Plex Sans" | "DM Sans" | "Archivo",
     "monoFont": "JetBrains Mono" | "IBM Plex Mono" | "Roboto Mono" | "System Mono",
     "headingWeight": "300" | "400" | "500" | "600" | "700",
