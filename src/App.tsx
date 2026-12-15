@@ -1,6 +1,6 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import { Toaster } from "sonner";
-import { DesignSystemProvider } from "@/context/DesignSystemContext";
+import { DesignSystemProvider, useDesignSystem } from "@/context/DesignSystemContext";
 import { RouterProvider, useRouter } from "@/lib/router";
 import { LeftDocsNav } from "@/components/studio/LeftDocsNav";
 import { RightSettingsDock } from "@/components/studio/RightSettingsDock";
@@ -81,6 +81,7 @@ class ViewErrorBoundary extends React.Component<
 
 const StudioWorkspace: React.FC = () => {
   const { pathname } = useRouter();
+  const { resolvedMode } = useDesignSystem();
   const mainRef = useRef<HTMLElement>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [exportModalState, setExportModalState] = useState<{
@@ -226,7 +227,22 @@ const StudioWorkspace: React.FC = () => {
         onClose={() => setExportModalState((s) => ({ ...s, open: false }))}
       />
 
-      <Toaster position="bottom-right" />
+      <Toaster
+        position="bottom-right"
+        theme={resolvedMode}
+        toastOptions={{
+          style: {
+            background: "hsl(var(--popover))",
+            color: "hsl(var(--popover-foreground))",
+            borderColor: "hsl(var(--border))",
+            borderWidth: "var(--border-width)",
+            borderStyle: "solid",
+            borderRadius: "var(--radius-card)",
+            fontFamily: "var(--font-sans)",
+            boxShadow: "var(--shadow-elevated)",
+          },
+        }}
+      />
     </div>
   );
 };
