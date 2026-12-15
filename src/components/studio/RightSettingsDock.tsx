@@ -129,21 +129,28 @@ type ExportUseCase = "code-agent" | "chat-ai" | "developer" | "designer" | "cust
 
 const DROPDOWN_PAGE_SIZE = 80;
 
-const AI_PRESET_PROMPT = `Analyze the attached UI screenshot(s) and generate ONLY a valid JSON preset for Des Design System (.uid format). Do not include any explanation outside the JSON.
+const AI_PRESET_PROMPT = `Analyze the attached UI screenshot(s) and generate ONLY a valid JSON preset for Des Design System (.uid format). Do not include any explanation or markdown outside the JSON.
 
-Return this exact JSON structure using the closest matching values from the allowed options:
+STRICT VISUAL RULES (read carefully before choosing values):
+1. Effects & Gradients: Default to "materialMode": "matte", "buttonFillStyle": "solid", "buttonGlow": "none", "specularRim": "off", "ambientGlow": "none". ONLY use "glass"/"liquid" if the UI visibly has frosted translucent panels with background blur. ONLY use "gradient-blend" or "glossy" if primary buttons genuinely have a visible gradient or glossy sheen. Never invent gradients, aurora glows, or glass on flat/clean UIs.
+2. Colors: Set "colorCount" to 1 if there is only one brand accent color (do not invent secondary/tertiary colors). Use "primaryInkMode": "auto". If primaryHex is very dark/black (#000000–#262626), set "primaryStepUsed": "900"; otherwise use "500" or "600".
+3. Surfaces & Borders: Use "surfaceStyle": "outline" when cards sit on a white/tinted canvas with borders, "flat" for soft gray/muted cards without borders, "tonal" for primary-tinted surfaces. Match "borderWidthPx" (0, 0.5, 1, 2) and "borderContrast" ("hairline" for subtle ~9% lines, "balanced" for standard, "high" for bold outlines).
+
+Return this exact JSON structure using the closest matching values:
 {
   "name": "Brand or UI Name",
   "config": {
     "mode": "light" | "dark",
     "colorCount": 1 | 2 | 3,
     "primaryHex": "#HEX",
+    "primaryStepUsed": "400" | "500" | "600" | "800" | "900",
+    "primaryInkMode": "auto" | "light" | "dark",
     "secondaryHex": "#HEX",
     "tertiaryHex": "#HEX",
     "neutralHex": "#HEX",
-    "neutralTone": "balanced" | "elevated" | "oled" | "soft",
+    "neutralTone": "balanced" | "elevated" | "oled" | "obsidian" | "soft",
     "canvasPureWhite": true | false,
-    "displayFont": "Inter" | "Plus Jakarta Sans" | "Sora" | "Roboto" | "Apple SF Pro" | "Segoe UI" | "IBM Plex Sans" | "DM Sans" | "Space Grotesk",
+    "displayFont": "Inter" | "Plus Jakarta Sans" | "Sora" | "Roboto" | "Apple SF Pro" | "Segoe UI" | "IBM Plex Sans" | "DM Sans" | "Space Grotesk" | "Newsreader",
     "bodyFont": "Inter" | "Roboto" | "Apple SF Pro" | "Segoe UI" | "IBM Plex Sans" | "DM Sans" | "Archivo",
     "monoFont": "JetBrains Mono" | "IBM Plex Mono" | "Roboto Mono" | "System Mono",
     "headingWeight": "300" | "400" | "500" | "600" | "700",
@@ -173,6 +180,7 @@ Return this exact JSON structure using the closest matching values from the allo
     "glassBlurPx": 8 | 14 | 22 | 32,
     "glassOpacity": "dense" | "balanced" | "sheer",
     "buttonFillStyle": "solid" | "glossy" | "gradient-tonal" | "gradient-blend" | "ai-aurora" | "gradient-border" | "gradient-soft" | "glass",
+    "buttonGlow": "none" | "soft" | "vivid",
     "specularRim": "off" | "subtle" | "crisp",
     "ambientGlow": "none" | "subtle" | "aurora",
     "iconLibrary": "lucide" | "phosphor" | "material" | "ionicons" | "remix" | "tabler" | "carbon"
