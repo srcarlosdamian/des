@@ -129,7 +129,7 @@ type ExportUseCase = "code-agent" | "chat-ai" | "developer" | "designer" | "cust
 
 const DROPDOWN_PAGE_SIZE = 80;
 
-const AI_PRESET_PROMPT = `Analyze the attached UI screenshot(s) and generate ONLY a valid JSON preset for Des Design System (.uid format). Do not include any explanation or markdown outside the JSON.
+const AI_PRESET_PROMPT = `Analyze the attached UI screenshot(s) and return ONLY a single \`\`\`json code block containing a valid JSON preset for Des Design System (.uid format). Do not include any prose or explanation before or after the code block.
 
 First, extract the exact visual properties into "_vision" (canvas background, primary CTA button fill/text, secondary CTA/accent, tertiary illustration/badge accent, heading font style, and light/dark mode) BEFORE mapping them into "config".
 
