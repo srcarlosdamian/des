@@ -129,12 +129,12 @@ type ExportUseCase = "code-agent" | "chat-ai" | "developer" | "designer" | "cust
 
 const DROPDOWN_PAGE_SIZE = 80;
 
-const AI_PRESET_PROMPT = `Analyze the attached UI screenshot(s) and return ONLY a single \`\`\`json code block containing a valid JSON preset for Des Design System (.uid format). Do not include any prose or explanation before or after the code block.
+const AI_PRESET_PROMPT = `Analyze the provided UI reference — whether it is screenshot(s)/image(s), a Figma link/design, a website URL, or a brand/style description — and return ONLY a single \`\`\`json code block containing a valid JSON preset for Des Design System (.uid format). Do not include any prose or explanation before or after the code block.
 
-First, extract the exact visual properties into "_vision" (canvas background, primary CTA button fill/text, secondary CTA/accent, tertiary illustration/badge accent, heading font style, and light/dark mode) BEFORE mapping them into "config".
+First, extract the exact visual properties into "_vision" (canvas background, primary CTA button fill/text, secondary CTA/accent, tertiary illustration/badge accent, heading font style, and light/dark mode) from the image, Figma tokens, live site CSS, or described aesthetic BEFORE mapping them into "config".
 
 STRICT VISUAL RULES (read carefully before choosing values):
-1. Mode (Light vs Dark): Inspect the main canvas/page background of the screenshot. If the UI is dark-themed (dark background with light text), YOU MUST set "mode": "dark" and pick a dark neutralTone ("oled", "obsidian", "carbon", "charcoal", or "graphite"). If light-themed, set "mode": "light" (use "elevated" for warm/off-white cream canvases like #FAF8F2 and set "canvasPureWhite": false; use "balanced" + "canvasPureWhite": true only for pure #FFFFFF).
+1. Mode (Light vs Dark): Inspect the main canvas/page background of the reference. If the UI is dark-themed (dark background with light text), YOU MUST set "mode": "dark" and pick a dark neutralTone ("oled", "obsidian", "carbon", "charcoal", or "graphite"). If light-themed, set "mode": "light" (use "elevated" for warm/off-white cream canvases like #FAF8F2 and set "canvasPureWhite": false; use "balanced" + "canvasPureWhite": true only for pure #FFFFFF).
 2. Color Role Separation & Steps (CRITICAL):
    - "primaryHex" MUST match the main CTA button / primary brand action (from _vision.primaryCtaBgHex).
    - If the main CTA is black/near-black (#000000–#262626), set "primaryHex" to that exact dark hex, MUST set "primaryStepUsed": "950" or "900", and "primaryInkMode": "light" (NEVER use "500" or "600" for black/charcoal, because 500 turns it medium gray!).
@@ -995,10 +995,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               >
                 <div className="space-y-0.5">
                   <div className="text-xs font-semibold text-foreground">
-                    Create from image with AI
+                    Create with AI
                   </div>
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
-                    1. Copy prompt · 2. Drop screenshot in ChatGPT/Claude/Gemini · 3. Import JSON here.
+                    1. Copy prompt · 2. Paste in AI with image, Figma, URL or brief · 3. Import JSON.
                   </p>
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
