@@ -3263,7 +3263,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 borderWidth: "var(--control-border-width)",
                 backgroundColor: "var(--input-bg)",
               }}
-              className="w-full p-3 rounded-control border-solid border-foreground/15 font-mono text-[11px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary resize-y"
+              className="w-full p-3 rounded-box border-solid border-foreground/15 font-mono text-[11px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary resize-y"
             />
 
             {importError && (

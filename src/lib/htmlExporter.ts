@@ -956,6 +956,7 @@ ${cssBlock}
       outline: none;
     }
     .ds-input:focus { border-color: var(--primary); }
+    textarea.ds-input { border-radius: min(var(--radius), 16px); }
     .ds-input-sm { min-height: 30px; padding: 4px 10px; font-size: 12px; }
     .ds-input-invalid { border-color: var(--destructive) !important; }
     .ds-error-text { font-size: 11px; color: var(--destructive); font-weight: 500; }
