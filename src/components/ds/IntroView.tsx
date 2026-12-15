@@ -124,24 +124,6 @@ export const IntroView: React.FC = () => {
             <span>By Carlos Damian · UX Designer</span>
             <LiveIcon name="arrow-up-right" size={11} scaleWithSystem={false} />
           </a>
-          <a
-            href="https://ilu.graphics"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-mono text-[11px] text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
-          >
-            <span>ilu.graphics</span>
-            <LiveIcon name="arrow-up-right" size={11} scaleWithSystem={false} />
-          </a>
-          <a
-            href="https://folio4.app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-mono text-[11px] text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
-          >
-            <span>folio4.app</span>
-            <LiveIcon name="arrow-up-right" size={11} scaleWithSystem={false} />
-          </a>
         </div>
 
         <div className="space-y-2">
