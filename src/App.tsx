@@ -10,6 +10,7 @@ import { LiveIcon } from "@/components/ds/LiveIcon";
 import { IntroView } from "@/components/ds/IntroView";
 import { ComponentsIndexView } from "@/components/ds/ComponentsIndexView";
 import { TestView } from "@/components/ds/TestView";
+import { StylesView } from "@/components/ds/StylesView";
 import { ComponentDetailView } from "@/components/ds/ComponentDetailView";
 import type { ExportFormat, ExportScope } from "@/lib/exporters";
 
@@ -124,6 +125,10 @@ const StudioWorkspace: React.FC = () => {
   const cleanPath = pathname.replace(/\/+$/, "") || "/";
 
   const isIntro = cleanPath === "/" || cleanPath === "/ui" || cleanPath === "/intro";
+  const isStyles = cleanPath === "/styles" || cleanPath.startsWith("/styles/");
+  const styleSection = cleanPath.startsWith("/styles/")
+    ? cleanPath.slice("/styles/".length)
+    : "color";
   const isComponentsIndex =
     cleanPath === "/ui/components" || cleanPath === "/components";
   const isTestView = cleanPath === "/test" || cleanPath === "/ui/test";
@@ -133,7 +138,7 @@ const StudioWorkspace: React.FC = () => {
     ? cleanPath.slice("/components/".length)
     : null;
   const isUnknownRoute =
-    !isIntro && !isComponentsIndex && !isTestView && !componentMatch;
+    !isIntro && !isStyles && !isComponentsIndex && !isTestView && !componentMatch;
 
   useEffect(() => {
     if (componentMatch) {
@@ -141,6 +146,8 @@ const StudioWorkspace: React.FC = () => {
       document.title = comp
         ? `${comp.name} — Des Design System`
         : "404 · Component Not Found — Des";
+    } else if (isStyles) {
+      document.title = `Styles · ${styleSection} — Des Design System`;
     } else if (isComponentsIndex) {
       document.title = "Components — Des Design System";
     } else if (isTestView) {
@@ -150,7 +157,7 @@ const StudioWorkspace: React.FC = () => {
     } else {
       document.title = "Des — Design System Studio";
     }
-  }, [componentMatch, isComponentsIndex, isTestView, isUnknownRoute]);
+  }, [componentMatch, isStyles, styleSection, isComponentsIndex, isTestView, isUnknownRoute]);
 
   return (
     <div className="h-dvh w-full overflow-hidden flex bg-background text-foreground relative">
@@ -204,6 +211,8 @@ const StudioWorkspace: React.FC = () => {
             >
               {componentMatch ? (
                 <ComponentDetailView slug={componentMatch} />
+              ) : isStyles ? (
+                <StylesView section={styleSection} />
               ) : isComponentsIndex ? (
                 <ComponentsIndexView />
               ) : isTestView ? (
