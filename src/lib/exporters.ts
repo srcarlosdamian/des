@@ -439,34 +439,125 @@ ${generateCssTokens(config, scales, true).trim()}
 `;
   }
 
+  const isDark = mode === "dark";
   const scaleYaml = (entries: typeof scales.primary) =>
     entries.map((e) => `    "${e.step}": "${e.hex}"`).join("\n");
 
   const cssVarsScale = (prefix: string, entries: typeof scales.primary) =>
     entries.map((e) => `  --${prefix}-${e.step}: ${e.hsl}; /* ${e.hex} */`).join("\n");
 
+  const btnRadiusCss =
+    (config.buttonRadiusPx ?? config.controlRadiusPx) === 9999
+      ? "9999px"
+      : `${config.buttonRadiusPx ?? config.controlRadiusPx}px`;
+  const ctrlRadiusCss =
+    config.controlRadiusPx === 9999 ? "9999px" : `${config.controlRadiusPx}px`;
+  const controlHeightPx =
+    config.density === "compact" ? 32 : config.density === "spacious" ? 42 : 36;
+  const activeBgHex = isDark
+    ? scales.neutral[10].hex
+    : config.canvasPureWhite
+    ? "#FFFFFF"
+    : scales.neutral[0].hex;
+  const activeSidebarHex = isDark ? scales.neutral[9].hex : scales.neutral[1].hex;
+  const activeInkHex = isDark ? scales.neutral[0].hex : scales.neutral[10].hex;
+  const glassAlpha =
+    config.glassOpacity === "dense"
+      ? 0.82
+      : config.glassOpacity === "sheer"
+      ? 0.42
+      : 0.65;
+
+  const typographyScaleSection = `
+## Typography Scale
+- **H1 / Display:** \`${Math.round(config.baseFontSizePx * 2.25)}px\` · font \`${config.displayFont}\` · weight \`${config.headingWeight}\` · tracking \`${config.headingTracking}\` · line-height \`1.15\`
+- **H2 / Section:** \`${Math.round(config.baseFontSizePx * 1.5)}px\` · font \`${config.displayFont}\` · weight \`${config.headingWeight}\` · tracking \`${config.headingTracking}\` · line-height \`1.25\`
+- **H3 / Card Title:** \`${Math.round(config.baseFontSizePx * 1.125)}px\` · font \`${config.displayFont}\` · weight \`600\` · line-height \`1.35\`
+- **Body:** \`${config.baseFontSizePx}px\` · font \`${config.bodyFont}\` · weight \`400\` · line-height \`1.55\`
+- **Caption / Meta:** \`${Math.max(11, config.baseFontSizePx - 3)}px\` · color \`hsl(var(--muted-foreground))\`
+- **Code / Mono:** \`${Math.max(12, config.baseFontSizePx - 2)}px\` · font \`${config.monoFont}\` · \`tabular-nums\`
+- **Text Case Rule:** \`${config.textCase ?? "natural"}\`${
+    config.textCase === "ui-upper"
+      ? " — Headings, buttons, badges, and table headers use `text-transform: uppercase; letter-spacing: 0.04em`."
+      : config.textCase === "labels-upper"
+      ? " — Badges, overlines, and table headers use `text-transform: uppercase; letter-spacing: 0.05em`."
+      : config.textCase === "lowercase"
+      ? " — Headings, buttons, badges, and table headers use `text-transform: lowercase`."
+      : " — Keep natural mixed/sentence case across UI."
+  }
+`;
+
+  const effectRecipesSection = `
+## Effect & Surface Recipes (Pure CSS)
+- **Surfaces (\`${config.surfaceStyle}\` / \`${config.materialMode}\`):**${
+    config.materialMode !== "matte"
+      ? `
+  \`\`\`css
+  .ds-surface {
+    background: hsl(var(--card) / ${glassAlpha});
+    backdrop-filter: blur(${config.glassBlurPx}px) saturate(${config.materialMode === "liquid" ? "1.6" : "1.2"});
+    border: var(--border-width) solid hsl(var(--border));
+    border-radius: var(--radius-card);${
+      config.specularRim !== "off"
+        ? `\n    box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255,255,255,${config.specularRim === "crisp" ? "0.28" : "0.12"});`
+        : `\n    box-shadow: var(--shadow-card);`
+    }
+  }
+  \`\`\``
+      : `
+  \`\`\`css
+  .ds-surface {
+    background: ${config.fillCards === false ? "transparent" : config.surfaceStyle === "tonal" ? "hsl(var(--primary) / 0.08)" : "hsl(var(--card))"};
+    border: var(--border-width) solid hsl(var(--border));
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+  \`\`\``
+  }
+- **Primary Button (\`${config.buttonFillStyle}\`):**
+  \`\`\`css
+  .ds-btn-primary {
+    height: ${controlHeightPx}px;
+    border-radius: var(--radius-button);
+    background: ${
+      config.buttonFillStyle === "glossy"
+        ? `linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 52%), hsl(var(--primary))`
+        : config.buttonFillStyle === "gradient-blend" || config.buttonFillStyle === "ai-aurora"
+        ? `linear-gradient(${config.gradientAngle}, hsl(var(--primary)), hsl(var(--secondary)))`
+        : "hsl(var(--primary))"
+    };
+    color: hsl(var(--primary-foreground));${
+      config.borderButtons
+        ? `\n    border: var(--control-border-width) solid hsl(var(--border));`
+        : "\n    border: none;"
+    }
+  }
+  \`\`\`
+`;
+
   const componentSections =
     scope === "full"
       ? `
-## Standard Component Props
-- **Button:**
-  - **Primary:** \`variant="default | tonal | outline-primary | ghost-primary | link"\`
-  - **Secondary:** \`variant="secondary | soft | outline-secondary | ghost-secondary"\`
-  - **Tertiary:** \`variant="tertiary | tertiary-soft | outline-tertiary | ghost-tertiary"\`
-  - **Neutral:** \`variant="surface | subtle | outline | ghost"\`
-  - **Destructive:** \`variant="destructive | destructive-soft | destructive-outline | destructive-ghost"\`
-  - **Premium Glass & Gradients:** \`variant="aurora | gradient | beam | shimmer | glossy | glass"\`
-  - **Sizes:** \`size="xs | sm | default | lg | icon-xs | icon-sm | icon | icon-lg"\`
-- **Badge:** \`variant="default | secondary${
-          config.colorCount === 3 ? " | tertiary" : ""
-        } | destructive | outline | soft | muted"\`
-- **Card:** \`variant="flat | outline | tonal | glass"\`
+## Component Anatomy (Framework-Agnostic)
+Apply these visual rules regardless of framework (HTML/CSS, Tailwind, React, Vue, Svelte) without altering existing component DOM structure:
+- **Buttons & Triggers:** Height \`${controlHeightPx}px\` (\`${config.density ?? "comfortable"}\` density), radius \`${btnRadiusCss}\`, ${config.borderButtons ? `border \`${controlBorderPx}px\`` : "borderless (`0px`)"}, finish \`${config.buttonFillStyle}\`${config.buttonGlow !== "none" ? `, glow \`${config.buttonGlow}\`` : ""}. Hierarchies: *Primary* (\`--primary\` / \`--primary-foreground\`), *Secondary* (\`--secondary\`), *Outline* (transparent + \`--border\`), *Ghost* (transparent, hover \`--accent\`), *Destructive* (red semantic).
+- **Inputs, Selects & Textareas:** Height \`${controlHeightPx}px\`, radius \`${ctrlRadiusCss}\`, variant \`${config.inputVariant ?? "outline-box"}\` (${
+          config.inputVariant === "filled-underline"
+            ? "filled background with bottom border only"
+            : config.inputVariant === "bevel"
+            ? "inset 3D bevel borders"
+            : "full outline border"
+        }), fill \`${config.fillInputs !== false ? "var(--input-bg) / var(--background)" : "transparent"}\`, border \`${controlBorderPx}px\`, focus ring \`2px hsl(var(--ring))\`.
+- **Cards, Dialogs, Popovers & Drawers:** Surface \`${config.surfaceStyle}\` (\`${config.materialMode}\`), radius \`${config.cardRadiusPx}px\`, fill \`${config.fillCards !== false ? "var(--card)" : "transparent"}\`, border \`${surfaceBorderPx}px\`, shadow \`${config.hasShadow ? "var(--shadow-card) for cards / var(--shadow-modal) for overlays" : "none (0dp)"}\`.
+- **Badges, Avatars & Tags:** Pill/item radius, fill \`${config.fillBadges !== false ? "enabled (never transparent-on-transparent)" : "outline-only"}\`, border \`${config.borderBadges ? `${controlBorderPx}px` : "0px"}\`, case \`${config.textCase ?? "natural"}\`.
+- **Tables & Lists:** Row padding \`${config.density ?? "comfortable"}\`, fill \`${config.fillTables !== false ? "var(--card)" : "transparent"}\`, borders \`${config.borderTables !== false ? `${surfaceBorderPx}px` : "0px"}\`, \`tabular-nums\` on numeric cells.
+- **React / shadcn Variant Mapping (optional):** Button \`default | tonal | outline-primary | ghost-primary | secondary | outline | ghost | destructive | glossy | glass\`, Badge \`default | secondary${config.colorCount === 3 ? " | tertiary" : ""} | destructive | outline | soft | muted\`, Card \`flat | outline | tonal | glass\`.
 
 ## Component Inventory (${selectedComponents.length})
 ${
   selectedComponents.length > 0
     ? selectedComponents.map((c) => `- **${c.name}** (${c.atomic}): ${c.shortDesc}`).join("\n")
-    : "_No components included (tokens & props only)._"
+    : "_No components included (tokens & rules only)._"
 }
 `
       : "";
@@ -561,13 +652,14 @@ ${scaleYaml(scales.neutral)}
 > Designed for vibe coding with AI assistants · Created by Carlos Damian (https://carlosdamian.com)
 
 ## Core Tokens & Guidelines
-- **Canvas & Surfaces:** Canvas \`${config.canvasPureWhite ? "#FFFFFF" : scales.neutral[0].hex}\`, light-gray sidebars (\`#F9F9F9\`), card style \`${config.surfaceStyle}\`.
-- **Borders & Line Work:** Mode \`${effectiveBorderMode}\` (surface border \`${surfaceBorderPx}px\`, control border \`${controlBorderPx}px\`).${
+- **Active Theme Mode:** \`${mode}\` (build this UI in **${mode} mode** by default).
+- **Canvas & Surfaces:** Canvas \`${activeBgHex}\`, sidebars \`${activeSidebarHex}\`, card style \`${config.surfaceStyle}\`.
+- **Borders & Line Work:** Mode \`${effectiveBorderMode}\` (surface border \`${surfaceBorderPx}px\`, control border \`${controlBorderPx}px\`, contrast \`${config.borderContrast ?? "balanced"}\`).${
     effectiveBorderMode !== "all"
       ? " Avoid decorative 1px borders on cards, alerts, and containers; differentiate surfaces using soft background fills."
       : ""
   }
-- **Primary Ink:** \`${scales.neutral[10].hex}\` (avoid harsh \`#000000\` black buttons).
+- **Primary Ink:** \`${activeInkHex}\` (avoid harsh pure \`#000000\` black).
 - **Primary CTA:** \`${scales.primaryActiveHex}\` background with \`${scales.primaryForegroundHex}\` foreground (button finish: \`${config.buttonFillStyle}\`, angle \`${config.gradientAngle}\`).
 - **Materials & Glass:** Surface material \`${config.materialMode}\`${
     config.materialMode !== "matte"
@@ -580,12 +672,14 @@ ${scaleYaml(scales.neutral)}
       : " — Flat `0dp` surfaces across controls and cards."
   }
 - **Typography:** Headings in \`${config.displayFont}\` (\`${config.headingWeight}\`), body in \`${config.bodyFont}\`, code in \`${config.monoFont}\`.
-- **Iconography:** \`${iconPackage}\` (\`${config.iconSizePx}px\`).
-
+- **Iconography:** \`${iconPackage}\` (\`${config.iconSizePx}px\`, stroke \`${config.iconStrokeWidth}px\`, container \`${config.iconContainerStyle}\`).
+${typographyScaleSection}
 ## Web Fonts
-\`\`\`html
-${fontUrls.map((u) => `<link rel="stylesheet" href="${u}" />`).join("\n")}
-\`\`\`
+${
+  fontUrls.length > 0
+    ? `\`\`\`html\n${fontUrls.map((u) => `<link rel="stylesheet" href="${u}" />`).join("\n")}\n\`\`\``
+    : "_Built-in system font stack — no external stylesheet required._"
+}
 
 ## CSS Custom Properties
 \`\`\`css
@@ -596,7 +690,14 @@ ${cssVarsScale("primary", scales.primary)}${
     config.colorCount === 3 ? `\n${cssVarsScale("tertiary", scales.tertiary)}` : ""
   }
 ${cssVarsScale("neutral", scales.neutral)}
+  --background: ${isDark ? "var(--neutral-950)" : config.canvasPureWhite ? "0 0% 100%" : "var(--neutral-50)"};
+  --foreground: ${isDark ? "var(--neutral-50)" : "var(--neutral-950)"};
+  --card: ${isDark ? "var(--neutral-900)" : "0 0% 100%"};
+  --card-foreground: ${isDark ? "var(--neutral-50)" : "var(--neutral-950)"};
+  --popover: ${isDark ? "var(--neutral-900)" : "0 0% 100%"};
+  --popover-foreground: ${isDark ? "var(--neutral-50)" : "var(--neutral-950)"};
   --primary: var(--primary-${config.primaryStepUsed});
+  --primary-foreground: ${scales.primaryForegroundHex === "#FFFFFF" ? "0 0% 100%" : "var(--neutral-950)"};
   --secondary: ${
     config.colorCount >= 2
       ? `var(--secondary-${config.secondaryStepUsed})`
@@ -606,10 +707,15 @@ ${cssVarsScale("neutral", scales.neutral)}
       ? `\n  --tertiary: var(--tertiary-${config.tertiaryStepUsed});`
       : ""
   }
-  --muted: var(--neutral-50);
-  --accent: var(--neutral-100);
-  --radius: ${config.controlRadiusPx === 9999 ? "9999px" : `${config.controlRadiusPx}px`};
-  --radius-button: ${(config.buttonRadiusPx ?? config.controlRadiusPx) === 9999 ? "9999px" : `${config.buttonRadiusPx ?? config.controlRadiusPx}px`};
+  --muted: ${isDark ? "var(--neutral-800)" : "var(--neutral-100)"};
+  --muted-foreground: ${isDark ? "var(--neutral-300)" : "var(--neutral-600)"};
+  --accent: ${isDark ? "var(--neutral-800)" : "var(--neutral-100)"};
+  --accent-foreground: ${isDark ? "var(--neutral-50)" : "var(--neutral-950)"};
+  --border: ${isDark ? "var(--neutral-800)" : "var(--neutral-200)"};
+  --input: ${isDark ? "var(--neutral-800)" : "var(--neutral-200)"};
+  --ring: var(--primary-400);
+  --radius: ${ctrlRadiusCss};
+  --radius-button: ${btnRadiusCss};
   --radius-card: ${config.cardRadiusPx}px;
   --border-width: ${surfaceBorderPx}px;
   --control-border-width: ${controlBorderPx}px;
@@ -630,7 +736,7 @@ ${cssVarsScale("neutral", scales.neutral)}
   --font-mono: ${getCssFontFamilyValue(config.monoFont, "mono")};
 }
 \`\`\`
-${componentSections}`;
+${effectRecipesSection}${componentSections}`;
 }
 
 export function generateStandaloneHtml(
