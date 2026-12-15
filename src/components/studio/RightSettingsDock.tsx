@@ -215,6 +215,38 @@ const SwatchTriplet: React.FC<{ hexes: string[]; borderClass?: string }> = ({
   </span>
 );
 
+const MinimalSlider: React.FC<{
+  label: string;
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (value: string) => void;
+}> = ({ label, value, options, onChange }) => {
+  const foundIdx = options.findIndex((o) => o.value === value);
+  const idx = foundIdx >= 0 ? foundIdx : 0;
+  return (
+    <div className="space-y-1.5 pt-1">
+      <div className="flex items-center justify-between gap-2 text-[11px]">
+        <span className="text-muted-foreground truncate">{label}</span>
+        <span className="font-mono text-foreground shrink-0">
+          {options[idx]?.label ?? value}
+        </span>
+      </div>
+      <input
+        type="range"
+        min={0}
+        max={Math.max(0, options.length - 1)}
+        step={1}
+        value={idx}
+        onChange={(e) => {
+          const next = options[Number(e.target.value)];
+          if (next) onChange(next.value);
+        }}
+        className="w-full accent-primary cursor-pointer"
+      />
+    </div>
+  );
+};
+
 const MinimalDropdown: React.FC<{
   label: string;
   value: string;
@@ -1599,7 +1631,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 </button>
                 {openFontSection === "scale" && (
                   <div className="pb-3.5 pt-1 px-1 space-y-2.5">
-                    <MinimalDropdown
+                    <MinimalSlider
                       label="Heading weight"
                       value={config.headingWeight}
                       options={[
@@ -1617,7 +1649,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       }
                     />
 
-                    <MinimalDropdown
+                    <MinimalSlider
                       label="Heading tracking"
                       value={config.headingTracking}
                       options={[
@@ -1634,7 +1666,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       }
                     />
 
-                    <MinimalDropdown
+                    <MinimalSlider
                       label="Base size"
                       value={String(config.baseFontSizePx)}
                       options={[
@@ -1649,7 +1681,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       }
                     />
 
-                    <MinimalDropdown
+                    <MinimalSlider
                       label="Density"
                       value={config.density ?? "comfortable"}
                       options={[
@@ -2012,7 +2044,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
               {(cardsOn || inputsOn || buttonsOn || badgesOn || tablesOn) && (
                 <>
-                  <MinimalDropdown
+                  <MinimalSlider
                     label="Border width"
                     value={String(config.borderWidthPx)}
                     options={[
@@ -2024,50 +2056,21 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     ]}
                     onChange={(v) => updateConfig({ borderWidthPx: Number(v) })}
                   />
-                  {(() => {
-                    const contrastSteps: {
-                      value: BorderContrast;
-                      label: string;
-                    }[] = [
+                  <MinimalSlider
+                    label="Border contrast"
+                    value={config.borderContrast ?? "balanced"}
+                    options={[
                       { value: "hairline", label: "Hairline · ~5%" },
                       { value: "balanced", label: "Balanced · Default" },
                       { value: "high", label: "High · Crisp" },
-                    ];
-                    const current = config.borderContrast ?? "balanced";
-                    const idx = Math.max(
-                      0,
-                      contrastSteps.findIndex((s) => s.value === current)
-                    );
-                    return (
-                      <div className="space-y-1.5 pt-1">
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-muted-foreground">
-                            Border contrast
-                          </span>
-                          <span className="font-mono text-foreground">
-                            {contrastSteps[idx]?.label ?? current}
-                          </span>
-                        </div>
-                        <input
-                          type="range"
-                          min={0}
-                          max={contrastSteps.length - 1}
-                          step={1}
-                          value={idx}
-                          onChange={(e) => {
-                            const next = contrastSteps[Number(e.target.value)];
-                            if (next) {
-                              updateConfig({
-                                borderContrast: next.value,
-                                presetId: "custom",
-                              });
-                            }
-                          }}
-                          className="w-full accent-primary cursor-pointer"
-                        />
-                      </div>
-                    );
-                  })()}
+                    ]}
+                    onChange={(v) =>
+                      updateConfig({
+                        borderContrast: v as BorderContrast,
+                        presetId: "custom",
+                      })
+                    }
+                  />
                 </>
               )}
 
@@ -2098,7 +2101,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   />
                 </summary>
                 <div className="space-y-2.5 pt-1.5">
-              <MinimalDropdown
+              <MinimalSlider
                 label="Input & control radius"
                 value={String(config.controlRadiusPx)}
                 options={[
@@ -2115,7 +2118,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 onChange={(v) => updateConfig({ controlRadiusPx: Number(v) })}
               />
 
-              <MinimalDropdown
+              <MinimalSlider
                 label="Button radius"
                 value={
                   config.buttonRadiusPx === undefined
@@ -2141,7 +2144,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 }
               />
 
-              <MinimalDropdown
+              <MinimalSlider
                 label="Card & modal radius"
                 value={String(config.cardRadiusPx)}
                 options={[
@@ -2176,7 +2179,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
               {config.hasShadow && (
                 <>
-                  <MinimalDropdown
+                  <MinimalSlider
                     label="Intensity"
                     value={config.shadowStrength}
                     options={[
@@ -2572,7 +2575,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       }
                     />
 
-                    <MinimalDropdown
+                    <MinimalSlider
                       label="Button glow"
                       value={config.buttonGlow}
                       options={[
@@ -2732,7 +2735,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 config.iconLibrary === "iconoir" ||
                 (config.iconLibrary === "heroicons" &&
                   config.iconStyle === "outline")) && (
-                <MinimalDropdown
+                <MinimalSlider
                   label="Stroke width"
                   value={String(config.iconStrokeWidth)}
                   options={[
@@ -2749,7 +2752,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 />
               )}
 
-              <MinimalDropdown
+              <MinimalSlider
                 label="Size"
                 value={String(config.iconSizePx)}
                 options={[
