@@ -21,7 +21,7 @@ import { LiveIcon } from "./LiveIcon";
 
 export const CatalogPart1: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds }) => {
   const show = (id: string) => visibleIds.has(id);
-  const { config, updateConfig } = useDesignSystem();
+  const { config, scales, updateConfig } = useDesignSystem();
 
   const [openAcc, setOpenAcc] = useState<string | null>("item-1");
   const [alertDialogOpen, setAlertDialogOpen] = useState(false);
@@ -768,6 +768,9 @@ export function QuickActions() {
               </>
             );
 
+            const pLight = scales.primaryForegroundHex !== "#FFFFFF";
+            const sLight = scales.secondaryForegroundHex !== "#FFFFFF";
+            const tLight = scales.tertiaryForegroundHex !== "#FFFFFF";
             const rows: {
               role: string;
               items: { label: string; cls: string; dot: string }[];
@@ -776,8 +779,20 @@ export function QuickActions() {
                 role: "Primary",
                 items: [
                   { label: "Solid", cls: "bg-primary text-primary-foreground", dot: "bg-primary-foreground" },
-                  { label: "Soft", cls: "bg-primary/15 text-primary-700 dark:text-primary-300", dot: "bg-primary" },
-                  { label: "Outline", cls: "border-solid border-[length:var(--badge-border-width)] border-primary/50 bg-transparent text-primary-700 dark:text-primary-300", dot: "bg-primary" },
+                  {
+                    label: "Soft",
+                    cls: pLight
+                      ? "bg-primary/20 text-primary-900 dark:text-primary-200"
+                      : "bg-primary/15 text-primary-700 dark:text-primary-300",
+                    dot: pLight ? "bg-primary-700 dark:bg-primary-300" : "bg-primary",
+                  },
+                  {
+                    label: "Outline",
+                    cls: pLight
+                      ? "border-solid border-[length:var(--badge-border-width)] border-primary-700/40 dark:border-primary-300/40 bg-transparent text-primary-900 dark:text-primary-200"
+                      : "border-solid border-[length:var(--badge-border-width)] border-primary/50 bg-transparent text-primary-700 dark:text-primary-300",
+                    dot: pLight ? "bg-primary-700 dark:bg-primary-300" : "bg-primary",
+                  },
                 ],
               },
               ...(config.colorCount >= 2
@@ -786,8 +801,20 @@ export function QuickActions() {
                       role: "Secondary",
                       items: [
                         { label: "Solid", cls: "bg-secondary text-secondary-foreground", dot: "bg-secondary-foreground" },
-                        { label: "Soft", cls: "bg-secondary/15 text-secondary-700 dark:text-secondary-300", dot: "bg-secondary" },
-                        { label: "Outline", cls: "border-solid border-[length:var(--badge-border-width)] border-secondary/50 bg-transparent text-secondary-700 dark:text-secondary-300", dot: "bg-secondary" },
+                        {
+                          label: "Soft",
+                          cls: sLight
+                            ? "bg-secondary/25 text-secondary-900 dark:text-secondary-200"
+                            : "bg-secondary/15 text-secondary-700 dark:text-secondary-300",
+                          dot: sLight ? "bg-secondary-700 dark:bg-secondary-300" : "bg-secondary",
+                        },
+                        {
+                          label: "Outline",
+                          cls: sLight
+                            ? "border-solid border-[length:var(--badge-border-width)] border-secondary-700/40 dark:border-secondary-300/40 bg-transparent text-secondary-900 dark:text-secondary-200"
+                            : "border-solid border-[length:var(--badge-border-width)] border-secondary/50 bg-transparent text-secondary-700 dark:text-secondary-300",
+                          dot: sLight ? "bg-secondary-700 dark:bg-secondary-300" : "bg-secondary",
+                        },
                       ],
                     },
                   ]
@@ -798,8 +825,20 @@ export function QuickActions() {
                       role: "Tertiary",
                       items: [
                         { label: "Solid", cls: "bg-tertiary text-tertiary-foreground", dot: "bg-tertiary-foreground" },
-                        { label: "Soft", cls: "bg-tertiary/15 text-tertiary-700 dark:text-tertiary-300", dot: "bg-tertiary" },
-                        { label: "Outline", cls: "border-solid border-[length:var(--badge-border-width)] border-tertiary/50 bg-transparent text-tertiary-700 dark:text-tertiary-300", dot: "bg-tertiary" },
+                        {
+                          label: "Soft",
+                          cls: tLight
+                            ? "bg-tertiary/25 text-tertiary-900 dark:text-tertiary-200"
+                            : "bg-tertiary/15 text-tertiary-700 dark:text-tertiary-300",
+                          dot: tLight ? "bg-tertiary-700 dark:bg-tertiary-300" : "bg-tertiary",
+                        },
+                        {
+                          label: "Outline",
+                          cls: tLight
+                            ? "border-solid border-[length:var(--badge-border-width)] border-tertiary-700/40 dark:border-tertiary-300/40 bg-transparent text-tertiary-900 dark:text-tertiary-200"
+                            : "border-solid border-[length:var(--badge-border-width)] border-tertiary/50 bg-transparent text-tertiary-700 dark:text-tertiary-300",
+                          dot: tLight ? "bg-tertiary-700 dark:bg-tertiary-300" : "bg-tertiary",
+                        },
                       ],
                     },
                   ]

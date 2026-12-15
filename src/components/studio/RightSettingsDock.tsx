@@ -160,6 +160,11 @@ STRICT VISUAL RULES (read carefully before choosing values):
    - If "surfaceStyle" is "outline", "borderCards": true and "borderWidthPx" >= 0.5 are mandatory. If "surfaceStyle" is "flat" or "tonal", "fillCards": true is mandatory.
    - Always ensure high text legibility (>= 4.5:1 WCAG contrast). Use "auto" for ink modes unless you are certain "light" or "dark" ink contrasts cleanly.
 7. Geometry & Radii: Distinguish "buttonRadiusPx" (e.g. 9999 for pill CTAs, or 4/8 for technical/SaaS), "controlRadiusPx" (inputs/selects, often 6–12), and "cardRadiusPx" (12–24 for soft cards, 0–6 for brutalist/technical). Do NOT blindly set all three to 8.
+8. Color Usage Budget, Text Case, Density & Input Style (IMPORTANT — do not guess defaults):
+   - "colorUsage": Use "minimal" (~10% accent / 90% neutral) when the reference is mostly clean white/cream or dark neutral surfaces and reserves brand/accent color strictly for primary CTAs, tiny icon badges, or 1–2 highlights (e.g., Airbnb, Linear, Notion, Daylit). Use "balanced" (~30%) for standard SaaS with tinted badges/charts. Use "expressive" (60%+) when large tonal/colored sections dominate (e.g., Material 3, Spotify).
+   - "textCase": Inspect eyebrows, micro-labels, badges, and table headers. If small labels/eyebrows are UPPERCASE while headings stay normal sentence/title case, set "labels-upper". If headings/buttons are also uppercase, set "ui-upper". Otherwise set "natural" (or "lowercase" if intentionally lowercase).
+   - "density": Set "compact" for dense dev/data tools, "spacious" for editorial/marketing/consumer sites with generous whitespace, or "comfortable" for balanced SaaS.
+   - "inputVariant": Use "filled-underline" for Material/Carbon bottom-border inputs, "bevel" for retro 3D, otherwise "outline-box".
 
 Return this exact JSON structure using the closest matching values:
 {
