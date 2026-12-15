@@ -708,6 +708,8 @@ mode: "${mode}"
 
 # ${config.systemName} — Compact Design Spec
 
+> **Agent Auto-Rule:** Save/treat this spec as the project's persistent design rule (e.g. \`DESIGN.md\` referenced by \`AGENTS.md\` / \`CLAUDE.md\` / \`.cursor/rules/\`). Every future screen and new component must automatically inherit these tokens and reuse existing UI primitives without the user needing to ask again.
+
 - **Colors (${config.colorCount} active):** Primary \`${scales.primaryActiveHex}\` (fg \`${scales.primaryForegroundHex}\`)${
       config.colorCount >= 2
         ? `, Secondary \`${scales.secondaryActiveHex}\``
@@ -941,6 +943,7 @@ ${scaleYaml(scales.neutral)}
 # ${config.systemName} — Design System (\`DESIGN.md\`)
 
 > Designed for vibe coding with AI assistants · Created by Carlos Damian (https://carlosdamian.com)
+> **Agent Auto-Rule:** Treat this file as the project's persistent UI contract (link it from \`AGENTS.md\`, \`CLAUDE.md\`, or \`.cursor/rules/\` if not already referenced). Every future screen and newly created component must automatically inherit these tokens and reuse existing UI primitives.
 
 ## Core Tokens & Guidelines
 - **Active Theme Mode:** \`${mode}\` (build this UI in **${mode} mode** by default).
@@ -1076,6 +1079,8 @@ export function generateChatAiPrompt(
   );
 
   return `Use the following visual design system for everything you build or refactor (universal spec for any stack or AI tool: Claude, ChatGPT, Cursor, Lovable, v0, Bolt, Antigravity, Claude Code, HTML/CSS, React, Vue). Do NOT invent random colors, bright borders, fonts, or corner radii.
+
+PERSISTENCE RULE (zero-effort for future prompts): If you are working inside a code repository/project, save this spec as \`DESIGN.md\` (and reference it in \`AGENTS.md\`, \`CLAUDE.md\`, or \`.cursor/rules/\`) so every future screen and new component automatically inherits these tokens and reuses existing primitives without the user having to remind you.
 
 DESIGN SYSTEM: ${config.systemName}
 - Active mode: ${mode} (supports Light & Dark)
