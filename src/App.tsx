@@ -1,4 +1,5 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
+import * as Sentry from "@sentry/react";
 import { Toaster } from "sonner";
 import { DesignSystemProvider, useDesignSystem } from "@/context/DesignSystemContext";
 import { RouterProvider, RouteLink, useRouter } from "@/lib/router";
@@ -27,7 +28,10 @@ class ViewErrorBoundary extends React.Component<
     return { error };
   }
 
-  componentDidCatch(error: Error) {
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    Sentry.captureException(error, {
+      extra: { componentStack: errorInfo.componentStack },
+    });
     const msg = error?.message || "";
     if (
       /Failed to fetch dynamically imported module|Importing a module script failed|Unable to preload CSS|Loading chunk/i.test(
