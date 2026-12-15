@@ -35,6 +35,15 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     setScope(initialScope);
   }, [initialFormat, initialScope, open]);
 
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
   const artifact = useMemo(
     () =>
       open
@@ -59,6 +68,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="export-modal-title"
       className="fixed inset-0 z-50 bg-black/35 ds-overlay flex items-center justify-center p-4"
       onClick={onClose}
     >
@@ -68,7 +80,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       >
         <div className="px-5 py-3.5 border-b border-border/60 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <h3 className="ds-heading text-base font-medium">Preview</h3>
+            <h3 id="export-modal-title" className="ds-heading text-base font-medium">Preview</h3>
             <span className="font-mono text-[11px] text-muted-foreground">
               {artifact.filename}
             </span>
@@ -84,7 +96,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         </div>
 
         <div className="px-5 py-2.5 bg-muted/60 border-b border-border/50 flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex p-1 rounded-item bg-muted gap-1">
+          <div className="inline-flex max-w-full overflow-x-auto p-1 rounded-item bg-muted gap-1">
             {(
               [
                 { id: "md", label: "DESIGN.md", icon: "file" },

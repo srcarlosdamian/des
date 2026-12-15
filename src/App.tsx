@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import { Toaster } from "sonner";
 import { DesignSystemProvider, useDesignSystem } from "@/context/DesignSystemContext";
-import { RouterProvider, useRouter } from "@/lib/router";
+import { RouterProvider, RouteLink, useRouter } from "@/lib/router";
 import { LeftDocsNav } from "@/components/studio/LeftDocsNav";
 import { RightSettingsDock } from "@/components/studio/RightSettingsDock";
 import { ExportModal } from "@/components/studio/ExportModal";
@@ -89,7 +89,24 @@ const StudioWorkspace: React.FC = () => {
     format: ExportFormat;
     scope: ExportScope;
     includedComponentIds?: string[];
-  }>({ open: false, format: "md", scope: "full" });
+  }>(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const exp = params.get("export") as ExportFormat | null;
+      const validFormats = new Set<ExportFormat>(["md", "html", "css", "json", "figma", "uid", "prompt"]);
+      if (exp && validFormats.has(exp)) {
+        try {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete("export");
+          window.history.replaceState({}, "", cleanUrl.toString());
+        } catch {
+          // ignore
+        }
+        return { open: true, format: exp, scope: "full" };
+      }
+    }
+    return { open: false, format: "md", scope: "full" };
+  });
 
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0 });
@@ -141,7 +158,7 @@ const StudioWorkspace: React.FC = () => {
       <button
         type="button"
         onClick={() => setMobileNavOpen((o) => !o)}
-        className="lg:hidden fixed top-3.5 left-3.5 z-30 h-8 w-8 rounded-item bg-sidebar/90 backdrop-blur-sm shadow-control flex items-center justify-center text-foreground cursor-pointer"
+        className="lg:hidden fixed top-3.5 start-3.5 z-30 h-8 w-8 rounded-item bg-sidebar/90 backdrop-blur-sm shadow-control flex items-center justify-center text-foreground cursor-pointer"
         aria-label="Toggle navigation"
       >
         <LiveIcon
@@ -204,6 +221,20 @@ const StudioWorkspace: React.FC = () => {
                   <p className="text-sm text-muted-foreground max-w-md mx-auto">
                     Check the URL or return to the Des Design System home or component catalog.
                   </p>
+                  <div className="flex items-center justify-center gap-2 pt-2">
+                    <RouteLink
+                      to="/"
+                      className="h-8 px-3.5 rounded-button bg-primary text-primary-foreground text-xs font-medium inline-flex items-center"
+                    >
+                      Back to Home
+                    </RouteLink>
+                    <RouteLink
+                      to="/components"
+                      className="h-8 px-3.5 rounded-button border border-border text-xs font-medium text-foreground inline-flex items-center hover:bg-muted"
+                    >
+                      Browse Components
+                    </RouteLink>
+                  </div>
                 </div>
               )}
             </Suspense>

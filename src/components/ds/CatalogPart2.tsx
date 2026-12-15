@@ -1443,8 +1443,8 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                       backgroundColor: "var(--input-bg)",
                     }}
                     className={cn(
-                      "w-full h-9 pr-3 rounded-control border-solid border-foreground/15 text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors",
-                      inputWithIcon ? "pl-9" : "pl-3",
+                      "w-full h-9 pe-3 rounded-control border-solid border-foreground/15 text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors",
+                      inputWithIcon ? "ps-9" : "ps-3",
                       inputStatus === "focus" && "border-primary ring-2 ring-primary/25",
                       inputStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20"
                     )}

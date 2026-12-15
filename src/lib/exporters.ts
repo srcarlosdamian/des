@@ -1,3 +1,4 @@
+import { hexToHslCss } from "@/lib/colorEngine";
 import {
   computeShadows,
   type ComputedScales,
@@ -142,6 +143,19 @@ export function generateCssTokens(
       : `${config.buttonRadiusPx ?? config.controlRadiusPx}px`;
   const ctrlRadiusCss =
     config.controlRadiusPx === 9999 ? "9999px" : `${config.controlRadiusPx}px`;
+  const primaryFgHsl = hexToHslCss(scales.primaryForegroundHex);
+  const secondaryFgHsl =
+    config.colorCount >= 2 ? hexToHslCss(scales.secondaryForegroundHex) : "var(--neutral-950)";
+  const tertiaryFgHsl =
+    config.colorCount === 3 ? hexToHslCss(scales.tertiaryForegroundHex) : "var(--neutral-950)";
+  const primaryActiveHsl = hexToHslCss(scales.primaryActiveHex);
+  const secondaryActiveHsl =
+    config.colorCount >= 2 ? hexToHslCss(scales.secondaryActiveHex) : scales.neutral[2].hsl;
+  const tertiaryActiveHsl =
+    config.colorCount === 3 ? hexToHslCss(scales.tertiaryActiveHex) : scales.neutral[2].hsl;
+  const displayFontCss = getCssFontFamilyValue(config.displayFont, "sans");
+  const bodyFontCss = getCssFontFamilyValue(config.bodyFont, "sans");
+  const monoFontCss = getCssFontFamilyValue(config.monoFont, "mono");
 
   if (compact) {
     return `${importsBlock}:root {
@@ -149,16 +163,24 @@ export function generateCssTokens(
   --foreground: ${scales.neutral[10].hsl};
   --card: ${config.surfaceStyle === "tonal" ? scales.primary[0].hsl : "0 0% 100%"};
   --card-foreground: ${scales.neutral[10].hsl};
-  --primary: ${scales.primaryActiveHex};
-  --primary-foreground: ${scales.primaryForegroundHex};${
+  --popover: ${config.surfaceStyle === "tonal" ? scales.primary[0].hsl : "0 0% 100%"};
+  --popover-foreground: ${scales.neutral[10].hsl};
+  --primary: ${primaryActiveHsl};
+  --primary-foreground: ${primaryFgHsl};${
       config.colorCount >= 2
-        ? `\n  --secondary: ${scales.secondaryActiveHex};\n  --secondary-foreground: ${scales.secondaryForegroundHex};`
+        ? `\n  --secondary: ${secondaryActiveHsl};\n  --secondary-foreground: ${secondaryFgHsl};`
         : ""
     }${
       config.colorCount === 3
-        ? `\n  --tertiary: ${scales.tertiaryActiveHex};\n  --tertiary-foreground: ${scales.tertiaryForegroundHex};`
+        ? `\n  --tertiary: ${tertiaryActiveHsl};\n  --tertiary-foreground: ${tertiaryFgHsl};`
         : ""
     }
+  --muted: ${scales.neutral[1].hsl};
+  --muted-foreground: ${scales.neutral[6].hsl};
+  --accent: ${scales.neutral[1].hsl};
+  --accent-foreground: ${scales.neutral[10].hsl};
+  --destructive: 4 74% 49%;
+  --destructive-foreground: 0 0% 100%;
   --border: ${scales.neutral[2].hsl};
   --input: ${scales.neutral[2].hsl};
   --ring: ${scales.primary[4].hsl};
@@ -170,9 +192,27 @@ export function generateCssTokens(
   --shadow-control: ${shadows.control};
   --shadow-card: ${shadows.card};
   --shadow-modal: ${shadows.modal};
-  --font-display: ${getCssFontFamilyValue(config.displayFont, "sans")};
-  --font-sans: ${getCssFontFamilyValue(config.bodyFont, "sans")};
-  --font-mono: ${getCssFontFamilyValue(config.monoFont, "mono")};
+  --ds-font-display: ${displayFontCss};
+  --ds-font-sans: ${bodyFontCss};
+  --ds-font-mono: ${monoFontCss};
+}
+
+.dark {
+  --background: ${scales.neutral[10].hsl};
+  --foreground: ${scales.neutral[0].hsl};
+  --card: ${config.surfaceStyle === "tonal" ? scales.primary[10].hsl : scales.neutral[9].hsl};
+  --card-foreground: ${scales.neutral[0].hsl};
+  --popover: ${config.surfaceStyle === "tonal" ? scales.primary[10].hsl : scales.neutral[9].hsl};
+  --popover-foreground: ${scales.neutral[0].hsl};
+  --muted: ${scales.neutral[8].hsl};
+  --muted-foreground: ${scales.neutral[3].hsl};
+  --accent: ${scales.neutral[8].hsl};
+  --accent-foreground: ${scales.neutral[0].hsl};
+  --border: ${scales.neutral[8].hsl};
+  --input: ${scales.neutral[8].hsl};
+  --shadow-control: ${darkShadows.control};
+  --shadow-card: ${darkShadows.card};
+  --shadow-modal: ${darkShadows.modal};
 }
 `;
   }
@@ -190,19 +230,15 @@ ${cssVarsScale("neutral", scales.neutral)}
   --card-foreground: var(--neutral-950);
   --popover: ${config.surfaceStyle === "tonal" ? "var(--primary-50)" : "0 0% 100%"};
   --popover-foreground: var(--neutral-950);
-  --primary: var(--primary-${config.primaryStepUsed});
-  --primary-foreground: ${scales.primaryForegroundHex};
-  --secondary: ${
-    config.colorCount >= 2
-      ? `var(--secondary-${config.secondaryStepUsed})`
-      : "var(--neutral-200)"
-  };
-  --secondary-foreground: ${config.colorCount >= 2 ? scales.secondaryForegroundHex : "var(--neutral-950)"};${
+  --primary: ${primaryActiveHsl};
+  --primary-foreground: ${primaryFgHsl};
+  --secondary: ${secondaryActiveHsl};
+  --secondary-foreground: ${secondaryFgHsl};${
     config.colorCount === 3
-      ? `\n  --tertiary: var(--tertiary-${config.tertiaryStepUsed});\n  --tertiary-foreground: ${scales.tertiaryForegroundHex};`
+      ? `\n  --tertiary: ${tertiaryActiveHsl};\n  --tertiary-foreground: ${tertiaryFgHsl};`
       : ""
   }
-  --muted: var(--neutral-50);
+  --muted: var(--neutral-100);
   --muted-foreground: var(--neutral-600);
   --accent: var(--neutral-100);
   --accent-foreground: var(--neutral-950);
@@ -228,9 +264,9 @@ ${cssVarsScale("neutral", scales.neutral)}
   --shadow-modal: ${shadows.modal};
   --glass-blur: ${config.glassBlurPx}px;
   --gradient-angle: ${config.gradientAngle};
-  --font-display: ${getCssFontFamilyValue(config.displayFont, "sans")};
-  --font-sans: ${getCssFontFamilyValue(config.bodyFont, "sans")};
-  --font-mono: ${getCssFontFamilyValue(config.monoFont, "mono")};
+  --ds-font-display: ${displayFontCss};
+  --ds-font-sans: ${bodyFontCss};
+  --ds-font-mono: ${monoFontCss};
 }
 
 .dark {
@@ -255,15 +291,31 @@ ${cssVarsScale("neutral", scales.neutral)}
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
   --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
   --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
   --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
   --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
   --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius-card);
   --radius-control: var(--radius);
   --radius-button: var(--radius-button);
   --radius-card: var(--radius-card);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
+  --font-display: var(--ds-font-display);
+  --font-sans: var(--ds-font-sans);
+  --font-mono: var(--ds-font-mono);
 }
 `;
 }
@@ -861,7 +913,24 @@ export function buildExportArtifact(
         Object.fromEntries(
           arr.map((s) => [s.step, { $value: s.hex, $type: "color" }])
         );
-      const { shadows } = resolveExportGeometry(config, mode);
+      const { surfaceBorderPx, controlBorderPx, shadows } =
+        resolveExportGeometry(config, mode);
+      const cssShadowToDtcg = (raw: string) => {
+        if (!raw || raw === "none") {
+          return { color: "rgba(0,0,0,0)", offsetX: "0px", offsetY: "0px", blur: "0px", spread: "0px" };
+        }
+        const first = raw.split(/,(?![^(]*\))/)[0].trim().replace(/^inset\s+/i, "");
+        const colorMatch = first.match(/(rgba?\([^)]+\)|#[0-9a-fA-F]{3,8})/);
+        const color = colorMatch ? colorMatch[1] : "rgba(0,0,0,0.12)";
+        const dims = first.replace(color, "").trim().split(/\s+/);
+        return {
+          color,
+          offsetX: dims[0] || "0px",
+          offsetY: dims[1] || "0px",
+          blur: dims[2] || "0px",
+          spread: dims[3] || "0px",
+        };
+      };
       const figmaTokens = {
         $metadata: { tokenSetOrder: ["core", "light", "dark"] },
         core: {
@@ -877,15 +946,11 @@ export function buildExportArtifact(
             card: { $value: `${config.cardRadiusPx}px`, $type: "dimension" },
           },
           borderWidth: {
-            surface: {
-              $value: config.borderMode === "all" || config.borderMode === "surfaces" ? `${config.borderWidthPx}px` : "0px",
-              $type: "dimension",
-            },
-            control: {
-              $value: config.borderMode === "none" || config.borderMode === "surfaces" ? "0px" : `${config.borderWidthPx}px`,
-              $type: "dimension",
-            },
+            surface: { $value: `${surfaceBorderPx}px`, $type: "dimension" },
+            control: { $value: `${controlBorderPx}px`, $type: "dimension" },
           },
+          density: { $value: config.density ?? "comfortable", $type: "other" },
+          textCase: { $value: config.textCase ?? "natural", $type: "other" },
           fontFamily: {
             display: { $value: config.displayFont, $type: "fontFamily" },
             body: { $value: config.bodyFont, $type: "fontFamily" },
@@ -893,23 +958,41 @@ export function buildExportArtifact(
           },
           fontSize: {
             base: { $value: `${config.baseFontSizePx}px`, $type: "dimension" },
+            h1: { $value: `${Math.round(config.baseFontSizePx * 2.25)}px`, $type: "dimension" },
+            h2: { $value: `${Math.round(config.baseFontSizePx * 1.5)}px`, $type: "dimension" },
           },
           shadow: {
-            control: { $value: shadows.control, $type: "shadow" },
-            card: { $value: shadows.card, $type: "shadow" },
-            modal: { $value: shadows.modal, $type: "shadow" },
+            control: { $value: cssShadowToDtcg(shadows.control), $type: "shadow" },
+            card: { $value: cssShadowToDtcg(shadows.card), $type: "shadow" },
+            modal: { $value: cssShadowToDtcg(shadows.modal), $type: "shadow" },
           },
         },
         light: {
           background: { $value: config.canvasPureWhite ? "#FFFFFF" : scales.neutral[0].hex, $type: "color" },
           foreground: { $value: scales.neutral[10].hex, $type: "color" },
           card: { $value: config.surfaceStyle === "tonal" ? scales.primary[0].hex : "#FFFFFF", $type: "color" },
+          primary: { $value: scales.primaryActiveHex, $type: "color" },
+          primaryForeground: { $value: scales.primaryForegroundHex, $type: "color" },
+          ...(config.colorCount >= 2 ? {
+            secondary: { $value: scales.secondaryActiveHex, $type: "color" },
+            secondaryForeground: { $value: scales.secondaryForegroundHex, $type: "color" },
+          } : {}),
+          muted: { $value: scales.neutral[1].hex, $type: "color" },
+          mutedForeground: { $value: scales.neutral[6].hex, $type: "color" },
           border: { $value: scales.neutral[2].hex, $type: "color" },
         },
         dark: {
           background: { $value: scales.neutral[10].hex, $type: "color" },
           foreground: { $value: scales.neutral[0].hex, $type: "color" },
           card: { $value: config.surfaceStyle === "tonal" ? scales.primary[10].hex : scales.neutral[9].hex, $type: "color" },
+          primary: { $value: scales.primaryActiveHex, $type: "color" },
+          primaryForeground: { $value: scales.primaryForegroundHex, $type: "color" },
+          ...(config.colorCount >= 2 ? {
+            secondary: { $value: scales.secondaryActiveHex, $type: "color" },
+            secondaryForeground: { $value: scales.secondaryForegroundHex, $type: "color" },
+          } : {}),
+          muted: { $value: scales.neutral[8].hex, $type: "color" },
+          mutedForeground: { $value: scales.neutral[3].hex, $type: "color" },
           border: { $value: scales.neutral[8].hex, $type: "color" },
         },
       };

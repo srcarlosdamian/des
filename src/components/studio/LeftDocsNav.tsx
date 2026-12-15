@@ -300,7 +300,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
             name="search"
             size={13}
             scaleWithSystem={false}
-            className="text-muted-foreground absolute left-2.5 pointer-events-none"
+            className="text-muted-foreground absolute start-2.5 pointer-events-none"
           />
           <input
             type="text"
@@ -312,14 +312,14 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
               borderWidth: "var(--control-border-width)",
               backgroundColor: "var(--input-bg)",
             }}
-            className="w-full h-8 pl-8 pr-7 rounded-control border-solid border-foreground/15 text-xs text-foreground placeholder:text-muted-foreground/75 outline-none focus:ring-2 focus:ring-ring transition-colors"
+            className="w-full h-8 ps-8 pe-7 rounded-control border-solid border-foreground/15 text-xs text-foreground placeholder:text-muted-foreground/75 outline-none focus:ring-2 focus:ring-ring transition-colors"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
               aria-label="Clear search"
-              className="absolute right-1.5 h-5 w-5 rounded flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
+              className="absolute end-1.5 h-5 w-5 rounded flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
             >
               <LiveIcon name="x" size={12} scaleWithSystem={false} />
             </button>

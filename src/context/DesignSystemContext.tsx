@@ -1865,6 +1865,18 @@ const VALID_BTN_FILL = new Set<ButtonFillStyle>([
 const VALID_BTN_GLOW = new Set<ButtonGlow>(["none", "soft", "vivid"]);
 const VALID_SPECULAR = new Set<SpecularRim>(["off", "subtle", "crisp"]);
 const VALID_AMBIENT = new Set<AmbientGlow>(["none", "subtle", "aurora"]);
+const VALID_HARMONY = new Set<ColorHarmonyMode>(["manual", "tonal", "analogous", "split-complementary", "triadic"]);
+const VALID_NEUTRAL_TONE = new Set<NonNullable<DesignSystemConfig["neutralTone"]>>([
+  "oled", "carbon", "onyx", "obsidian", "charcoal", "graphite", "deep", "balanced", "elevated", "soft", "mist",
+]);
+const VALID_HEADING_WEIGHT = new Set<DesignSystemConfig["headingWeight"]>(["300", "400", "500", "600", "700", "800"]);
+const VALID_HEADING_TRACKING = new Set<DesignSystemConfig["headingTracking"]>(["-0.04em", "-0.03em", "-0.02em", "-0.01em", "0em"]);
+const VALID_GRADIENT_ANGLE = new Set<GradientAngle>(["135deg", "90deg", "180deg", "25deg"]);
+const VALID_ICON_LIBS = new Set<IconLibraryChoice>([
+  "lucide", "phosphor", "material", "ionicons", "remix", "tabler", "carbon", "heroicons", "radix", "iconoir", "octicons", "bootstrap",
+]);
+const VALID_ICON_CONTAINERS = new Set<IconContainerStyle>(["none", "soft", "tonal", "circle", "outline"]);
+const VALID_PHOSPHOR_WEIGHTS = new Set<DesignSystemConfig["phosphorWeight"]>(["thin", "light", "regular", "bold", "fill", "duotone"]);
 
 const isValidHex = (v: unknown): v is string =>
   typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v.trim());
@@ -1874,6 +1886,19 @@ export function sanitizePartialConfig(raw: Record<string, unknown>): Partial<Des
   if (typeof raw.systemName === "string" && raw.systemName.trim()) {
     out.systemName = raw.systemName.trim().slice(0, 60);
   }
+  if (typeof raw.presetId === "string" && raw.presetId.trim()) {
+    out.presetId = raw.presetId.trim().slice(0, 60);
+  }
+  if (raw.language === "en" || raw.language === "es") {
+    out.language = raw.language;
+  }
+  if (VALID_HARMONY.has(raw.harmonyMode as ColorHarmonyMode)) {
+    out.harmonyMode = raw.harmonyMode as ColorHarmonyMode;
+  }
+  if (typeof raw.primaryScaleKey === "string" && raw.primaryScaleKey.trim()) out.primaryScaleKey = raw.primaryScaleKey.trim();
+  if (typeof raw.secondaryScaleKey === "string" && raw.secondaryScaleKey.trim()) out.secondaryScaleKey = raw.secondaryScaleKey.trim();
+  if (typeof raw.tertiaryScaleKey === "string" && raw.tertiaryScaleKey.trim()) out.tertiaryScaleKey = raw.tertiaryScaleKey.trim();
+  if (typeof raw.neutralScaleKey === "string" && raw.neutralScaleKey.trim()) out.neutralScaleKey = raw.neutralScaleKey.trim();
   if (raw.mode === "light" || raw.mode === "dark" || raw.mode === "system" || raw.mode === "preset") {
     out.mode = raw.mode;
   } else if (raw.theme === "dark" || raw.appearance === "dark" || raw.colorScheme === "dark" || raw.darkMode === true) {
@@ -1898,7 +1923,9 @@ export function sanitizePartialConfig(raw: Record<string, unknown>): Partial<Des
   if (VALID_INK.has(raw.secondaryInkMode as PrimaryInkMode)) out.secondaryInkMode = raw.secondaryInkMode as PrimaryInkMode;
   if (VALID_INK.has(raw.tertiaryInkMode as PrimaryInkMode)) out.tertiaryInkMode = raw.tertiaryInkMode as PrimaryInkMode;
   if (typeof raw.adaptPrimaryStepInDark === "boolean") out.adaptPrimaryStepInDark = raw.adaptPrimaryStepInDark;
-  if (typeof raw.neutralTone === "string") out.neutralTone = raw.neutralTone as DesignSystemConfig["neutralTone"];
+  if (VALID_NEUTRAL_TONE.has(raw.neutralTone as DesignSystemConfig["neutralTone"])) {
+    out.neutralTone = raw.neutralTone as DesignSystemConfig["neutralTone"];
+  }
   if (typeof raw.canvasPureWhite === "boolean") out.canvasPureWhite = raw.canvasPureWhite;
   if (typeof raw.surfaceLightnessOffset === "number" && Number.isFinite(raw.surfaceLightnessOffset)) {
     out.surfaceLightnessOffset = Math.max(-12, Math.min(12, Math.round(raw.surfaceLightnessOffset)));
@@ -1906,8 +1933,12 @@ export function sanitizePartialConfig(raw: Record<string, unknown>): Partial<Des
   if (typeof raw.displayFont === "string" && raw.displayFont.trim()) out.displayFont = raw.displayFont.trim();
   if (typeof raw.bodyFont === "string" && raw.bodyFont.trim()) out.bodyFont = raw.bodyFont.trim();
   if (typeof raw.monoFont === "string" && raw.monoFont.trim()) out.monoFont = raw.monoFont.trim();
-  if (typeof raw.headingWeight === "string") out.headingWeight = raw.headingWeight as DesignSystemConfig["headingWeight"];
-  if (typeof raw.headingTracking === "string") out.headingTracking = raw.headingTracking as DesignSystemConfig["headingTracking"];
+  if (VALID_HEADING_WEIGHT.has(raw.headingWeight as DesignSystemConfig["headingWeight"])) {
+    out.headingWeight = raw.headingWeight as DesignSystemConfig["headingWeight"];
+  }
+  if (VALID_HEADING_TRACKING.has(raw.headingTracking as DesignSystemConfig["headingTracking"])) {
+    out.headingTracking = raw.headingTracking as DesignSystemConfig["headingTracking"];
+  }
   if (typeof raw.baseFontSizePx === "number" && Number.isFinite(raw.baseFontSizePx)) {
     out.baseFontSizePx = Math.max(12, Math.min(20, Math.round(raw.baseFontSizePx)));
   }
@@ -1944,21 +1975,27 @@ export function sanitizePartialConfig(raw: Record<string, unknown>): Partial<Des
   if (VALID_GLASS_OPACITY.has(raw.glassOpacity as GlassOpacity)) out.glassOpacity = raw.glassOpacity as GlassOpacity;
   if (VALID_BTN_FILL.has(raw.buttonFillStyle as ButtonFillStyle)) out.buttonFillStyle = raw.buttonFillStyle as ButtonFillStyle;
   if (VALID_BTN_GLOW.has(raw.buttonGlow as ButtonGlow)) out.buttonGlow = raw.buttonGlow as ButtonGlow;
-  if (typeof raw.gradientAngle === "string") out.gradientAngle = raw.gradientAngle as GradientAngle;
+  if (VALID_GRADIENT_ANGLE.has(raw.gradientAngle as GradientAngle)) out.gradientAngle = raw.gradientAngle as GradientAngle;
   if (VALID_SPECULAR.has(raw.specularRim as SpecularRim)) out.specularRim = raw.specularRim as SpecularRim;
   if (VALID_AMBIENT.has(raw.ambientGlow as AmbientGlow)) out.ambientGlow = raw.ambientGlow as AmbientGlow;
-  if (typeof raw.iconLibrary === "string") out.iconLibrary = raw.iconLibrary as IconLibraryChoice;
+  if (VALID_ICON_LIBS.has(raw.iconLibrary as IconLibraryChoice)) out.iconLibrary = raw.iconLibrary as IconLibraryChoice;
   if (typeof raw.iconSizePx === "number" && Number.isFinite(raw.iconSizePx)) {
     out.iconSizePx = Math.max(12, Math.min(28, Math.round(raw.iconSizePx)));
   }
-  if (typeof raw.iconContainerStyle === "string") out.iconContainerStyle = raw.iconContainerStyle as IconContainerStyle;
-  if (typeof raw.phosphorWeight === "string") out.phosphorWeight = raw.phosphorWeight as DesignSystemConfig["phosphorWeight"];
+  if (VALID_ICON_CONTAINERS.has(raw.iconContainerStyle as IconContainerStyle)) out.iconContainerStyle = raw.iconContainerStyle as IconContainerStyle;
+  if (VALID_PHOSPHOR_WEIGHTS.has(raw.phosphorWeight as DesignSystemConfig["phosphorWeight"])) out.phosphorWeight = raw.phosphorWeight as DesignSystemConfig["phosphorWeight"];
+  if (typeof raw.iconCategory === "string" && raw.iconCategory.trim()) out.iconCategory = raw.iconCategory.trim() as IconCategoryKey;
   if (raw.iconStyle === "outline" || raw.iconStyle === "solid") out.iconStyle = raw.iconStyle;
-  if (typeof raw.iconStrokeWidth === "number" && Number.isFinite(raw.iconStrokeWidth)) out.iconStrokeWidth = raw.iconStrokeWidth;
+  if (typeof raw.iconStrokeWidth === "number" && Number.isFinite(raw.iconStrokeWidth)) {
+    out.iconStrokeWidth = Math.max(1, Math.min(3, raw.iconStrokeWidth));
+  }
   return out;
 }
 
-export function encodeShareConfigUrl(config: DesignSystemConfig): string {
+export function encodeShareConfigUrl(
+  config: DesignSystemConfig,
+  exportFormat?: string
+): string {
   const payload = JSON.stringify(config);
   const bytes = new TextEncoder().encode(payload);
   let bin = "";
@@ -1966,6 +2003,9 @@ export function encodeShareConfigUrl(config: DesignSystemConfig): string {
   const b64 = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const url = new URL(window.location.href);
   url.searchParams.set("s", b64);
+  if (exportFormat) {
+    url.searchParams.set("export", exportFormat);
+  }
   return url.toString();
 }
 
@@ -1996,13 +2036,27 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
   const [config, setConfig] = useState<DesignSystemConfig>(() => {
     const shared = decodeShareConfigFromLocation();
     if (shared) {
-      return {
+      const hydrated: DesignSystemConfig = {
         ...DEFAULT_CONFIG,
         ...shared,
         presetMode: toPresetMode(shared.presetMode ?? shared.mode),
         mode: shared.mode ?? "preset",
-        presetId: "custom",
+        presetId: shared.presetId ?? "custom",
       };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(hydrated));
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete("s");
+        if (cleanUrl.hash.includes("s=")) {
+          const hp = new URLSearchParams(cleanUrl.hash.replace(/^#/, ""));
+          hp.delete("s");
+          cleanUrl.hash = hp.toString() ? `#${hp.toString()}` : "";
+        }
+        window.history.replaceState({}, "", cleanUrl.toString());
+      } catch {
+        // ignore
+      }
+      return hydrated;
     }
     try {
       for (const k of Object.keys(localStorage)) {
@@ -2182,13 +2236,21 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     raw: string
   ): { ok: boolean; name?: string; error?: string } => {
     try {
-      const fenced = raw.trim().replace(/^```(?:json|uid)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      if (!raw || !raw.trim()) {
+        return { ok: false, error: "Paste JSON or upload a .uid file before importing." };
+      }
+      const normalized = raw
+        .trim()
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u2018\u2019]/g, "'");
+      const fenced = normalized.replace(/^```(?:json|uid)?\s*/i, "").replace(/\s*```$/i, "").trim();
       const firstBrace = fenced.indexOf("{");
       const lastBrace = fenced.lastIndexOf("}");
-      const jsonSlice =
+      const jsonSlice = (
         firstBrace !== -1 && lastBrace > firstBrace
           ? fenced.slice(firstBrace, lastBrace + 1)
-          : fenced;
+          : fenced
+      ).replace(/,\s*([}\]])/g, "$1");
       const parsed = JSON.parse(jsonSlice) as Record<string, unknown>;
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
         return { ok: false, error: "Expected a JSON object." };
@@ -2201,6 +2263,9 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
           ? (parsed.config as Record<string, unknown>)
           : parsed;
       const cleanCfg = sanitizePartialConfig(rawCfgObj);
+      if (Object.keys(cleanCfg).length === 0) {
+        return { ok: false, error: "No valid Des design tokens found in JSON." };
+      }
 
       // Guard: if primaryHex is near-black/charcoal and AI left step at 400/500/600,
       // promote to 900/950 so DES doesn't render a black CTA as medium gray.

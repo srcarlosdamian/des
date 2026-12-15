@@ -277,6 +277,7 @@ const MinimalSlider: React.FC<{
         max={Math.max(0, options.length - 1)}
         step={1}
         value={idx}
+        aria-label={label}
         onChange={(e) => {
           const next = options[Number(e.target.value)];
           if (next) onChange(next.value);
@@ -865,7 +866,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
   const handleRunExport = async () => {
     if (exportDelivery === "share") {
-      const shareUrl = encodeShareConfigUrl(config);
+      const shareUrl = encodeShareConfigUrl(config, exportFormat);
       await copyToClipboard(shareUrl);
       setExportDone(true);
       toast.success("Copied shareable preset link");
@@ -908,9 +909,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
         />
       )}
       <div
+        aria-hidden={!isOpen}
+        {...(!isOpen ? ({ inert: "" } as Record<string, string>) : {})}
         className={cn(
           "h-full flex flex-col bg-sidebar transition-all duration-200 ease-out overflow-hidden",
-          "fixed right-[64px] top-0 bottom-0 z-40 lg:relative lg:right-auto lg:z-auto",
+          "fixed end-[64px] top-0 bottom-0 z-40 lg:relative lg:end-auto lg:z-auto",
           isOpen
             ? "w-[272px] opacity-100 shadow-elevated lg:shadow-none"
             : "w-0 opacity-0 pointer-events-none"
@@ -1213,6 +1216,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           type="button"
                           role="switch"
                           aria-checked={Boolean(config.adaptPrimaryStepInDark)}
+                          aria-label="Auto-brighten primary in Dark Mode"
                           onClick={() =>
                             updateConfig({
                               adaptPrimaryStepInDark: !config.adaptPrimaryStepInDark,
@@ -1823,6 +1827,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       max={tones.length - 1}
                       step={1}
                       value={idx}
+                      aria-label="Surface tone"
                       onChange={(e) => {
                         const next = tones[Number(e.target.value)];
                         if (next) {
@@ -1856,6 +1861,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   max={12}
                   step={1}
                   value={config.surfaceLightnessOffset ?? 0}
+                  aria-label="Brightness"
                   onChange={(e) =>
                     updateConfig({
                       surfaceLightnessOffset: Number(e.target.value),
@@ -1933,6 +1939,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         type="button"
                         role="switch"
                         aria-checked={item.checked}
+                        aria-label={item.label}
                         onClick={item.toggle}
                         className={cn(
                           "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
@@ -2081,6 +2088,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         type="button"
                         role="switch"
                         aria-checked={item.checked}
+                        aria-label={item.label}
                         onClick={item.toggle}
                         className={cn(
                           "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
@@ -2333,6 +2341,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                             type="button"
                             role="switch"
                             aria-checked={item.checked}
+                            aria-label={item.label}
                             onClick={item.toggle}
                             className={cn(
                               "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
@@ -2433,6 +2442,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                               max={blurs.length - 1}
                               step={1}
                               value={idx}
+                              aria-label="Glass blur"
                               onChange={(e) => {
                                 const next = blurs[Number(e.target.value)];
                                 if (!next) return;
@@ -2470,6 +2480,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                             max={opacities.length - 1}
                             step={1}
                             value={idx}
+                            aria-label="Glass opacity"
                             onChange={(e) => {
                               const next = opacities[Number(e.target.value)];
                               if (next) updateConfig({ glassOpacity: next.value });
@@ -2501,6 +2512,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                                 max={rims.length - 1}
                                 step={1}
                                 value={idx}
+                                aria-label="Specular rim"
                                 onChange={(e) => {
                                   const next = rims[Number(e.target.value)];
                                   if (next) {
@@ -2567,6 +2579,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                                   type="button"
                                   role="switch"
                                   aria-checked={item.checked}
+                                  aria-label={item.label}
                                   onClick={item.toggle}
                                   className={cn(
                                     "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",

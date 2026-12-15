@@ -193,8 +193,8 @@ export const Input: React.FC<
           ...style,
         }}
         className={cn(
-          "w-full h-9 pr-3 rounded-control border-solid border-foreground/15 text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors",
-          leadingIcon ? "pl-9" : "pl-3",
+          "w-full h-9 pe-3 rounded-control border-solid border-foreground/15 text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors",
+          leadingIcon ? "ps-9" : "ps-3",
           invalid && "border-red-500 ring-2 ring-red-500/20",
           className
         )}

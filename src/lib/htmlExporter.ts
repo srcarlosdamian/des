@@ -245,8 +245,8 @@ function renderComponentDemoHtml(
       return `<details class="ds-dropdown" style="position:relative;display:inline-block;">
   <summary class="ds-btn ds-btn-outline" style="list-style:none;">Actions ▾</summary>
   <div class="ds-card ds-dropdown-panel">
-    <button type="button" class="ds-menu-item" onclick="dsToast('Duplicated')">Duplicate</button>
-    <button type="button" class="ds-menu-item" onclick="dsToast('Archived')">Archive</button>
+    <button type="button" class="ds-menu-item" onclick="this.closest('details').open=false;dsToast('Duplicated')">Duplicate</button>
+    <button type="button" class="ds-menu-item" onclick="this.closest('details').open=false;dsToast('Archived')">Archive</button>
   </div>
 </details>`;
 
@@ -310,11 +310,11 @@ function renderComponentDemoHtml(
 </div>`;
 
     case "menubar":
-      return `<div class="ds-tablist" style="margin:0;">
-  <button type="button" class="ds-tab is-active">File</button>
-  <button type="button" class="ds-tab">Edit</button>
-  <button type="button" class="ds-tab">View</button>
-  <button type="button" class="ds-tab">Help</button>
+      return `<div class="ds-tablist" style="margin:0;" data-ds-menubar>
+  <button type="button" class="ds-tab is-active" onclick="dsSelectMenubar(this)">File</button>
+  <button type="button" class="ds-tab" onclick="dsSelectMenubar(this)">Edit</button>
+  <button type="button" class="ds-tab" onclick="dsSelectMenubar(this)">View</button>
+  <button type="button" class="ds-tab" onclick="dsSelectMenubar(this)">Help</button>
 </div>`;
 
     case "message":
@@ -353,12 +353,12 @@ function renderComponentDemoHtml(
 </nav>`;
 
     case "pagination":
-      return `<div class="ds-row" style="gap:6px;">
-  <button type="button" class="ds-btn ds-btn-outline ds-btn-sm">Previous</button>
-  <button type="button" class="ds-btn ds-btn-primary ds-btn-sm">1</button>
-  <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm">2</button>
-  <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm">3</button>
-  <button type="button" class="ds-btn ds-btn-outline ds-btn-sm">Next</button>
+      return `<div class="ds-row" style="gap:6px;" data-ds-pagination>
+  <button type="button" class="ds-btn ds-btn-outline ds-btn-sm" onclick="dsStepPage(this,-1)">Previous</button>
+  <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" data-page="1" onclick="dsSetPage(this,1)">1</button>
+  <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" data-page="2" onclick="dsSetPage(this,2)">2</button>
+  <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" data-page="3" onclick="dsSetPage(this,3)">3</button>
+  <button type="button" class="ds-btn ds-btn-outline ds-btn-sm" onclick="dsStepPage(this,1)">Next</button>
 </div>`;
 
     case "popover":
@@ -446,9 +446,9 @@ function renderComponentDemoHtml(
     case "slider":
       return `<div style="max-width:300px;">
   <div class="ds-row" style="justify-content:space-between;font-size:12px;margin-bottom:6px;">
-    <span>Opacity</span><span class="ds-mono">72%</span>
+    <span>Opacity</span><span class="ds-mono" data-slider-val>72%</span>
   </div>
-  <input type="range" min="0" max="100" value="72" class="ds-range" aria-label="Opacity" />
+  <input type="range" min="0" max="100" value="72" class="ds-range" aria-label="Opacity" oninput="this.parentElement.querySelector('[data-slider-val]').textContent=this.value+'%'" />
 </div>`;
 
     case "spinner":
@@ -676,6 +676,13 @@ export function buildStandaloneHtmlDocument(
     { name: "Mono", size: "12px", weight: "400", cls: "ds-mono" },
   ];
 
+  const safeCssFont = (val: string) =>
+    val.replace(/[<>{};\\\n\r]/g, "").trim();
+  const darkAchromaticPrimary =
+    scales.primary[5].hex.toLowerCase() === scales.neutral[5].hex.toLowerCase();
+  const darkPrimaryCss = darkAchromaticPrimary ? `hsl(${nLight("50")})` : scales.primaryActiveHex;
+  const darkPrimaryFgCss = darkAchromaticPrimary ? `hsl(${nLight("950")})` : scales.primaryForegroundHex;
+
   const cssBlock = `:root {
 ${scaleVars("primary", scales.primary)}
 ${config.colorCount >= 2 ? scaleVars("secondary", scales.secondary) : ""}
@@ -714,9 +721,9 @@ ${scaleVars("neutral", scales.neutral)}
   --control-h: ${densityHeight};
   --control-px: ${densityPadX};
   --row-py: ${rowPadY};
-  --font-display: ${getCssFontFamilyValue(config.displayFont, "sans")};
-  --font-sans: ${getCssFontFamilyValue(config.bodyFont, "sans")};
-  --font-mono: ${getCssFontFamilyValue(config.monoFont, "mono")};
+  --font-display: ${safeCssFont(getCssFontFamilyValue(config.displayFont, "sans"))};
+  --font-sans: ${safeCssFont(getCssFontFamilyValue(config.bodyFont, "sans"))};
+  --font-mono: ${safeCssFont(getCssFontFamilyValue(config.monoFont, "mono"))};
 }
 html.dark {
   --background: ${nLight("950")};
@@ -726,7 +733,11 @@ html.dark {
   --muted-foreground: ${nLight("300")};
   --accent: ${nLight("800")};
   --border-color: hsl(${nLight("50")} / ${borderAlpha});
+  --primary: ${darkPrimaryCss};
+  --primary-foreground: ${darkPrimaryFgCss};
   --primary-soft: hsl(${scales.primary[9].hsl});
+  --secondary-soft: hsl(${scales.secondary[9].hsl});
+  --tertiary-soft: hsl(${scales.tertiary[9].hsl});
   --shadow-control: ${shadowControls === false ? "none" : darkShadows.control};
   --shadow-card: ${shadowCards === false ? "none" : darkShadows.card};
   --shadow-modal: ${shadowPopovers === false ? "none" : darkShadows.modal};
@@ -845,11 +856,21 @@ html.dark {
   const btnBgOverride =
     buttonFillStyle === "gradient-blend" || buttonFillStyle === "ai-aurora"
       ? `linear-gradient(${gradientAngle}, ${scales.primaryActiveHex}, ${scales.secondaryActiveHex})`
+      : buttonFillStyle === "gradient-tonal"
+      ? `linear-gradient(${gradientAngle}, ${scales.primary[5].hex}, ${scales.primary[7].hex})`
+      : buttonFillStyle === "gradient-soft"
+      ? `linear-gradient(${gradientAngle}, color-mix(in srgb, var(--primary) 16%, transparent), color-mix(in srgb, var(--secondary) 16%, transparent))`
+      : buttonFillStyle === "gradient-border"
+      ? `linear-gradient(hsl(var(--card)), hsl(var(--card))) padding-box, linear-gradient(${gradientAngle}, ${scales.primaryActiveHex}, ${scales.secondaryActiveHex}) border-box`
       : buttonFillStyle === "glossy"
       ? `linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(0,0,0,0.08) 100%), var(--primary)`
       : buttonFillStyle === "glass"
       ? `color-mix(in srgb, var(--primary) 26%, transparent)`
       : "var(--primary)";
+  const btnUsesDarkText =
+    buttonFillStyle === "glass" ||
+    buttonFillStyle === "gradient-soft" ||
+    buttonFillStyle === "gradient-border";
 
   const btnGlowShadow =
     buttonGlow === "vivid"
@@ -939,7 +960,7 @@ ${cssBlock}
     }
     .ds-btn:hover { filter: brightness(1.05); }
     .ds-btn-sm { height: calc(var(--control-h) - 6px); padding-inline: 10px; font-size: 12px; }
-    .ds-btn-primary { background: ${btnBgOverride}; color: ${buttonFillStyle === "glass" ? "hsl(var(--foreground))" : "var(--primary-foreground)"}; box-shadow: ${rimCss}var(--shadow-control)${btnGlowShadow}; }
+    .ds-btn-primary { background: ${btnBgOverride}; color: ${btnUsesDarkText ? "hsl(var(--foreground))" : "var(--primary-foreground)"}; ${buttonFillStyle === "gradient-border" ? "border: 1.5px solid transparent;" : ""} box-shadow: ${rimCss}var(--shadow-control)${btnGlowShadow}; }
     .ds-btn-secondary { background: var(--secondary); color: var(--secondary-foreground); box-shadow: var(--shadow-control); }
     .ds-btn-tertiary { background: var(--tertiary); color: var(--tertiary-foreground); box-shadow: var(--shadow-control); }
     .ds-btn-surface { background: hsl(var(--accent)); color: hsl(var(--foreground)); }
@@ -983,6 +1004,7 @@ ${cssBlock}
     .ds-switch::after { content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 15px; height: 15px; border-radius: 9999px; background: #fff; transition: transform .15s; }
     .ds-switch-input:checked + .ds-switch { background: var(--primary); }
     .ds-switch-input:checked + .ds-switch::after { transform: translateX(15px); }
+    [dir="rtl"] .ds-switch-input:checked + .ds-switch::after { transform: translateX(-15px); }
     .ds-range { width: 100%; accent-color: var(--primary); }
     .ds-table-wrap { border: var(--table-border-width) solid var(--border-color); border-radius: var(--radius-card); background: ${fillTables === false ? "transparent" : cardBgCss}; overflow: hidden; }
     .ds-table-toolbar { padding: 10px 12px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -1133,6 +1155,27 @@ ${cssBlock}
       var root = btn.closest('[data-ds-tabs]');
       root.querySelectorAll('.ds-tab').forEach(function (b, i) { b.classList.toggle('is-active', i === idx); });
       root.querySelectorAll('.ds-tabpanel').forEach(function (p, i) { p.classList.toggle('is-active', i === idx); });
+    }
+    function dsSelectMenubar(btn) {
+      var bar = btn.closest('[data-ds-menubar]');
+      bar.querySelectorAll('.ds-tab').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+      dsToast('Menu: ' + btn.textContent.trim());
+    }
+    function dsSetPage(btn, page) {
+      var root = btn.closest('[data-ds-pagination]');
+      root.setAttribute('data-page', String(page));
+      root.querySelectorAll('[data-page]').forEach(function (b) {
+        var active = Number(b.getAttribute('data-page')) === page;
+        b.classList.toggle('ds-btn-primary', active);
+        b.classList.toggle('ds-btn-ghost', !active);
+      });
+    }
+    function dsStepPage(btn, delta) {
+      var root = btn.closest('[data-ds-pagination]');
+      var cur = Number(root.getAttribute('data-page') || '1');
+      var next = Math.max(1, Math.min(3, cur + delta));
+      var target = root.querySelector('[data-page="' + next + '"]');
+      if (target) dsSetPage(target, next);
     }
   </script>
 </body>
