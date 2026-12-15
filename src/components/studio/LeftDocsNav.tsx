@@ -284,9 +284,13 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
 
       {/* Tool Title */}
       <div className="px-4 pb-2 shrink-0">
-        <span className="ds-heading text-lg font-bold tracking-tight text-foreground">
+        <RouteLink
+          to="/"
+          onClick={onNavigate}
+          className="ds-heading text-lg font-bold tracking-tight text-foreground hover:opacity-75 transition-opacity inline-block"
+        >
           Des
-        </span>
+        </RouteLink>
       </div>
 
       {/* Search Components Input */}
