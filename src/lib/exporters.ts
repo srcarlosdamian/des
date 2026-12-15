@@ -323,18 +323,18 @@ function buildStrictComplianceRules(
       ? "Expressive (60%+ accent): use rich tonal surfaces, tinted badges, icon tiles, and multi-role secondary/tertiary accents across cards, charts, and highlights."
       : "Balanced (~30% accent): use `--primary` for primary CTAs and active states, with subtle tinted badges and charts.";
 
-  return `## Strict Implementation & Refactoring Rules (Anti-Drift)
-- **Existing Codebases / Refactors:** If applying this system to an already-built app or UI, first audit and **replace** hardcoded Tailwind color, border, radius, font, weight, and casing classes (e.g. \`border-zinc-*\`, \`border-gray-*\`, \`border-white/*\`, \`bg-zinc-*\`, \`bg-gray-*\`, \`rounded-lg\`, \`font-bold\`, hardcoded hexes, or unrequested \`uppercase\`) with the semantic tokens below. Do NOT layer new styles over old ones.
+  return `## Strict Implementation & Refactoring Rules (Anti-Drift — Framework-Agnostic)
+- **Existing Codebases / Refactors:** If applying this system to an already-built app (HTML/CSS, React/Tailwind, Vue, Swift, or AI builders like Lovable/v0/Bolt/Cursor), first update your global theme/stylesheet (\`:root\` / \`.dark\` or design tokens) and **audit + replace** hardcoded background/surface/border hexes or utility overrides (e.g. \`#000\`, \`#111\`, \`border-white/*\`, \`border-zinc-*\`, \`border-gray-*\`, \`bg-zinc-*\`, \`rounded-lg\`, \`font-bold\`, or unrequested \`uppercase\`) with these semantic tokens. Do NOT layer new styles over old ones.
 - **Color Usage Budget (\`${colorUsage}\`):** ${colorUsageRule}
 - **Border Color & Per-Surface Widths:** ${borderContrastRule} Per-surface widths: Cards \`${surfaceBorderPx}px\`, Inputs/Controls \`${controlBorderPx}px\`, Buttons \`${
     config.borderButtons ? `${controlBorderPx}px` : "0px (solid/tonal buttons MUST have border: none)"
   }\`, Badges \`${config.borderBadges ? `${controlBorderPx}px` : "0px"}\`, Tables \`${
     config.borderTables !== false ? `${surfaceBorderPx}px` : "0px"
   }\`.
-- **Fonts & Weights:** Always load the Web Fonts \`<link>\` stylesheets (if listed) in \`index.html\` / root layout and bind \`--font-display\` (\`${config.displayFont}\`), \`--font-sans\` (\`${config.bodyFont}\`), and \`--font-mono\` (\`${config.monoFont}\`). Set heading weights explicitly to \`${config.headingWeight}\` (tracking \`${config.headingTracking}\`) and body base size to \`${config.baseFontSizePx}px\` — remove conflicting \`font-bold\` (\`700\`) utilities if the preset specifies a lighter heading weight.
+- **Fonts & Weights:** Always load the Web Fonts \`<link>\` stylesheets (if listed) in your HTML \`<head>\` / root layout and bind display (\`${config.displayFont}\`), body (\`${config.bodyFont}\`), and mono (\`${config.monoFont}\`) font stacks. Set heading weights explicitly to \`${config.headingWeight}\` (tracking \`${config.headingTracking}\`) and body base size to \`${config.baseFontSizePx}px\` — remove conflicting bold (\`700\` / \`font-bold\`) overrides if the preset specifies a lighter heading weight.
 - **Typography Case:** ${textCaseRule}
 - **Surface Hierarchy (${mode} active):** Canvas \`${active.bgHex}\`, Sidebar \`${active.sidebarHex}\`, Card \`${active.cardHex}\`, Muted/Accent \`${active.mutedHex}\`, Border \`${active.borderHex}\`. Never leave avatars, badges, or cards transparent-on-transparent when fills are enabled, and keep ghost/tonal/soft buttons flush (\`0dp\`).
-- **Pre-Delivery Self-Check:** Before finishing, verify: (1) zero hardcoded \`border-gray-*\`/\`border-zinc-*\`/\`border-white/*\` classes remain, (2) border brightness matches \`${borderContrast}\` (\`${active.borderHex}\`), (3) color restraint matches \`${colorUsage}\`, (4) fonts (\`${config.displayFont}\` / \`${config.bodyFont}\`) and heading weight (\`${config.headingWeight}\`) are loaded and applied, (5) text casing matches \`${textCase}\`, and (6) button/card radii and shadows match the tokens.`;
+- **Pre-Delivery Self-Check:** Before finishing, verify: (1) zero hardcoded \`#000\`/\`border-gray-*\`/\`border-zinc-*\`/\`border-white/*\` overrides remain, (2) canvas/card/border contrast matches \`${active.bgHex}\` / \`${active.cardHex}\` / \`${active.borderHex}\` (\`${borderContrast}\`), (3) color restraint matches \`${colorUsage}\`, (4) fonts (\`${config.displayFont}\` / \`${config.bodyFont}\`) and heading weight (\`${config.headingWeight}\`) are loaded and applied, (5) text casing matches \`${textCase}\`, and (6) button/card radii and shadows match the tokens.`;
 }
 
 export function generateCssTokens(
@@ -1074,7 +1074,7 @@ export function generateChatAiPrompt(
     controlBorderPx
   );
 
-  return `Use the following visual design system for everything you build or refactor (compatible with Claude Chat, ChatGPT, Cursor .mdc rules, Antigravity, and Claude Code). Do NOT invent random colors, bright borders, fonts, or corner radii.
+  return `Use the following visual design system for everything you build or refactor (universal spec for any stack or AI tool: Claude, ChatGPT, Cursor, Lovable, v0, Bolt, Antigravity, Claude Code, HTML/CSS, React, Vue). Do NOT invent random colors, bright borders, fonts, or corner radii.
 
 DESIGN SYSTEM: ${config.systemName}
 - Active mode: ${mode} (supports Light & Dark)
@@ -1107,6 +1107,11 @@ ${fontUrls.length > 0 ? `  * Font stylesheets:\n${fontUrls.map((u) => `    - ${u
   * Material: ${config.materialMode}${config.materialMode !== "matte" ? ` (blur ${config.glassBlurPx}px, ${config.glassOpacity})` : ""}
 
 ${strictRules}
+
+CSS TOKENS (drop into your global stylesheet first):
+\`\`\`css
+${generateCssTokens(config, scales, true, mode).trim()}
+\`\`\`
 ${
   scope === "full" && selectedComponents.length > 0
     ? `\nCOMPONENTS TO USE (${selectedComponents.length}):\n${selectedComponents
