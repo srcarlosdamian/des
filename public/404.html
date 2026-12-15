@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Des — Design System Studio</title>
+    <script>
+      (function () {
+        var redirect = window.location.pathname + window.location.search + window.location.hash;
+        try {
+          sessionStorage.setItem("des_spa_redirect", redirect);
+        } catch (e) {}
+        window.location.replace("/des/");
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

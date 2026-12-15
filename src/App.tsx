@@ -26,6 +26,68 @@ const ComponentDetailView = lazy(() =>
   }))
 );
 
+class ViewErrorBoundary extends React.Component<
+  { children: React.ReactNode; resetKey: string },
+  { error: Error | null }
+> {
+  constructor(props: { children: React.ReactNode; resetKey: string }) {
+    super(props);
+    this.state = { error: null };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  componentDidUpdate(prevProps: { resetKey: string }) {
+    if (prevProps.resetKey !== this.props.resetKey && this.state.error) {
+      this.setState({ error: null });
+    }
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="py-16 text-center space-y-4">
+          <div className="inline-flex px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-300 text-xs font-mono">
+            Error loading view
+          </div>
+          <h1 className="ds-heading text-2xl text-foreground">
+            Something went wrong
+          </h1>
+          <p className="text-xs text-muted-foreground max-w-md mx-auto font-mono">
+            {this.state.error.message || "Unexpected rendering or chunk error."}
+          </p>
+          <div className="flex items-center justify-center gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="h-8 px-3 rounded-button bg-primary text-primary-foreground text-xs font-medium cursor-pointer"
+            >
+              Reload page
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                try {
+                  localStorage.removeItem("des_studio_system_v8");
+                } catch {
+                  // ignore
+                }
+                window.location.reload();
+              }}
+              className="h-8 px-3 rounded-button border border-border text-xs font-medium text-foreground cursor-pointer"
+            >
+              Reset preset & reload
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 const StudioWorkspace: React.FC = () => {
   const { pathname } = useRouter();
   const mainRef = useRef<HTMLElement>(null);
@@ -52,6 +114,7 @@ const StudioWorkspace: React.FC = () => {
 
   const cleanPath = pathname.replace(/\/+$/, "") || "/";
 
+  const isIntro = cleanPath === "/" || cleanPath === "/ui" || cleanPath === "/intro";
   const isComponentsIndex =
     cleanPath === "/ui/components" || cleanPath === "/components";
   const isTestView = cleanPath === "/test" || cleanPath === "/ui/test";
@@ -60,21 +123,25 @@ const StudioWorkspace: React.FC = () => {
     : cleanPath.startsWith("/components/")
     ? cleanPath.slice("/components/".length)
     : null;
+  const isUnknownRoute =
+    !isIntro && !isComponentsIndex && !isTestView && !componentMatch;
 
   useEffect(() => {
     if (componentMatch) {
       const comp = ALL_CATALOG_ITEMS.find((c) => c.id === componentMatch);
       document.title = comp
         ? `${comp.name} — Des Design System`
-        : "Component Not Found — Des";
+        : "404 · Component Not Found — Des";
     } else if (isComponentsIndex) {
       document.title = "Components — Des Design System";
     } else if (isTestView) {
       document.title = "Test Playground — Des Design System";
+    } else if (isUnknownRoute) {
+      document.title = "404 · Page Not Found — Des";
     } else {
       document.title = "Des — Design System Studio";
     }
-  }, [componentMatch, isComponentsIndex, isTestView]);
+  }, [componentMatch, isComponentsIndex, isTestView, isUnknownRoute]);
 
   return (
     <div className="h-dvh w-full overflow-hidden flex bg-background text-foreground relative">
@@ -118,23 +185,37 @@ const StudioWorkspace: React.FC = () => {
       {/* Full-Height Center Canvas */}
       <main ref={mainRef} className="flex-1 overflow-y-auto relative min-w-0">
         <div className="max-w-4xl mx-auto px-5 sm:px-12 pt-16 pb-10 lg:py-14">
-          <Suspense
-            fallback={
-              <div className="py-16 text-xs text-muted-foreground font-mono">
-                Loading view...
-              </div>
-            }
-          >
-            {componentMatch ? (
-              <ComponentDetailView slug={componentMatch} />
-            ) : isComponentsIndex ? (
-              <ComponentsIndexView />
-            ) : isTestView ? (
-              <TestView />
-            ) : (
-              <IntroView />
-            )}
-          </Suspense>
+          <ViewErrorBoundary resetKey={cleanPath}>
+            <Suspense
+              fallback={
+                <div className="py-16 text-xs text-muted-foreground font-mono">
+                  Loading view...
+                </div>
+              }
+            >
+              {componentMatch ? (
+                <ComponentDetailView slug={componentMatch} />
+              ) : isComponentsIndex ? (
+                <ComponentsIndexView />
+              ) : isTestView ? (
+                <TestView />
+              ) : isIntro ? (
+                <IntroView />
+              ) : (
+                <div className="py-16 text-center space-y-4">
+                  <div className="inline-flex px-2.5 py-0.5 rounded-full bg-muted text-muted-foreground text-xs font-mono">
+                    404 · Page not found
+                  </div>
+                  <h1 className="ds-heading text-2xl sm:text-3xl text-foreground">
+                    Route “{cleanPath}” not found
+                  </h1>
+                  <p className="text-sm text-muted-foreground max-w-md mx-auto">
+                    Check the URL or return to the Des Design System home or component catalog.
+                  </p>
+                </div>
+              )}
+            </Suspense>
+          </ViewErrorBoundary>
         </div>
       </main>
 

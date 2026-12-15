@@ -3,6 +3,20 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./index.css";
 
+if (typeof window !== "undefined") {
+  try {
+    const redirect = sessionStorage.getItem("des_spa_redirect");
+    if (redirect) {
+      sessionStorage.removeItem("des_spa_redirect");
+      if (redirect.startsWith("/des")) {
+        window.history.replaceState(null, "", redirect);
+      }
+    }
+  } catch {
+    // ignore
+  }
+}
+
 if (typeof document !== "undefined") {
   const scrollTimers = new WeakMap<Element, number>();
   document.addEventListener(

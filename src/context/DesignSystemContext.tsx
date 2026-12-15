@@ -1742,16 +1742,23 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       }
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed.presetId === "carlosdamian.com-preset") {
-          parsed.presetId = "des-preset";
+        const parsed = JSON.parse(raw) as Record<string, unknown>;
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          if (parsed.presetId === "carlosdamian.com-preset") {
+            parsed.presetId = "des-preset";
+          }
+          const sanitized = sanitizePartialConfig(parsed);
+          const presetId = typeof parsed.presetId === "string" ? parsed.presetId : "custom";
+          const pm = DESIGN_PRESETS.find((pr) => pr.id === presetId)?.config.mode;
+          const fallbackPresetMode = pm === "dark" || pm === "light" ? pm : "light";
+          return {
+            ...DEFAULT_CONFIG,
+            ...sanitized,
+            presetId,
+            presetMode: sanitized.presetMode ?? fallbackPresetMode,
+            mode: sanitized.mode ?? "preset",
+          };
         }
-        if (!parsed.presetMode) {
-          const pm = DESIGN_PRESETS.find((pr) => pr.id === parsed.presetId)?.config.mode;
-          parsed.presetMode = pm === "dark" || pm === "light" ? pm : "light";
-          parsed.mode = "preset";
-        }
-        return { ...DEFAULT_CONFIG, ...parsed };
       }
     } catch {
       // ignore
