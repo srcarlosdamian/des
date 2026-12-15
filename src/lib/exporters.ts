@@ -1,4 +1,4 @@
-import { hexToHslCss } from "@/lib/colorEngine";
+import { hexToHslCss, hslToHex } from "@/lib/colorEngine";
 import {
   computeShadows,
   type ComputedScales,
@@ -109,6 +109,224 @@ function resolveExportGeometry(
   };
 }
 
+function hslCssToHex(hslCss: string): string {
+  const parts = hslCss.trim().split(/\s+/);
+  if (parts.length < 3) return "#000000";
+  const h = parseFloat(parts[0]) || 0;
+  const s = parseFloat(parts[1]) || 0;
+  const l = parseFloat(parts[2]) || 0;
+  return hslToHex(h, s, l);
+}
+
+function shiftHslLightness(hslCss: string, delta: number): string {
+  if (!delta) return hslCss;
+  const parts = hslCss.trim().split(/\s+/);
+  if (parts.length < 3) return hslCss;
+  const l = parseFloat(parts[2]);
+  if (Number.isNaN(l)) return hslCss;
+  const clamped = Math.max(0, Math.min(100, Math.round((l + delta) * 10) / 10));
+  return `${parts[0]} ${parts[1]} ${clamped}%`;
+}
+
+interface ModeSurfaces {
+  bgHsl: string;
+  bgHex: string;
+  cardHsl: string;
+  cardHex: string;
+  sidebarHsl: string;
+  sidebarHex: string;
+  mutedHsl: string;
+  mutedHex: string;
+  accentHsl: string;
+  accentHex: string;
+  borderHsl: string;
+  borderHex: string;
+}
+
+function resolveExportSurfaces(
+  config: DesignSystemConfig,
+  scales: ComputedScales
+): { light: ModeSurfaces; dark: ModeSurfaces } {
+  const n = (step: string) =>
+    scales.neutral.find((e) => e.step === step)?.hsl ?? scales.neutral[0].hsl;
+  const p = (step: string) =>
+    scales.primary.find((e) => e.step === step)?.hsl ?? scales.primary[0].hsl;
+  const borderContrast = config.borderContrast ?? "balanced";
+  const delta = config.surfaceLightnessOffset ?? 0;
+
+  const lightBgHsl = shiftHslLightness(
+    config.canvasPureWhite ? "0 0% 100%" : n("50"),
+    delta
+  );
+  const lightCardHsl = shiftHslLightness(
+    config.surfaceStyle === "tonal" ? p("50") : "0 0% 100%",
+    delta
+  );
+  const lightSidebarHsl = n("50");
+  const lightMutedHsl = n("100");
+  const lightAccentHsl = n("100");
+  const lightBorderHsl =
+    borderContrast === "hairline"
+      ? n("100")
+      : borderContrast === "high"
+      ? n("400")
+      : n("200");
+
+  const [nHue = "0", nSat = "0%"] = n("950").split(" ");
+  const rawDarkBg =
+    config.neutralTone === "oled"
+      ? `${nHue} ${nSat} 0%`
+      : config.neutralTone === "carbon"
+      ? `${nHue} ${nSat} 1%`
+      : config.neutralTone === "onyx"
+      ? `${nHue} ${nSat} 2%`
+      : config.neutralTone === "obsidian"
+      ? `${nHue} ${nSat} 3%`
+      : config.neutralTone === "charcoal"
+      ? `${nHue} ${nSat} 5%`
+      : config.neutralTone === "graphite"
+      ? `${nHue} ${nSat} 7%`
+      : config.neutralTone === "mist"
+      ? n("800")
+      : config.neutralTone === "soft"
+      ? n("900")
+      : n("950");
+  const rawDarkSidebar =
+    config.neutralTone === "oled"
+      ? `${nHue} ${nSat} 4%`
+      : config.neutralTone === "carbon" || config.neutralTone === "onyx"
+      ? `${nHue} ${nSat} 5%`
+      : config.neutralTone === "obsidian"
+      ? `${nHue} ${nSat} 6%`
+      : config.neutralTone === "charcoal"
+      ? `${nHue} ${nSat} 8%`
+      : config.neutralTone === "graphite"
+      ? `${nHue} ${nSat} 10%`
+      : config.neutralTone === "mist"
+      ? n("700")
+      : config.neutralTone === "soft"
+      ? n("800")
+      : config.neutralTone === "deep"
+      ? n("950")
+      : n("900");
+  const rawDarkCard =
+    config.surfaceStyle === "tonal"
+      ? p("950")
+      : config.neutralTone === "oled"
+      ? `${nHue} ${nSat} 7%`
+      : config.neutralTone === "carbon"
+      ? `${nHue} ${nSat} 8%`
+      : config.neutralTone === "onyx"
+      ? `${nHue} ${nSat} 9%`
+      : config.neutralTone === "obsidian"
+      ? `${nHue} ${nSat} 10%`
+      : config.neutralTone === "charcoal"
+      ? `${nHue} ${nSat} 12%`
+      : config.neutralTone === "graphite"
+      ? `${nHue} ${nSat} 14%`
+      : config.neutralTone === "mist"
+      ? n("700")
+      : config.neutralTone === "elevated" || config.neutralTone === "soft"
+      ? n("800")
+      : n("900");
+  const darkInteractive =
+    config.neutralTone === "oled"
+      ? `${nHue} ${nSat} 12%`
+      : config.neutralTone === "carbon"
+      ? `${nHue} ${nSat} 13%`
+      : config.neutralTone === "onyx"
+      ? `${nHue} ${nSat} 14%`
+      : config.neutralTone === "obsidian"
+      ? `${nHue} ${nSat} 15%`
+      : config.neutralTone === "charcoal"
+      ? `${nHue} ${nSat} 17%`
+      : config.neutralTone === "graphite"
+      ? `${nHue} ${nSat} 19%`
+      : config.neutralTone === "mist"
+      ? n("600")
+      : config.neutralTone === "soft" || config.neutralTone === "elevated"
+      ? n("700")
+      : n("800");
+  const darkBgHsl = shiftHslLightness(rawDarkBg, delta);
+  const darkSidebarHsl = shiftHslLightness(rawDarkSidebar, delta);
+  const darkCardHsl = shiftHslLightness(rawDarkCard, delta);
+  const darkBorderHsl =
+    borderContrast === "hairline"
+      ? `${nHue} ${nSat} 12%`
+      : borderContrast === "high"
+      ? n("500")
+      : darkInteractive;
+
+  return {
+    light: {
+      bgHsl: lightBgHsl,
+      bgHex: hslCssToHex(lightBgHsl),
+      cardHsl: lightCardHsl,
+      cardHex: hslCssToHex(lightCardHsl),
+      sidebarHsl: lightSidebarHsl,
+      sidebarHex: hslCssToHex(lightSidebarHsl),
+      mutedHsl: lightMutedHsl,
+      mutedHex: hslCssToHex(lightMutedHsl),
+      accentHsl: lightAccentHsl,
+      accentHex: hslCssToHex(lightAccentHsl),
+      borderHsl: lightBorderHsl,
+      borderHex: hslCssToHex(lightBorderHsl),
+    },
+    dark: {
+      bgHsl: darkBgHsl,
+      bgHex: hslCssToHex(darkBgHsl),
+      cardHsl: darkCardHsl,
+      cardHex: hslCssToHex(darkCardHsl),
+      sidebarHsl: darkSidebarHsl,
+      sidebarHex: hslCssToHex(darkSidebarHsl),
+      mutedHsl: darkInteractive,
+      mutedHex: hslCssToHex(darkInteractive),
+      accentHsl: darkInteractive,
+      accentHex: hslCssToHex(darkInteractive),
+      borderHsl: darkBorderHsl,
+      borderHex: hslCssToHex(darkBorderHsl),
+    },
+  };
+}
+
+function buildStrictComplianceRules(
+  config: DesignSystemConfig,
+  surfaces: { light: ModeSurfaces; dark: ModeSurfaces },
+  mode: "light" | "dark",
+  surfaceBorderPx: number,
+  controlBorderPx: number
+): string {
+  const active = mode === "dark" ? surfaces.dark : surfaces.light;
+  const borderContrast = config.borderContrast ?? "balanced";
+  const borderContrastRule =
+    borderContrast === "hairline"
+      ? `Borders are ultra-subtle hairlines (\`${active.borderHex}\` in ${mode}). NEVER brighten borders on cards, dividers, or active sidebar/nav items (\`border-white/*\`, \`border-zinc-700\`, \`border-gray-*\` are forbidden). Active navigation items use subtle surface fill (\`bg-accent\`), NOT bright outline borders.`
+      : borderContrast === "high"
+      ? `Borders are crisp high-contrast lines (\`${active.borderHex}\` in ${mode}). Use \`hsl(var(--border))\` consistently instead of arbitrary gray utilities.`
+      : `Borders use balanced contrast (\`${active.borderHex}\` in ${mode}). Always use \`hsl(var(--border))\` (\`border-border\`) and never invent brighter \`border-white/*\` or \`border-zinc-*\` overrides.`;
+
+  const textCase = config.textCase ?? "natural";
+  const textCaseRule =
+    textCase === "natural"
+      ? "Keep headings, section labels, navigation headers, and buttons in natural sentence/title case. Do NOT spam `uppercase` (`text-transform: uppercase`) across section headers, labels, or metadata."
+      : textCase === "labels-upper"
+      ? "Apply `uppercase` + `tracking-wider` ONLY to small micro-labels, badges, and table headers (`10px–11px`); keep headings and body copy in natural case."
+      : textCase === "ui-upper"
+      ? "Apply `uppercase` + `tracking-wide` to UI labels, buttons, badges, and section headers while keeping body paragraphs in natural case."
+      : "Use lowercase styling (`text-transform: lowercase`) for UI labels and headings where specified, keeping body copy readable.";
+
+  return `## Strict Implementation & Refactoring Rules (Anti-Drift)
+- **Existing Codebases / Refactors:** If applying this system to an already-built app or UI, first audit and **replace** hardcoded Tailwind color, border, radius, and casing classes (e.g. \`border-zinc-*\`, \`border-gray-*\`, \`border-white/*\`, \`bg-zinc-*\`, \`bg-gray-*\`, \`rounded-lg\`, hardcoded hexes, or unrequested \`uppercase\`) with the semantic tokens below. Do NOT layer new styles over old ones.
+- **Border Color & Per-Surface Widths:** ${borderContrastRule} Per-surface widths: Cards \`${surfaceBorderPx}px\`, Inputs/Controls \`${controlBorderPx}px\`, Buttons \`${
+    config.borderButtons ? `${controlBorderPx}px` : "0px (solid/tonal buttons MUST have border: none)"
+  }\`, Badges \`${config.borderBadges ? `${controlBorderPx}px` : "0px"}\`, Tables \`${
+    config.borderTables !== false ? `${surfaceBorderPx}px` : "0px"
+  }\`.
+- **Typography Case:** ${textCaseRule}
+- **Surface Hierarchy (${mode} active):** Canvas \`${active.bgHex}\`, Sidebar \`${active.sidebarHex}\`, Card \`${active.cardHex}\`, Muted/Accent \`${active.mutedHex}\`, Border \`${active.borderHex}\`. Never leave avatars, badges, or cards transparent-on-transparent when fills are enabled, and keep ghost/tonal/soft buttons flush (\`0dp\`).
+- **Pre-Delivery Self-Check:** Before finishing, verify: (1) zero hardcoded \`border-gray-*\`/\`border-zinc-*\`/\`border-white/*\` classes remain, (2) border brightness matches \`${borderContrast}\` (\`${active.borderHex}\`), (3) text casing matches \`${textCase}\`, and (4) button/card radii and shadows match the tokens.`;
+}
+
 export function generateCssTokens(
   config: DesignSystemConfig,
   scales: ComputedScales,
@@ -119,6 +337,7 @@ export function generateCssTokens(
   const fontUrls = collectFontUrls(config);
   const { surfaceBorderPx, controlBorderPx, shadows } =
     resolveExportGeometry(config, mode);
+  const surfaces = resolveExportSurfaces(config, scales);
   const darkShadows = computeShadows(
     config.hasShadow,
     config.shadowSize,
@@ -159,11 +378,11 @@ export function generateCssTokens(
 
   if (compact) {
     return `${importsBlock}:root {
-  --background: ${config.canvasPureWhite ? "0 0% 100%" : scales.neutral[0].hsl};
+  --background: ${surfaces.light.bgHsl};
   --foreground: ${scales.neutral[10].hsl};
-  --card: ${config.surfaceStyle === "tonal" ? scales.primary[0].hsl : "0 0% 100%"};
+  --card: ${surfaces.light.cardHsl};
   --card-foreground: ${scales.neutral[10].hsl};
-  --popover: ${config.surfaceStyle === "tonal" ? scales.primary[0].hsl : "0 0% 100%"};
+  --popover: ${surfaces.light.cardHsl};
   --popover-foreground: ${scales.neutral[10].hsl};
   --primary: ${primaryActiveHsl};
   --primary-foreground: ${primaryFgHsl};${
@@ -175,14 +394,14 @@ export function generateCssTokens(
         ? `\n  --tertiary: ${tertiaryActiveHsl};\n  --tertiary-foreground: ${tertiaryFgHsl};`
         : ""
     }
-  --muted: ${scales.neutral[1].hsl};
+  --muted: ${surfaces.light.mutedHsl};
   --muted-foreground: ${scales.neutral[6].hsl};
-  --accent: ${scales.neutral[1].hsl};
+  --accent: ${surfaces.light.accentHsl};
   --accent-foreground: ${scales.neutral[10].hsl};
   --destructive: 4 74% 49%;
   --destructive-foreground: 0 0% 100%;
-  --border: ${scales.neutral[2].hsl};
-  --input: ${scales.neutral[2].hsl};
+  --border: ${surfaces.light.borderHsl};
+  --input: ${surfaces.light.borderHsl};
   --ring: ${scales.primary[4].hsl};
   --radius: ${ctrlRadiusCss};
   --radius-button: ${btnRadiusCss};
@@ -198,18 +417,18 @@ export function generateCssTokens(
 }
 
 .dark {
-  --background: ${scales.neutral[10].hsl};
+  --background: ${surfaces.dark.bgHsl};
   --foreground: ${scales.neutral[0].hsl};
-  --card: ${config.surfaceStyle === "tonal" ? scales.primary[10].hsl : scales.neutral[9].hsl};
+  --card: ${surfaces.dark.cardHsl};
   --card-foreground: ${scales.neutral[0].hsl};
-  --popover: ${config.surfaceStyle === "tonal" ? scales.primary[10].hsl : scales.neutral[9].hsl};
+  --popover: ${surfaces.dark.cardHsl};
   --popover-foreground: ${scales.neutral[0].hsl};
-  --muted: ${scales.neutral[8].hsl};
+  --muted: ${surfaces.dark.mutedHsl};
   --muted-foreground: ${scales.neutral[3].hsl};
-  --accent: ${scales.neutral[8].hsl};
+  --accent: ${surfaces.dark.accentHsl};
   --accent-foreground: ${scales.neutral[0].hsl};
-  --border: ${scales.neutral[8].hsl};
-  --input: ${scales.neutral[8].hsl};
+  --border: ${surfaces.dark.borderHsl};
+  --input: ${surfaces.dark.borderHsl};
   --shadow-control: ${darkShadows.control};
   --shadow-card: ${darkShadows.card};
   --shadow-modal: ${darkShadows.modal};
@@ -224,11 +443,11 @@ ${cssVarsScale("primary", scales.primary)}${
     config.colorCount === 3 ? `\n${cssVarsScale("tertiary", scales.tertiary)}` : ""
   }
 ${cssVarsScale("neutral", scales.neutral)}
-  --background: ${config.canvasPureWhite ? "0 0% 100%" : "var(--neutral-50)"};
+  --background: ${surfaces.light.bgHsl};
   --foreground: var(--neutral-950);
-  --card: ${config.surfaceStyle === "tonal" ? "var(--primary-50)" : "0 0% 100%"};
+  --card: ${surfaces.light.cardHsl};
   --card-foreground: var(--neutral-950);
-  --popover: ${config.surfaceStyle === "tonal" ? "var(--primary-50)" : "0 0% 100%"};
+  --popover: ${surfaces.light.cardHsl};
   --popover-foreground: var(--neutral-950);
   --primary: ${primaryActiveHsl};
   --primary-foreground: ${primaryFgHsl};
@@ -238,14 +457,14 @@ ${cssVarsScale("neutral", scales.neutral)}
       ? `\n  --tertiary: ${tertiaryActiveHsl};\n  --tertiary-foreground: ${tertiaryFgHsl};`
       : ""
   }
-  --muted: var(--neutral-100);
+  --muted: ${surfaces.light.mutedHsl};
   --muted-foreground: var(--neutral-600);
-  --accent: var(--neutral-100);
+  --accent: ${surfaces.light.accentHsl};
   --accent-foreground: var(--neutral-950);
   --destructive: 4 74% 49%;
   --destructive-foreground: 0 0% 100%;
-  --border: var(--neutral-200);
-  --input: var(--neutral-200);
+  --border: ${surfaces.light.borderHsl};
+  --input: ${surfaces.light.borderHsl};
   --ring: var(--primary-400);
   --radius: ${ctrlRadiusCss};
   --radius-button: ${btnRadiusCss};
@@ -270,18 +489,18 @@ ${cssVarsScale("neutral", scales.neutral)}
 }
 
 .dark {
-  --background: var(--neutral-950);
+  --background: ${surfaces.dark.bgHsl};
   --foreground: var(--neutral-50);
-  --card: ${config.surfaceStyle === "tonal" ? "var(--primary-950)" : "var(--neutral-900)"};
+  --card: ${surfaces.dark.cardHsl};
   --card-foreground: var(--neutral-50);
-  --popover: ${config.surfaceStyle === "tonal" ? "var(--primary-950)" : "var(--neutral-900)"};
+  --popover: ${surfaces.dark.cardHsl};
   --popover-foreground: var(--neutral-50);
-  --muted: var(--neutral-800);
+  --muted: ${surfaces.dark.mutedHsl};
   --muted-foreground: var(--neutral-300);
-  --accent: var(--neutral-800);
+  --accent: ${surfaces.dark.accentHsl};
   --accent-foreground: var(--neutral-50);
-  --border: var(--neutral-800);
-  --input: var(--neutral-800);
+  --border: ${surfaces.dark.borderHsl};
+  --input: ${surfaces.dark.borderHsl};
   --shadow-control: ${darkShadows.control};
   --shadow-card: ${darkShadows.card};
   --shadow-modal: ${darkShadows.modal};
@@ -454,6 +673,14 @@ export function generateDesignMd(
   const iconPackage = ICON_PACKAGE_MAP[config.iconLibrary];
   const { effectiveBorderMode, surfaceBorderPx, controlBorderPx, shadows } =
     resolveExportGeometry(config, mode);
+  const surfaces = resolveExportSurfaces(config, scales);
+  const strictRulesSection = buildStrictComplianceRules(
+    config,
+    surfaces,
+    mode,
+    surfaceBorderPx,
+    controlBorderPx
+  );
 
   const shadowLabel = config.hasShadow
     ? `${config.shadowSize} (${config.shadowStrength})`
@@ -479,14 +706,16 @@ mode: "${mode}"
         : ""
     }, Neutral \`${config.neutralScaleKey}\`.
 - **Typography:** Display \`${config.displayFont}\` (\`${config.headingWeight}\`), Body \`${config.bodyFont}\` (\`${config.baseFontSizePx}px\`), Mono \`${config.monoFont}\`.
-- **Borders & Radii:** Mode \`${effectiveBorderMode}\` (surface \`${surfaceBorderPx}px\`, control \`${controlBorderPx}px\`), control radius \`${
+- **Borders & Radii:** Mode \`${effectiveBorderMode}\` (surface \`${surfaceBorderPx}px\`, control \`${controlBorderPx}px\`, contrast \`${config.borderContrast ?? "balanced"}\`), control radius \`${
       config.controlRadiusPx === 9999 ? "9999px" : `${config.controlRadiusPx}px`
     }\`, card radius \`${config.cardRadiusPx}px\`.
 - **Elevation & Effects:** Shadows \`${shadowLabel}\`, Material \`${config.materialMode}\` (blur \`${config.glassBlurPx}px\`), Button finish \`${config.buttonFillStyle}\` (\`${config.gradientAngle}\`), Specular rim \`${config.specularRim}\`.
 - **Icons:** \`${iconPackage}\` at \`${config.iconSizePx}px\`.
 
+${strictRulesSection}
+
 \`\`\`css
-${generateCssTokens(config, scales, true).trim()}
+${generateCssTokens(config, scales, true, mode).trim()}
 \`\`\`
 `;
   }
@@ -506,12 +735,9 @@ ${generateCssTokens(config, scales, true).trim()}
     config.controlRadiusPx === 9999 ? "9999px" : `${config.controlRadiusPx}px`;
   const controlHeightPx =
     config.density === "compact" ? 32 : config.density === "spacious" ? 42 : 36;
-  const activeBgHex = isDark
-    ? scales.neutral[10].hex
-    : config.canvasPureWhite
-    ? "#FFFFFF"
-    : scales.neutral[0].hex;
-  const activeSidebarHex = isDark ? scales.neutral[9].hex : scales.neutral[1].hex;
+  const activeSurfaces = isDark ? surfaces.dark : surfaces.light;
+  const activeBgHex = activeSurfaces.bgHex;
+  const activeSidebarHex = activeSurfaces.sidebarHex;
   const activeInkHex = isDark ? scales.neutral[0].hex : scales.neutral[10].hex;
   const glassAlpha =
     config.glassOpacity === "dense"
@@ -742,11 +968,11 @@ ${cssVarsScale("primary", scales.primary)}${
     config.colorCount === 3 ? `\n${cssVarsScale("tertiary", scales.tertiary)}` : ""
   }
 ${cssVarsScale("neutral", scales.neutral)}
-  --background: ${isDark ? "var(--neutral-950)" : config.canvasPureWhite ? "0 0% 100%" : "var(--neutral-50)"};
+  --background: ${activeSurfaces.bgHsl};
   --foreground: ${isDark ? "var(--neutral-50)" : "var(--neutral-950)"};
-  --card: ${isDark ? "var(--neutral-900)" : "0 0% 100%"};
+  --card: ${activeSurfaces.cardHsl};
   --card-foreground: ${isDark ? "var(--neutral-50)" : "var(--neutral-950)"};
-  --popover: ${isDark ? "var(--neutral-900)" : "0 0% 100%"};
+  --popover: ${activeSurfaces.cardHsl};
   --popover-foreground: ${isDark ? "var(--neutral-50)" : "var(--neutral-950)"};
   --primary: var(--primary-${config.primaryStepUsed});
   --primary-foreground: ${scales.primaryForegroundHex === "#FFFFFF" ? "0 0% 100%" : "var(--neutral-950)"};
@@ -759,12 +985,12 @@ ${cssVarsScale("neutral", scales.neutral)}
       ? `\n  --tertiary: var(--tertiary-${config.tertiaryStepUsed});`
       : ""
   }
-  --muted: ${isDark ? "var(--neutral-800)" : "var(--neutral-100)"};
+  --muted: ${activeSurfaces.mutedHsl};
   --muted-foreground: ${isDark ? "var(--neutral-300)" : "var(--neutral-600)"};
-  --accent: ${isDark ? "var(--neutral-800)" : "var(--neutral-100)"};
+  --accent: ${activeSurfaces.accentHsl};
   --accent-foreground: ${isDark ? "var(--neutral-50)" : "var(--neutral-950)"};
-  --border: ${isDark ? "var(--neutral-800)" : "var(--neutral-200)"};
-  --input: ${isDark ? "var(--neutral-800)" : "var(--neutral-200)"};
+  --border: ${activeSurfaces.borderHsl};
+  --input: ${activeSurfaces.borderHsl};
   --ring: var(--primary-400);
   --radius: ${ctrlRadiusCss};
   --radius-button: ${btnRadiusCss};
@@ -788,6 +1014,7 @@ ${cssVarsScale("neutral", scales.neutral)}
   --font-mono: ${getCssFontFamilyValue(config.monoFont, "mono")};
 }
 \`\`\`
+${strictRulesSection}
 ${effectRecipesSection}${componentSections}`;
 }
 
@@ -824,23 +1051,30 @@ export function generateChatAiPrompt(
   const btnRadiusLabel = btnRadius === 9999 ? "full pill (9999px)" : `${btnRadius}px`;
   const ctrlRadiusLabel =
     config.controlRadiusPx === 9999 ? "full pill (9999px)" : `${config.controlRadiusPx}px`;
-  const lightCanvas = config.canvasPureWhite ? "#FFFFFF" : scales.neutral[0].hex;
-  const darkCanvas = scales.neutral[10].hex;
-  const darkCard = scales.neutral[9].hex;
+  const { surfaceBorderPx, controlBorderPx } = resolveExportGeometry(config, mode);
+  const surfaces = resolveExportSurfaces(config, scales);
+  const strictRules = buildStrictComplianceRules(
+    config,
+    surfaces,
+    mode,
+    surfaceBorderPx,
+    controlBorderPx
+  );
 
-  return `Use the following visual design system for everything you build (compatible with Claude Chat, ChatGPT, Cursor .mdc rules, and Claude Code). Do NOT invent random colors, fonts, or corner radii.
+  return `Use the following visual design system for everything you build or refactor (compatible with Claude Chat, ChatGPT, Cursor .mdc rules, Antigravity, and Claude Code). Do NOT invent random colors, bright borders, fonts, or corner radii.
 
 DESIGN SYSTEM: ${config.systemName}
 - Active mode: ${mode} (supports Light & Dark)
 - Palette:
   * Primary brand color: ${scales.primaryActiveHex} (text on primary: ${scales.primaryForegroundHex})
-  ${config.colorCount >= 2 ? `* Secondary color: ${scales.secondaryActiveHex} (text on secondary: ${scales.secondaryForegroundHex})\n  ` : ""}${config.colorCount === 3 ? `* Accent/Tertiary color: ${scales.tertiaryActiveHex}\n  ` : ""}* Light surfaces: canvas ${lightCanvas}, card ${config.surfaceStyle === "tonal" ? scales.primary[0].hex : "#FFFFFF"}, border ${scales.neutral[2].hex}
-  * Dark surfaces: canvas ${darkCanvas}, card ${darkCard}, border ${scales.neutral[8].hex}
+  ${config.colorCount >= 2 ? `* Secondary color: ${scales.secondaryActiveHex} (text on secondary: ${scales.secondaryForegroundHex})\n  ` : ""}${config.colorCount === 3 ? `* Accent/Tertiary color: ${scales.tertiaryActiveHex}\n  ` : ""}* Light surfaces: canvas ${surfaces.light.bgHex}, sidebar ${surfaces.light.sidebarHex}, card ${surfaces.light.cardHex}, border ${surfaces.light.borderHex}
+  * Dark surfaces: canvas ${surfaces.dark.bgHex}, sidebar ${surfaces.dark.sidebarHex}, card ${surfaces.dark.cardHex}, border ${surfaces.dark.borderHex}
   * Neutral tone: ${config.neutralTone} (base ${config.neutralHex})
 - Typography & Icons:
   * Headings: "${config.displayFont}" (weight ${config.headingWeight}, tracking ${config.headingTracking})
   * Body text: "${config.bodyFont}" (${config.baseFontSizePx}px base)
   * Code / numbers: "${config.monoFont}"
+  * Text case: ${config.textCase ?? "natural"}
   * Icon package: \`${iconPackage}\` (${config.iconSizePx}px)
 ${fontUrls.length > 0 ? `  * Font stylesheets:\n${fontUrls.map((u) => `    - ${u}`).join("\n")}` : ""}
 - Shape & Feel:
@@ -851,6 +1085,8 @@ ${fontUrls.length > 0 ? `  * Font stylesheets:\n${fontUrls.map((u) => `    - ${u
   * Spacing density: ${config.density ?? "comfortable"}
   * Shadows: ${config.hasShadow ? `${config.shadowSize} (${config.shadowStrength})` : "none (flat)"}
   * Material: ${config.materialMode}${config.materialMode !== "matte" ? ` (blur ${config.glassBlurPx}px, ${config.glassOpacity})` : ""}
+
+${strictRules}
 ${
   scope === "full" && selectedComponents.length > 0
     ? `\nCOMPONENTS TO USE (${selectedComponents.length}):\n${selectedComponents
@@ -931,6 +1167,7 @@ export function buildExportArtifact(
           spread: dims[3] || "0px",
         };
       };
+      const figmaSurfaces = resolveExportSurfaces(config, scales);
       const figmaTokens = {
         $metadata: { tokenSetOrder: ["core", "light", "dark"] },
         core: {
@@ -968,32 +1205,32 @@ export function buildExportArtifact(
           },
         },
         light: {
-          background: { $value: config.canvasPureWhite ? "#FFFFFF" : scales.neutral[0].hex, $type: "color" },
+          background: { $value: figmaSurfaces.light.bgHex, $type: "color" },
           foreground: { $value: scales.neutral[10].hex, $type: "color" },
-          card: { $value: config.surfaceStyle === "tonal" ? scales.primary[0].hex : "#FFFFFF", $type: "color" },
+          card: { $value: figmaSurfaces.light.cardHex, $type: "color" },
           primary: { $value: scales.primaryActiveHex, $type: "color" },
           primaryForeground: { $value: scales.primaryForegroundHex, $type: "color" },
           ...(config.colorCount >= 2 ? {
             secondary: { $value: scales.secondaryActiveHex, $type: "color" },
             secondaryForeground: { $value: scales.secondaryForegroundHex, $type: "color" },
           } : {}),
-          muted: { $value: scales.neutral[1].hex, $type: "color" },
+          muted: { $value: figmaSurfaces.light.mutedHex, $type: "color" },
           mutedForeground: { $value: scales.neutral[6].hex, $type: "color" },
-          border: { $value: scales.neutral[2].hex, $type: "color" },
+          border: { $value: figmaSurfaces.light.borderHex, $type: "color" },
         },
         dark: {
-          background: { $value: scales.neutral[10].hex, $type: "color" },
+          background: { $value: figmaSurfaces.dark.bgHex, $type: "color" },
           foreground: { $value: scales.neutral[0].hex, $type: "color" },
-          card: { $value: config.surfaceStyle === "tonal" ? scales.primary[10].hex : scales.neutral[9].hex, $type: "color" },
+          card: { $value: figmaSurfaces.dark.cardHex, $type: "color" },
           primary: { $value: scales.primaryActiveHex, $type: "color" },
           primaryForeground: { $value: scales.primaryForegroundHex, $type: "color" },
           ...(config.colorCount >= 2 ? {
             secondary: { $value: scales.secondaryActiveHex, $type: "color" },
             secondaryForeground: { $value: scales.secondaryForegroundHex, $type: "color" },
           } : {}),
-          muted: { $value: scales.neutral[8].hex, $type: "color" },
+          muted: { $value: figmaSurfaces.dark.mutedHex, $type: "color" },
           mutedForeground: { $value: scales.neutral[3].hex, $type: "color" },
-          border: { $value: scales.neutral[8].hex, $type: "color" },
+          border: { $value: figmaSurfaces.dark.borderHex, $type: "color" },
         },
       };
       return {
