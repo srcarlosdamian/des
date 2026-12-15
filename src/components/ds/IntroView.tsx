@@ -116,12 +116,30 @@ export const IntroView: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="soft">Exclusively for Vibe Coding</Badge>
           <a
-            href="https://srcarlosdamian.com"
+            href="https://carlosdamian.com"
             target="_blank"
             rel="noopener noreferrer"
             className="font-mono text-[11px] text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
           >
             <span>By Carlos Damian · UX Designer</span>
+            <LiveIcon name="arrow-up-right" size={11} scaleWithSystem={false} />
+          </a>
+          <a
+            href="https://ilu.graphics"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-mono text-[11px] text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
+          >
+            <span>ilu.graphics</span>
+            <LiveIcon name="arrow-up-right" size={11} scaleWithSystem={false} />
+          </a>
+          <a
+            href="https://folio4.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-mono text-[11px] text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
+          >
+            <span>folio4.app</span>
             <LiveIcon name="arrow-up-right" size={11} scaleWithSystem={false} />
           </a>
         </div>

@@ -12,7 +12,13 @@ import { buildStandaloneHtmlDocument } from "@/lib/htmlExporter";
 
 export type ExportFormat = "md" | "html" | "css" | "json" | "figma" | "uid" | "prompt";
 export type ExportScope = "full" | "tokens" | "compact";
-export type ExportDelivery = "download" | "copy" | "preview";
+export type ExportDelivery = "download" | "copy" | "preview" | "share";
+
+function getFallbackMode(config: DesignSystemConfig): "light" | "dark" {
+  if (config.mode === "dark") return "dark";
+  if (config.mode === "preset" && config.presetMode === "dark") return "dark";
+  return "light";
+}
 
 export interface ExportArtifact {
   filename: string;
@@ -55,19 +61,42 @@ const ICON_PACKAGE_MAP: Record<DesignSystemConfig["iconLibrary"], string> = {
   bootstrap: "react-icons/bs",
 };
 
-function resolveExportGeometry(config: DesignSystemConfig) {
+function resolveExportGeometry(
+  config: DesignSystemConfig,
+  resolvedMode?: "light" | "dark"
+) {
+  const isDark = (resolvedMode ?? getFallbackMode(config)) === "dark";
   const effectiveBorderMode =
     config.borderMode === "none" || config.borderWidthPx === 0
       ? "none"
       : config.borderMode;
   const effectiveWidthPx = config.borderWidthPx > 0 ? config.borderWidthPx : 1;
-  const surfaceBorderPx = effectiveBorderMode === "all" ? effectiveWidthPx : 0;
-  const controlBorderPx = effectiveBorderMode === "none" ? 0 : effectiveWidthPx;
+  const activeWidth = effectiveBorderMode === "subtle" ? 0.5 : effectiveWidthPx;
+  const surfaceBorderPx =
+    config.borderCards !== undefined
+      ? config.borderCards
+        ? activeWidth
+        : 0
+      : effectiveBorderMode === "all" || effectiveBorderMode === "surfaces"
+      ? effectiveWidthPx
+      : effectiveBorderMode === "subtle"
+      ? 0.5
+      : 0;
+  const controlBorderPx =
+    config.borderControls !== undefined
+      ? config.borderControls
+        ? activeWidth
+        : 0
+      : effectiveBorderMode === "none" || effectiveBorderMode === "surfaces"
+      ? 0
+      : effectiveBorderMode === "subtle"
+      ? 0.5
+      : effectiveWidthPx;
   const shadows = computeShadows(
     config.hasShadow,
     config.shadowSize,
     config.shadowStrength,
-    config.mode === "dark",
+    isDark,
     surfaceBorderPx > 0
   );
   return {
@@ -82,11 +111,20 @@ function resolveExportGeometry(config: DesignSystemConfig) {
 export function generateCssTokens(
   config: DesignSystemConfig,
   scales: ComputedScales,
-  compact = false
+  compact = false,
+  resolvedMode?: "light" | "dark"
 ): string {
+  const mode = resolvedMode ?? getFallbackMode(config);
   const fontUrls = collectFontUrls(config);
   const { surfaceBorderPx, controlBorderPx, shadows } =
-    resolveExportGeometry(config);
+    resolveExportGeometry(config, mode);
+  const darkShadows = computeShadows(
+    config.hasShadow,
+    config.shadowSize,
+    config.shadowStrength,
+    true,
+    surfaceBorderPx > 0
+  );
 
   const cssVarsScale = (prefix: string, entries: typeof scales.primary) =>
     entries
@@ -98,8 +136,19 @@ export function generateCssTokens(
       ? `${fontUrls.map((u) => `@import url("${u}");`).join("\n")}\n\n`
       : "";
 
+  const btnRadiusCss =
+    (config.buttonRadiusPx ?? config.controlRadiusPx) === 9999
+      ? "9999px"
+      : `${config.buttonRadiusPx ?? config.controlRadiusPx}px`;
+  const ctrlRadiusCss =
+    config.controlRadiusPx === 9999 ? "9999px" : `${config.controlRadiusPx}px`;
+
   if (compact) {
     return `${importsBlock}:root {
+  --background: ${config.canvasPureWhite ? "0 0% 100%" : scales.neutral[0].hsl};
+  --foreground: ${scales.neutral[10].hsl};
+  --card: ${config.surfaceStyle === "tonal" ? scales.primary[0].hsl : "0 0% 100%"};
+  --card-foreground: ${scales.neutral[10].hsl};
   --primary: ${scales.primaryActiveHex};
   --primary-foreground: ${scales.primaryForegroundHex};${
       config.colorCount >= 2
@@ -110,19 +159,17 @@ export function generateCssTokens(
         ? `\n  --tertiary: ${scales.tertiaryActiveHex};\n  --tertiary-foreground: ${scales.tertiaryForegroundHex};`
         : ""
     }
-  --radius: ${config.controlRadiusPx === 9999 ? "9999px" : `${config.controlRadiusPx}px`};
-  --radius-button: ${(config.buttonRadiusPx ?? config.controlRadiusPx) === 9999 ? "9999px" : `${config.buttonRadiusPx ?? config.controlRadiusPx}px`};
+  --border: ${scales.neutral[2].hsl};
+  --input: ${scales.neutral[2].hsl};
+  --ring: ${scales.primary[4].hsl};
+  --radius: ${ctrlRadiusCss};
+  --radius-button: ${btnRadiusCss};
   --radius-card: ${config.cardRadiusPx}px;
   --border-width: ${surfaceBorderPx}px;
   --control-border-width: ${controlBorderPx}px;
-  --border-contrast: ${config.borderContrast ?? "balanced"};
-  --input-variant: ${config.inputVariant ?? "outline-box"};
-  --density: ${config.density ?? "comfortable"};
   --shadow-control: ${shadows.control};
   --shadow-card: ${shadows.card};
   --shadow-modal: ${shadows.modal};
-  --glass-blur: ${config.glassBlurPx}px;
-  --gradient-angle: ${config.gradientAngle};
   --font-display: ${getCssFontFamilyValue(config.displayFont, "sans")};
   --font-sans: ${getCssFontFamilyValue(config.bodyFont, "sans")};
   --font-mono: ${getCssFontFamilyValue(config.monoFont, "mono")};
@@ -137,20 +184,35 @@ ${cssVarsScale("primary", scales.primary)}${
     config.colorCount === 3 ? `\n${cssVarsScale("tertiary", scales.tertiary)}` : ""
   }
 ${cssVarsScale("neutral", scales.neutral)}
+  --background: ${config.canvasPureWhite ? "0 0% 100%" : "var(--neutral-50)"};
+  --foreground: var(--neutral-950);
+  --card: ${config.surfaceStyle === "tonal" ? "var(--primary-50)" : "0 0% 100%"};
+  --card-foreground: var(--neutral-950);
+  --popover: ${config.surfaceStyle === "tonal" ? "var(--primary-50)" : "0 0% 100%"};
+  --popover-foreground: var(--neutral-950);
   --primary: var(--primary-${config.primaryStepUsed});
+  --primary-foreground: ${scales.primaryForegroundHex};
   --secondary: ${
     config.colorCount >= 2
       ? `var(--secondary-${config.secondaryStepUsed})`
       : "var(--neutral-200)"
-  };${
+  };
+  --secondary-foreground: ${config.colorCount >= 2 ? scales.secondaryForegroundHex : "var(--neutral-950)"};${
     config.colorCount === 3
-      ? `\n  --tertiary: var(--tertiary-${config.tertiaryStepUsed});`
+      ? `\n  --tertiary: var(--tertiary-${config.tertiaryStepUsed});\n  --tertiary-foreground: ${scales.tertiaryForegroundHex};`
       : ""
   }
   --muted: var(--neutral-50);
+  --muted-foreground: var(--neutral-600);
   --accent: var(--neutral-100);
-  --radius: ${config.controlRadiusPx === 9999 ? "9999px" : `${config.controlRadiusPx}px`};
-  --radius-button: ${(config.buttonRadiusPx ?? config.controlRadiusPx) === 9999 ? "9999px" : `${config.buttonRadiusPx ?? config.controlRadiusPx}px`};
+  --accent-foreground: var(--neutral-950);
+  --destructive: 4 74% 49%;
+  --destructive-foreground: 0 0% 100%;
+  --border: var(--neutral-200);
+  --input: var(--neutral-200);
+  --ring: var(--primary-400);
+  --radius: ${ctrlRadiusCss};
+  --radius-button: ${btnRadiusCss};
   --radius-card: ${config.cardRadiusPx}px;
   --border-width: ${surfaceBorderPx}px;
   --control-border-width: ${controlBorderPx}px;
@@ -169,6 +231,39 @@ ${cssVarsScale("neutral", scales.neutral)}
   --font-sans: ${getCssFontFamilyValue(config.bodyFont, "sans")};
   --font-mono: ${getCssFontFamilyValue(config.monoFont, "mono")};
 }
+
+.dark {
+  --background: var(--neutral-950);
+  --foreground: var(--neutral-50);
+  --card: ${config.surfaceStyle === "tonal" ? "var(--primary-950)" : "var(--neutral-900)"};
+  --card-foreground: var(--neutral-50);
+  --popover: ${config.surfaceStyle === "tonal" ? "var(--primary-950)" : "var(--neutral-900)"};
+  --popover-foreground: var(--neutral-50);
+  --muted: var(--neutral-800);
+  --muted-foreground: var(--neutral-300);
+  --accent: var(--neutral-800);
+  --accent-foreground: var(--neutral-50);
+  --border: var(--neutral-800);
+  --input: var(--neutral-800);
+  --shadow-control: ${darkShadows.control};
+  --shadow-card: ${darkShadows.card};
+  --shadow-modal: ${darkShadows.modal};
+}
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-primary: hsl(var(--primary));
+  --color-secondary: hsl(var(--secondary));
+  --color-muted: hsl(var(--muted));
+  --color-border: hsl(var(--border));
+  --radius-control: var(--radius);
+  --radius-button: var(--radius-button);
+  --radius-card: var(--radius-card);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
 `;
 }
 
@@ -176,14 +271,16 @@ export function generateJsonTokens(
   config: DesignSystemConfig,
   scales: ComputedScales,
   scope: ExportScope = "full",
-  includedComponentIds?: string[]
+  includedComponentIds?: string[],
+  resolvedMode?: "light" | "dark"
 ): string {
+  const mode = resolvedMode ?? getFallbackMode(config);
   const selectedComponents = includedComponentIds
     ? ALL_CATALOG_ITEMS.filter((c) => includedComponentIds.includes(c.id))
     : ALL_CATALOG_ITEMS;
   const slug = slugifySystemName(config.systemName);
   const { effectiveBorderMode, surfaceBorderPx, controlBorderPx, shadows } =
-    resolveExportGeometry(config);
+    resolveExportGeometry(config, mode);
   const toScaleObj = (arr: typeof scales.primary) =>
     Object.fromEntries(arr.map((s) => [s.step, s.hex]));
 
@@ -191,7 +288,7 @@ export function generateJsonTokens(
     name: config.systemName,
     slug,
     schema: "designmd/v2",
-    mode: config.mode,
+    mode,
     direction: config.direction,
     colors: {
       roles: config.colorCount,
@@ -292,8 +389,10 @@ export function generateDesignMd(
   config: DesignSystemConfig,
   scales: ComputedScales,
   scope: ExportScope = "full",
-  includedComponentIds?: string[]
+  includedComponentIds?: string[],
+  resolvedMode?: "light" | "dark"
 ): string {
+  const mode = resolvedMode ?? getFallbackMode(config);
   const selectedComponents = includedComponentIds
     ? ALL_CATALOG_ITEMS.filter((c) => includedComponentIds.includes(c.id))
     : ALL_CATALOG_ITEMS;
@@ -301,7 +400,7 @@ export function generateDesignMd(
   const fontUrls = collectFontUrls(config);
   const iconPackage = ICON_PACKAGE_MAP[config.iconLibrary];
   const { effectiveBorderMode, surfaceBorderPx, controlBorderPx, shadows } =
-    resolveExportGeometry(config);
+    resolveExportGeometry(config, mode);
 
   const shadowLabel = config.hasShadow
     ? `${config.shadowSize} (${config.shadowStrength})`
@@ -312,7 +411,7 @@ export function generateDesignMd(
 name: "${config.systemName}"
 slug: "${slug}"
 schema: "designmd/v2-compact"
-mode: "${config.mode}"
+mode: "${mode}"
 ---
 
 # ${config.systemName} — Compact Design Spec
@@ -375,7 +474,7 @@ ${
 name: "${config.systemName}"
 slug: "${slug}"
 schema: "designmd/v2"
-default_mode: "${config.mode}"
+default_mode: "${mode}"
 direction: "${config.direction}"
 
 fonts:
@@ -458,7 +557,7 @@ ${scaleYaml(scales.neutral)}
 
 # ${config.systemName} — Design System (\`DESIGN.md\`)
 
-> Designed for vibe coding with AI assistants · Created by Carlos Damian (https://srcarlosdamian.com)
+> Designed for vibe coding with AI assistants · Created by Carlos Damian (https://carlosdamian.com)
 
 ## Core Tokens & Guidelines
 - **Canvas & Surfaces:** Canvas \`${config.canvasPureWhite ? "#FFFFFF" : scales.neutral[0].hex}\`, light-gray sidebars (\`#F9F9F9\`), card style \`${config.surfaceStyle}\`.
@@ -536,17 +635,28 @@ export function generateStandaloneHtml(
   config: DesignSystemConfig,
   scales: ComputedScales,
   scope: ExportScope = "full",
-  includedComponentIds?: string[]
+  includedComponentIds?: string[],
+  resolvedMode?: "light" | "dark"
 ): string {
-  return buildStandaloneHtmlDocument(config, scales, scope, includedComponentIds);
+  return buildStandaloneHtmlDocument(
+    config,
+    scales,
+    scope,
+    includedComponentIds,
+    resolvedMode ?? getFallbackMode(config)
+  );
 }
 
 export function generateChatAiPrompt(
   config: DesignSystemConfig,
   scales: ComputedScales,
   scope: ExportScope = "full",
-  includedComponentIds?: string[]
+  includedComponentIds?: string[],
+  resolvedMode?: "light" | "dark"
 ): string {
+  const mode = resolvedMode ?? getFallbackMode(config);
+  const fontUrls = collectFontUrls(config);
+  const iconPackage = ICON_PACKAGE_MAP[config.iconLibrary];
   const selectedComponents = includedComponentIds
     ? ALL_CATALOG_ITEMS.filter((c) => includedComponentIds.includes(c.id))
     : ALL_CATALOG_ITEMS;
@@ -554,26 +664,33 @@ export function generateChatAiPrompt(
   const btnRadiusLabel = btnRadius === 9999 ? "full pill (9999px)" : `${btnRadius}px`;
   const ctrlRadiusLabel =
     config.controlRadiusPx === 9999 ? "full pill (9999px)" : `${config.controlRadiusPx}px`;
+  const lightCanvas = config.canvasPureWhite ? "#FFFFFF" : scales.neutral[0].hex;
+  const darkCanvas = scales.neutral[10].hex;
+  const darkCard = scales.neutral[9].hex;
 
-  return `Use the following visual design system for everything you build in this chat. Do NOT invent random colors, fonts, or corner radii.
+  return `Use the following visual design system for everything you build (compatible with Claude Chat, ChatGPT, Cursor .mdc rules, and Claude Code). Do NOT invent random colors, fonts, or corner radii.
 
 DESIGN SYSTEM: ${config.systemName}
-- Theme mode: ${config.mode}
+- Active mode: ${mode} (supports Light & Dark)
 - Palette:
   * Primary brand color: ${scales.primaryActiveHex} (text on primary: ${scales.primaryForegroundHex})
-  ${config.colorCount >= 2 ? `* Secondary color: ${scales.secondaryActiveHex} (text on secondary: ${scales.secondaryForegroundHex})\n  ` : ""}${config.colorCount === 3 ? `* Accent/Tertiary color: ${scales.tertiaryActiveHex}\n  ` : ""}* Neutral tone: ${config.neutralTone} (base ${config.neutralHex})
-- Typography:
-  * Headings: "${config.displayFont}" (weight ${config.headingWeight})
+  ${config.colorCount >= 2 ? `* Secondary color: ${scales.secondaryActiveHex} (text on secondary: ${scales.secondaryForegroundHex})\n  ` : ""}${config.colorCount === 3 ? `* Accent/Tertiary color: ${scales.tertiaryActiveHex}\n  ` : ""}* Light surfaces: canvas ${lightCanvas}, card ${config.surfaceStyle === "tonal" ? scales.primary[0].hex : "#FFFFFF"}, border ${scales.neutral[2].hex}
+  * Dark surfaces: canvas ${darkCanvas}, card ${darkCard}, border ${scales.neutral[8].hex}
+  * Neutral tone: ${config.neutralTone} (base ${config.neutralHex})
+- Typography & Icons:
+  * Headings: "${config.displayFont}" (weight ${config.headingWeight}, tracking ${config.headingTracking})
   * Body text: "${config.bodyFont}" (${config.baseFontSizePx}px base)
   * Code / numbers: "${config.monoFont}"
+  * Icon package: \`${iconPackage}\` (${config.iconSizePx}px)
+${fontUrls.length > 0 ? `  * Font stylesheets:\n${fontUrls.map((u) => `    - ${u}`).join("\n")}` : ""}
 - Shape & Feel:
-  * Buttons radius: ${btnRadiusLabel}
+  * Buttons radius: ${btnRadiusLabel} (finish: ${config.buttonFillStyle})
   * Inputs & selects radius: ${ctrlRadiusLabel} (${config.inputVariant ?? "outline-box"} style)
   * Cards & modals radius: ${config.cardRadiusPx}px (${config.surfaceStyle} surface)
   * Borders: ${config.borderWidthPx}px (${config.borderContrast ?? "balanced"} contrast)
   * Spacing density: ${config.density ?? "comfortable"}
   * Shadows: ${config.hasShadow ? `${config.shadowSize} (${config.shadowStrength})` : "none (flat)"}
-  * Material: ${config.materialMode}
+  * Material: ${config.materialMode}${config.materialMode !== "matte" ? ` (blur ${config.glassBlurPx}px, ${config.glassOpacity})` : ""}
 ${
   scope === "full" && selectedComponents.length > 0
     ? `\nCOMPONENTS TO USE (${selectedComponents.length}):\n${selectedComponents
@@ -589,8 +706,10 @@ export function buildExportArtifact(
   scales: ComputedScales,
   format: ExportFormat,
   scope: ExportScope = "full",
-  includedComponentIds?: string[]
+  includedComponentIds?: string[],
+  resolvedMode?: "light" | "dark"
 ): ExportArtifact {
+  const mode = resolvedMode ?? getFallbackMode(config);
   const slug = slugifySystemName(config.systemName);
 
   switch (format) {
@@ -598,35 +717,35 @@ export function buildExportArtifact(
       return {
         filename: "DESIGN.md",
         mimeType: "text/markdown;charset=utf-8",
-        content: generateDesignMd(config, scales, scope, includedComponentIds),
+        content: generateDesignMd(config, scales, scope, includedComponentIds, mode),
         formatLabel: "DESIGN.md",
       };
     case "prompt":
       return {
         filename: `${slug}-ai-prompt.txt`,
         mimeType: "text/plain;charset=utf-8",
-        content: generateChatAiPrompt(config, scales, scope, includedComponentIds),
+        content: generateChatAiPrompt(config, scales, scope, includedComponentIds, mode),
         formatLabel: "Chat Prompt",
       };
     case "html":
       return {
         filename: `${slug}-design-system.html`,
         mimeType: "text/html;charset=utf-8",
-        content: generateStandaloneHtml(config, scales, scope, includedComponentIds),
+        content: generateStandaloneHtml(config, scales, scope, includedComponentIds, mode),
         formatLabel: "HTML Kit",
       };
     case "css":
       return {
         filename: `${slug}-tokens.css`,
         mimeType: "text/css;charset=utf-8",
-        content: generateCssTokens(config, scales, scope === "compact"),
+        content: generateCssTokens(config, scales, scope === "compact", mode),
         formatLabel: "CSS Variables",
       };
     case "json":
       return {
         filename: `${slug}-tokens.json`,
         mimeType: "application/json;charset=utf-8",
-        content: generateJsonTokens(config, scales, scope, includedComponentIds),
+        content: generateJsonTokens(config, scales, scope, includedComponentIds, mode),
         formatLabel: "JSON Tokens",
       };
     case "figma": {
@@ -634,8 +753,9 @@ export function buildExportArtifact(
         Object.fromEntries(
           arr.map((s) => [s.step, { $value: s.hex, $type: "color" }])
         );
+      const { shadows } = resolveExportGeometry(config, mode);
       const figmaTokens = {
-        $metadata: { tokenSetOrder: ["core"] },
+        $metadata: { tokenSetOrder: ["core", "light", "dark"] },
         core: {
           color: {
             primary: toScale(scales.primary),
@@ -645,6 +765,7 @@ export function buildExportArtifact(
           },
           radius: {
             control: { $value: `${config.controlRadiusPx}px`, $type: "dimension" },
+            button: { $value: `${config.buttonRadiusPx ?? config.controlRadiusPx}px`, $type: "dimension" },
             card: { $value: `${config.cardRadiusPx}px`, $type: "dimension" },
           },
           borderWidth: {
@@ -662,6 +783,26 @@ export function buildExportArtifact(
             body: { $value: config.bodyFont, $type: "fontFamily" },
             mono: { $value: config.monoFont, $type: "fontFamily" },
           },
+          fontSize: {
+            base: { $value: `${config.baseFontSizePx}px`, $type: "dimension" },
+          },
+          shadow: {
+            control: { $value: shadows.control, $type: "shadow" },
+            card: { $value: shadows.card, $type: "shadow" },
+            modal: { $value: shadows.modal, $type: "shadow" },
+          },
+        },
+        light: {
+          background: { $value: config.canvasPureWhite ? "#FFFFFF" : scales.neutral[0].hex, $type: "color" },
+          foreground: { $value: scales.neutral[10].hex, $type: "color" },
+          card: { $value: config.surfaceStyle === "tonal" ? scales.primary[0].hex : "#FFFFFF", $type: "color" },
+          border: { $value: scales.neutral[2].hex, $type: "color" },
+        },
+        dark: {
+          background: { $value: scales.neutral[10].hex, $type: "color" },
+          foreground: { $value: scales.neutral[0].hex, $type: "color" },
+          card: { $value: config.surfaceStyle === "tonal" ? scales.primary[10].hex : scales.neutral[9].hex, $type: "color" },
+          border: { $value: scales.neutral[8].hex, $type: "color" },
         },
       };
       return {
@@ -677,32 +818,37 @@ export function buildExportArtifact(
         name: config.systemName || "Custom",
         group: "Custom",
         config: {
-          mode: config.presetMode,
+          mode: mode,
+          presetMode: config.presetMode,
+          direction: config.direction,
           colorCount: config.colorCount,
           harmonyMode: config.harmonyMode,
           primaryScaleKey: config.primaryScaleKey,
-          primaryHex: scales.primaryActiveHex,
+          primaryHex: config.primaryHex,
           primaryStepUsed: config.primaryStepUsed,
           primaryInkMode: config.primaryInkMode,
           adaptPrimaryStepInDark: config.adaptPrimaryStepInDark ?? false,
           ...(config.colorCount >= 2
             ? {
                 secondaryScaleKey: config.secondaryScaleKey,
-                secondaryHex: scales.secondaryActiveHex,
+                secondaryHex: config.secondaryHex,
                 secondaryStepUsed: config.secondaryStepUsed,
+                secondaryInkMode: config.secondaryInkMode,
               }
             : {}),
           ...(config.colorCount === 3
             ? {
                 tertiaryScaleKey: config.tertiaryScaleKey,
-                tertiaryHex: scales.tertiaryActiveHex,
+                tertiaryHex: config.tertiaryHex,
                 tertiaryStepUsed: config.tertiaryStepUsed,
+                tertiaryInkMode: config.tertiaryInkMode,
               }
             : {}),
           neutralScaleKey: config.neutralScaleKey,
           neutralHex: config.neutralHex,
           neutralTone: config.neutralTone,
           canvasPureWhite: config.canvasPureWhite,
+          surfaceLightnessOffset: config.surfaceLightnessOffset,
           displayFont: config.displayFont,
           bodyFont: config.bodyFont,
           monoFont: config.monoFont,
@@ -710,6 +856,11 @@ export function buildExportArtifact(
           headingTracking: config.headingTracking,
           baseFontSizePx: config.baseFontSizePx,
           borderMode: config.borderMode,
+          borderCards: config.borderCards,
+          borderControls: config.borderControls,
+          borderButtons: config.borderButtons,
+          borderBadges: config.borderBadges,
+          borderTables: config.borderTables,
           borderContrast: config.borderContrast ?? "balanced",
           inputVariant: config.inputVariant ?? "outline-box",
           density: config.density ?? "comfortable",
@@ -720,17 +871,34 @@ export function buildExportArtifact(
           cardRadiusPx: config.cardRadiusPx,
           borderWidthPx: config.borderWidthPx,
           surfaceStyle: config.surfaceStyle,
+          fillCards: config.fillCards,
+          fillInputs: config.fillInputs,
+          fillBadges: config.fillBadges,
+          fillTables: config.fillTables,
           hasShadow: config.hasShadow,
+          shadowCards: config.shadowCards,
+          shadowControls: config.shadowControls,
+          shadowInputs: config.shadowInputs,
+          shadowPopovers: config.shadowPopovers,
           shadowSize: config.shadowSize,
           shadowStrength: config.shadowStrength,
           materialMode: config.materialMode,
+          materialCards: config.materialCards,
+          materialButtons: config.materialButtons,
+          materialPopovers: config.materialPopovers,
           glassBlurPx: config.glassBlurPx,
           glassOpacity: config.glassOpacity,
           buttonFillStyle: config.buttonFillStyle,
+          buttonGlow: config.buttonGlow,
+          gradientAngle: config.gradientAngle,
           specularRim: config.specularRim,
           ambientGlow: config.ambientGlow,
           iconLibrary: config.iconLibrary,
+          iconStyle: config.iconStyle,
+          iconStrokeWidth: config.iconStrokeWidth,
+          phosphorWeight: config.phosphorWeight,
           iconSizePx: config.iconSizePx,
+          iconCategory: config.iconCategory,
           iconContainerStyle: config.iconContainerStyle,
         },
       };

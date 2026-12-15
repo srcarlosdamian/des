@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   DESIGN_PRESETS,
+  encodeShareConfigUrl,
   useDesignSystem,
   type AmbientGlow,
   type BorderContrast,
@@ -159,7 +160,11 @@ Return this exact JSON structure using the closest matching values from the allo
     "borderBadges": true | false,
     "borderTables": true | false,
     "borderWidthPx": 0 | 0.5 | 1 | 1.5 | 2,
+    "borderContrast": "hairline" | "balanced" | "high",
+    "inputVariant": "outline-box" | "filled-underline" | "bevel",
+    "density": "compact" | "comfortable" | "spacious",
     "controlRadiusPx": 0 | 4 | 6 | 8 | 10 | 12 | 16 | 20 | 9999,
+    "buttonRadiusPx": 0 | 4 | 6 | 8 | 10 | 12 | 16 | 20 | 9999,
     "cardRadiusPx": 0 | 4 | 8 | 12 | 16 | 20 | 24,
     "hasShadow": true | false,
     "shadowSize": "xs" | "sm" | "md" | "lg" | "hard",
@@ -167,8 +172,9 @@ Return this exact JSON structure using the closest matching values from the allo
     "materialMode": "matte" | "glass" | "liquid",
     "glassBlurPx": 8 | 14 | 22 | 32,
     "glassOpacity": "dense" | "balanced" | "sheer",
-    "buttonFillStyle": "solid" | "gradient-linear" | "gradient-blend" | "glass",
+    "buttonFillStyle": "solid" | "glossy" | "gradient-tonal" | "gradient-blend" | "ai-aurora" | "gradient-border" | "gradient-soft" | "glass",
     "specularRim": "off" | "subtle" | "crisp",
+    "ambientGlow": "none" | "subtle" | "aurora",
     "iconLibrary": "lucide" | "phosphor" | "material" | "ionicons" | "remix" | "tabler" | "carbon"
   }
 }`;
@@ -533,9 +539,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
   } = useDesignSystem();
   const [isOpen, setIsOpen] = useState<boolean>(() => {
     try {
+      if (typeof window !== "undefined" && window.innerWidth < 1024) {
+        return false;
+      }
       return localStorage.getItem("des_right_dock_open") !== "false";
     } catch {
-      return true;
+      return false;
     }
   });
   const [activeTab, setActiveTab] = useState<RightTabId>(() => {
@@ -768,11 +777,20 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
       scales,
       exportFormat,
       exportScope,
-      includedComponentIds
+      includedComponentIds,
+      resolvedMode
     );
-  }, [activeTab, config, scales, exportFormat, exportScope, includedComponentIds]);
+  }, [activeTab, config, scales, exportFormat, exportScope, includedComponentIds, resolvedMode]);
 
   const handleRunExport = async () => {
+    if (exportDelivery === "share") {
+      const shareUrl = encodeShareConfigUrl(config);
+      await copyToClipboard(shareUrl);
+      setExportDone(true);
+      toast.success("Copied shareable preset link");
+      setTimeout(() => setExportDone(false), 1400);
+      return;
+    }
     const artifact =
       exportArtifact ??
       buildExportArtifact(
@@ -780,7 +798,8 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
         scales,
         exportFormat,
         exportScope,
-        includedComponentIds
+        includedComponentIds,
+        resolvedMode
       );
     if (exportDelivery === "preview") {
       onOpenPreviewModal?.(exportFormat, exportScope, includedComponentIds);
@@ -801,10 +820,19 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
   return (
     <div className="relative flex h-full shrink-0 select-none z-30">
+      {isOpen && (
+        <div
+          className="fixed inset-0 bg-black/25 z-30 lg:hidden"
+          onClick={() => setIsOpen(false)}
+        />
+      )}
       <div
         className={cn(
           "h-full flex flex-col bg-sidebar transition-all duration-200 ease-out overflow-hidden",
-          isOpen ? "w-[272px] opacity-100" : "w-0 opacity-0 pointer-events-none"
+          "fixed right-[64px] top-0 bottom-0 z-40 lg:relative lg:right-auto lg:z-auto",
+          isOpen
+            ? "w-[272px] opacity-100 shadow-elevated lg:shadow-none"
+            : "w-0 opacity-0 pointer-events-none"
         )}
       >
         <div className="h-11 px-4 flex items-center justify-between shrink-0 border-b border-border/50">
@@ -2789,7 +2817,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     setIncludedComponentIds(ALL_CATALOG_ITEMS.map((c) => c.id));
                     setExportDelivery("download");
                   } else if (next === "designer") {
-                    setExportFormat("html");
+                    setExportFormat("figma");
                     setExportScope("full");
                     setIncludedComponentIds(ALL_CATALOG_ITEMS.map((c) => c.id));
                     setExportDelivery("download");
@@ -3018,6 +3046,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   { value: "download", label: "Download file" },
                   { value: "copy", label: "Copy to clipboard" },
                   { value: "preview", label: "Preview code" },
+                  { value: "share", label: "Share link (URL)" },
                 ]}
                 onChange={(v) => setExportDelivery(v as ExportDelivery)}
               />
@@ -3045,6 +3074,8 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         ? "check"
                         : exportDelivery === "copy"
                         ? "copy"
+                        : exportDelivery === "share"
+                        ? "link"
                         : exportDelivery === "preview"
                         ? "eye"
                         : "download"
@@ -3054,11 +3085,13 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   />
                   <span>
                     {exportDone
-                      ? exportDelivery === "copy"
+                      ? exportDelivery === "copy" || exportDelivery === "share"
                         ? "Copied"
                         : "Downloaded"
                       : exportDelivery === "copy"
                       ? `Copy ${exportArtifact.formatLabel}`
+                      : exportDelivery === "share"
+                      ? "Copy shareable link"
                       : exportDelivery === "preview"
                       ? `Preview ${exportArtifact.formatLabel}`
                       : `Download ${exportArtifact.formatLabel}`}

@@ -1,29 +1,87 @@
-import React, { useMemo } from "react";
+import React, { Suspense, lazy, useMemo, useState } from "react";
+import { toast } from "sonner";
 import { ALL_CATALOG_ITEMS } from "./CatalogRegistry";
-import { CatalogPart1 } from "./CatalogPart1";
-import { CatalogPart2 } from "./CatalogPart2";
-import { CatalogPart3 } from "./CatalogPart3";
-import { CatalogPart4 } from "./CatalogPart4";
 import { Badge } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
+import { Button } from "@/components/ui/button";
 import { useDesignSystem } from "@/context/DesignSystemContext";
 import { RouteLink } from "@/lib/router";
+import { copyToClipboard } from "@/lib/utils";
+
+const CatalogPart1 = lazy(() =>
+  import("./CatalogPart1").then((m) => ({ default: m.CatalogPart1 }))
+);
+const CatalogPart2 = lazy(() =>
+  import("./CatalogPart2").then((m) => ({ default: m.CatalogPart2 }))
+);
+const CatalogPart3 = lazy(() =>
+  import("./CatalogPart3").then((m) => ({ default: m.CatalogPart3 }))
+);
+const CatalogPart4 = lazy(() =>
+  import("./CatalogPart4").then((m) => ({ default: m.CatalogPart4 }))
+);
+
+function buildComponentSnippet(id: string, name: string, systemName: string): string {
+  const tag = name.replace(/[^a-zA-Z0-9]/g, "") || "Component";
+  return `// ${name} · ${systemName} Design System
+import { ${tag} } from "@/components/ui/${id}";
+
+export function Example${tag}() {
+  return (
+    <${tag} className="rounded-control border-control" />
+  );
+}`;
+}
 
 export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
   const { config } = useDesignSystem();
+  const [copied, setCopied] = useState(false);
   const index = ALL_CATALOG_ITEMS.findIndex((c) => c.id === slug);
-  const current = index >= 0 ? ALL_CATALOG_ITEMS[index] : ALL_CATALOG_ITEMS[0];
+  const current = index >= 0 ? ALL_CATALOG_ITEMS[index] : null;
   const prev = index > 0 ? ALL_CATALOG_ITEMS[index - 1] : null;
   const next =
     index >= 0 && index < ALL_CATALOG_ITEMS.length - 1
       ? ALL_CATALOG_ITEMS[index + 1]
       : null;
 
-  const visibleSet = useMemo(() => new Set([current.id]), [current.id]);
+  const visibleSet = useMemo(
+    () => (current ? new Set([current.id]) : new Set<string>()),
+    [current]
+  );
+
+  if (!current) {
+    return (
+      <div className="py-16 text-center space-y-4">
+        <Badge variant="muted">404 · Not found</Badge>
+        <h1 className="ds-heading text-2xl sm:text-3xl text-foreground">
+          Component “{slug}” not found
+        </h1>
+        <p className="text-sm text-muted-foreground max-w-md mx-auto">
+          This component slug does not exist in the 59-component Des catalog.
+        </p>
+        <div className="pt-2">
+          <RouteLink to="/components">
+            <Button size="sm" variant="default">
+              <LiveIcon name="arrow-left" size={14} />
+              <span>Browse all components</span>
+            </Button>
+          </RouteLink>
+        </div>
+      </div>
+    );
+  }
+
+  const snippet = buildComponentSnippet(current.id, current.name, config.systemName);
+
+  const handleCopySnippet = async () => {
+    await copyToClipboard(snippet);
+    setCopied(true);
+    toast.success(`Copied ${current.name} snippet`);
+    setTimeout(() => setCopied(false), 1400);
+  };
 
   return (
     <div className="space-y-8">
-      {/* Header matching shadcn component page: Title + short 1-line desc + prev/next URL arrows */}
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-2">
           <div className="flex items-center gap-2">
@@ -68,11 +126,38 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
       </div>
 
       {/* Live Interactive Component Stage */}
-      <div>
-        <CatalogPart1 visibleIds={visibleSet} />
-        <CatalogPart2 visibleIds={visibleSet} />
-        <CatalogPart3 visibleIds={visibleSet} />
-        <CatalogPart4 visibleIds={visibleSet} />
+      <Suspense
+        fallback={
+          <div className="py-12 text-xs text-muted-foreground font-mono">
+            Loading component preview...
+          </div>
+        }
+      >
+        <div>
+          <CatalogPart1 visibleIds={visibleSet} />
+          <CatalogPart2 visibleIds={visibleSet} />
+          <CatalogPart3 visibleIds={visibleSet} />
+          <CatalogPart4 visibleIds={visibleSet} />
+        </div>
+      </Suspense>
+
+      {/* Copyable Code Snippet */}
+      <div
+        style={{ borderWidth: "var(--border-width)" }}
+        className="rounded-card border-solid border-foreground/15 bg-card overflow-hidden"
+      >
+        <div className="px-4 py-2.5 border-b border-border/60 flex items-center justify-between text-xs">
+          <span className="font-mono text-muted-foreground">
+            Usage · {current.id}.tsx
+          </span>
+          <Button size="xs" variant="ghost" onClick={handleCopySnippet}>
+            <LiveIcon name={copied ? "check" : "copy"} size={13} />
+            <span>{copied ? "Copied" : "Copy"}</span>
+          </Button>
+        </div>
+        <pre className="p-4 text-xs font-mono text-foreground overflow-x-auto leading-relaxed">
+          <code>{snippet}</code>
+        </pre>
       </div>
 
       {/* Clean Bottom Prev / Next Links */}

@@ -48,10 +48,12 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const navigate = useCallback((to: string) => {
-    const cleanTo = stripBase(to);
-    const fullTo = withBase(cleanTo);
-    if (fullTo === window.location.pathname) return;
-    window.history.pushState({}, "", fullTo);
+    const [rawPath, rawSearch] = to.split("?");
+    const cleanTo = stripBase(rawPath || "/");
+    const fullPath = withBase(cleanTo);
+    const nextUrl = rawSearch ? `${fullPath}?${rawSearch}` : fullPath;
+    if (nextUrl === window.location.pathname + window.location.search) return;
+    window.history.pushState({}, "", nextUrl);
     setPathname(cleanTo);
   }, []);
 

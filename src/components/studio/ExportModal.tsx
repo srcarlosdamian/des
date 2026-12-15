@@ -25,7 +25,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   includedComponentIds,
   onClose,
 }) => {
-  const { config, scales } = useDesignSystem();
+  const { config, resolvedMode, scales } = useDesignSystem();
   const [format, setFormat] = useState<ExportFormat>(initialFormat);
   const [scope, setScope] = useState<ExportScope>(initialScope);
   const [copied, setCopied] = useState(false);
@@ -38,9 +38,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const artifact = useMemo(
     () =>
       open
-        ? buildExportArtifact(config, scales, format, scope, includedComponentIds)
+        ? buildExportArtifact(config, scales, format, scope, includedComponentIds, resolvedMode)
         : null,
-    [open, config, scales, format, scope, includedComponentIds]
+    [open, config, scales, format, scope, includedComponentIds, resolvedMode]
   );
 
   if (!open || !artifact) return null;
@@ -88,9 +88,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             {(
               [
                 { id: "md", label: "DESIGN.md", icon: "file" },
+                { id: "prompt", label: "Prompt", icon: "message-square" },
                 { id: "html", label: "HTML", icon: "file-code" },
                 { id: "css", label: "CSS", icon: "code" },
                 { id: "json", label: "JSON", icon: "terminal" },
+                { id: "figma", label: "Figma", icon: "layers" },
+                { id: "uid", label: ".uid", icon: "download" },
               ] as const
             ).map((item) => (
               <button

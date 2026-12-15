@@ -272,7 +272,12 @@ export const TableShowcase: React.FC = () => {
           </div>
         )}
 
-        <div className="ds-table-container rounded-box overflow-x-auto">
+        <div
+          className={cn(
+            "ds-table-container rounded-box",
+            openMenuRowId ? "overflow-visible" : "overflow-x-auto"
+          )}
+        >
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="ds-table-row ds-table-header text-[11px] text-muted-foreground">
@@ -425,7 +430,12 @@ export const TableShowcase: React.FC = () => {
                         {openMenuRowId === row.id && (
                           <div
                             style={{ borderWidth: "var(--border-width)" }}
-                            className="absolute right-3 top-full mt-0.5 z-30 w-40 rounded-card bg-popover text-popover-foreground border-solid border-foreground/15 shadow-elevated p-1 text-left"
+                            className={cn(
+                              "absolute right-3 z-30 w-40 rounded-card bg-popover text-popover-foreground border-solid border-foreground/15 shadow-elevated p-1 text-left",
+                              idx >= displayedRows.length - 2
+                                ? "bottom-full mb-1"
+                                : "top-full mt-0.5"
+                            )}
                           >
                             <button
                               type="button"

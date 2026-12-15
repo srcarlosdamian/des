@@ -56,6 +56,14 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
           {sheetOpen && (
             <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Property Inspector"
+              tabIndex={-1}
+              ref={(el) => el?.focus()}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setSheetOpen(false);
+              }}
               className="fixed inset-0 z-50 bg-black/40 ds-overlay flex justify-end"
               onClick={() => setSheetOpen(false)}
             >

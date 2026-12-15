@@ -1580,10 +1580,160 @@ export function computeShadows(
   };
 }
 
+const VALID_STEPS = new Set<ShadeStep>([
+  "50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950",
+]);
+const VALID_SHADOW_SIZES = new Set<ShadowSize>(["xs", "sm", "md", "lg", "xl", "inset", "hard"]);
+const VALID_SHADOW_STRENGTHS = new Set<ShadowStrength>(["soft", "normal", "medium", "strong"]);
+const VALID_GLASS_OPACITY = new Set<GlassOpacity>(["dense", "balanced", "sheer"]);
+const VALID_BLUR = new Set<8 | 14 | 22 | 32>([8, 14, 22, 32]);
+const VALID_MATERIAL = new Set<MaterialMode>(["matte", "glass", "liquid"]);
+const VALID_BORDER_MODE = new Set<BorderMode>(["none", "subtle", "controls", "surfaces", "all"]);
+const VALID_BORDER_CONTRAST = new Set<BorderContrast>(["hairline", "balanced", "high"]);
+const VALID_INPUT_VARIANT = new Set<InputVariant>(["outline-box", "filled-underline", "bevel"]);
+const VALID_DENSITY = new Set<DensityMode>(["compact", "comfortable", "spacious"]);
+const VALID_SURFACE = new Set<SurfaceStyle>(["flat", "outline", "tonal"]);
+const VALID_INK = new Set<PrimaryInkMode>(["dark", "auto", "light"]);
+const VALID_BTN_FILL = new Set<ButtonFillStyle>([
+  "solid", "glossy", "gradient-tonal", "gradient-blend", "ai-aurora", "gradient-border", "gradient-soft", "glass",
+]);
+const VALID_BTN_GLOW = new Set<ButtonGlow>(["none", "soft", "vivid"]);
+const VALID_SPECULAR = new Set<SpecularRim>(["off", "subtle", "crisp"]);
+const VALID_AMBIENT = new Set<AmbientGlow>(["none", "subtle", "aurora"]);
+
+const isValidHex = (v: unknown): v is string =>
+  typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v.trim());
+
+export function sanitizePartialConfig(raw: Record<string, unknown>): Partial<DesignSystemConfig> {
+  const out: Partial<DesignSystemConfig> = {};
+  if (typeof raw.systemName === "string" && raw.systemName.trim()) {
+    out.systemName = raw.systemName.trim().slice(0, 60);
+  }
+  if (raw.mode === "light" || raw.mode === "dark" || raw.mode === "system" || raw.mode === "preset") {
+    out.mode = raw.mode;
+  }
+  if (raw.presetMode === "light" || raw.presetMode === "dark" || raw.presetMode === "system") {
+    out.presetMode = raw.presetMode;
+  }
+  if (raw.direction === "ltr" || raw.direction === "rtl") out.direction = raw.direction;
+  if (raw.colorCount === 1 || raw.colorCount === 2 || raw.colorCount === 3) out.colorCount = raw.colorCount;
+  if (isValidHex(raw.primaryHex)) out.primaryHex = raw.primaryHex.trim().toUpperCase();
+  if (isValidHex(raw.secondaryHex)) out.secondaryHex = raw.secondaryHex.trim().toUpperCase();
+  if (isValidHex(raw.tertiaryHex)) out.tertiaryHex = raw.tertiaryHex.trim().toUpperCase();
+  if (isValidHex(raw.neutralHex)) out.neutralHex = raw.neutralHex.trim().toUpperCase();
+  if (isValidHex(raw.accentHex)) out.accentHex = raw.accentHex.trim().toUpperCase();
+  if (VALID_STEPS.has(raw.primaryStepUsed as ShadeStep)) out.primaryStepUsed = raw.primaryStepUsed as ShadeStep;
+  if (VALID_STEPS.has(raw.secondaryStepUsed as ShadeStep)) out.secondaryStepUsed = raw.secondaryStepUsed as ShadeStep;
+  if (VALID_STEPS.has(raw.tertiaryStepUsed as ShadeStep)) out.tertiaryStepUsed = raw.tertiaryStepUsed as ShadeStep;
+  if (VALID_INK.has(raw.primaryInkMode as PrimaryInkMode)) out.primaryInkMode = raw.primaryInkMode as PrimaryInkMode;
+  if (VALID_INK.has(raw.secondaryInkMode as PrimaryInkMode)) out.secondaryInkMode = raw.secondaryInkMode as PrimaryInkMode;
+  if (VALID_INK.has(raw.tertiaryInkMode as PrimaryInkMode)) out.tertiaryInkMode = raw.tertiaryInkMode as PrimaryInkMode;
+  if (typeof raw.adaptPrimaryStepInDark === "boolean") out.adaptPrimaryStepInDark = raw.adaptPrimaryStepInDark;
+  if (typeof raw.neutralTone === "string") out.neutralTone = raw.neutralTone as DesignSystemConfig["neutralTone"];
+  if (typeof raw.canvasPureWhite === "boolean") out.canvasPureWhite = raw.canvasPureWhite;
+  if (typeof raw.surfaceLightnessOffset === "number" && Number.isFinite(raw.surfaceLightnessOffset)) {
+    out.surfaceLightnessOffset = Math.max(-12, Math.min(12, Math.round(raw.surfaceLightnessOffset)));
+  }
+  if (typeof raw.displayFont === "string" && raw.displayFont.trim()) out.displayFont = raw.displayFont.trim();
+  if (typeof raw.bodyFont === "string" && raw.bodyFont.trim()) out.bodyFont = raw.bodyFont.trim();
+  if (typeof raw.monoFont === "string" && raw.monoFont.trim()) out.monoFont = raw.monoFont.trim();
+  if (typeof raw.headingWeight === "string") out.headingWeight = raw.headingWeight as DesignSystemConfig["headingWeight"];
+  if (typeof raw.headingTracking === "string") out.headingTracking = raw.headingTracking as DesignSystemConfig["headingTracking"];
+  if (typeof raw.baseFontSizePx === "number" && Number.isFinite(raw.baseFontSizePx)) {
+    out.baseFontSizePx = Math.max(12, Math.min(20, Math.round(raw.baseFontSizePx)));
+  }
+  if (VALID_BORDER_MODE.has(raw.borderMode as BorderMode)) out.borderMode = raw.borderMode as BorderMode;
+  if (VALID_BORDER_CONTRAST.has(raw.borderContrast as BorderContrast)) out.borderContrast = raw.borderContrast as BorderContrast;
+  if (VALID_INPUT_VARIANT.has(raw.inputVariant as InputVariant)) out.inputVariant = raw.inputVariant as InputVariant;
+  if (VALID_DENSITY.has(raw.density as DensityMode)) out.density = raw.density as DensityMode;
+  if (VALID_SURFACE.has(raw.surfaceStyle as SurfaceStyle)) out.surfaceStyle = raw.surfaceStyle as SurfaceStyle;
+  for (const k of [
+    "borderCards", "borderControls", "borderButtons", "borderBadges", "borderTables",
+    "fillCards", "fillInputs", "fillBadges", "fillTables",
+    "hasShadow", "shadowCards", "shadowControls", "shadowInputs", "shadowPopovers",
+    "materialCards", "materialButtons", "materialPopovers",
+  ] as const) {
+    if (typeof raw[k] === "boolean") (out as Record<string, unknown>)[k] = raw[k];
+  }
+  if (typeof raw.controlRadiusPx === "number" && Number.isFinite(raw.controlRadiusPx)) {
+    out.controlRadiusPx = raw.controlRadiusPx >= 999 ? 9999 : Math.max(0, Math.min(32, Math.round(raw.controlRadiusPx)));
+  }
+  if (typeof raw.buttonRadiusPx === "number" && Number.isFinite(raw.buttonRadiusPx)) {
+    out.buttonRadiusPx = raw.buttonRadiusPx >= 999 ? 9999 : Math.max(0, Math.min(32, Math.round(raw.buttonRadiusPx)));
+  }
+  if (typeof raw.cardRadiusPx === "number" && Number.isFinite(raw.cardRadiusPx)) {
+    out.cardRadiusPx = Math.max(0, Math.min(40, Math.round(raw.cardRadiusPx)));
+  }
+  if (typeof raw.borderWidthPx === "number" && Number.isFinite(raw.borderWidthPx)) {
+    out.borderWidthPx = Math.max(0, Math.min(4, raw.borderWidthPx));
+  }
+  if (VALID_SHADOW_SIZES.has(raw.shadowSize as ShadowSize)) out.shadowSize = raw.shadowSize as ShadowSize;
+  if (VALID_SHADOW_STRENGTHS.has(raw.shadowStrength as ShadowStrength)) out.shadowStrength = raw.shadowStrength as ShadowStrength;
+  if (VALID_MATERIAL.has(raw.materialMode as MaterialMode)) out.materialMode = raw.materialMode as MaterialMode;
+  if (VALID_BLUR.has(raw.glassBlurPx as 8 | 14 | 22 | 32)) out.glassBlurPx = raw.glassBlurPx as 8 | 14 | 22 | 32;
+  if (VALID_GLASS_OPACITY.has(raw.glassOpacity as GlassOpacity)) out.glassOpacity = raw.glassOpacity as GlassOpacity;
+  if (VALID_BTN_FILL.has(raw.buttonFillStyle as ButtonFillStyle)) out.buttonFillStyle = raw.buttonFillStyle as ButtonFillStyle;
+  if (VALID_BTN_GLOW.has(raw.buttonGlow as ButtonGlow)) out.buttonGlow = raw.buttonGlow as ButtonGlow;
+  if (typeof raw.gradientAngle === "string") out.gradientAngle = raw.gradientAngle as GradientAngle;
+  if (VALID_SPECULAR.has(raw.specularRim as SpecularRim)) out.specularRim = raw.specularRim as SpecularRim;
+  if (VALID_AMBIENT.has(raw.ambientGlow as AmbientGlow)) out.ambientGlow = raw.ambientGlow as AmbientGlow;
+  if (typeof raw.iconLibrary === "string") out.iconLibrary = raw.iconLibrary as IconLibraryChoice;
+  if (typeof raw.iconSizePx === "number" && Number.isFinite(raw.iconSizePx)) {
+    out.iconSizePx = Math.max(12, Math.min(28, Math.round(raw.iconSizePx)));
+  }
+  if (typeof raw.iconContainerStyle === "string") out.iconContainerStyle = raw.iconContainerStyle as IconContainerStyle;
+  if (typeof raw.phosphorWeight === "string") out.phosphorWeight = raw.phosphorWeight as DesignSystemConfig["phosphorWeight"];
+  if (raw.iconStyle === "outline" || raw.iconStyle === "solid") out.iconStyle = raw.iconStyle;
+  if (typeof raw.iconStrokeWidth === "number" && Number.isFinite(raw.iconStrokeWidth)) out.iconStrokeWidth = raw.iconStrokeWidth;
+  return out;
+}
+
+export function encodeShareConfigUrl(config: DesignSystemConfig): string {
+  const payload = JSON.stringify(config);
+  const bytes = new TextEncoder().encode(payload);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  const b64 = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const url = new URL(window.location.href);
+  url.searchParams.set("s", b64);
+  return url.toString();
+}
+
+export function decodeShareConfigFromLocation(): Partial<DesignSystemConfig> | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const raw = params.get("s") || hashParams.get("s");
+    if (!raw) return null;
+    const norm = raw.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = norm + "=".repeat((4 - (norm.length % 4)) % 4);
+    const bin = atob(padded);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const json = new TextDecoder().decode(bytes);
+    const parsed = JSON.parse(json) as Record<string, unknown>;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    return sanitizePartialConfig(parsed);
+  } catch {
+    return null;
+  }
+}
+
 export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [config, setConfig] = useState<DesignSystemConfig>(() => {
+    const shared = decodeShareConfigFromLocation();
+    if (shared) {
+      return {
+        ...DEFAULT_CONFIG,
+        ...shared,
+        presetMode: toPresetMode(shared.presetMode ?? shared.mode),
+        mode: shared.mode ?? "preset",
+        presetId: "custom",
+      };
+    }
     try {
       for (const k of Object.keys(localStorage)) {
         if (k.startsWith("des_") && k !== STORAGE_KEY) {
@@ -1755,38 +1905,39 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     raw: string
   ): { ok: boolean; name?: string; error?: string } => {
     try {
-      const cleaned = raw
-        .trim()
-        .replace(/^```(?:json|uid)?\s*/i, "")
-        .replace(/\s*```$/i, "")
-        .trim();
-      const parsed = JSON.parse(cleaned) as Record<string, unknown>;
+      const fenced = raw.trim().replace(/^```(?:json|uid)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      const firstBrace = fenced.indexOf("{");
+      const lastBrace = fenced.lastIndexOf("}");
+      const jsonSlice =
+        firstBrace !== -1 && lastBrace > firstBrace
+          ? fenced.slice(firstBrace, lastBrace + 1)
+          : fenced;
+      const parsed = JSON.parse(jsonSlice) as Record<string, unknown>;
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
         return { ok: false, error: "Expected a JSON object." };
       }
 
-      const rawCfg =
+      const rawCfgObj =
         parsed.config &&
         typeof parsed.config === "object" &&
         !Array.isArray(parsed.config)
-          ? (parsed.config as Partial<DesignSystemConfig>)
-          : (parsed as Partial<DesignSystemConfig>);
+          ? (parsed.config as Record<string, unknown>)
+          : parsed;
+      const cleanCfg = sanitizePartialConfig(rawCfgObj);
 
       const importedName =
         typeof parsed.name === "string" && parsed.name.trim()
-          ? parsed.name.trim()
-          : typeof rawCfg.systemName === "string" && rawCfg.systemName.trim()
-          ? rawCfg.systemName.trim()
-          : undefined;
+          ? parsed.name.trim().slice(0, 60)
+          : cleanCfg.systemName;
 
       setConfig((prev) => {
         const next: DesignSystemConfig = {
           ...DEFAULT_CONFIG,
-          ...rawCfg,
+          ...cleanCfg,
           systemName: importedName ?? prev.systemName,
           language: prev.language,
-          presetMode: toPresetMode(rawCfg.presetMode ?? rawCfg.mode),
-          mode: prev.mode,
+          presetMode: toPresetMode(cleanCfg.presetMode ?? cleanCfg.mode),
+          mode: cleanCfg.mode ?? "preset",
           presetId: "custom",
         };
         try {
@@ -2211,7 +2362,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       root.style.setProperty("--popover", shiftL(darkCard));
       root.style.setProperty("--popover-foreground", n("50"));
       root.style.setProperty("--muted", shiftL(darkInteractive));
-      root.style.setProperty("--muted-foreground", n("400"));
+      root.style.setProperty("--muted-foreground", n("300"));
       root.style.setProperty("--accent", darkInteractive);
       root.style.setProperty("--accent-foreground", n("50"));
       const borderContrast = config.borderContrast ?? "balanced";

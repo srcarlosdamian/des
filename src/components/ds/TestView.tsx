@@ -276,6 +276,7 @@ export const TestView: React.FC = () => {
                           value={chatDraft}
                           onChange={(e) => setChatDraft(e.target.value)}
                           placeholder="Type your message..."
+                          aria-label="Chat support message"
                           className="h-8 text-xs"
                         />
                         <Button
@@ -563,6 +564,7 @@ export const TestView: React.FC = () => {
                       value={orderQuery}
                       onChange={(e) => setOrderQuery(e.target.value)}
                       placeholder="Search orders..."
+                      aria-label="Search orders"
                       className="h-8 text-xs"
                     />
                   </div>
@@ -630,8 +632,8 @@ export const TestView: React.FC = () => {
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <label className="font-medium text-foreground block">Card Number</label>
-                    <Input defaultValue="1234 5678 9012 3456" className="h-8 text-xs font-mono" />
+                    <label htmlFor="test-card-number" className="font-medium text-foreground block">Card Number</label>
+                    <Input id="test-card-number" defaultValue="1234 5678 9012 3456" className="h-8 text-xs font-mono" />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-1">
@@ -648,8 +650,8 @@ export const TestView: React.FC = () => {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="font-medium text-foreground block">CVV</label>
-                      <Input defaultValue="123" className="h-7 text-xs font-mono" />
+                      <label htmlFor="test-card-cvv" className="font-medium text-foreground block">CVV</label>
+                      <Input id="test-card-cvv" defaultValue="123" className="h-7 text-xs font-mono" />
                     </div>
                   </div>
                   <button
@@ -673,7 +675,7 @@ export const TestView: React.FC = () => {
                     <Button size="xs" onClick={() => toast.success("Payment saved")}>
                       Submit
                     </Button>
-                    <Button size="xs" variant="outline">
+                    <Button size="xs" variant="outline" onClick={() => toast.info("Payment cancelled")}>
                       Cancel
                     </Button>
                   </div>
@@ -768,6 +770,7 @@ export const TestView: React.FC = () => {
                       <Button
                         size="icon-xs"
                         variant="outline"
+                        aria-label="Decrease GPUs"
                         onClick={() => setGpuCount((g) => Math.max(1, g - 1))}
                       >
                         <LiveIcon name="minus" size={12} />
@@ -775,6 +778,7 @@ export const TestView: React.FC = () => {
                       <Button
                         size="icon-xs"
                         variant="outline"
+                        aria-label="Increase GPUs"
                         onClick={() => setGpuCount((g) => Math.min(16, g + 1))}
                       >
                         <LiveIcon name="plus" size={12} />
@@ -786,6 +790,7 @@ export const TestView: React.FC = () => {
                     <button
                       type="button"
                       role="switch"
+                      aria-label="Wallpaper Tinting"
                       aria-checked={wallpaperTint}
                       onClick={() => setWallpaperTint((v) => !v)}
                       className={cn(
@@ -849,6 +854,11 @@ export const TestView: React.FC = () => {
       {dialogOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/40 ds-overlay flex items-center justify-center p-4"
+          tabIndex={-1}
+          ref={(el) => el?.focus()}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setDialogOpen(false);
+          }}
           onClick={() => setDialogOpen(false)}
         >
           <div
@@ -877,10 +887,10 @@ export const TestView: React.FC = () => {
               </Button>
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-foreground block">
+              <label htmlFor="test-invite-email" className="text-xs font-medium text-foreground block">
                 Email address
               </label>
-              <Input defaultValue="team@des.system" leadingIcon="mail" />
+              <Input id="test-invite-email" defaultValue="team@des.system" leadingIcon="mail" />
             </div>
             <div className="flex justify-end gap-2 pt-2 border-t border-border/60">
               <Button variant="outline" size="sm" onClick={() => setDialogOpen(false)}>

@@ -308,8 +308,15 @@ export function QuickActions() {
               className="fixed inset-0 z-50 bg-black/45 ds-overlay flex items-center justify-center p-4"
               role="alertdialog"
               aria-modal="true"
+              tabIndex={-1}
+              ref={(el) => el?.focus()}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setAlertDialogOpen(false);
+              }}
+              onClick={() => setAlertDialogOpen(false)}
             >
               <div
+                onClick={(e) => e.stopPropagation()}
                 style={{ borderWidth: "var(--border-width)" }}
                 className="w-full max-w-md rounded-card bg-popover text-popover-foreground border-solid border-foreground/15 p-6 shadow-modal space-y-4"
               >
@@ -1712,7 +1719,7 @@ export function QuickActions() {
                           : cardType === "list"
                           ? "Active scales and typography presets."
                           : cardType === "media"
-                          ? "Explore 67 tokens across matte and glass surfaces."
+                          ? "Explore 59 components across matte and glass surfaces."
                           : "Deploy your new design system in one click."}
                       </p>
                     </div>

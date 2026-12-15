@@ -1,16 +1,30 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Toaster } from "sonner";
 import { DesignSystemProvider } from "@/context/DesignSystemContext";
 import { RouterProvider, useRouter } from "@/lib/router";
 import { LeftDocsNav } from "@/components/studio/LeftDocsNav";
 import { RightSettingsDock } from "@/components/studio/RightSettingsDock";
 import { ExportModal } from "@/components/studio/ExportModal";
-import { IntroView } from "@/components/ds/IntroView";
-import { ComponentsIndexView } from "@/components/ds/ComponentsIndexView";
-import { TestView } from "@/components/ds/TestView";
-import { ComponentDetailView } from "@/components/ds/ComponentDetailView";
+import { ALL_CATALOG_ITEMS } from "@/components/ds/CatalogRegistry";
 import { LiveIcon } from "@/components/ds/LiveIcon";
 import type { ExportFormat, ExportScope } from "@/lib/exporters";
+
+const IntroView = lazy(() =>
+  import("@/components/ds/IntroView").then((m) => ({ default: m.IntroView }))
+);
+const ComponentsIndexView = lazy(() =>
+  import("@/components/ds/ComponentsIndexView").then((m) => ({
+    default: m.ComponentsIndexView,
+  }))
+);
+const TestView = lazy(() =>
+  import("@/components/ds/TestView").then((m) => ({ default: m.TestView }))
+);
+const ComponentDetailView = lazy(() =>
+  import("@/components/ds/ComponentDetailView").then((m) => ({
+    default: m.ComponentDetailView,
+  }))
+);
 
 const StudioWorkspace: React.FC = () => {
   const { pathname } = useRouter();
@@ -27,11 +41,16 @@ const StudioWorkspace: React.FC = () => {
     mainRef.current?.scrollTo({ top: 0 });
   }, [pathname]);
 
-  const cleanPath = pathname.replace(/\/+$/, "") || "/";
-
   useEffect(() => {
-    document.title = "Des — Design System Studio";
-  }, [cleanPath]);
+    if (!mobileNavOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileNavOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mobileNavOpen]);
+
+  const cleanPath = pathname.replace(/\/+$/, "") || "/";
 
   const isComponentsIndex =
     cleanPath === "/ui/components" || cleanPath === "/components";
@@ -41,6 +60,21 @@ const StudioWorkspace: React.FC = () => {
     : cleanPath.startsWith("/components/")
     ? cleanPath.slice("/components/".length)
     : null;
+
+  useEffect(() => {
+    if (componentMatch) {
+      const comp = ALL_CATALOG_ITEMS.find((c) => c.id === componentMatch);
+      document.title = comp
+        ? `${comp.name} — Des Design System`
+        : "Component Not Found — Des";
+    } else if (isComponentsIndex) {
+      document.title = "Components — Des Design System";
+    } else if (isTestView) {
+      document.title = "Test Playground — Des Design System";
+    } else {
+      document.title = "Des — Design System Studio";
+    }
+  }, [componentMatch, isComponentsIndex, isTestView]);
 
   return (
     <div className="h-dvh w-full overflow-hidden flex bg-background text-foreground relative">
@@ -66,6 +100,9 @@ const StudioWorkspace: React.FC = () => {
       {/* Mobile Left Sidebar Overlay */}
       {mobileNavOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation"
           className="fixed inset-0 z-40 bg-black/30 lg:hidden flex"
           onClick={() => setMobileNavOpen(false)}
         >
@@ -79,17 +116,25 @@ const StudioWorkspace: React.FC = () => {
       )}
 
       {/* Full-Height Center Canvas */}
-      <main ref={mainRef} className="flex-1 overflow-y-auto relative">
-        <div className="max-w-4xl mx-auto px-6 sm:px-12 py-10 sm:py-14">
-          {componentMatch ? (
-            <ComponentDetailView slug={componentMatch} />
-          ) : isComponentsIndex ? (
-            <ComponentsIndexView />
-          ) : isTestView ? (
-            <TestView />
-          ) : (
-            <IntroView />
-          )}
+      <main ref={mainRef} className="flex-1 overflow-y-auto relative min-w-0">
+        <div className="max-w-4xl mx-auto px-5 sm:px-12 pt-16 pb-10 lg:py-14">
+          <Suspense
+            fallback={
+              <div className="py-16 text-xs text-muted-foreground font-mono">
+                Loading view...
+              </div>
+            }
+          >
+            {componentMatch ? (
+              <ComponentDetailView slug={componentMatch} />
+            ) : isComponentsIndex ? (
+              <ComponentsIndexView />
+            ) : isTestView ? (
+              <TestView />
+            ) : (
+              <IntroView />
+            )}
+          </Suspense>
         </div>
       </main>
 

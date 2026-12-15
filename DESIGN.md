@@ -43,4 +43,4 @@ colors:
 
 # Des — Design System Specification (`DESIGN.md`)
 
-Interactive design system studio with 67 documented components, live 50–950 chromatic scales, 310+ web typefaces, and dual `DESIGN.md` / HTML export.
+Interactive design system studio with 59 documented components, 12 icon libraries, live 50–950 chromatic scales, 2,200+ web typefaces, and multi-format `DESIGN.md` / HTML / Figma export.

@@ -482,8 +482,8 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
         </nav>
       </div>
 
-      {/* Bottom Des Brand + beta badge */}
-      <div className="px-4 py-3.5 border-t border-border/50 shrink-0">
+      {/* Bottom Des Brand + beta badge + creator links */}
+      <div className="px-4 py-3.5 border-t border-border/50 shrink-0 space-y-1.5">
         <RouteLink
           to="/"
           onClick={onNavigate}
@@ -494,6 +494,19 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
             beta
           </span>
         </RouteLink>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-mono text-muted-foreground">
+          <a href="https://carlosdamian.com" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
+            carlosdamian.com
+          </a>
+          <span>·</span>
+          <a href="https://ilu.graphics" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
+            ilu.graphics
+          </a>
+          <span>·</span>
+          <a href="https://folio4.app" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
+            folio4.app
+          </a>
+        </div>
       </div>
     </aside>
   );
