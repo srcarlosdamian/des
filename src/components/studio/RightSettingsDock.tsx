@@ -132,17 +132,18 @@ const DROPDOWN_PAGE_SIZE = 80;
 const AI_PRESET_PROMPT = `Analyze the provided UI reference — whether it is screenshot(s)/image(s), a Figma link/design, a website URL, or a brand/style description — and return ONLY a single \`\`\`json code block containing a valid JSON preset for Des Design System (.uid format). Do not include any prose or explanation before or after the code block.
 
 SOURCE INSPECTION (do this BEFORE filling "_vision"):
-- If a website URL is provided: ACTUALLY fetch/open the page and inspect its HTML, CSS stylesheets, Google Fonts <link>s, CSS custom properties (:root / --*), background/surface colors, primary CTA button fill, border-radius, borders, and shadows. Do NOT guess from the brand name or fall back to generic black/white + Inter.
+- If a website URL is provided: ACTUALLY fetch/open the page and inspect its HTML, CSS stylesheets, Google Fonts <link>s, CSS custom properties (:root / --*), background/surface colors, primary CTA button fill, border-radius, borders, and shadows. If the page is JS-rendered/blocked and you cannot inspect its real styles, DO NOT guess generic black/white + Inter — instead ask the user for a screenshot or pasted CSS.
 - If a Figma link/file is provided: Inspect the actual frame fills, typography styles, corner radii, strokes, and shadows.
 - If screenshot(s) are provided: Sample the exact visible colors, font style (serif vs sans), radii, and surfaces directly from the image.
 
-First, record the extracted properties into "_vision" (canvas background, primary CTA button fill/text, secondary CTA/accent, tertiary illustration/badge accent, heading font style, and light/dark mode) BEFORE mapping them into "config".
+First, record the extracted properties into "_vision" (canvas background, neutral temperature warm/cool/pure, primary CTA button fill/text, secondary CTA/accent, tertiary illustration/badge accent, heading font style, and light/dark mode) BEFORE mapping them into "config".
 
 STRICT VISUAL RULES (read carefully before choosing values):
-1. Mode (Light vs Dark): Inspect the main canvas/page background of the reference. If the UI is dark-themed (dark background with light text), YOU MUST set "mode": "dark" and pick a dark neutralTone ("oled", "obsidian", "carbon", "charcoal", or "graphite"). If light-themed, set "mode": "light" (use "elevated" for warm/off-white cream canvases like #FAF8F2 and set "canvasPureWhite": false; use "balanced" + "canvasPureWhite": true only for pure #FFFFFF).
+1. Mode (Light vs Dark): Inspect the main canvas/page background of the reference. If the UI is dark-themed (dark background with light text), YOU MUST set "mode": "dark" and pick a dark neutralTone ("oled", "obsidian", "carbon", "charcoal", or "graphite"). If light-themed, set "mode": "light" (use "elevated" for warm/off-white cream canvases like #FAF8F2 and set "canvasPureWhite": false; use "balanced" + "canvasPureWhite": true only for pure #FFFFFF). Match "neutralHex" to _vision.neutralTemperature (e.g. warm "#7A746E", cool "#64748B", pure "#71717A").
 2. Color Role Separation & Steps (CRITICAL):
    - "primaryHex" MUST match the main CTA button / primary brand action (from _vision.primaryCtaBgHex).
    - If the main CTA is black/near-black (#000000–#262626), set "primaryHex" to that exact dark hex, MUST set "primaryStepUsed": "950" or "900", and "primaryInkMode": "light" (NEVER use "500" or "600" for black/charcoal, because 500 turns it medium gray!).
+   - If "mode" is "dark" and the main CTA is white/near-white (#E4E4E7–#FFFFFF), MUST set "primaryStepUsed": "50" or "100" and "primaryInkMode": "dark" (NEVER use "500", which turns white into gray!).
    - Put the second most prominent UI color (e.g., secondary CTA button or second brand hue) in "secondaryHex" with "secondaryStepUsed": "400" or "300" if pastel/bright, or "500"/"600" if saturated; set "secondaryInkMode": "dark" if dark text sits on it.
    - Put any third accent color (illustrations, badges, highlights) in "tertiaryHex" with "colorCount": 3. Set "colorCount": 1 only if there is truly one accent color.
 3. Typography (Google Fonts or Built-in System Fonts ONLY):
@@ -156,11 +157,13 @@ STRICT VISUAL RULES (read carefully before choosing values):
    - Keep "fillBadges": true by default so avatars, pills, and tags always have a visible surface/container.
    - If "surfaceStyle" is "outline", "borderCards": true and "borderWidthPx" >= 0.5 are mandatory. If "surfaceStyle" is "flat" or "tonal", "fillCards": true is mandatory.
    - Always ensure high text legibility (>= 4.5:1 WCAG contrast). Use "auto" for ink modes unless you are certain "light" or "dark" ink contrasts cleanly.
+7. Geometry & Radii: Distinguish "buttonRadiusPx" (e.g. 9999 for pill CTAs, or 4/8 for technical/SaaS), "controlRadiusPx" (inputs/selects, often 6–12), and "cardRadiusPx" (12–24 for soft cards, 0–6 for brutalist/technical). Do NOT blindly set all three to 8.
 
 Return this exact JSON structure using the closest matching values:
 {
   "_vision": {
     "canvasBgHex": "#HEX",
+    "neutralTemperature": "warm" | "cool" | "pure",
     "primaryCtaBgHex": "#HEX",
     "primaryCtaTextHex": "#HEX",
     "secondaryCtaOrAccentHex": "#HEX",
@@ -173,7 +176,7 @@ Return this exact JSON structure using the closest matching values:
     "mode": "light" | "dark",
     "colorCount": 1 | 2 | 3,
     "primaryHex": "#HEX",
-    "primaryStepUsed": "300" | "400" | "500" | "600" | "800" | "900" | "950",
+    "primaryStepUsed": "50" | "100" | "300" | "400" | "500" | "600" | "800" | "900" | "950",
     "primaryInkMode": "auto" | "light" | "dark",
     "secondaryHex": "#HEX",
     "secondaryStepUsed": "300" | "400" | "500" | "600" | "900",
@@ -187,6 +190,7 @@ Return this exact JSON structure using the closest matching values:
     "bodyFont": "Any Google Font (e.g. Inter, Roboto, DM Sans, Plus Jakarta Sans, IBM Plex Sans, Manrope, Archivo) | Apple SF Pro | Segoe UI | System UI",
     "monoFont": "Any Google Font Mono (e.g. JetBrains Mono, IBM Plex Mono, Roboto Mono, Space Mono, Share Tech Mono) | System Mono",
     "headingWeight": "300" | "400" | "500" | "600" | "700",
+    "headingTracking": "-0.04em" | "-0.03em" | "-0.02em" | "-0.01em" | "0em",
     "baseFontSizePx": 14 | 15 | 16,
     "surfaceStyle": "flat" | "outline" | "tonal",
     "fillCards": true | false,
@@ -216,7 +220,9 @@ Return this exact JSON structure using the closest matching values:
     "buttonGlow": "none" | "soft" | "vivid",
     "specularRim": "off" | "subtle" | "crisp",
     "ambientGlow": "none" | "subtle" | "aurora",
-    "iconLibrary": "lucide" | "phosphor" | "material" | "ionicons" | "remix" | "tabler" | "carbon"
+    "iconLibrary": "lucide" | "phosphor" | "material" | "ionicons" | "remix" | "tabler" | "carbon",
+    "iconStrokeWidth": 1.25 | 1.5 | 1.75 | 2 | 2.25,
+    "iconContainerStyle": "none" | "soft" | "outline" | "circle"
   }
 }`;
 

@@ -2067,19 +2067,25 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
 
       // Guard: if primaryHex is near-black/charcoal and AI left step at 400/500/600,
       // promote to 900/950 so DES doesn't render a black CTA as medium gray.
+      // Likewise in dark mode, if primaryHex is near-white and step is 400/500/600,
+      // promote to 50 with dark ink so white CTAs don't turn gray.
       if (cleanCfg.primaryHex) {
         const hex = cleanCfg.primaryHex.replace("#", "");
         const r = parseInt(hex.slice(0, 2), 16);
         const g = parseInt(hex.slice(2, 4), 16);
         const b = parseInt(hex.slice(4, 6), 16);
         const maxC = Math.max(r, g, b);
-        if (maxC <= 45) {
-          const step = cleanCfg.primaryStepUsed ?? "500";
-          if (step === "400" || step === "500" || step === "600") {
-            cleanCfg.primaryStepUsed = maxC <= 25 ? "950" : "900";
-            if (!cleanCfg.primaryInkMode || cleanCfg.primaryInkMode === "dark") {
-              cleanCfg.primaryInkMode = "light";
-            }
+        const minC = Math.min(r, g, b);
+        const step = cleanCfg.primaryStepUsed ?? "500";
+        if (maxC <= 45 && (step === "400" || step === "500" || step === "600")) {
+          cleanCfg.primaryStepUsed = maxC <= 25 ? "950" : "900";
+          if (!cleanCfg.primaryInkMode || cleanCfg.primaryInkMode === "dark") {
+            cleanCfg.primaryInkMode = "light";
+          }
+        } else if (minC >= 220 && (step === "400" || step === "500" || step === "600")) {
+          cleanCfg.primaryStepUsed = "50";
+          if (!cleanCfg.primaryInkMode || cleanCfg.primaryInkMode === "light") {
+            cleanCfg.primaryInkMode = "dark";
           }
         }
       }
