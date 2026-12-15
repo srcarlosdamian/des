@@ -325,6 +325,7 @@ function buildStrictComplianceRules(
 
   return `## Strict Implementation & Refactoring Rules (Anti-Drift — Framework-Agnostic)
 - **Existing Codebases / Refactors:** If applying this system to an already-built app (HTML/CSS, React/Tailwind, Vue, Swift, or AI builders like Lovable/v0/Bolt/Cursor), first update your global theme/stylesheet (\`:root\` / \`.dark\` or design tokens) and **audit + replace** hardcoded background/surface/border hexes or utility overrides (e.g. \`#000\`, \`#111\`, \`border-white/*\`, \`border-zinc-*\`, \`border-gray-*\`, \`bg-zinc-*\`, \`rounded-lg\`, \`font-bold\`, or unrequested \`uppercase\`) with these semantic tokens. Do NOT layer new styles over old ones.
+- **Component Reuse Contract (Primitives-First):** Never reinvent raw \`<button>\`, \`<input>\`, \`<select>\`, or card \`<div>\` shells when a shared component exists. In existing repos, inspect \`components/ui\` (or your shared primitives folder) and import/update those primitives first; in new projects, create the core primitives (\`Button\`, \`Card\`, \`Badge\`, \`Input\`, \`Dialog\`, \`Table\`) first and build all screens exclusively by composing them.
 - **Color Usage Budget (\`${colorUsage}\`):** ${colorUsageRule}
 - **Border Color & Per-Surface Widths:** ${borderContrastRule} Per-surface widths: Cards \`${surfaceBorderPx}px\`, Inputs/Controls \`${controlBorderPx}px\`, Buttons \`${
     config.borderButtons ? `${controlBorderPx}px` : "0px (solid/tonal buttons MUST have border: none)"
