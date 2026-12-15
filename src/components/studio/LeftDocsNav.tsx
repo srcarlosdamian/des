@@ -12,52 +12,6 @@ interface LeftDocsNavProps {
   className?: string;
 }
 
-const COMPONENT_SUBCATEGORIES: { id: string; label: string; ids: string[] }[] = [
-  {
-    id: "inputs",
-    label: "Inputs & Actions",
-    ids: [
-      "button", "button-group", "checkbox", "combobox", "date-picker",
-      "input", "label", "native-select", "radio-group", "select",
-      "slider", "switch", "textarea", "toggle", "toggle-group",
-    ],
-  },
-  {
-    id: "layout",
-    label: "Layout & Surfaces",
-    ids: [
-      "accordion", "aspect-ratio", "card", "collapsible", "resizable",
-      "scroll-area", "separator", "sidebar", "tabs",
-    ],
-  },
-  {
-    id: "overlays",
-    label: "Overlays & Menus",
-    ids: [
-      "alert-dialog", "command", "context-menu", "dialog", "drawer",
-      "dropdown-menu", "hover-card", "menubar", "navigation-menu",
-      "popover", "sheet", "tooltip",
-    ],
-  },
-  {
-    id: "feedback",
-    label: "Feedback & Data",
-    ids: [
-      "alert", "avatar", "badge", "breadcrumb", "calendar", "chart",
-      "code-block", "empty", "item", "kbd", "pagination", "progress",
-      "skeleton", "spinner", "table", "toast", "typography",
-    ],
-  },
-  {
-    id: "ai",
-    label: "AI & Chat",
-    ids: [
-      "attachment", "bubble", "marker", "message", "message-scroller",
-      "questionnaire", "trace",
-    ],
-  },
-];
-
 const STYLE_LINKS: { to: string; label: string }[] = [
   { to: "/styles/color", label: "Color" },
   { to: "/styles/typography", label: "Typography" },
@@ -196,7 +150,6 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
   const [componentsOpen, setComponentsOpen] = useState(() =>
     pathname.startsWith("/components") || pathname.startsWith("/ui/components")
   );
-  const [openSubcat, setOpenSubcat] = useState<string | null>("inputs");
   const modeRef = useRef<HTMLDivElement>(null);
   const scopeRef = useRef<HTMLDivElement>(null);
 
@@ -472,78 +425,68 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
             {(componentsOpen || Boolean(searchQuery.trim())) && (
               <div className="mt-1 ms-2 ps-2 border-s border-border/50 space-y-1.5">
                 {!searchQuery.trim() && (
-                  <>
-                    <RouteLink
-                      to="/components"
-                      onClick={onNavigate}
-                      className={navItemClass(pathname === "/components" || pathname === "/ui/components")}
+                  <div ref={scopeRef} className="relative px-1 pb-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setScopeOpen((o) => !o)}
+                      style={{
+                        borderWidth: "var(--control-border-width)",
+                        backgroundColor: "var(--input-bg)",
+                      }}
+                      className="w-full h-7 px-2.5 rounded-control border-solid border-foreground/15 text-[11px] font-medium text-foreground flex items-center justify-between hover:bg-accent/50 transition-colors cursor-pointer"
                     >
-                      <span>Overview</span>
-                    </RouteLink>
-
-                    <div ref={scopeRef} className="relative px-1 pb-0.5">
-                      <button
-                        type="button"
-                        onClick={() => setScopeOpen((o) => !o)}
-                        style={{
-                          borderWidth: "var(--control-border-width)",
-                          backgroundColor: "var(--input-bg)",
-                        }}
-                        className="w-full h-7 px-2.5 rounded-control border-solid border-foreground/15 text-[11px] font-medium text-foreground flex items-center justify-between hover:bg-accent/50 transition-colors cursor-pointer"
+                      <span className="truncate">
+                        {scopeFilter === "all"
+                          ? "All components"
+                          : scopeFilter === "core"
+                          ? "Core · Primitives"
+                          : "Composed · Patterns"}
+                      </span>
+                      <LiveIcon
+                        name="chevron-down"
+                        size={12}
+                        scaleWithSystem={false}
+                        className={cn(
+                          "text-muted-foreground transition-transform duration-150 shrink-0",
+                          scopeOpen && "rotate-180"
+                        )}
+                      />
+                    </button>
+                    {scopeOpen && (
+                      <div
+                        style={{ borderWidth: "var(--border-width)" }}
+                        className="absolute start-1 end-1 top-8 z-50 rounded-card bg-popover border-solid border-foreground/15 shadow-elevated p-1 space-y-0.5"
                       >
-                        <span className="truncate">
-                          {scopeFilter === "all"
-                            ? "All components"
-                            : scopeFilter === "core"
-                            ? "Core · Primitives"
-                            : "Composed · Patterns"}
-                        </span>
-                        <LiveIcon
-                          name="chevron-down"
-                          size={12}
-                          scaleWithSystem={false}
-                          className={cn(
-                            "text-muted-foreground transition-transform duration-150 shrink-0",
-                            scopeOpen && "rotate-180"
-                          )}
-                        />
-                      </button>
-                      {scopeOpen && (
-                        <div
-                          style={{ borderWidth: "var(--border-width)" }}
-                          className="absolute start-1 end-1 top-8 z-50 rounded-card bg-popover border-solid border-foreground/15 shadow-elevated p-1 space-y-0.5"
-                        >
-                          {(
-                            [
-                              { id: "all", label: "All components" },
-                              { id: "core", label: "Core · Primitives" },
-                              { id: "composed", label: "Composed · Patterns" },
-                            ] as const
-                          ).map((opt) => (
-                            <button
-                              key={opt.id}
-                              type="button"
-                              onClick={() => {
-                                setScopeFilter(opt.id);
-                                setScopeOpen(false);
-                              }}
-                              className={cn(
-                                "w-full text-start px-2 py-1 rounded-control text-[11px] transition-colors cursor-pointer flex items-center justify-between",
-                                scopeFilter === opt.id
-                                  ? "bg-primary/15 text-foreground font-medium"
-                                  : "text-muted-foreground hover:text-foreground hover:bg-accent/60"
-                              )}
-                            >
-                              <span>{opt.label}</span>
-                              {scopeFilter === opt.id && (
-                                <LiveIcon name="check" size={11} scaleWithSystem={false} />
-                              )}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </>
+                        {(
+                          [
+                            { id: "all", label: "All components" },
+                            { id: "core", label: "Core · Primitives" },
+                            { id: "composed", label: "Composed · Patterns" },
+                          ] as const
+                        ).map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => {
+                              setScopeFilter(opt.id);
+                              setScopeOpen(false);
+                            }}
+                            className={cn(
+                              "w-full text-start px-2 py-1 rounded-control text-[11px] transition-colors cursor-pointer flex items-center justify-between",
+                              scopeFilter === opt.id
+                                ? "bg-primary/15 text-foreground font-medium"
+                                : "text-muted-foreground hover:text-foreground hover:bg-accent/60"
+                            )}
+                          >
+                            <span>{opt.label}</span>
+                            {scopeFilter === opt.id && (
+                              <LiveIcon name="check" size={11} scaleWithSystem={false} />
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 )}
 
                 {searchQuery.trim() ? (
@@ -572,58 +515,28 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
                     </div>
                   )
                 ) : (
-                  <div className="space-y-1">
-                    {COMPONENT_SUBCATEGORIES.map((group) => {
-                      const items = ALL_CATALOG_ITEMS.filter((comp) => {
-                        if (!group.ids.includes(comp.id)) return false;
-                        if (scopeFilter === "all") return true;
-                        return scopeFilter === "core"
-                          ? comp.atomic === "Atom"
-                          : comp.atomic !== "Atom";
-                      }).sort((a, b) => a.name.localeCompare(b.name));
-                      if (items.length === 0) return null;
-                      const hasActive = items.some((c) => pathname === `/components/${c.id}`);
-                      const isGroupOpen = openSubcat === group.id || hasActive;
-                      return (
-                        <div key={group.id}>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setOpenSubcat((cur) => (cur === group.id ? null : group.id))
-                            }
-                            className="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer"
+                  <div className="space-y-0.5">
+                    {ALL_CATALOG_ITEMS.filter((comp) => {
+                      if (scopeFilter === "all") return true;
+                      return scopeFilter === "core"
+                        ? comp.atomic === "Atom"
+                        : comp.atomic !== "Atom";
+                    })
+                      .slice()
+                      .sort((a, b) => a.name.localeCompare(b.name))
+                      .map((comp) => {
+                        const target = `/components/${comp.id}`;
+                        return (
+                          <RouteLink
+                            key={comp.id}
+                            to={target}
+                            onClick={onNavigate}
+                            className={navItemClass(pathname === target)}
                           >
-                            <span>{group.label}</span>
-                            <LiveIcon
-                              name="chevron-down"
-                              size={11}
-                              scaleWithSystem={false}
-                              className={cn(
-                                "transition-transform duration-150",
-                                isGroupOpen && "rotate-180"
-                              )}
-                            />
-                          </button>
-                          {isGroupOpen && (
-                            <div className="space-y-0.5 mt-0.5">
-                              {items.map((comp) => {
-                                const target = `/components/${comp.id}`;
-                                return (
-                                  <RouteLink
-                                    key={comp.id}
-                                    to={target}
-                                    onClick={onNavigate}
-                                    className={navItemClass(pathname === target)}
-                                  >
-                                    <span className="truncate">{comp.name}</span>
-                                  </RouteLink>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                            <span className="truncate">{comp.name}</span>
+                          </RouteLink>
+                        );
+                      })}
                   </div>
                 )}
               </div>

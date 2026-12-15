@@ -6,6 +6,8 @@ import { cn, copyToClipboard } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { LiveIcon, UNIVERSAL_ICONS } from "./LiveIcon";
 import { Badge } from "./DSShared";
+import { ALL_CATALOG_ITEMS } from "./CatalogRegistry";
+import { RouteLink } from "@/lib/router";
 
 function CompactScale({
   label,
@@ -138,6 +140,28 @@ export const IntroView: React.FC = () => {
             clean <code className="font-mono text-xs text-foreground">DESIGN.md</code>{" "}
             or token spec ready for AI tools without prompt bloat.
           </p>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
+          {[
+            { label: "Color", value: `${config.colorCount} ${config.colorCount === 1 ? "Role" : "Roles"}`, to: "/styles/color", icon: "palette" },
+            { label: "Typography", value: config.displayFont, to: "/styles/typography", icon: "type" },
+            { label: "Spacing & Radius", value: `${config.density ?? "comfortable"} · ${config.controlRadiusPx === 9999 ? "Pill" : `${config.controlRadiusPx}px`}`, to: "/styles/spacing", icon: "box" },
+            { label: "Elevation", value: `${config.materialMode} · ${config.borderWidthPx}px`, to: "/styles/elevation", icon: "layers" },
+          ].map((item) => (
+            <RouteLink
+              key={item.to}
+              to={item.to}
+              style={{ borderWidth: "var(--border-width)" }}
+              className="ds-surface rounded-card border-solid border-foreground/15 bg-card p-3 hover:bg-accent/40 transition-colors space-y-1"
+            >
+              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                <span>{item.label}</span>
+                <LiveIcon name={item.icon} size={12} scaleWithSystem={false} />
+              </div>
+              <div className="text-xs font-semibold text-foreground truncate">{item.value}</div>
+            </RouteLink>
+          ))}
         </div>
       </header>
 
@@ -331,6 +355,46 @@ export const IntroView: React.FC = () => {
               </span>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="ds-heading text-lg text-foreground">
+            Components Overview ({ALL_CATALOG_ITEMS.length})
+          </h2>
+          <RouteLink
+            to="/test"
+            className="font-mono text-[11px] text-primary hover:underline inline-flex items-center gap-1"
+          >
+            <span>Open Test Playground</span>
+            <LiveIcon name="arrow-right" size={11} scaleWithSystem={false} />
+          </RouteLink>
+        </div>
+
+        <div className="space-y-4">
+          {(["Atom", "Molecule", "Organism"] as const).map((tier) => {
+            const items = ALL_CATALOG_ITEMS.filter((c) => c.atomic === tier);
+            return (
+              <div key={tier} className="space-y-2">
+                <div className="font-mono text-[11px] text-muted-foreground">
+                  {tier}s ({items.length})
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {items.map((c) => (
+                    <RouteLink
+                      key={c.id}
+                      to={`/components/${c.id}`}
+                      style={{ borderWidth: "var(--control-border-width)" }}
+                      className="px-2.5 py-1 rounded-control border-solid border-foreground/15 bg-card hover:bg-accent/60 text-xs text-foreground transition-colors"
+                    >
+                      {c.name}
+                    </RouteLink>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 
