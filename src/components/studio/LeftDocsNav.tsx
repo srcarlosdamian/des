@@ -144,26 +144,21 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
   const { config, updateConfig, resetConfig } = useDesignSystem();
   const [searchQuery, setSearchQuery] = useState("");
   const [modeOpen, setModeOpen] = useState(false);
-  const [scopeFilter, setScopeFilter] = useState<"all" | "core" | "composed">("all");
-  const [scopeOpen, setScopeOpen] = useState(false);
   const [stylesOpen, setStylesOpen] = useState(() => pathname.startsWith("/styles"));
   const [componentsOpen, setComponentsOpen] = useState(() =>
     pathname.startsWith("/components") || pathname.startsWith("/ui/components")
   );
   const modeRef = useRef<HTMLDivElement>(null);
-  const scopeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!modeOpen && !scopeOpen) return;
+    if (!modeOpen) return;
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node;
       if (modeOpen && !modeRef.current?.contains(t)) setModeOpen(false);
-      if (scopeOpen && !scopeRef.current?.contains(t)) setScopeOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setModeOpen(false);
-        setScopeOpen(false);
       }
     };
     document.addEventListener("mousedown", onDown);
@@ -172,7 +167,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [modeOpen, scopeOpen]);
+  }, [modeOpen]);
 
   const catalogById = useMemo(
     () => new Map(ALL_CATALOG_ITEMS.map((item) => [item.id, item])),
@@ -424,71 +419,6 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
 
             {(componentsOpen || Boolean(searchQuery.trim())) && (
               <div className="mt-1 ms-2 ps-2 border-s border-border/50 space-y-1.5">
-                {!searchQuery.trim() && (
-                  <div ref={scopeRef} className="relative px-1 pb-0.5">
-                    <button
-                      type="button"
-                      onClick={() => setScopeOpen((o) => !o)}
-                      style={{
-                        borderWidth: "var(--control-border-width)",
-                        backgroundColor: "var(--input-bg)",
-                      }}
-                      className="w-full h-7 px-2.5 rounded-control border-solid border-foreground/15 text-[11px] font-medium text-foreground flex items-center justify-between hover:bg-accent/50 transition-colors cursor-pointer"
-                    >
-                      <span className="truncate">
-                        {scopeFilter === "all"
-                          ? "All components"
-                          : scopeFilter === "core"
-                          ? "Core · Primitives"
-                          : "Composed · Patterns"}
-                      </span>
-                      <LiveIcon
-                        name="chevron-down"
-                        size={12}
-                        scaleWithSystem={false}
-                        className={cn(
-                          "text-muted-foreground transition-transform duration-150 shrink-0",
-                          scopeOpen && "rotate-180"
-                        )}
-                      />
-                    </button>
-                    {scopeOpen && (
-                      <div
-                        style={{ borderWidth: "var(--border-width)" }}
-                        className="absolute start-1 end-1 top-8 z-50 rounded-card bg-popover border-solid border-foreground/15 shadow-elevated p-1 space-y-0.5"
-                      >
-                        {(
-                          [
-                            { id: "all", label: "All components" },
-                            { id: "core", label: "Core · Primitives" },
-                            { id: "composed", label: "Composed · Patterns" },
-                          ] as const
-                        ).map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => {
-                              setScopeFilter(opt.id);
-                              setScopeOpen(false);
-                            }}
-                            className={cn(
-                              "w-full text-start px-2 py-1 rounded-control text-[11px] transition-colors cursor-pointer flex items-center justify-between",
-                              scopeFilter === opt.id
-                                ? "bg-primary/15 text-foreground font-medium"
-                                : "text-muted-foreground hover:text-foreground hover:bg-accent/60"
-                            )}
-                          >
-                            <span>{opt.label}</span>
-                            {scopeFilter === opt.id && (
-                              <LiveIcon name="check" size={11} scaleWithSystem={false} />
-                            )}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-
                 {searchQuery.trim() ? (
                   filteredComponents.length > 0 ? (
                     <div className="space-y-0.5">
@@ -516,13 +446,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
                   )
                 ) : (
                   <div className="space-y-0.5">
-                    {ALL_CATALOG_ITEMS.filter((comp) => {
-                      if (scopeFilter === "all") return true;
-                      return scopeFilter === "core"
-                        ? comp.atomic === "Atom"
-                        : comp.atomic !== "Atom";
-                    })
-                      .slice()
+                    {ALL_CATALOG_ITEMS.slice()
                       .sort((a, b) => a.name.localeCompare(b.name))
                       .map((comp) => {
                         const target = `/components/${comp.id}`;
