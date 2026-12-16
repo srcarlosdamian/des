@@ -110,6 +110,7 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
   const { config } = useDesignSystem();
   const [copied, setCopied] = useState(false);
   const [snippetOpen, setSnippetOpen] = useState(false);
+  const [examplesOpen, setExamplesOpen] = useState(false);
   const index = ALL_CATALOG_ITEMS.findIndex((c) => c.id === slug);
   const current = index >= 0 ? ALL_CATALOG_ITEMS[index] : null;
   const prev = index > 0 ? ALL_CATALOG_ITEMS[index - 1] : null;
@@ -255,6 +256,52 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
           </pre>
         )}
       </div>
+
+      {/* Collapsible When-to-Use Examples */}
+      {current.whenToUse.length > 0 && (
+        <div
+          style={{ borderWidth: "var(--border-width)" }}
+          className="rounded-card border-solid border-foreground/15 bg-card overflow-hidden"
+        >
+          <button
+            type="button"
+            aria-expanded={examplesOpen}
+            onClick={() => setExamplesOpen((v) => !v)}
+            className={
+              "w-full px-4 py-2.5 flex items-center justify-between text-xs cursor-pointer select-none hover:bg-muted/40 transition-colors" +
+              (examplesOpen ? " border-b border-border/60" : "")
+            }
+          >
+            <span className="inline-flex items-center gap-2 font-mono text-muted-foreground">
+              <LiveIcon
+                name="chevron-down"
+                size={14}
+                scaleWithSystem={false}
+                className={`transition-transform duration-150 ${examplesOpen ? "rotate-180" : ""}`}
+              />
+              <span>Examples · When to use {current.name}</span>
+            </span>
+            <span className="font-mono text-[10px] text-muted-foreground">
+              {current.whenToUse.length} use cases
+            </span>
+          </button>
+          {examplesOpen && (
+            <ul className="p-4 space-y-2 text-xs text-muted-foreground leading-relaxed">
+              {current.whenToUse.map((tip) => (
+                <li key={tip} className="flex items-start gap-2">
+                  <LiveIcon
+                    name="check"
+                    size={13}
+                    scaleWithSystem={false}
+                    className="text-primary shrink-0 mt-0.5"
+                  />
+                  <span className="text-foreground/90">{tip}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
 
       {/* Clean Bottom Prev / Next Links */}
       <div className="pt-6 border-t border-border/50 flex items-center justify-between text-xs">
