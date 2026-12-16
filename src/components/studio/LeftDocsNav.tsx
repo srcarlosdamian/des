@@ -5,6 +5,11 @@ import { LiveIcon } from "@/components/ds/LiveIcon";
 import { useDesignSystem } from "@/context/DesignSystemContext";
 import { RouteLink, useRouter } from "@/lib/router";
 import { tr } from "@/lib/i18n";
+import {
+  restoreOriginalEnglish,
+  startAutoTranslateObserver,
+  translatePageToSpanish,
+} from "@/lib/autoTranslate";
 import { cn } from "@/lib/utils";
 
 interface LeftDocsNavProps {
@@ -155,16 +160,22 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
         pathname.startsWith("/ui/components")
   );
   const modeRef = useRef<HTMLDivElement>(null);
+  const [brandMenuOpen, setBrandMenuOpen] = useState(false);
+  const [isSpanish, setIsSpanish] = useState(false);
+  const [translating, setTranslating] = useState(false);
+  const brandMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!modeOpen) return;
+    if (!modeOpen && !brandMenuOpen) return;
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node;
       if (modeOpen && !modeRef.current?.contains(t)) setModeOpen(false);
+      if (brandMenuOpen && !brandMenuRef.current?.contains(t)) setBrandMenuOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setModeOpen(false);
+        setBrandMenuOpen(false);
       }
     };
     document.addEventListener("mousedown", onDown);
@@ -173,7 +184,29 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [modeOpen]);
+  }, [modeOpen, brandMenuOpen]);
+
+  const handleTranslateEs = async () => {
+    setTranslating(true);
+    try {
+      await translatePageToSpanish();
+      startAutoTranslateObserver();
+      setIsSpanish(true);
+      toast.success("Traducido al español (automático)");
+    } catch {
+      toast.error("No se pudo traducir en este momento");
+    } finally {
+      setTranslating(false);
+      setBrandMenuOpen(false);
+    }
+  };
+
+  const handleRestoreEn = () => {
+    restoreOriginalEnglish();
+    setIsSpanish(false);
+    setBrandMenuOpen(false);
+    toast.info("Restored English");
+  };
 
   const catalogById = useMemo(
     () => new Map(ALL_CATALOG_ITEMS.map((item) => [item.id, item])),
@@ -475,18 +508,114 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
         </nav>
       </div>
 
-      {/* Bottom Des Brand + beta badge */}
-      <div className="px-4 py-3.5 border-t border-border/50 shrink-0">
-        <RouteLink
-          to="/"
-          onClick={onNavigate}
-          className="inline-flex items-center gap-1.5 font-display font-bold tracking-tight text-sm text-foreground leading-none hover:opacity-80 transition-opacity"
+      {/* Bottom Des Brand + beta badge + quick menu (Translate / Reset) */}
+      <div ref={brandMenuRef} className="relative px-4 py-3.5 border-t border-border/50 shrink-0">
+        {brandMenuOpen && (
+          <div
+            translate="no"
+            style={{ borderWidth: "var(--border-width)" }}
+            className="notranslate absolute left-3 bottom-full mb-2 w-56 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-1.5 shadow-elevated text-xs z-50 space-y-0.5"
+          >
+            <div className="px-2.5 py-1.5 flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 font-display font-bold text-foreground">
+                <span>Des</span>
+                <span className="text-[10px] font-mono font-medium uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground leading-none">
+                  beta
+                </span>
+              </span>
+              <span className="font-mono text-[10px] text-muted-foreground">
+                {isSpanish ? "ES · Auto" : "EN"}
+              </span>
+            </div>
+            <div className="my-1 h-px bg-border/60" />
+
+            <RouteLink
+              to="/"
+              onClick={() => {
+                setBrandMenuOpen(false);
+                onNavigate?.();
+              }}
+              className="w-full px-2.5 py-1.5 rounded-item flex items-center gap-2 text-foreground hover:bg-accent transition-colors"
+            >
+              <LiveIcon name="home" size={13} scaleWithSystem={false} className="text-muted-foreground" />
+              <span>Introduction</span>
+            </RouteLink>
+
+            <button
+              type="button"
+              disabled={translating}
+              onClick={handleTranslateEs}
+              className="w-full px-2.5 py-1.5 rounded-item flex items-center justify-between text-foreground hover:bg-accent transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <span className="inline-flex items-center gap-2">
+                <LiveIcon
+                  name={translating ? "loader" : "globe"}
+                  size={13}
+                  scaleWithSystem={false}
+                  className={cn("text-primary", translating && "animate-spin")}
+                />
+                <span>
+                  {translating
+                    ? "Traduciendo..."
+                    : isSpanish
+                    ? "Re-traducir (ES)"
+                    : "Traducir al español"}
+                </span>
+              </span>
+              <span className="font-mono text-[10px] text-muted-foreground">ES</span>
+            </button>
+
+            {isSpanish && (
+              <button
+                type="button"
+                onClick={handleRestoreEn}
+                className="w-full px-2.5 py-1.5 rounded-item flex items-center gap-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
+              >
+                <LiveIcon name="arrow-left" size={13} scaleWithSystem={false} />
+                <span>Volver a inglés</span>
+              </button>
+            )}
+
+            <div className="my-1 h-px bg-border/60" />
+
+            <button
+              type="button"
+              onClick={() => {
+                resetConfig();
+                setBrandMenuOpen(false);
+                toast.success("Reset to default preset");
+              }}
+              className="w-full px-2.5 py-1.5 rounded-item flex items-center gap-2 text-foreground hover:bg-accent transition-colors cursor-pointer"
+            >
+              <LiveIcon name="rotate-ccw" size={13} scaleWithSystem={false} className="text-muted-foreground" />
+              <span>Reset defaults</span>
+            </button>
+          </div>
+        )}
+
+        <button
+          type="button"
+          translate="no"
+          aria-expanded={brandMenuOpen}
+          onClick={() => setBrandMenuOpen((o) => !o)}
+          className="notranslate w-full flex items-center justify-between gap-2 font-display font-bold tracking-tight text-sm text-foreground leading-none hover:opacity-80 transition-opacity cursor-pointer"
         >
-          <span>Des</span>
-          <span className="text-[10px] font-mono font-medium uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground leading-none">
-            beta
+          <span className="inline-flex items-center gap-1.5">
+            <span>Des</span>
+            <span className="text-[10px] font-mono font-medium uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground leading-none">
+              beta
+            </span>
           </span>
-        </RouteLink>
+          <LiveIcon
+            name="chevron-down"
+            size={12}
+            scaleWithSystem={false}
+            className={cn(
+              "text-muted-foreground transition-transform duration-150",
+              brandMenuOpen ? "rotate-0" : "rotate-180"
+            )}
+          />
+        </button>
       </div>
     </aside>
   );
