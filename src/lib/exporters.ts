@@ -845,8 +845,14 @@ ${generateCssTokens(config, scales, true, mode).trim()}
     background: ${
       config.buttonFillStyle === "glossy"
         ? `linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 52%), hsl(var(--primary))`
+        : config.buttonFillStyle === "gradient-tonal"
+        ? `linear-gradient(${config.gradientAngle}, hsl(var(--primary-500)), hsl(var(--primary-700)))`
         : config.buttonFillStyle === "gradient-blend" || config.buttonFillStyle === "ai-aurora"
         ? `linear-gradient(${config.gradientAngle}, hsl(var(--primary)), hsl(var(--secondary)))`
+        : config.buttonFillStyle === "gradient-soft"
+        ? `linear-gradient(${config.gradientAngle}, hsl(var(--primary) / 0.16), hsl(var(--secondary) / 0.16))`
+        : config.buttonFillStyle === "glass"
+        ? `hsl(var(--primary) / 0.22)`
         : "hsl(var(--primary))"
     };
     color: hsl(var(--primary-foreground));${
