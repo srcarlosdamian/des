@@ -340,7 +340,8 @@ function buildStrictComplianceRules(
       : `Classic (10px structured track): style \`::-webkit-scrollbar\` (\`width: 10px; height: 10px\`), \`hsl(var(--muted))\` track, \`hsl(var(--foreground) / 0.32)\` thumb with \`min(var(--radius), 9999px)\` radius.`;
 
   return `## Strict Implementation & Refactoring Rules (Anti-Drift — Framework-Agnostic)
-- **Existing Codebases / Refactors:** If applying this system to an already-built app (HTML/CSS, React/Tailwind, Vue, Swift, or AI builders like Lovable/v0/Bolt/Cursor), first update your global theme/stylesheet (\`:root\` / \`.dark\` or design tokens) and **audit + replace** hardcoded background/surface/border hexes or utility overrides (e.g. \`#000\`, \`#111\`, \`border-white/*\`, \`border-zinc-*\`, \`border-gray-*\`, \`bg-zinc-*\`, \`rounded-lg\`, \`font-bold\`, or unrequested \`uppercase\`) with these semantic tokens. Do NOT layer new styles over old ones.
+- **Existing Codebases / Refactors:** If applying this system to an already-built app (HTML/CSS, React/Tailwind, Vue, Swift, or AI builders like Lovable/v0/Bolt/Cursor), first update your global theme/stylesheet (\`:root\` / \`.dark\` or design tokens) and **audit + replace** hardcoded background/surface/border hexes or utility overrides (e.g. \`#000\`, \`#111\`, \`bg-white\`, \`text-black\`, \`bg-neutral-900\`, \`border-white/*\`, \`border-zinc-*\`, \`border-gray-*\`, \`bg-zinc-*\`, \`rounded-lg\`, \`font-bold\`, or unrequested \`uppercase\`) with these semantic tokens. Do NOT layer new styles over old ones.
+- **Dual-Mode Theme Support (\`:root\` + \`.dark\`):** Always apply BOTH \`:root\` (light) and \`.dark\` (dark) CSS token blocks so projects with a Light/Dark theme switcher stay faithful in both modes (while defaulting to \`${mode}\`).
 - **Layout & Architecture Preservation (DO NOT Restructure):** Apply ONLY visual styling (colors, typography, borders, radii, shadows, hover states, and component skins). NEVER remove, replace, or rearrange existing page architecture, sidebars, topbars, grids, container \`max-width\`s, breakpoints, or routing, and never rewrite working screens from scratch.
 - **Visual Polish & Control Alignment:** Homologate every control detail across the app: custom/native \`<select>\` and dropdown triggers MUST use \`appearance: none\` with generous trailing padding (\`pe-8\` / \`padding-inline-end: 2rem\`) and a vertically centered trailing chevron (\`end-2.5\` / \`10px\` from edge) so chevrons never hug the border or overlap text. Keep icon-text gaps, control heights, and padding uniform.
 - **Component Reuse Contract (Primitives-First):** Never reinvent raw \`<button>\`, \`<input>\`, \`<select>\`, or card \`<div>\` shells when a shared component exists. In existing repos, inspect \`components/ui\` (or your shared primitives folder) and import/update those primitives first; in new projects, create the core primitives (\`Button\`, \`Card\`, \`Badge\`, \`Input\`, \`Dialog\`, \`Table\`) first and build all screens exclusively by composing them.
@@ -765,6 +766,20 @@ ${generateCssTokens(config, scales, true, mode).trim()}
 `;
   }
 
+  const lightShadows = computeShadows(
+    config.hasShadow,
+    config.shadowSize,
+    config.shadowStrength,
+    false,
+    surfaceBorderPx > 0
+  );
+  const darkShadows = computeShadows(
+    config.hasShadow,
+    config.shadowSize,
+    config.shadowStrength,
+    true,
+    surfaceBorderPx > 0
+  );
   const isDark = mode === "dark";
   const scaleYaml = (entries: typeof scales.primary) =>
     entries.map((e) => `    "${e.step}": "${e.hex}"`).join("\n");
@@ -830,7 +845,7 @@ ${generateCssTokens(config, scales, true, mode).trim()}
       : `
   \`\`\`css
   .ds-surface {
-    background: ${config.fillCards === false ? "transparent" : config.surfaceStyle === "tonal" ? "hsl(var(--primary) / 0.08)" : "hsl(var(--card))"};
+    background: ${config.fillCards === false ? "transparent" : config.surfaceStyle === "tonal" ? "hsl(var(--primary) / 0.08)" : config.surfaceStyle === "flat" ? "hsl(var(--muted))" : "hsl(var(--card))"};
     border: var(--border-width) solid hsl(var(--border));
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
@@ -1051,12 +1066,12 @@ ${cssVarsScale("primary", scales.primary)}${
     config.colorCount === 3 ? `\n${cssVarsScale("tertiary", scales.tertiary)}` : ""
   }
 ${cssVarsScale("neutral", scales.neutral)}
-  --background: ${activeSurfaces.bgHsl};
-  --foreground: ${isDark ? "var(--neutral-50)" : "var(--neutral-950)"};
-  --card: ${activeSurfaces.cardHsl};
-  --card-foreground: ${isDark ? "var(--neutral-50)" : "var(--neutral-950)"};
-  --popover: ${activeSurfaces.cardHsl};
-  --popover-foreground: ${isDark ? "var(--neutral-50)" : "var(--neutral-950)"};
+  --background: ${surfaces.light.bgHsl};
+  --foreground: var(--neutral-950);
+  --card: ${surfaces.light.cardHsl};
+  --card-foreground: var(--neutral-950);
+  --popover: ${surfaces.light.cardHsl};
+  --popover-foreground: var(--neutral-950);
   --primary: var(--primary-${config.primaryStepUsed});
   --primary-foreground: ${scales.primaryForegroundHex === "#FFFFFF" ? "0 0% 100%" : "var(--neutral-950)"};
   --secondary: ${
@@ -1068,12 +1083,12 @@ ${cssVarsScale("neutral", scales.neutral)}
       ? `\n  --tertiary: var(--tertiary-${config.tertiaryStepUsed});`
       : ""
   }
-  --muted: ${activeSurfaces.mutedHsl};
-  --muted-foreground: ${isDark ? "var(--neutral-300)" : "var(--neutral-600)"};
-  --accent: ${activeSurfaces.accentHsl};
-  --accent-foreground: ${isDark ? "var(--neutral-50)" : "var(--neutral-950)"};
-  --border: ${activeSurfaces.borderHsl};
-  --input: ${activeSurfaces.borderHsl};
+  --muted: ${surfaces.light.mutedHsl};
+  --muted-foreground: var(--neutral-600);
+  --accent: ${surfaces.light.accentHsl};
+  --accent-foreground: var(--neutral-950);
+  --border: ${surfaces.light.borderHsl};
+  --input: ${surfaces.light.borderHsl};
   --ring: var(--primary-400);
   --radius: ${ctrlRadiusCss};
   --radius-button: ${btnRadiusCss};
@@ -1087,17 +1102,38 @@ ${cssVarsScale("neutral", scales.neutral)}
   --scrollbar-size: ${(config.scrollbarStyle ?? "minimal") === "minimal" ? "4px" : (config.scrollbarStyle ?? "minimal") === "thin" ? "6px" : "10px"};
   --text-case: ${config.textCase ?? "natural"};
   --color-usage: ${config.colorUsage ?? "balanced"};
-  --shadow-input: ${shadows.input};
-  --shadow-control: ${shadows.control};
-  --shadow-card: ${shadows.card};
-  --shadow-raised: ${shadows.raised};
-  --shadow-elevated: ${shadows.elevated};
-  --shadow-modal: ${shadows.modal};
+  --shadow-input: ${lightShadows.input};
+  --shadow-control: ${lightShadows.control};
+  --shadow-card: ${lightShadows.card};
+  --shadow-raised: ${lightShadows.raised};
+  --shadow-elevated: ${lightShadows.elevated};
+  --shadow-modal: ${lightShadows.modal};
   --glass-blur: ${config.glassBlurPx}px;
   --gradient-angle: ${config.gradientAngle};
   --font-display: ${getCssFontFamilyValue(config.displayFont, "sans")};
   --font-sans: ${getCssFontFamilyValue(config.bodyFont, "sans")};
   --font-mono: ${getCssFontFamilyValue(config.monoFont, "mono")};
+}
+
+.dark {
+  --background: ${surfaces.dark.bgHsl};
+  --foreground: var(--neutral-50);
+  --card: ${surfaces.dark.cardHsl};
+  --card-foreground: var(--neutral-50);
+  --popover: ${surfaces.dark.cardHsl};
+  --popover-foreground: var(--neutral-50);
+  --muted: ${surfaces.dark.mutedHsl};
+  --muted-foreground: var(--neutral-300);
+  --accent: ${surfaces.dark.accentHsl};
+  --accent-foreground: var(--neutral-50);
+  --border: ${surfaces.dark.borderHsl};
+  --input: ${surfaces.dark.borderHsl};
+  --shadow-input: ${darkShadows.input};
+  --shadow-control: ${darkShadows.control};
+  --shadow-card: ${darkShadows.card};
+  --shadow-raised: ${darkShadows.raised};
+  --shadow-elevated: ${darkShadows.elevated};
+  --shadow-modal: ${darkShadows.modal};
 }
 \`\`\`
 ${strictRulesSection}
