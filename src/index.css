@@ -364,6 +364,7 @@ html[data-material="liquid"][data-material-buttons="true"] .ds-btn-primary {
 
 /* Global Apply-Fill-To overrides for all catalog & studio surfaces/inputs */
 html[data-fill-cards="false"] .ds-surface,
+html[data-fill-cards="false"] .ds-bento-shell,
 html[data-fill-cards="false"] .rounded-card.bg-card,
 html[data-fill-cards="false"] .rounded-box.bg-card {
   background-color: transparent !important;
