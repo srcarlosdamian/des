@@ -2147,6 +2147,11 @@ export function QuickActions() {
                     </button>
                   );
                 })}
+                {isInvalid && (
+                  <p className="text-[11px] font-medium text-red-600 dark:text-red-400 pt-0.5">
+                    Required selection — please confirm before continuing.
+                  </p>
+                )}
               </div>
             );
           })()}

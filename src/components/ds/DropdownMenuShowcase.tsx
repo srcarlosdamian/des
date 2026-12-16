@@ -223,19 +223,12 @@ export const DropdownMenuShowcase: React.FC = () => {
                           [item.key]: !prev[item.key],
                         }))
                       }
-                      className="w-full px-2.5 py-1.5 rounded-control flex items-center gap-2 hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer"
+                      className="w-full px-2.5 py-1.5 rounded-control flex items-center justify-between hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer"
                     >
-                      <span
-                        className={cn(
-                          "w-3.5 h-3.5 rounded-[3px] border inline-flex items-center justify-center shrink-0 transition-colors",
-                          active
-                            ? "bg-primary border-primary text-primary-foreground"
-                            : "border-foreground/30 bg-transparent"
-                        )}
-                      >
-                        {active && <LiveIcon name="check" size={10} scaleWithSystem={false} />}
-                      </span>
                       <span>{item.label}</span>
+                      {active && (
+                        <LiveIcon name="check" size={13} className="text-foreground shrink-0" />
+                      )}
                     </button>
                   );
                 })}
@@ -252,15 +245,15 @@ export const DropdownMenuShowcase: React.FC = () => {
                   <button
                     key={pos}
                     type="button"
+                    role="menuitemradio"
+                    aria-checked={position === pos}
                     onClick={() => setPosition(pos)}
-                    className="w-full px-2.5 py-1.5 rounded-control flex items-center gap-2 capitalize hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer"
+                    className="w-full px-2.5 py-1.5 rounded-control flex items-center justify-between capitalize hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer"
                   >
-                    <span className="w-3.5 inline-flex items-center justify-center">
-                      {position === pos && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-foreground" />
-                      )}
-                    </span>
                     <span>{pos}</span>
+                    {position === pos && (
+                      <LiveIcon name="check" size={13} className="text-foreground shrink-0" />
+                    )}
                   </button>
                 ))}
               </>

@@ -289,9 +289,12 @@ export const TableShowcase: React.FC = () => {
                       aria-checked={allDisplayedSelected}
                       aria-label="Select all rows"
                       onClick={toggleAll}
-                      style={{ borderWidth: "var(--control-border-width)" }}
+                      style={{
+                        borderWidth: "var(--control-border-width)",
+                        borderRadius: "min(var(--radius), 5px)",
+                      }}
                       className={cn(
-                        "h-4 w-4 rounded-sm border-solid inline-flex items-center justify-center transition-colors cursor-pointer",
+                        "h-4 w-4 border-solid inline-flex items-center justify-center transition-colors cursor-pointer",
                         allDisplayedSelected
                           ? "bg-primary border-primary text-primary-foreground"
                           : "border-foreground/25 bg-background"
@@ -373,9 +376,12 @@ export const TableShowcase: React.FC = () => {
                             aria-checked={selected}
                             aria-label={`Select ${row.workspace}`}
                             onClick={() => toggleRow(row.id)}
-                            style={{ borderWidth: "var(--control-border-width)" }}
+                            style={{
+                              borderWidth: "var(--control-border-width)",
+                              borderRadius: "min(var(--radius), 5px)",
+                            }}
                             className={cn(
-                              "h-4 w-4 rounded-sm border-solid inline-flex items-center justify-center transition-colors cursor-pointer",
+                              "h-4 w-4 border-solid inline-flex items-center justify-center transition-colors cursor-pointer",
                               selected
                                 ? "bg-primary border-primary text-primary-foreground"
                                 : "border-foreground/25 bg-background"

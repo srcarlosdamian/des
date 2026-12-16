@@ -124,6 +124,8 @@ export const PlaygroundCheck: React.FC<{
   checked: boolean;
   onChange: (next: boolean) => void;
 }> = ({ label, checked, onChange }) => {
+  const { config } = useDesignSystem();
+  const boxRadius = `${Math.min(config.controlRadiusPx, 5)}px`;
   return (
     <button
       type="button"
@@ -135,14 +137,15 @@ export const PlaygroundCheck: React.FC<{
       <span
         style={
           checked
-            ? undefined
+            ? { borderRadius: boxRadius }
             : {
+                borderRadius: boxRadius,
                 borderWidth: "var(--control-border-width)",
                 backgroundColor: "var(--input-bg)",
               }
         }
         className={cn(
-          "h-3.5 w-3.5 rounded-sm flex items-center justify-center transition-colors",
+          "h-3.5 w-3.5 flex items-center justify-center transition-colors",
           checked
             ? "bg-primary text-primary-foreground border border-primary"
             : "border-solid border-foreground/25 dark:border-white/25"
