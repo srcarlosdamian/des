@@ -38,7 +38,7 @@ import {
   type ExportFormat,
   type ExportScope,
 } from "@/lib/exporters";
-import { ensureFontLoaded, FONT_CATALOG } from "@/lib/fontCatalog";
+import { ensureFontLoaded, FONT_CATALOG, getFontSupportedWeights } from "@/lib/fontCatalog";
 import { ALL_CATALOG_ITEMS } from "@/components/ds/CatalogRegistry";
 import {
   ICON_CATEGORIES,
@@ -1710,23 +1710,38 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 </button>
                 {openFontSection === "scale" && (
                   <div className="pb-3.5 pt-1 px-1 space-y-2.5">
-                    <MinimalSlider
-                      label="Heading weight"
-                      value={config.headingWeight}
-                      options={[
-                        { value: "300", label: "300 · Light" },
-                        { value: "400", label: "400 · Regular" },
-                        { value: "500", label: "500 · Medium" },
-                        { value: "600", label: "600 · SemiBold" },
-                        { value: "700", label: "700 · Bold" },
-                        { value: "800", label: "800 · ExtraBold" },
-                      ]}
-                      onChange={(w) =>
-                        updateConfig({
-                          headingWeight: w as typeof config.headingWeight,
-                        })
-                      }
-                    />
+                    {(() => {
+                      const WEIGHT_LABELS: Record<string, string> = {
+                        "300": "300 · Light",
+                        "400": "400 · Regular",
+                        "500": "500 · Medium",
+                        "600": "600 · SemiBold",
+                        "700": "700 · Bold",
+                        "800": "800 · ExtraBold",
+                      };
+                      const supported = getFontSupportedWeights(config.displayFont);
+                      const weightOptions = supported.map((w) => ({
+                        value: w,
+                        label: WEIGHT_LABELS[w] ?? w,
+                      }));
+                      const activeWeight = supported.includes(config.headingWeight)
+                        ? config.headingWeight
+                        : supported.includes("400")
+                        ? "400"
+                        : supported[0];
+                      return (
+                        <MinimalDropdown
+                          label="Heading weight"
+                          value={activeWeight}
+                          options={weightOptions}
+                          onChange={(w) =>
+                            updateConfig({
+                              headingWeight: w as typeof config.headingWeight,
+                            })
+                          }
+                        />
+                      );
+                    })()}
 
                     <MinimalSlider
                       label="Heading tracking"

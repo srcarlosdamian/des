@@ -77,7 +77,7 @@
 
   .ds-heading {
     font-family: var(--font-display);
-    font-weight: var(--heading-weight);
+    font-weight: var(--heading-weight) !important;
     letter-spacing: var(--heading-tracking);
   }
 

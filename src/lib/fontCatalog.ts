@@ -2,6 +2,9 @@
 // Sources: Google Fonts (1923), Fontshare ITF (100), Fontsource & Independent Open Foundries (182), Native System (5)
 
 export type FontFoundry = "google" | "fontshare" | "foundry" | "system";
+export type SupportedHeadingWeight = "300" | "400" | "500" | "600" | "700" | "800";
+const ALL_HEADING_WEIGHTS: SupportedHeadingWeight[] = ["300", "400", "500", "600", "700", "800"];
+const VALID_HEADING_WEIGHT_SET = new Set<string>(ALL_HEADING_WEIGHTS);
 export type FontCategory =
   | "sans"
   | "grotesk"
@@ -19,6 +22,7 @@ export interface FontEntry {
   featured: boolean;
   previewUrl: string | null;
   fullUrls: string[];
+  weights?: SupportedHeadingWeight[];
   systemStack?: string;
 }
 
@@ -2304,6 +2308,7 @@ function hydrateEntry(row: RawFontTuple): FontEntry {
       featured,
       previewUrl,
       fullUrls,
+      weights: weights.filter((w): w is SupportedHeadingWeight => VALID_HEADING_WEIGHT_SET.has(w)),
     };
   }
 
@@ -2311,6 +2316,9 @@ function hydrateEntry(row: RawFontTuple): FontEntry {
   const encoded = encodeURIComponent(name).replace(/%20/g, "+");
   const weightSuffix = ref && ref !== "400" ? `:wght@${ref}` : "";
   const url = `https://fonts.googleapis.com/css2?family=${encoded}${weightSuffix}&display=swap`;
+  const parsedWeights = (ref ? ref.split(";") : ["400"]).filter(
+    (w): w is SupportedHeadingWeight => VALID_HEADING_WEIGHT_SET.has(w)
+  );
   return {
     name,
     foundry: "google",
@@ -2319,6 +2327,7 @@ function hydrateEntry(row: RawFontTuple): FontEntry {
     featured,
     previewUrl: url,
     fullUrls: [url],
+    weights: parsedWeights.length > 0 ? parsedWeights : ["400"],
   };
 }
 
@@ -2368,6 +2377,14 @@ export function ensureFontLoaded(
     link.href = url;
     document.head.appendChild(link);
   }
+}
+
+export function getFontSupportedWeights(fontName: string): SupportedHeadingWeight[] {
+  const entry = FONT_LOOKUP.get(fontName.trim().toLowerCase());
+  if (entry?.weights && entry.weights.length > 0) {
+    return entry.weights;
+  }
+  return ALL_HEADING_WEIGHTS;
 }
 
 export function getCssFontFamilyValue(
