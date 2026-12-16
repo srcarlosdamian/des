@@ -2021,6 +2021,31 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       </button>
                     </div>
                   ))}
+                  {(() => {
+                    const noBorder = config.borderMode === "none" || config.borderWidthPx === 0;
+                    const cardsInvisible =
+                      config.fillCards === false && (noBorder || config.borderCards === false);
+                    const inputsFilled =
+                      config.fillInputs ??
+                      (config.borderMode === "none" ||
+                        config.borderMode === "surfaces" ||
+                        config.borderControls === false);
+                    const inputsInvisible =
+                      !inputsFilled && (noBorder || config.borderControls === false);
+                    if (!cardsInvisible && !inputsInvisible) return null;
+                    return (
+                      <div className="rounded-control border border-amber-500/35 bg-amber-500/10 px-2.5 py-2 text-[11px] leading-snug text-amber-800 dark:text-amber-300 flex items-start gap-2">
+                        <LiveIcon name="alert-triangle" size={13} scaleWithSystem={false} className="shrink-0 mt-0.5" />
+                        <span>
+                          {cardsInvisible && inputsInvisible
+                            ? "Cards and inputs have no fill and no border — enable a border in Borders so surfaces stay visible."
+                            : cardsInvisible
+                            ? "Cards have no fill and no border — enable Card borders in Borders so surfaces stay visible."
+                            : "Inputs have no fill and no border — enable Control borders in Borders so fields stay visible."}
+                        </span>
+                      </div>
+                    );
+                  })()}
                 </div>
               </details>
             </>

@@ -369,6 +369,9 @@ html[data-fill-cards="false"] .rounded-card.bg-card,
 html[data-fill-cards="false"] .rounded-box.bg-card {
   background-color: transparent !important;
 }
+html[data-fill-cards="false"] .ds-bento-shell {
+  border-color: transparent !important;
+}
 
 html[data-fill-inputs="true"] input.rounded-control,
 html[data-fill-inputs="true"] textarea.rounded-control,

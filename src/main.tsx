@@ -15,27 +15,30 @@ Sentry.init({
 });
 
 if (typeof window !== "undefined") {
-  const triggerSafeChunkReload = () => {
+  const triggerSafeChunkReload = (): boolean => {
     try {
       const last = Number(sessionStorage.getItem("des_chunk_reload_at") || "0");
       const now = Date.now();
-      if (now - last < 15000) return;
+      if (now - last < 15000) return false;
       sessionStorage.setItem("des_chunk_reload_at", String(now));
       const url = new URL(window.location.href);
       url.searchParams.set("_v", String(now));
       window.location.replace(url.toString());
+      return true;
     } catch {
       window.location.reload();
+      return true;
     }
   };
 
   window.addEventListener("vite:preloadError", (event) => {
-    event.preventDefault();
     Sentry.captureException(
       (event as unknown as { payload?: unknown })?.payload ??
         new Error("Vite preloadError")
     );
-    triggerSafeChunkReload();
+    if (triggerSafeChunkReload()) {
+      event.preventDefault();
+    }
   });
 
   try {
