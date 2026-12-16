@@ -140,6 +140,12 @@ export const IntroView: React.FC = () => {
             clean <code className="font-mono text-xs text-foreground">DESIGN.md</code>{" "}
             or token spec ready for AI tools without prompt bloat.
           </p>
+          <p className="text-xs text-muted-foreground/90 max-w-2xl leading-relaxed">
+            Built to style existing or new apps safely: exported specs preserve your
+            layout, sidebars, container widths, and architecture while homologating
+            visual tokens, spacing, and UI details (such as dropdown chevron padding,
+            hover states, and scrollbars).
+          </p>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">

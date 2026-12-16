@@ -148,38 +148,54 @@ export const DatePickerShowcase: React.FC = () => {
     >
       {variant === "dob" ? (
         <div className="flex items-center gap-1.5">
-          <select
-            aria-label="Month"
-            value={viewMonth}
-            onChange={(e) => setViewMonth(Number(e.target.value))}
-            style={{
-              borderWidth: "var(--control-border-width)",
-              backgroundColor: "var(--input-bg)",
-            }}
-            className="flex-1 h-7 px-2 rounded-control border-solid border-foreground/15 text-xs text-foreground focus:outline-none"
-          >
-            {MONTHS.map((m, idx) => (
-              <option key={m} value={idx}>
-                {m}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Year"
-            value={viewYear}
-            onChange={(e) => setViewYear(Number(e.target.value))}
-            style={{
-              borderWidth: "var(--control-border-width)",
-              backgroundColor: "var(--input-bg)",
-            }}
-            className="w-20 h-7 px-2 rounded-control border-solid border-foreground/15 text-xs font-mono text-foreground focus:outline-none"
-          >
-            {Array.from({ length: 45 }, (_, i) => 2026 - i).map((yr) => (
-              <option key={yr} value={yr}>
-                {yr}
-              </option>
-            ))}
-          </select>
+          <div className="relative flex-1">
+            <select
+              aria-label="Month"
+              value={viewMonth}
+              onChange={(e) => setViewMonth(Number(e.target.value))}
+              style={{
+                borderWidth: "var(--control-border-width)",
+                backgroundColor: "var(--input-bg)",
+              }}
+              className="w-full h-7 ps-2.5 pe-6 rounded-control border-solid border-foreground/15 text-xs text-foreground appearance-none cursor-pointer focus:outline-none"
+            >
+              {MONTHS.map((m, idx) => (
+                <option key={m} value={idx}>
+                  {m}
+                </option>
+              ))}
+            </select>
+            <LiveIcon
+              name="chevron-down"
+              size={12}
+              scaleWithSystem={false}
+              className="text-muted-foreground absolute end-2 top-1/2 -translate-y-1/2 pointer-events-none"
+            />
+          </div>
+          <div className="relative w-20">
+            <select
+              aria-label="Year"
+              value={viewYear}
+              onChange={(e) => setViewYear(Number(e.target.value))}
+              style={{
+                borderWidth: "var(--control-border-width)",
+                backgroundColor: "var(--input-bg)",
+              }}
+              className="w-full h-7 ps-2.5 pe-6 rounded-control border-solid border-foreground/15 text-xs font-mono text-foreground appearance-none cursor-pointer focus:outline-none"
+            >
+              {Array.from({ length: 45 }, (_, i) => 2026 - i).map((yr) => (
+                <option key={yr} value={yr}>
+                  {yr}
+                </option>
+              ))}
+            </select>
+            <LiveIcon
+              name="chevron-down"
+              size={12}
+              scaleWithSystem={false}
+              className="text-muted-foreground absolute end-2 top-1/2 -translate-y-1/2 pointer-events-none"
+            />
+          </div>
         </div>
       ) : (
         <div className="flex items-center justify-between text-xs font-medium">
