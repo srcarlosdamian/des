@@ -179,7 +179,7 @@ Return this exact JSON structure using the closest matching values:
     "headingStyle": "serif" | "sans" | "mono",
     "isDarkMode": false
   },
-  "name": "Brand or UI Name",
+  "name": "Short 1-2 word name (max 20 chars, e.g. 'Daylit', 'Astramind')",
   "config": {
     "mode": "light" | "dark",
     "colorCount": 1 | 2 | 3,

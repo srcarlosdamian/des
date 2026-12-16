@@ -214,14 +214,14 @@ export const TestView: React.FC = () => {
 
                 {/* Strong Dark Surface Card */}
                 <div className="rounded-card bg-neutral-950 text-white p-6 shadow-card flex flex-col justify-between gap-5">
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-2 font-semibold text-sm">
-                      <span className="h-7 w-7 rounded-control bg-primary text-primary-foreground ring-1 ring-white/15 flex items-center justify-center">
+                  <div className="flex items-center justify-between gap-2 min-w-0">
+                    <span className="inline-flex items-center gap-2 font-semibold text-sm min-w-0 flex-1">
+                      <span className="h-7 w-7 shrink-0 rounded-control bg-primary text-primary-foreground ring-1 ring-white/15 flex items-center justify-center">
                         <LiveIcon name="layers" size={14} scaleWithSystem={false} />
                       </span>
-                      <span>{config.systemName}</span>
+                      <span className="truncate">{config.systemName}</span>
                     </span>
-                    <span className="font-mono text-[10px] text-white/60">DARK CARD</span>
+                    <span className="font-mono text-[10px] text-white/60 shrink-0 whitespace-nowrap">DARK CARD</span>
                   </div>
                   <div className="space-y-1.5">
                     <div className="ds-heading text-lg font-semibold">
