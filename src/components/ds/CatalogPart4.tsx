@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -54,19 +55,21 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             <LiveIcon name="panel-right" size={16} /> Open Sheet
           </Button>
 
-          {sheetOpen && (
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-label="Property Inspector"
-              tabIndex={-1}
-              ref={(el) => el?.focus()}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") setSheetOpen(false);
-              }}
-              className="fixed inset-0 z-50 bg-black/40 ds-overlay flex justify-end"
-              onClick={() => setSheetOpen(false)}
-            >
+          {sheetOpen &&
+            typeof document !== "undefined" &&
+            createPortal(
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Property Inspector"
+                tabIndex={-1}
+                ref={(el) => el?.focus()}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setSheetOpen(false);
+                }}
+                className="fixed inset-0 z-[70] bg-black/40 ds-overlay flex justify-end"
+                onClick={() => setSheetOpen(false)}
+              >
               <div
                 onClick={(e) => e.stopPropagation()}
                 className="w-full max-w-sm h-full bg-popover border-l border-border p-6 flex flex-col justify-between shadow-modal"
@@ -91,7 +94,8 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 </div>
                 <Button onClick={() => setSheetOpen(false)}>Save & Close</Button>
               </div>
-            </div>
+            </div>,
+            document.body
           )}
         </ComponentDocCard>
       )}

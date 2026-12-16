@@ -212,7 +212,7 @@ const StudioWorkspace: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-label="Navigation"
-          className="fixed inset-0 z-40 bg-black/30 lg:hidden flex"
+          className="fixed inset-0 z-50 bg-black/30 lg:hidden flex"
           onClick={() => setMobileNavOpen(false)}
         >
           <div

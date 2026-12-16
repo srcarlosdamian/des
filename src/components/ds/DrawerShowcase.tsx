@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -128,14 +129,16 @@ export const DrawerShowcase: React.FC = () => {
         </div>
       )}
 
-      {open && (
-        <div
-          className={cn(
-            "fixed inset-0 z-50 bg-black/45 ds-overlay flex",
-            overlayAlignClass
-          )}
-          onClick={() => setOpen(false)}
-        >
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className={cn(
+              "fixed inset-0 z-[70] bg-black/45 ds-overlay flex",
+              overlayAlignClass
+            )}
+            onClick={() => setOpen(false)}
+          >
           <div
             role="dialog"
             aria-modal="true"
@@ -299,7 +302,8 @@ export const DrawerShowcase: React.FC = () => {
               <div className="w-10 h-1.5 rounded-full bg-muted-foreground/25 mx-auto shrink-0" />
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </ComponentDocCard>
   );

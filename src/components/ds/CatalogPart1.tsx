@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import {
@@ -303,18 +304,20 @@ export function QuickActions() {
             {alertDialogStatus === "destructive" ? "Delete workspace" : "Show dialog"}
           </Button>
 
-          {alertDialogOpen && (
-            <div
-              className="fixed inset-0 z-50 bg-black/45 ds-overlay flex items-center justify-center p-4"
-              role="alertdialog"
-              aria-modal="true"
-              tabIndex={-1}
-              ref={(el) => el?.focus()}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") setAlertDialogOpen(false);
-              }}
-              onClick={() => setAlertDialogOpen(false)}
-            >
+          {alertDialogOpen &&
+            typeof document !== "undefined" &&
+            createPortal(
+              <div
+                className="fixed inset-0 z-[70] bg-black/45 ds-overlay flex items-center justify-center p-4"
+                role="alertdialog"
+                aria-modal="true"
+                tabIndex={-1}
+                ref={(el) => el?.focus()}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setAlertDialogOpen(false);
+                }}
+                onClick={() => setAlertDialogOpen(false)}
+              >
               <div
                 onClick={(e) => e.stopPropagation()}
                 style={{ borderWidth: "var(--border-width)" }}
@@ -374,7 +377,8 @@ export function QuickActions() {
                   </Button>
                 </div>
               </div>
-            </div>
+            </div>,
+            document.body
           )}
         </ComponentDocCard>
       )}

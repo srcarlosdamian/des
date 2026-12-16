@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useDesignSystem } from "@/context/DesignSystemContext";
@@ -61,11 +62,13 @@ export const DialogShowcase: React.FC = () => {
         </Button>
       </div>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-50 bg-black/45 ds-overlay flex items-center justify-center p-4"
-          onClick={() => setOpen(false)}
-        >
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[70] bg-black/45 ds-overlay flex items-center justify-center p-4"
+            onClick={() => setOpen(false)}
+          >
           <div
             role="dialog"
             aria-modal="true"
@@ -223,7 +226,8 @@ export const DialogShowcase: React.FC = () => {
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </ComponentDocCard>
   );

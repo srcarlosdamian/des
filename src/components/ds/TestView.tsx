@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useDesignSystem } from "@/context/DesignSystemContext";
@@ -872,9 +873,11 @@ export const TestView: React.FC = () => {
       </div>
 
       {/* Interactive Modal Dialog */}
-      {dialogOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/40 ds-overlay flex items-center justify-center p-4"
+      {dialogOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[70] bg-black/40 ds-overlay flex items-center justify-center p-4"
           tabIndex={-1}
           ref={(el) => el?.focus()}
           onKeyDown={(e) => {
@@ -928,7 +931,8 @@ export const TestView: React.FC = () => {
               </Button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
