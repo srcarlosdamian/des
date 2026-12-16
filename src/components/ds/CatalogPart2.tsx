@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useDesignSystem } from "@/context/DesignSystemContext";
@@ -650,19 +651,30 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               </div>
             );
 
-            const dialogOverlay = cmdDialogOpen && (
-              <div
-                className="fixed inset-0 z-50 bg-black/40 ds-overlay flex items-start justify-center pt-24 p-4"
-                onClick={() => setCmdDialogOpen(false)}
-              >
+            const dialogOverlay =
+              cmdDialogOpen &&
+              typeof document !== "undefined" &&
+              createPortal(
                 <div
-                  className="w-full max-w-md"
-                  onClick={(e) => e.stopPropagation()}
+                  className="fixed inset-0 z-[70] bg-black/45 ds-overlay flex items-start justify-center pt-24 p-4"
+                  tabIndex={-1}
+                  ref={(el) => el?.focus()}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") setCmdDialogOpen(false);
+                  }}
+                  onClick={() => setCmdDialogOpen(false)}
                 >
-                  {renderPalette(true)}
-                </div>
-              </div>
-            );
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    className="w-full max-w-md"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {renderPalette(true)}
+                  </div>
+                </div>,
+                document.body
+              );
 
             const openTrigger = (
               <Button
@@ -774,31 +786,33 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             className="relative h-56 w-full max-w-md rounded-box border border-dashed border-border bg-muted/40 flex items-center justify-center text-xs text-muted-foreground select-none cursor-context-menu"
           >
             Right-click anywhere inside this area
-            {ctxPos && (
-              <>
-                <div
-                  className="fixed inset-0 z-40"
-                  onClick={() => {
-                    setCtxPos(null);
-                    setCtxSubOpen(false);
-                  }}
-                  onContextMenu={(e) => {
-                    e.preventDefault();
-                    setCtxPos({
-                      x: Math.min(e.clientX, window.innerWidth - 240),
-                      y: Math.min(e.clientY, window.innerHeight - 360),
-                    });
-                  }}
-                />
-                <div
-                  style={{
-                    left: ctxPos.x,
-                    top: ctxPos.y,
-                    borderWidth: "var(--border-width)",
-                  }}
-                  onClick={(e) => e.stopPropagation()}
-                  className="fixed z-50 w-56 rounded-box border-solid border-border bg-popover p-1 shadow-floating text-xs text-popover-foreground space-y-0.5"
-                >
+            {ctxPos &&
+              typeof document !== "undefined" &&
+              createPortal(
+                <>
+                  <div
+                    className="fixed inset-0 z-[60]"
+                    onClick={() => {
+                      setCtxPos(null);
+                      setCtxSubOpen(false);
+                    }}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      setCtxPos({
+                        x: Math.min(e.clientX, window.innerWidth - 240),
+                        y: Math.min(e.clientY, window.innerHeight - 360),
+                      });
+                    }}
+                  />
+                  <div
+                    style={{
+                      left: ctxPos.x,
+                      top: ctxPos.y,
+                      borderWidth: "var(--border-width)",
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                    className="fixed z-[70] w-56 rounded-box border-solid border-border bg-popover p-1 shadow-floating text-xs text-popover-foreground space-y-0.5"
+                  >
                 {[
                   { label: "Back", shortcut: "⌘[", icon: "arrow-left" },
                   { label: "Forward", shortcut: "⌘]", icon: "arrow-right" },
@@ -944,8 +958,9 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   )}
                 </button>
               </div>
-              </>
-            )}
+                </>,
+                document.body
+              )}
           </div>
         </ComponentDocCard>
       )}
