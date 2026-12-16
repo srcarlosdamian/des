@@ -393,6 +393,8 @@ html[data-input-variant="filled-underline"] .input-group-shell.border-input {
   border-left-width: 0px !important;
   border-right-width: 0px !important;
   border-bottom-width: max(var(--control-border-width), 1.5px) !important;
+  border-top-left-radius: min(var(--radius), 8px) !important;
+  border-top-right-radius: min(var(--radius), 8px) !important;
   border-bottom-left-radius: 0px !important;
   border-bottom-right-radius: 0px !important;
   background-color: hsl(var(--foreground) / 0.045) !important;
