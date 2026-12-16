@@ -41,6 +41,27 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [pageEllipsis, setPageEllipsis] = useState(true);
   const [pageRowsPerPage, setPageRowsPerPage] = useState("25");
   const [popOpen, setPopOpen] = useState(false);
+  const [popVariant, setPopVariant] = useState<"form" | "basic">("form");
+  const [popAlign, setPopAlign] = useState<"start" | "center" | "end">("center");
+  const [popDisabled, setPopDisabled] = useState(false);
+  const popRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!popOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (popRef.current && !popRef.current.contains(e.target as Node)) {
+        setPopOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPopOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [popOpen]);
   const [progressVal, setProgressVal] = useState(68);
   const [qChoice, setQChoice] = useState<string>("phosphor");
   const [radioPlan, setRadioPlan] = useState("studio");
@@ -1366,45 +1387,94 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #44 POPOVER */}
       {show("popover") && (
-        <ComponentDocCard id="popover" name="Popover">
-          <div className="relative inline-block">
+        <ComponentDocCard
+          id="popover"
+          name="Popover"
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Variant"
+                value={popVariant}
+                options={[
+                  { value: "form", label: "With Form" },
+                  { value: "basic", label: "Basic" },
+                ]}
+                onChange={(v) => setPopVariant(v as typeof popVariant)}
+              />
+              <PlaygroundSelect
+                label="Align"
+                value={popAlign}
+                options={[
+                  { value: "start", label: "Start" },
+                  { value: "center", label: "Center" },
+                  { value: "end", label: "End" },
+                ]}
+                onChange={(v) => setPopAlign(v as typeof popAlign)}
+              />
+              <PlaygroundCheck label="Disabled" checked={popDisabled} onChange={setPopDisabled} />
+            </>
+          }
+        >
+          <div
+            ref={popRef}
+            className={cn(
+              "relative inline-block",
+              popDisabled && "opacity-45 pointer-events-none"
+            )}
+          >
             <Button
               size="sm"
               variant="outline"
+              disabled={popDisabled}
+              aria-expanded={popOpen}
               onClick={() => setPopOpen((v) => !v)}
             >
-              Set dimensions
+              {popVariant === "form" ? "Open popover" : "Show info"}
             </Button>
             {popOpen && (
               <div
+                role="dialog"
                 style={{ borderWidth: "var(--border-width)" }}
-                className="absolute left-0 top-full mt-2 w-64 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-3.5 shadow-elevated text-xs space-y-2.5 z-30"
+                className={cn(
+                  "absolute top-full mt-2 w-72 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-4 shadow-elevated text-xs space-y-3 z-30",
+                  popAlign === "start" && "left-0",
+                  popAlign === "center" && "left-1/2 -translate-x-1/2",
+                  popAlign === "end" && "right-0"
+                )}
               >
-                <div className="font-semibold">Canvas Dimensions</div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <span className="text-[10px] text-muted-foreground block">Width</span>
-                    <input
-                      defaultValue="1440px"
-                      style={{
-                        borderWidth: "var(--control-border-width)",
-                        backgroundColor: "var(--input-bg)",
-                      }}
-                      className="w-full h-7 px-2 rounded-control border-solid border-foreground/15 font-mono text-[11px]"
-                    />
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-muted-foreground block">Max Container</span>
-                    <input
-                      defaultValue="1152px"
-                      style={{
-                        borderWidth: "var(--control-border-width)",
-                        backgroundColor: "var(--input-bg)",
-                      }}
-                      className="w-full h-7 px-2 rounded-control border-solid border-foreground/15 font-mono text-[11px]"
-                    />
-                  </div>
+                <div className="space-y-1">
+                  <div className="font-semibold text-sm leading-none">Dimensions</div>
+                  <p className="text-[11px] text-muted-foreground leading-snug">
+                    {popVariant === "form"
+                      ? "Set the dimensions for the layer."
+                      : "This popover aligns relative to its trigger and closes on Escape or outside click."}
+                  </p>
                 </div>
+                {popVariant === "form" && (
+                  <div className="space-y-2">
+                    {[
+                      { id: "pop-w", label: "Width", def: "100%" },
+                      { id: "pop-mw", label: "Max. width", def: "300px" },
+                      { id: "pop-h", label: "Height", def: "25px" },
+                      { id: "pop-mh", label: "Max. height", def: "none" },
+                    ].map((row) => (
+                      <div key={row.id} className="grid grid-cols-3 items-center gap-3">
+                        <label htmlFor={row.id} className="text-[11px] font-medium text-foreground">
+                          {row.label}
+                        </label>
+                        <input
+                          id={row.id}
+                          defaultValue={row.def}
+                          style={{
+                            borderWidth: "var(--control-border-width)",
+                            backgroundColor: "var(--input-bg)",
+                          }}
+                          className="col-span-2 h-7 px-2.5 rounded-control border-solid border-foreground/15 font-mono text-[11px] focus:outline-none focus:border-primary"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
