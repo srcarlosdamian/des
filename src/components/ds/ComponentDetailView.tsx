@@ -1,4 +1,4 @@
-import React, { Suspense, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ALL_CATALOG_ITEMS } from "./CatalogRegistry";
 import { Badge } from "./DSShared";
@@ -6,32 +6,11 @@ import { LiveIcon } from "./LiveIcon";
 import { Button } from "@/components/ui/button";
 import { useDesignSystem, type DesignSystemConfig } from "@/context/DesignSystemContext";
 import { RouteLink } from "@/lib/router";
-import { copyToClipboard, lazyWithReload } from "@/lib/utils";
-
-const CatalogPart1 = lazyWithReload(() =>
-  import("./CatalogPart1").then((m) => {
-    if (!m?.CatalogPart1) throw new Error("Failed to fetch dynamically imported module: CatalogPart1");
-    return { default: m.CatalogPart1 };
-  })
-);
-const CatalogPart2 = lazyWithReload(() =>
-  import("./CatalogPart2").then((m) => {
-    if (!m?.CatalogPart2) throw new Error("Failed to fetch dynamically imported module: CatalogPart2");
-    return { default: m.CatalogPart2 };
-  })
-);
-const CatalogPart3 = lazyWithReload(() =>
-  import("./CatalogPart3").then((m) => {
-    if (!m?.CatalogPart3) throw new Error("Failed to fetch dynamically imported module: CatalogPart3");
-    return { default: m.CatalogPart3 };
-  })
-);
-const CatalogPart4 = lazyWithReload(() =>
-  import("./CatalogPart4").then((m) => {
-    if (!m?.CatalogPart4) throw new Error("Failed to fetch dynamically imported module: CatalogPart4");
-    return { default: m.CatalogPart4 };
-  })
-);
+import { copyToClipboard } from "@/lib/utils";
+import { CatalogPart1 } from "./CatalogPart1";
+import { CatalogPart2 } from "./CatalogPart2";
+import { CatalogPart3 } from "./CatalogPart3";
+import { CatalogPart4 } from "./CatalogPart4";
 
 function buildComponentSnippet(
   id: string,
@@ -221,20 +200,12 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
       </div>
 
       {/* Live Interactive Component Stage */}
-      <Suspense
-        fallback={
-          <div className="py-12 text-xs text-muted-foreground font-mono">
-            Loading component preview...
-          </div>
-        }
-      >
-        <div>
-          <CatalogPart1 visibleIds={visibleSet} />
-          <CatalogPart2 visibleIds={visibleSet} />
-          <CatalogPart3 visibleIds={visibleSet} />
-          <CatalogPart4 visibleIds={visibleSet} />
-        </div>
-      </Suspense>
+      <div>
+        <CatalogPart1 visibleIds={visibleSet} />
+        <CatalogPart2 visibleIds={visibleSet} />
+        <CatalogPart3 visibleIds={visibleSet} />
+        <CatalogPart4 visibleIds={visibleSet} />
+      </div>
 
       {/* Collapsible Copyable Code Snippet */}
       <div
