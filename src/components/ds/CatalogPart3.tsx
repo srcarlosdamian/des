@@ -36,6 +36,8 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [lblRequired, setLblRequired] = useState(true);
   const [lblDisabled, setLblDisabled] = useState(false);
   const [lblTerms, setLblTerms] = useState(true);
+  const [markerVariant, setMarkerVariant] = useState<"all" | "inline" | "bordered" | "separator">("all");
+  const [markerIcon, setMarkerIcon] = useState(true);
   const selectRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -244,22 +246,92 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #37 MARKER */}
       {show("marker") && (
-        <ComponentDocCard id="marker" name="Marker">
-          <div className="space-y-3 py-1 w-full max-w-md">
-            <div className="flex items-center gap-3">
-              <div className="h-px flex-1 bg-border" />
-              <span className="font-mono text-[10px] text-muted-foreground px-2 py-0.5 rounded-full bg-muted">
-                Today · 16:30 · DESIGN.md loaded
-              </span>
-              <div className="h-px flex-1 bg-border" />
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="h-px flex-1 bg-primary/30" />
-              <span className="font-mono text-[10px] text-foreground px-2 py-0.5 rounded-full bg-primary-soft">
-                Checkpoint #04 · Build verified
-              </span>
-              <div className="h-px flex-1 bg-primary/30" />
-            </div>
+        <ComponentDocCard
+          id="marker"
+          name="Marker"
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Variant"
+                value={markerVariant}
+                options={[
+                  { value: "all", label: "All" },
+                  { value: "inline", label: "Inline" },
+                  { value: "bordered", label: "Bordered" },
+                  { value: "separator", label: "Separator" },
+                ]}
+                onChange={(v) => setMarkerVariant(v as typeof markerVariant)}
+              />
+              <PlaygroundCheck label="Icon" checked={markerIcon} onChange={setMarkerIcon} />
+            </>
+          }
+        >
+          <div className="space-y-3 py-1 w-full max-w-md text-xs">
+            {/* Inline Marker */}
+            {(markerVariant === "all" || markerVariant === "inline") && (
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center gap-2 text-muted-foreground">
+                  {markerIcon && (
+                    <LiveIcon name="search" size={13} className="text-muted-foreground shrink-0" />
+                  )}
+                  <span>Explored 4 files in src/components/ds</span>
+                </div>
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => toast.info("Opened checkpoint diff")}
+                    className="inline-flex items-center gap-2 text-foreground hover:text-primary transition-colors cursor-pointer"
+                  >
+                    {markerIcon && (
+                      <LiveIcon name="check" size={13} className="text-primary shrink-0" />
+                    )}
+                    <span>Applied DESIGN.md tokens to 12 primitives</span>
+                    <LiveIcon name="chevron-right" size={12} className="text-muted-foreground" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Bordered Marker */}
+            {(markerVariant === "all" || markerVariant === "bordered") && (
+              <button
+                type="button"
+                onClick={() => toast.success("Build verification passed")}
+                style={{ borderWidth: "var(--border-width)" }}
+                className="w-full px-3 py-2 rounded-control border-solid border-border bg-card hover:bg-accent/50 transition-colors flex items-center justify-between gap-2 text-left cursor-pointer"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  {markerIcon && (
+                    <LiveIcon name="sparkles" size={13} className="text-primary shrink-0" />
+                  )}
+                  <span className="font-medium text-foreground truncate">
+                    Checkpoint #04 · Build verified
+                  </span>
+                </span>
+                <span className="font-mono text-[10px] text-muted-foreground shrink-0">16:30</span>
+              </button>
+            )}
+
+            {/* Separator Marker */}
+            {(markerVariant === "all" || markerVariant === "separator") && (
+              <div className="space-y-2.5 pt-1">
+                <div className="flex items-center gap-3">
+                  <div className="h-px flex-1 bg-border" />
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground px-2.5 py-0.5 rounded-full bg-muted">
+                    {markerIcon && <LiveIcon name="clock" size={10} scaleWithSystem={false} />}
+                    <span>Today · 16:30</span>
+                  </span>
+                  <div className="h-px flex-1 bg-border" />
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="h-px flex-1 bg-primary/30" />
+                  <span className="font-mono text-[10px] text-foreground px-2.5 py-0.5 rounded-full bg-primary-soft">
+                    New messages
+                  </span>
+                  <div className="h-px flex-1 bg-primary/30" />
+                </div>
+              </div>
+            )}
           </div>
         </ComponentDocCard>
       )}
