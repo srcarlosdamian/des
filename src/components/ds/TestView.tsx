@@ -52,6 +52,12 @@ export const TestView: React.FC = () => {
   const [sameAddress, setSameAddress] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [alertVisible, setAlertVisible] = useState(true);
+  const [wifiOn, setWifiOn] = useState(true);
+  const [focusOn, setFocusOn] = useState(true);
+  const [brightness, setBrightness] = useState(76);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [pipelineFilter, setPipelineFilter] = useState<"all" | "prod" | "canary" | "paused">("all");
 
   const isMobile = viewport === "mobile";
   const show = (key: Exclude<TestSection, "all">) =>
@@ -242,6 +248,49 @@ export const TestView: React.FC = () => {
                 </div>
               </div>
 
+              {/* Inline Status Alert Banner (MUI / Fluent) */}
+              {alertVisible ? (
+                <Card className="p-3.5 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="h-8 w-8 shrink-0 rounded-control bg-primary-soft text-primary flex items-center justify-center">
+                      <LiveIcon name="sparkles" size={15} scaleWithSystem={false} />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-foreground flex items-center gap-2">
+                        <span>Token sync active</span>
+                        <Badge variant="secondary">Live</Badge>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground truncate">
+                        Changes in the inspector update buttons, surfaces, borders, and contrast in real time.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Button
+                      size="xs"
+                      variant="tonal"
+                      onClick={() => toast.success("Validated contrast & tokens")}
+                    >
+                      Run check
+                    </Button>
+                    <Button
+                      size="icon-xs"
+                      variant="ghost"
+                      aria-label="Dismiss alert"
+                      onClick={() => setAlertVisible(false)}
+                    >
+                      <LiveIcon name="x" size={13} scaleWithSystem={false} />
+                    </Button>
+                  </div>
+                </Card>
+              ) : (
+                <div className="flex justify-end">
+                  <Button size="xs" variant="outline" onClick={() => setAlertVisible(true)}>
+                    Show status alert
+                  </Button>
+                </div>
+              )}
+
               {/* 3-Column Bento Feature Cards */}
               <div className={cn("grid gap-4", isMobile ? "grid-cols-1" : "md:grid-cols-3")}>
                 {/* Bento 1: Categorized Items */}
@@ -364,59 +413,109 @@ export const TestView: React.FC = () => {
                   </div>
                 </div>
               </div>
-
-              {/* FAQ Accordion */}
-              <div className="space-y-4 pt-2 max-w-2xl mx-auto">
-                <div className="text-center space-y-1.5">
-                  <Badge variant="soft">FAQ</Badge>
-                  <h3 className="ds-heading text-xl sm:text-2xl font-bold text-foreground">
-                    Your questions answered
-                  </h3>
-                </div>
-                <div className="space-y-2">
-                  {FAQ_ITEMS.map((item, idx) => {
-                    const isOpen = openFaq === idx;
-                    return (
-                      <div
-                        key={item.q}
-                        style={{ borderWidth: "var(--border-width)" }}
-                        className="ds-surface rounded-card border-solid border-foreground/15 bg-card overflow-hidden"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setOpenFaq(isOpen ? null : idx)}
-                          className="w-full px-4 py-3 text-left flex items-center justify-between gap-3 text-xs font-medium text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
-                        >
-                          <span>{item.q}</span>
-                          <LiveIcon
-                            name={isOpen ? "minus" : "plus"}
-                            size={14}
-                            className="text-muted-foreground shrink-0"
-                          />
-                        </button>
-                        {isOpen && (
-                          <div className="px-4 pb-3.5 text-xs text-muted-foreground leading-relaxed border-t border-border/40 pt-2.5">
-                            {item.a}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
             </section>
           )}
 
-          {/* 2. BRANDING & LOGO USAGE */}
+          {/* 2. CAMPAIGN / AD CREATIVE + PRICING + BRANDING LOCKUPS */}
           {show("branding") && (
             <section className="space-y-4">
               <div className="flex items-baseline justify-between">
                 <h2 className="ds-heading text-lg font-semibold text-foreground">
-                  Branding & Logo Usage
+                  Campaigns, Pricing & Branding
                 </h2>
                 <span className="font-mono text-[11px] text-muted-foreground">
-                  Brand lockups across active token surfaces
+                  Advertising, UI colors & brand lockups
                 </span>
+              </div>
+
+              {/* Ad Creative + Pro Pricing Tier */}
+              <div className={cn("grid gap-4", isMobile ? "grid-cols-1" : "lg:grid-cols-3")}>
+                <div
+                  className={cn(
+                    "rounded-card p-6 flex flex-col justify-between gap-5 shadow-card",
+                    config.colorUsage === "minimal"
+                      ? "bg-card text-foreground border border-border"
+                      : "bg-secondary text-secondary-foreground",
+                    !isMobile && "lg:col-span-2"
+                  )}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Badge variant={config.colorUsage === "minimal" ? "muted" : "default"}>
+                      SPRING CAMPAIGN
+                    </Badge>
+                    <button
+                      type="button"
+                      onClick={() => toast.success("Copied promo code: SAVE25")}
+                      className={cn(
+                        "font-mono text-[11px] px-2.5 py-1 rounded-control border cursor-pointer transition-opacity hover:opacity-80",
+                        config.colorUsage === "minimal"
+                          ? "bg-muted border-border text-foreground"
+                          : "bg-background/15 border-current/20"
+                      )}
+                    >
+                      CODE: SAVE25
+                    </button>
+                  </div>
+                  <div className="space-y-1.5">
+                    <h3 className="ds-heading text-xl sm:text-2xl font-bold tracking-tight">
+                      Ship cohesive interfaces 3x faster
+                    </h3>
+                    <p
+                      className={cn(
+                        "text-xs max-w-md leading-relaxed",
+                        config.colorUsage === "minimal" ? "text-muted-foreground" : "opacity-85"
+                      )}
+                    >
+                      Promotional banner testing secondary tonal contrast, badge pairing, and display typography against body copy.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <Button
+                      size="sm"
+                      variant={config.colorUsage === "minimal" ? "default" : "default"}
+                      onClick={() => toast.success("Claimed campaign offer")}
+                    >
+                      Claim 25% off
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => toast.info("Previewed media kit")}
+                    >
+                      Media kit
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Pro Plan Pricing Card (Tailwind / shadcn) */}
+                <Card className="p-5 flex flex-col justify-between gap-4">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-foreground">Pro Studio</span>
+                      <Badge variant="default">Popular</Badge>
+                    </div>
+                    <div className="flex items-baseline gap-1">
+                      <span className="ds-heading text-2xl font-bold tabular-nums text-foreground">$29</span>
+                      <span className="text-xs text-muted-foreground">/ month</span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">
+                      Unlimited tokens, Figma export & AI specs.
+                    </p>
+                  </div>
+                  <ul className="space-y-1.5 text-xs text-foreground">
+                    {["Unlimited presets", "WCAG contrast audit", "HTML & CSS export"].map((feat) => (
+                      <li key={feat} className="flex items-center gap-2">
+                        <span className="h-4 w-4 rounded-full bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                          <LiveIcon name="check" size={10} scaleWithSystem={false} />
+                        </span>
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Button size="sm" className="w-full" onClick={() => toast.success("Selected Pro Studio")}>
+                    Upgrade plan
+                  </Button>
+                </Card>
               </div>
 
               <div className={cn("grid gap-3.5", isMobile ? "grid-cols-1" : "sm:grid-cols-2 lg:grid-cols-4")}>
@@ -644,6 +743,170 @@ export const TestView: React.FC = () => {
                 </span>
               </div>
 
+              <div className={cn("grid gap-4", isMobile ? "grid-cols-1" : "lg:grid-cols-2")}>
+                {/* iOS / macOS Control Center & Media (Apple OS + Material 3) */}
+                <Card className="p-4 space-y-3.5 text-xs">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="font-semibold text-foreground">Control Center</div>
+                      <div className="text-[11px] text-muted-foreground">
+                        OS tiles, slider & media state
+                      </div>
+                    </div>
+                    <Badge variant="soft">OS</Badge>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setWifiOn((v) => !v)}
+                      className={cn(
+                        "p-2.5 rounded-control border text-left flex items-center gap-2.5 transition-colors cursor-pointer",
+                        wifiOn
+                          ? "bg-primary text-primary-foreground border-primary"
+                          : "bg-muted/60 text-foreground border-border"
+                      )}
+                    >
+                      <LiveIcon name="wifi" size={15} scaleWithSystem={false} />
+                      <div className="min-w-0">
+                        <div className="font-medium leading-tight">Wi-Fi</div>
+                        <div className="text-[10px] opacity-80 truncate">
+                          {wifiOn ? "Studio 5G" : "Off"}
+                        </div>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFocusOn((v) => !v)}
+                      className={cn(
+                        "p-2.5 rounded-control border text-left flex items-center gap-2.5 transition-colors cursor-pointer",
+                        focusOn
+                          ? "bg-secondary text-secondary-foreground border-secondary"
+                          : "bg-muted/60 text-foreground border-border"
+                      )}
+                    >
+                      <LiveIcon name="moon" size={15} scaleWithSystem={false} />
+                      <div className="min-w-0">
+                        <div className="font-medium leading-tight">Focus</div>
+                        <div className="text-[10px] opacity-80 truncate">
+                          {focusOn ? "Do Not Disturb" : "Off"}
+                        </div>
+                      </div>
+                    </button>
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-muted-foreground">Display Brightness</span>
+                      <span className="font-mono tabular-nums text-foreground">{brightness}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={10}
+                      max={100}
+                      value={brightness}
+                      onChange={(e) => setBrightness(Number(e.target.value))}
+                      aria-label="Display brightness"
+                      className="w-full accent-[hsl(var(--primary))] cursor-pointer"
+                    />
+                  </div>
+                  <div className="rounded-control bg-muted/60 border border-border/60 p-2.5 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="h-8 w-8 shrink-0 rounded-control bg-primary text-primary-foreground flex items-center justify-center">
+                        <LiveIcon name="music" size={14} scaleWithSystem={false} />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="font-medium text-foreground truncate">Ambient Design FM</div>
+                        <div className="text-[10px] text-muted-foreground truncate">Track 04 · 02:18</div>
+                      </div>
+                    </div>
+                    <Button
+                      size="icon-xs"
+                      variant="default"
+                      aria-label={isPlaying ? "Pause" : "Play"}
+                      onClick={() => setIsPlaying((v) => !v)}
+                    >
+                      <LiveIcon name={isPlaying ? "pause" : "play"} size={12} scaleWithSystem={false} />
+                    </Button>
+                  </div>
+                </Card>
+
+                {/* MUI / Radix Filter Chips & Release Pipeline */}
+                <Card className="p-4 space-y-3.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <div className="font-semibold text-foreground">Deployment Pipeline</div>
+                      <div className="text-[11px] text-muted-foreground">
+                        Filter chips, progress & semantic status
+                      </div>
+                    </div>
+                    <span className="font-mono text-[11px] tabular-nums text-primary font-semibold">
+                      99.98%
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(
+                      [
+                        { id: "all", label: "All (12)" },
+                        { id: "prod", label: "Production" },
+                        { id: "canary", label: "Canary" },
+                        { id: "paused", label: "Paused" },
+                      ] as const
+                    ).map((chip) => {
+                      const active = pipelineFilter === chip.id;
+                      return (
+                        <button
+                          key={chip.id}
+                          type="button"
+                          onClick={() => setPipelineFilter(chip.id)}
+                          className={cn(
+                            "px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors cursor-pointer",
+                            active
+                              ? "bg-primary text-primary-foreground border-primary"
+                              : "bg-muted/50 text-muted-foreground border-border hover:text-foreground"
+                          )}
+                        >
+                          {chip.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-muted-foreground">Rollout progress</span>
+                      <span className="font-mono tabular-nums text-foreground">
+                        {pipelineFilter === "paused" ? "40%" : pipelineFilter === "canary" ? "65%" : "88%"}
+                      </span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+                      <div
+                        className="h-full bg-primary rounded-full transition-all duration-300"
+                        style={{
+                          width: pipelineFilter === "paused" ? "40%" : pipelineFilter === "canary" ? "65%" : "88%",
+                        }}
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2 pt-0.5">
+                    {[
+                      { env: "us-east-1 · Production", latency: "18 ms", status: "Healthy", variant: "secondary" as const },
+                      { env: "eu-west-1 · Canary", latency: "34 ms", status: "Syncing", variant: "soft" as const },
+                    ].map((node) => (
+                      <div
+                        key={node.env}
+                        className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-control bg-muted/40 border border-border/50"
+                      >
+                        <span className="font-medium text-foreground truncate">{node.env}</span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+                            {node.latency}
+                          </span>
+                          <Badge variant={node.variant}>{node.status}</Badge>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+              </div>
+
               <div className={cn("grid gap-4", isMobile ? "grid-cols-1" : "md:grid-cols-2 lg:grid-cols-3")}>
                 {/* Payment Method Form */}
                 <Card className="p-4 space-y-3.5 text-xs">
@@ -866,6 +1129,48 @@ export const TestView: React.FC = () => {
                     Next
                   </Button>
                 </div>
+              </div>
+            </section>
+          )}
+
+          {/* FAQ Accordion */}
+          {show("website") && (
+            <section className="space-y-4 pt-2 max-w-2xl mx-auto">
+              <div className="text-center space-y-1.5">
+                <Badge variant="soft">FAQ</Badge>
+                <h3 className="ds-heading text-xl sm:text-2xl font-bold text-foreground">
+                  Your questions answered
+                </h3>
+              </div>
+              <div className="space-y-2">
+                {FAQ_ITEMS.map((item, idx) => {
+                  const isOpen = openFaq === idx;
+                  return (
+                    <div
+                      key={item.q}
+                      style={{ borderWidth: "var(--border-width)" }}
+                      className="ds-surface rounded-card border-solid border-foreground/15 bg-card overflow-hidden"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaq(isOpen ? null : idx)}
+                        className="w-full px-4 py-3 text-left flex items-center justify-between gap-3 text-xs font-medium text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
+                      >
+                        <span>{item.q}</span>
+                        <LiveIcon
+                          name={isOpen ? "minus" : "plus"}
+                          size={14}
+                          className="text-muted-foreground shrink-0"
+                        />
+                      </button>
+                      {isOpen && (
+                        <div className="px-4 pb-3.5 text-xs text-muted-foreground leading-relaxed border-t border-border/40 pt-2.5">
+                          {item.a}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </section>
           )}
