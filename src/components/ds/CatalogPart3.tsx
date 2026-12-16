@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { ComponentDocCard, PlaygroundCheck } from "./DSShared";
+import { ComponentDocCard, PlaygroundCheck, PlaygroundSelect } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 
 export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds }) => {
@@ -32,6 +32,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [radioDisabled, setRadioDisabled] = useState(false);
   const [selectInvalid, setSelectInvalid] = useState(false);
   const [selectDisabled, setSelectDisabled] = useState(false);
+  const [kbdVariant, setKbdVariant] = useState<"all" | "group" | "button" | "tooltip">("all");
   const selectRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -56,46 +57,93 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
     <>
       {/* #35 KBD */}
       {show("kbd") && (
-        <ComponentDocCard id="kbd" name="Kbd">
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <span className="inline-flex items-center gap-1">
-              <kbd
-                style={{ borderWidth: "var(--badge-border-width)" }}
-                className="px-1.5 py-0.5 rounded bg-muted border-solid border-foreground/15 font-mono text-[11px] shadow-control"
-              >
-                ⌘
-              </kbd>
-              <kbd
-                style={{ borderWidth: "var(--badge-border-width)" }}
-                className="px-1.5 py-0.5 rounded bg-muted border-solid border-foreground/15 font-mono text-[11px] shadow-control"
-              >
-                K
-              </kbd>
-              <span className="text-muted-foreground ml-1">Search</span>
-            </span>
+        <ComponentDocCard
+          id="kbd"
+          name="Kbd"
+          toolbar={
+            <PlaygroundSelect
+              label="Example"
+              value={kbdVariant}
+              options={[
+                { value: "all", label: "All" },
+                { value: "group", label: "Kbd & Group" },
+                { value: "button", label: "Button" },
+                { value: "tooltip", label: "Tooltip" },
+              ]}
+              onChange={(v) => setKbdVariant(v as typeof kbdVariant)}
+            />
+          }
+        >
+          {(() => {
+            const kbdCls =
+              "inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-item bg-muted border-solid border-foreground/15 font-mono text-[11px] font-medium text-foreground shadow-control select-none";
+            return (
+              <div className="flex flex-wrap items-center gap-5 text-xs">
+                {(kbdVariant === "all" || kbdVariant === "group") && (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="inline-flex items-center gap-1">
+                      <kbd style={{ borderWidth: "var(--badge-border-width)" }} className={kbdCls}>⌘</kbd>
+                      <kbd style={{ borderWidth: "var(--badge-border-width)" }} className={kbdCls}>K</kbd>
+                      <span className="text-muted-foreground ml-1">Search</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <kbd style={{ borderWidth: "var(--badge-border-width)" }} className={kbdCls}>Ctrl</kbd>
+                      <span className="text-muted-foreground">+</span>
+                      <kbd style={{ borderWidth: "var(--badge-border-width)" }} className={kbdCls}>B</kbd>
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <kbd style={{ borderWidth: "var(--badge-border-width)" }} className={kbdCls}>⇧</kbd>
+                      <kbd style={{ borderWidth: "var(--badge-border-width)" }} className={kbdCls}>⌘</kbd>
+                      <kbd style={{ borderWidth: "var(--badge-border-width)" }} className={kbdCls}>E</kbd>
+                      <span className="text-muted-foreground ml-1">Export</span>
+                    </span>
+                  </div>
+                )}
 
-            <span className="inline-flex items-center gap-1">
-              <kbd
-                style={{ borderWidth: "var(--badge-border-width)" }}
-                className="px-1.5 py-0.5 rounded bg-muted border-solid border-foreground/15 font-mono text-[11px] shadow-control"
-              >
-                ⇧
-              </kbd>
-              <kbd
-                style={{ borderWidth: "var(--badge-border-width)" }}
-                className="px-1.5 py-0.5 rounded bg-muted border-solid border-foreground/15 font-mono text-[11px] shadow-control"
-              >
-                ⌘
-              </kbd>
-              <kbd
-                style={{ borderWidth: "var(--badge-border-width)" }}
-                className="px-1.5 py-0.5 rounded bg-muted border-solid border-foreground/15 font-mono text-[11px] shadow-control"
-              >
-                E
-              </kbd>
-              <span className="text-muted-foreground ml-1">Export DESIGN.md</span>
-            </span>
-          </div>
+                {(kbdVariant === "all" || kbdVariant === "button") && (
+                  <div className="flex items-center gap-2">
+                    <Button variant="outline" size="sm" onClick={() => toast.info("Accepted")}>
+                      <span>Accept</span>
+                      <kbd
+                        style={{ borderWidth: "var(--badge-border-width)" }}
+                        className="ml-1.5 px-1.5 py-0.5 rounded-item bg-muted border-solid border-foreground/15 font-mono text-[10px] leading-none text-muted-foreground"
+                      >
+                        ⏎
+                      </kbd>
+                    </Button>
+                    <Button variant="surface" size="sm" onClick={() => toast.info("Cancelled")}>
+                      <span>Cancel</span>
+                      <kbd
+                        style={{ borderWidth: "var(--badge-border-width)" }}
+                        className="ml-1.5 px-1.5 py-0.5 rounded-item bg-background/70 border-solid border-foreground/15 font-mono text-[10px] leading-none text-muted-foreground"
+                      >
+                        Esc
+                      </kbd>
+                    </Button>
+                  </div>
+                )}
+
+                {(kbdVariant === "all" || kbdVariant === "tooltip") && (
+                  <div className="relative group inline-flex">
+                    <Button variant="outline" size="sm" onClick={() => toast.success("Saved file")}>
+                      Save
+                    </Button>
+                    <div
+                      role="tooltip"
+                      style={{ borderWidth: "var(--border-width)" }}
+                      className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity absolute left-1/2 -translate-x-1/2 bottom-full mb-2 px-2.5 py-1.5 rounded-item bg-popover text-popover-foreground border-solid border-border shadow-elevated whitespace-nowrap flex items-center gap-2 z-30"
+                    >
+                      <span className="text-[11px]">Save File</span>
+                      <span className="inline-flex items-center gap-0.5">
+                        <kbd style={{ borderWidth: "var(--badge-border-width)" }} className={kbdCls}>⌘</kbd>
+                        <kbd style={{ borderWidth: "var(--badge-border-width)" }} className={kbdCls}>S</kbd>
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
