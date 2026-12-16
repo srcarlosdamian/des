@@ -55,6 +55,7 @@ export type AmbientGlow = "none" | "subtle" | "aurora";
 export type InputVariant = "outline-box" | "filled-underline" | "bevel";
 export type BorderContrast = "hairline" | "balanced" | "high";
 export type DensityMode = "compact" | "comfortable" | "spacious";
+export type ScrollbarStyle = "minimal" | "thin" | "classic";
 export type ColorUsage = "minimal" | "balanced" | "expressive";
 
 /** Viewing mode chosen by the user (top-left dropdown in UID). "preset" follows the preset's own mode. */
@@ -130,6 +131,7 @@ export interface DesignSystemConfig {
   borderContrast?: BorderContrast;
   inputVariant?: InputVariant;
   density?: DensityMode;
+  scrollbarStyle?: ScrollbarStyle;
   surfaceStyle: SurfaceStyle;
   fillCards?: boolean;
   fillInputs?: boolean;
@@ -220,6 +222,7 @@ export const DEFAULT_CONFIG: DesignSystemConfig = {
   borderContrast: "balanced",
   inputVariant: "outline-box",
   density: "comfortable",
+  scrollbarStyle: "minimal",
   textCase: "natural",
   surfaceStyle: "flat",
 
@@ -1933,6 +1936,7 @@ const VALID_BORDER_CONTRAST = new Set<BorderContrast>(["hairline", "balanced", "
 const VALID_COLOR_USAGE = new Set<ColorUsage>(["minimal", "balanced", "expressive"]);
 const VALID_INPUT_VARIANT = new Set<InputVariant>(["outline-box", "filled-underline", "bevel"]);
 const VALID_DENSITY = new Set<DensityMode>(["compact", "comfortable", "spacious"]);
+const VALID_SCROLLBAR_STYLE = new Set<ScrollbarStyle>(["minimal", "thin", "classic"]);
 const VALID_TEXT_CASE = new Set<TextCaseMode>(["natural", "labels-upper", "ui-upper", "lowercase"]);
 const VALID_SURFACE = new Set<SurfaceStyle>(["flat", "outline", "tonal"]);
 const VALID_INK = new Set<PrimaryInkMode>(["dark", "auto", "light"]);
@@ -2024,6 +2028,7 @@ export function sanitizePartialConfig(raw: Record<string, unknown>): Partial<Des
   if (VALID_COLOR_USAGE.has(raw.colorUsage as ColorUsage)) out.colorUsage = raw.colorUsage as ColorUsage;
   if (VALID_INPUT_VARIANT.has(raw.inputVariant as InputVariant)) out.inputVariant = raw.inputVariant as InputVariant;
   if (VALID_DENSITY.has(raw.density as DensityMode)) out.density = raw.density as DensityMode;
+  if (VALID_SCROLLBAR_STYLE.has(raw.scrollbarStyle as ScrollbarStyle)) out.scrollbarStyle = raw.scrollbarStyle as ScrollbarStyle;
   if (VALID_TEXT_CASE.has(raw.textCase as TextCaseMode)) out.textCase = raw.textCase as TextCaseMode;
   if (VALID_SURFACE.has(raw.surfaceStyle as SurfaceStyle)) out.surfaceStyle = raw.surfaceStyle as SurfaceStyle;
   for (const k of [
@@ -2983,6 +2988,16 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
 
     const activeDensity: DensityMode = config.density ?? "comfortable";
     root.dataset.density = activeDensity;
+    const activeScrollbarStyle: ScrollbarStyle = config.scrollbarStyle ?? "minimal";
+    root.dataset.scrollbarStyle = activeScrollbarStyle;
+    root.style.setProperty(
+      "--scrollbar-size",
+      activeScrollbarStyle === "minimal"
+        ? "4px"
+        : activeScrollbarStyle === "thin"
+        ? "6px"
+        : "10px"
+    );
     root.dataset.textCase = config.textCase ?? "natural";
     root.dataset.inputVariant = config.inputVariant ?? "outline-box";
     root.dataset.borderContrast = config.borderContrast ?? "balanced";

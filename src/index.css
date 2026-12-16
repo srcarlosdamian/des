@@ -198,6 +198,43 @@
   background: hsl(var(--neutral-600) / 0.45);
 }
 
+/* Scrollbar Style Variants (minimal auto-hide default vs thin 6px vs classic 10px track) */
+html[data-scrollbar-style="thin"] * {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--foreground) / 0.22) transparent;
+}
+html[data-scrollbar-style="thin"] ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+html[data-scrollbar-style="thin"] ::-webkit-scrollbar-thumb {
+  background: hsl(var(--foreground) / 0.2);
+  border-radius: 9999px;
+}
+html[data-scrollbar-style="thin"] ::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--foreground) / 0.38);
+}
+
+html[data-scrollbar-style="classic"] * {
+  scrollbar-width: auto;
+  scrollbar-color: hsl(var(--foreground) / 0.35) hsl(var(--muted));
+}
+html[data-scrollbar-style="classic"] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+html[data-scrollbar-style="classic"] ::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+}
+html[data-scrollbar-style="classic"] ::-webkit-scrollbar-thumb {
+  background: hsl(var(--foreground) / 0.3);
+  border-radius: min(var(--radius), 9999px);
+  border: 2px solid hsl(var(--muted));
+}
+html[data-scrollbar-style="classic"] ::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--foreground) / 0.48);
+}
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;

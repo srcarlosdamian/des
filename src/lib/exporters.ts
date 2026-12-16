@@ -323,10 +323,21 @@ function buildStrictComplianceRules(
       ? "Expressive (60%+ accent): use rich tonal surfaces, tinted badges, icon tiles, and multi-role secondary/tertiary accents across cards, charts, and highlights."
       : "Balanced (~30% accent): use `--primary` for primary CTAs and active states, with subtle tinted badges and charts.";
 
+  const scrollbarStyle = config.scrollbarStyle ?? "minimal";
+  const scrollbarPx = scrollbarStyle === "minimal" ? 4 : scrollbarStyle === "thin" ? 6 : 10;
+  const scrollbarRule =
+    scrollbarStyle === "minimal"
+      ? `Minimal (4px auto-hide): style \`::-webkit-scrollbar\` (\`width: 4px; height: 4px\`), transparent track, pill thumb hidden or ultra-subtle (\`hsl(var(--foreground) / 0.18)\`) and \`scrollbar-width: thin\`. NEVER leave thick native browser scrollbars on tables or containers.`
+      : scrollbarStyle === "thin"
+      ? `Thin (6px trackless): style \`::-webkit-scrollbar\` (\`width: 6px; height: 6px\`), transparent track, subtle pill thumb (\`hsl(var(--foreground) / 0.22)\`, hover \`0.38\`), \`scrollbar-width: thin\`.`
+      : `Classic (10px structured track): style \`::-webkit-scrollbar\` (\`width: 10px; height: 10px\`), \`hsl(var(--muted))\` track, \`hsl(var(--foreground) / 0.32)\` thumb with \`min(var(--radius), 9999px)\` radius.`;
+
   return `## Strict Implementation & Refactoring Rules (Anti-Drift — Framework-Agnostic)
 - **Existing Codebases / Refactors:** If applying this system to an already-built app (HTML/CSS, React/Tailwind, Vue, Swift, or AI builders like Lovable/v0/Bolt/Cursor), first update your global theme/stylesheet (\`:root\` / \`.dark\` or design tokens) and **audit + replace** hardcoded background/surface/border hexes or utility overrides (e.g. \`#000\`, \`#111\`, \`border-white/*\`, \`border-zinc-*\`, \`border-gray-*\`, \`bg-zinc-*\`, \`rounded-lg\`, \`font-bold\`, or unrequested \`uppercase\`) with these semantic tokens. Do NOT layer new styles over old ones.
 - **Component Reuse Contract (Primitives-First):** Never reinvent raw \`<button>\`, \`<input>\`, \`<select>\`, or card \`<div>\` shells when a shared component exists. In existing repos, inspect \`components/ui\` (or your shared primitives folder) and import/update those primitives first; in new projects, create the core primitives (\`Button\`, \`Card\`, \`Badge\`, \`Input\`, \`Dialog\`, \`Table\`) first and build all screens exclusively by composing them.
 - **Third-Party UI Libraries & Admin/CMS Themes:** If the project uses an external UI library, CMS, or admin panel with its own internal theme tokens (e.g. MUI \`createTheme\`, Ant Design/Mantine/Chakra theme config, or CMS/vendor CSS variables like \`custom.scss\` / \`--theme-*\`), also map \`--primary\`, \`--background\`, \`--card\`, \`--border\`, \`--radius-*\`, and font tokens into that library's theme/CSS-variable layer so built-in controls (Create, Filters, Columns, inputs, tables) match custom components.
+- **Interactive States (Hover, Active, Focus):** Every interactive element MUST have a visible hover/focus state: Primary/solid buttons shift to \`hsl(var(--primary-hover))\` (or \`filter: brightness(0.92)\`); outline/ghost/surface buttons, nav rows, and table rows MUST shift background to \`hsl(var(--accent))\` with \`hsl(var(--accent-foreground))\` text on \`:hover\`; focus uses \`2px solid hsl(var(--ring))\`. Apply these hover rules to third-party/CMS tables and buttons too.
+- **Scrollbars (\`${scrollbarStyle}\` · \`${scrollbarPx}px\`):** ${scrollbarRule}
 - **Color Usage Budget (\`${colorUsage}\`):** ${colorUsageRule}
 - **Border Color & Per-Surface Widths:** ${borderContrastRule} Per-surface widths: Cards \`${surfaceBorderPx}px\`, Inputs/Controls \`${controlBorderPx}px\`, Buttons \`${
     config.borderButtons ? `${controlBorderPx}px` : "0px (solid/tonal buttons MUST have border: none)"
@@ -336,7 +347,7 @@ function buildStrictComplianceRules(
 - **Fonts & Weights:** Always load the Web Fonts \`<link>\` stylesheets (if listed) in your HTML \`<head>\` / root layout and bind display (\`${config.displayFont}\`), body (\`${config.bodyFont}\`), and mono (\`${config.monoFont}\`) font stacks. Set heading weights explicitly to \`${config.headingWeight}\` (tracking \`${config.headingTracking}\`) and body base size to \`${config.baseFontSizePx}px\` — remove conflicting bold (\`700\` / \`font-bold\`) overrides if the preset specifies a lighter heading weight.
 - **Typography Case:** ${textCaseRule}
 - **Surface Hierarchy (${mode} active):** Canvas \`${active.bgHex}\`, Sidebar \`${active.sidebarHex}\`, Card \`${active.cardHex}\`, Muted/Accent \`${active.mutedHex}\`, Border \`${active.borderHex}\`. Never leave avatars, badges, or cards transparent-on-transparent when fills are enabled, and keep ghost/tonal/soft buttons flush (\`0dp\`).
-- **Pre-Delivery Self-Check:** Before finishing, verify: (1) zero hardcoded \`#000\`/\`border-gray-*\`/\`border-zinc-*\`/\`border-white/*\` overrides remain, (2) canvas/card/border contrast matches \`${active.bgHex}\` / \`${active.cardHex}\` / \`${active.borderHex}\` (\`${borderContrast}\`), (3) color restraint matches \`${colorUsage}\`, (4) fonts (\`${config.displayFont}\` / \`${config.bodyFont}\`) and heading weight (\`${config.headingWeight}\`) are loaded and applied, (5) text casing matches \`${textCase}\`, and (6) button/card radii and shadows match the tokens.`;
+- **Pre-Delivery Self-Check:** Before finishing, verify: (1) zero hardcoded \`#000\`/\`border-gray-*\`/\`border-zinc-*\`/\`border-white/*\` overrides remain, (2) canvas/card/border contrast matches \`${active.bgHex}\` / \`${active.cardHex}\` / \`${active.borderHex}\` (\`${borderContrast}\`), (3) color restraint matches \`${colorUsage}\`, (4) hover states and \`${scrollbarStyle}\` (\`${scrollbarPx}px\`) scrollbars are visibly styled, (5) fonts (\`${config.displayFont}\` / \`${config.bodyFont}\`) and heading weight (\`${config.headingWeight}\`) are loaded and applied, (6) text casing matches \`${textCase}\`, and (7) button/card radii and shadows match the tokens.`;
 }
 
 export function generateCssTokens(
@@ -380,6 +391,10 @@ export function generateCssTokens(
   const tertiaryFgHsl =
     config.colorCount === 3 ? hexToHslCss(scales.tertiaryForegroundHex) : "var(--neutral-950)";
   const primaryActiveHsl = hexToHslCss(scales.primaryActiveHex);
+  const primaryHoverIdx = Math.min(scales.primary.length - 1, Math.max(0, scales.primary.findIndex((e) => e.step === config.primaryStepUsed) + 1));
+  const primaryHoverHsl = scales.primary[primaryHoverIdx]?.hsl ?? primaryActiveHsl;
+  const scrollbarStyleVal = config.scrollbarStyle ?? "minimal";
+  const scrollbarSizeCss = scrollbarStyleVal === "minimal" ? "4px" : scrollbarStyleVal === "thin" ? "6px" : "10px";
   const secondaryActiveHsl =
     config.colorCount >= 2 ? hexToHslCss(scales.secondaryActiveHex) : scales.neutral[2].hsl;
   const tertiaryActiveHsl =
@@ -397,6 +412,7 @@ export function generateCssTokens(
   --popover: ${surfaces.light.cardHsl};
   --popover-foreground: ${scales.neutral[10].hsl};
   --primary: ${primaryActiveHsl};
+  --primary-hover: ${primaryHoverHsl};
   --primary-foreground: ${primaryFgHsl};${
       config.colorCount >= 2
         ? `\n  --secondary: ${secondaryActiveHsl};\n  --secondary-foreground: ${secondaryFgHsl};`
@@ -462,6 +478,7 @@ ${cssVarsScale("neutral", scales.neutral)}
   --popover: ${surfaces.light.cardHsl};
   --popover-foreground: var(--neutral-950);
   --primary: ${primaryActiveHsl};
+  --primary-hover: ${primaryHoverHsl};
   --primary-foreground: ${primaryFgHsl};
   --secondary: ${secondaryActiveHsl};
   --secondary-foreground: ${secondaryFgHsl};${
@@ -486,6 +503,8 @@ ${cssVarsScale("neutral", scales.neutral)}
   --border-contrast: ${config.borderContrast ?? "balanced"};
   --input-variant: ${config.inputVariant ?? "outline-box"};
   --density: ${config.density ?? "comfortable"};
+  --scrollbar-style: ${config.scrollbarStyle ?? "minimal"};
+  --scrollbar-size: ${(config.scrollbarStyle ?? "minimal") === "minimal" ? "4px" : (config.scrollbarStyle ?? "minimal") === "thin" ? "6px" : "10px"};
   --text-case: ${config.textCase ?? "natural"};
   --color-usage: ${config.colorUsage ?? "balanced"};
   --shadow-input: ${shadows.input};
@@ -825,6 +844,23 @@ ${generateCssTokens(config, scales, true, mode).trim()}
         : "\n    border: none;"
     }
   }
+  .ds-btn-primary:hover {
+    filter: brightness(0.92);
+  }
+  \`\`\`
+- **Scrollbars (\`${config.scrollbarStyle ?? "minimal"}\`):**
+  \`\`\`css
+  * {
+    scrollbar-width: ${(config.scrollbarStyle ?? "minimal") === "classic" ? "auto" : "thin"};
+    scrollbar-color: ${(config.scrollbarStyle ?? "minimal") === "classic" ? "hsl(var(--foreground) / 0.35) hsl(var(--muted))" : "hsl(var(--foreground) / 0.22) transparent"};
+  }
+  ::-webkit-scrollbar { width: var(--scrollbar-size); height: var(--scrollbar-size); }
+  ::-webkit-scrollbar-track { background: ${(config.scrollbarStyle ?? "minimal") === "classic" ? "hsl(var(--muted))" : "transparent"}; }
+  ::-webkit-scrollbar-thumb {
+    background: ${(config.scrollbarStyle ?? "minimal") === "minimal" ? "hsl(var(--foreground) / 0.18)" : (config.scrollbarStyle ?? "minimal") === "thin" ? "hsl(var(--foreground) / 0.22)" : "hsl(var(--foreground) / 0.3)"};
+    border-radius: ${(config.scrollbarStyle ?? "minimal") === "classic" ? "min(var(--radius), 9999px)" : "9999px"};
+  }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--foreground) / 0.42); }
   \`\`\`
 `;
 
@@ -1017,6 +1053,8 @@ ${cssVarsScale("neutral", scales.neutral)}
   --border-contrast: ${config.borderContrast ?? "balanced"};
   --input-variant: ${config.inputVariant ?? "outline-box"};
   --density: ${config.density ?? "comfortable"};
+  --scrollbar-style: ${config.scrollbarStyle ?? "minimal"};
+  --scrollbar-size: ${(config.scrollbarStyle ?? "minimal") === "minimal" ? "4px" : (config.scrollbarStyle ?? "minimal") === "thin" ? "6px" : "10px"};
   --text-case: ${config.textCase ?? "natural"};
   --color-usage: ${config.colorUsage ?? "balanced"};
   --shadow-input: ${shadows.input};
@@ -1110,6 +1148,7 @@ ${fontUrls.length > 0 ? `  * Font stylesheets:\n${fontUrls.map((u) => `    - ${u
   * Cards & modals radius: ${config.cardRadiusPx}px (${config.surfaceStyle} surface)
   * Borders: ${config.borderWidthPx}px (${config.borderContrast ?? "balanced"} contrast)
   * Spacing density: ${config.density ?? "comfortable"}
+  * Scrollbar: ${config.scrollbarStyle ?? "minimal"} (${(config.scrollbarStyle ?? "minimal") === "minimal" ? "4px auto-hide" : (config.scrollbarStyle ?? "minimal") === "thin" ? "6px trackless" : "10px structured track"})
   * Shadows: ${config.hasShadow ? `${config.shadowSize} (${config.shadowStrength})` : "none (flat)"}
   * Material: ${config.materialMode}${config.materialMode !== "matte" ? ` (blur ${config.glassBlurPx}px, ${config.glassOpacity})` : ""}
 
@@ -1325,6 +1364,7 @@ export function buildExportArtifact(
           borderContrast: config.borderContrast ?? "balanced",
           inputVariant: config.inputVariant ?? "outline-box",
           density: config.density ?? "comfortable",
+          scrollbarStyle: config.scrollbarStyle ?? "minimal",
           controlRadiusPx: config.controlRadiusPx,
           ...(config.buttonRadiusPx !== undefined
             ? { buttonRadiusPx: config.buttonRadiusPx }

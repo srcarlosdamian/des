@@ -21,6 +21,7 @@ import {
   type InputVariant,
   type MaterialMode,
   type PrimaryInkMode,
+  type ScrollbarStyle,
   type ShadowSize,
   type ShadowStrength,
   type SpecularRim,
@@ -216,6 +217,7 @@ Return this exact JSON structure using the closest matching values:
     "borderContrast": "hairline" | "balanced" | "high",
     "inputVariant": "outline-box" | "filled-underline" | "bevel",
     "density": "compact" | "comfortable" | "spacious",
+    "scrollbarStyle": "minimal" | "thin" | "classic",
     "controlRadiusPx": 0 | 4 | 6 | 8 | 10 | 12 | 16 | 20 | 9999,
     "buttonRadiusPx": 0 | 4 | 6 | 8 | 10 | 12 | 16 | 20 | 9999,
     "cardRadiusPx": 0 | 4 | 8 | 12 | 16 | 20 | 24,
@@ -1758,6 +1760,22 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       onChange={(v) =>
                         updateConfig({
                           density: v as DensityMode,
+                          presetId: "custom",
+                        })
+                      }
+                    />
+
+                    <MinimalSlider
+                      label="Scrollbar"
+                      value={config.scrollbarStyle ?? "minimal"}
+                      options={[
+                        { value: "minimal", label: "Minimal · 4px" },
+                        { value: "thin", label: "Thin · 6px" },
+                        { value: "classic", label: "Classic · 10px" },
+                      ]}
+                      onChange={(v) =>
+                        updateConfig({
+                          scrollbarStyle: v as ScrollbarStyle,
                           presetId: "custom",
                         })
                       }
