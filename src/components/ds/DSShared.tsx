@@ -42,6 +42,8 @@ export const Badge: React.FC<{
     <span
       className={cn(
         "ds-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-item text-xs font-medium leading-none",
+        variant === "default" && !noFill && !isMinimalColor && "ds-badge-primary",
+        variant === "secondary" && !noFill && "ds-badge-secondary",
         styles,
         className
       )}

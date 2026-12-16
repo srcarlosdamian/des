@@ -875,12 +875,25 @@ ${generateCssTokens(config, scales, true, mode).trim()}
   \`\`\`
 `;
 
+  const gradientScopeTargets = [
+    config.gradientPrimary !== false ? "Primary CTA" : null,
+    config.gradientSecondary !== false ? "Secondary/Tertiary" : null,
+    config.gradientDestructive === true ? "Destructive" : null,
+    config.gradientBadges === true ? "Badges" : null,
+  ].filter(Boolean);
+  const gradientScopeLabel =
+    config.buttonFillStyle === "solid"
+      ? ""
+      : gradientScopeTargets.length > 0
+      ? ` (applies to: ${gradientScopeTargets.join(", ")})`
+      : " (disabled on all targets)";
+
   const componentSections =
     scope === "full"
       ? `
 ## Component Anatomy (Framework-Agnostic)
 Apply these visual rules regardless of framework (HTML/CSS, Tailwind, React, Vue, Svelte) without altering existing component DOM structure:
-- **Buttons & Triggers:** Height \`${controlHeightPx}px\` (\`${config.density ?? "comfortable"}\` density), radius \`${btnRadiusCss}\`, ${config.borderButtons ? `border \`${controlBorderPx}px\`` : "borderless (`0px`)"}, finish \`${config.buttonFillStyle}\`${config.buttonGlow !== "none" ? `, glow \`${config.buttonGlow}\`` : ""}. Hierarchies: *Primary* (\`--primary\` / \`--primary-foreground\`), *Secondary* (\`--secondary\`), *Outline* (transparent + \`--border\`), *Ghost* (transparent, hover \`--accent\`), *Destructive* (red semantic).
+- **Buttons & Triggers:** Height \`${controlHeightPx}px\` (\`${config.density ?? "comfortable"}\` density), radius \`${btnRadiusCss}\`, ${config.borderButtons ? `border \`${controlBorderPx}px\`` : "borderless (`0px`)"}, finish \`${config.buttonFillStyle}\`${gradientScopeLabel}${config.buttonGlow !== "none" ? `, glow \`${config.buttonGlow}\`` : ""}. Hierarchies: *Primary* (\`--primary\` / \`--primary-foreground\`), *Secondary* (\`--secondary\`), *Outline* (transparent + \`--border\`), *Ghost* (transparent, hover \`--accent\`), *Destructive* (red semantic).
 - **Inputs, Selects & Textareas:** Height \`${controlHeightPx}px\`, radius \`${ctrlRadiusCss}\`, variant \`${config.inputVariant ?? "outline-box"}\` (${
           config.inputVariant === "filled-underline"
             ? "filled background with bottom border only"
@@ -1002,7 +1015,7 @@ ${scaleYaml(scales.neutral)}
       : ""
   }
 - **Primary Ink:** \`${activeInkHex}\` (avoid harsh pure \`#000000\` black).
-- **Primary CTA:** \`${scales.primaryActiveHex}\` background with \`${scales.primaryForegroundHex}\` foreground (button finish: \`${config.buttonFillStyle}\`, angle \`${config.gradientAngle}\`).
+- **Primary CTA:** \`${scales.primaryActiveHex}\` background with \`${scales.primaryForegroundHex}\` foreground (button finish: \`${config.buttonFillStyle}\`, angle \`${config.gradientAngle}\`${gradientScopeLabel ? `, ${gradientScopeLabel.slice(2, -1)}` : ""}).
 - **Materials & Glass:** Surface material \`${config.materialMode}\`${
     config.materialMode !== "matte"
       ? ` with \`backdrop-filter: blur(${config.glassBlurPx}px)\` (${config.glassOpacity} translucency), specular rim \`${config.specularRim}\`, and ambient glow \`${config.ambientGlow}\`.`

@@ -155,6 +155,10 @@ export interface DesignSystemConfig {
   glassBlurPx: 8 | 14 | 22 | 32;
   glassOpacity: GlassOpacity;
   buttonFillStyle: ButtonFillStyle;
+  gradientPrimary?: boolean;
+  gradientSecondary?: boolean;
+  gradientDestructive?: boolean;
+  gradientBadges?: boolean;
   buttonGlow: ButtonGlow;
   gradientAngle: GradientAngle;
   specularRim: SpecularRim;
@@ -234,6 +238,10 @@ export const DEFAULT_CONFIG: DesignSystemConfig = {
   glassBlurPx: 14,
   glassOpacity: "balanced",
   buttonFillStyle: "solid",
+  gradientPrimary: true,
+  gradientSecondary: true,
+  gradientDestructive: false,
+  gradientBadges: false,
   buttonGlow: "none",
   gradientAngle: "135deg",
   specularRim: "off",
@@ -1777,6 +1785,10 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       glassBlurPx: 8,
       glassOpacity: "dense",
       buttonFillStyle: "gradient-blend",
+      gradientPrimary: true,
+      gradientSecondary: false,
+      gradientDestructive: false,
+      gradientBadges: false,
       buttonGlow: "soft",
       specularRim: "off",
       ambientGlow: "aurora",
@@ -1845,6 +1857,10 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       glassBlurPx: 22,
       glassOpacity: "dense",
       buttonFillStyle: "gradient-blend",
+      gradientPrimary: true,
+      gradientSecondary: true,
+      gradientDestructive: false,
+      gradientBadges: true,
       buttonGlow: "soft",
       specularRim: "subtle",
       ambientGlow: "subtle",
@@ -1913,6 +1929,10 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       glassBlurPx: 8,
       glassOpacity: "dense",
       buttonFillStyle: "gradient-blend",
+      gradientPrimary: true,
+      gradientSecondary: false,
+      gradientDestructive: false,
+      gradientBadges: false,
       buttonGlow: "soft",
       specularRim: "subtle",
       ambientGlow: "aurora",
@@ -1979,6 +1999,10 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       glassBlurPx: 14,
       glassOpacity: "dense",
       buttonFillStyle: "ai-aurora",
+      gradientPrimary: true,
+      gradientSecondary: false,
+      gradientDestructive: false,
+      gradientBadges: true,
       buttonGlow: "vivid",
       specularRim: "subtle",
       ambientGlow: "aurora",
@@ -2912,6 +2936,7 @@ export function sanitizePartialConfig(raw: Record<string, unknown>): Partial<Des
     "fillCards", "fillInputs", "fillBadges", "fillTables",
     "hasShadow", "shadowCards", "shadowControls", "shadowInputs", "shadowPopovers",
     "materialCards", "materialButtons", "materialPopovers",
+    "gradientPrimary", "gradientSecondary", "gradientDestructive", "gradientBadges",
   ] as const) {
     if (typeof raw[k] === "boolean") (out as Record<string, unknown>)[k] = raw[k];
   }
@@ -4004,6 +4029,10 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     root.dataset.materialButtons = String(config.materialButtons !== false);
     root.dataset.materialPopovers = String(config.materialPopovers !== false);
     root.dataset.btnFill = config.buttonFillStyle;
+    root.dataset.gradPrimary = String(config.gradientPrimary !== false);
+    root.dataset.gradSecondary = String(config.gradientSecondary !== false);
+    root.dataset.gradDestructive = String(config.gradientDestructive === true);
+    root.dataset.gradBadges = String(config.gradientBadges === true);
     root.dataset.btnGlow = config.buttonGlow;
     root.dataset.specular = config.specularRim;
     root.dataset.ambient = config.ambientGlow;

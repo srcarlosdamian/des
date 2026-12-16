@@ -1546,6 +1546,87 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         }}
                         title="Live gradient preview"
                       />
+
+                      {config.buttonFillStyle !== "solid" && (
+                        <details className="group pt-1 border-t border-foreground/[0.08] dark:border-white/[0.08]" open>
+                          <summary className="list-none cursor-pointer flex items-center justify-between text-[11px] font-medium text-muted-foreground hover:text-foreground py-1">
+                            <span>Apply gradient to</span>
+                            <LiveIcon
+                              name="chevron-down"
+                              size={13}
+                              scaleWithSystem={false}
+                              className="transition-transform group-open:rotate-180"
+                            />
+                          </summary>
+                          <div className="space-y-2 pt-1.5 pb-0.5">
+                            {[
+                              {
+                                label: "Primary CTA",
+                                checked: config.gradientPrimary !== false,
+                                toggle: () =>
+                                  updateConfig({
+                                    gradientPrimary: !(config.gradientPrimary !== false),
+                                    presetId: "custom",
+                                  }),
+                              },
+                              {
+                                label: "Secondary & Tertiary",
+                                checked: config.gradientSecondary !== false,
+                                toggle: () =>
+                                  updateConfig({
+                                    gradientSecondary: !(config.gradientSecondary !== false),
+                                    presetId: "custom",
+                                  }),
+                              },
+                              {
+                                label: "Destructive",
+                                checked: config.gradientDestructive === true,
+                                toggle: () =>
+                                  updateConfig({
+                                    gradientDestructive: !(config.gradientDestructive === true),
+                                    presetId: "custom",
+                                  }),
+                              },
+                              {
+                                label: "Badges & pills",
+                                checked: config.gradientBadges === true,
+                                toggle: () =>
+                                  updateConfig({
+                                    gradientBadges: !(config.gradientBadges === true),
+                                    presetId: "custom",
+                                  }),
+                              },
+                            ].map((item) => (
+                              <div
+                                key={item.label}
+                                className="flex items-center justify-between gap-2"
+                              >
+                                <span className="text-xs text-foreground">
+                                  {item.label}
+                                </span>
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  aria-checked={item.checked}
+                                  aria-label={item.label}
+                                  onClick={item.toggle}
+                                  className={cn(
+                                    "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
+                                    item.checked ? "bg-primary" : "bg-muted"
+                                  )}
+                                >
+                                  <div
+                                    className={cn(
+                                      "w-3.5 h-3.5 rounded-full bg-white shadow transition-transform",
+                                      item.checked ? "translate-x-3.5" : "translate-x-0"
+                                    )}
+                                  />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        </details>
+                      )}
                     </div>
                   )}
                 </div>
