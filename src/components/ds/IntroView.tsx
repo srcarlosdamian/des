@@ -250,7 +250,7 @@ export const IntroView: React.FC = () => {
                     lineHeight: item.lineHeight,
                   }}
                   className={cn(
-                    "min-w-0 flex-1 truncate",
+                    "min-w-0 flex-1 truncate py-2 -my-2",
                     item.isHeading
                       ? "ds-heading text-foreground"
                       : "text-foreground/90"
