@@ -405,8 +405,6 @@ export function generateCssTokens(
   const primaryActiveHsl = hexToHslCss(scales.primaryActiveHex);
   const primaryHoverIdx = Math.min(scales.primary.length - 1, Math.max(0, scales.primary.findIndex((e) => e.step === config.primaryStepUsed) + 1));
   const primaryHoverHsl = scales.primary[primaryHoverIdx]?.hsl ?? primaryActiveHsl;
-  const scrollbarStyleVal = config.scrollbarStyle ?? "minimal";
-  const scrollbarSizeCss = scrollbarStyleVal === "minimal" ? "4px" : scrollbarStyleVal === "thin" ? "6px" : "10px";
   const secondaryActiveHsl =
     config.colorCount >= 2 ? hexToHslCss(scales.secondaryActiveHex) : scales.neutral[2].hsl;
   const tertiaryActiveHsl =
@@ -717,7 +715,7 @@ export function generateDesignMd(
   const slug = slugifySystemName(config.systemName);
   const fontUrls = collectFontUrls(config);
   const iconPackage = ICON_PACKAGE_MAP[config.iconLibrary];
-  const { effectiveBorderMode, surfaceBorderPx, controlBorderPx, shadows } =
+  const { effectiveBorderMode, surfaceBorderPx, controlBorderPx } =
     resolveExportGeometry(config, mode);
   const surfaces = resolveExportSurfaces(config, scales);
   const strictRulesSection = buildStrictComplianceRules(
@@ -1423,6 +1421,7 @@ export function buildExportArtifact(
           headingWeight: config.headingWeight,
           headingTracking: config.headingTracking,
           baseFontSizePx: config.baseFontSizePx,
+          textCase: config.textCase ?? "natural",
           borderMode: config.borderMode,
           borderCards: config.borderCards,
           borderControls: config.borderControls,

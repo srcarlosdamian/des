@@ -4,9 +4,7 @@ import {
   DESIGN_PRESETS,
   encodeShareConfigUrl,
   useDesignSystem,
-  type AmbientGlow,
   type BorderContrast,
-  type BorderMode,
   type ButtonFillStyle,
   type ButtonGlow,
   type ColorCount,
@@ -19,7 +17,6 @@ import {
   type IconLibraryChoice,
   type IconVariantStyle,
   type InputVariant,
-  type MaterialMode,
   type PrimaryInkMode,
   type ScrollbarStyle,
   type ShadowSize,
@@ -27,11 +24,7 @@ import {
   type SpecularRim,
   type SurfaceStyle,
 } from "@/context/DesignSystemContext";
-import {
-  ALL_COLOR_SCALES,
-  type ColorHarmonyMode,
-  type ShadeStep,
-} from "@/lib/colorEngine";
+import { type ShadeStep } from "@/lib/colorEngine";
 import {
   buildExportArtifact,
   type ExportDelivery,
@@ -625,7 +618,6 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
     updateConfig,
     applyPreset,
     importPresetJson,
-    revolveColors,
     resetConfig,
   } = useDesignSystem();
   const [isOpen, setIsOpen] = useState<boolean>(() => {
@@ -818,38 +810,6 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
       meta: f.category === "mono" ? "Mono" : f.foundryLabel,
     }));
   }, []);
-
-  const colorPaletteOptions = useMemo<DropdownOption[]>(() => {
-    return [
-      ...ALL_COLOR_SCALES.map((s) => ({
-        value: s.key,
-        label: s.name,
-        swatchHex: s.shades["300"],
-      })),
-      {
-        value: "custom",
-        label: "Custom (HEX)",
-        swatchHex: config.primaryHex,
-      },
-    ];
-  }, [config.primaryHex]);
-
-  const neutralOptions = useMemo<DropdownOption[]>(() => {
-    return [
-      ...ALL_COLOR_SCALES.filter(
-        (s) => s.category === "neutral" || s.key === "coffee"
-      ).map((s) => ({
-        value: s.key,
-        label: s.name,
-        swatchHex: s.shades["200"],
-      })),
-      {
-        value: "custom",
-        label: "Custom (HEX)",
-        swatchHex: config.neutralHex,
-      },
-    ];
-  }, [config.neutralHex]);
 
   const filteredPreviewIcons = useMemo(() => {
     if (config.iconCategory === "all") return UNIVERSAL_ICONS.slice(0, 18);

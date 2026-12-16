@@ -24,102 +24,6 @@ const STYLE_LINKS: { to: string; label: string }[] = [
   { to: "/styles/elevation", label: "Elevation & Borders" },
 ];
 
-interface NavGroupDef {
-  id: string;
-  label: string;
-  items: string[];
-}
-
-const COMPONENT_GROUPS: NavGroupDef[] = [
-  {
-    id: "inputs",
-    label: "Inputs & Forms",
-    items: [
-      "button",
-      "checkbox",
-      "combobox",
-      "date-picker",
-      "input",
-      "label",
-      "native-select",
-      "radio-group",
-      "select",
-      "slider",
-      "switch",
-      "textarea",
-      "toggle",
-      "toggle-group",
-    ],
-  },
-  {
-    id: "navigation",
-    label: "Navigation & Layout",
-    items: [
-      "breadcrumb",
-      "menubar",
-      "navigation-menu",
-      "pagination",
-      "resizable",
-      "scroll-area",
-      "separator",
-      "sidebar",
-      "tabs",
-    ],
-  },
-  {
-    id: "overlays",
-    label: "Overlays & Menus",
-    items: [
-      "alert-dialog",
-      "command",
-      "context-menu",
-      "dialog",
-      "drawer",
-      "dropdown-menu",
-      "hover-card",
-      "popover",
-      "sheet",
-      "tooltip",
-    ],
-  },
-  {
-    id: "data",
-    label: "Data & Surfaces",
-    items: [
-      "accordion",
-      "aspect-ratio",
-      "avatar",
-      "badge",
-      "calendar",
-      "card",
-      "chart",
-      "collapsible",
-      "empty",
-      "item",
-      "kbd",
-      "table",
-      "typography",
-    ],
-  },
-  {
-    id: "feedback",
-    label: "Feedback & Status",
-    items: ["alert", "progress", "skeleton", "spinner", "toast"],
-  },
-  {
-    id: "ai",
-    label: "AI & Chat",
-    items: [
-      "attachment",
-      "code-block",
-      "marker",
-      "message",
-      "questionnaire",
-      "trace",
-    ],
-  },
-];
-
 const MODE_OPTIONS = [
   { id: "preset", label: "Preset" },
   { id: "dark", label: "Dark" },
@@ -206,33 +110,6 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
     setIsSpanish(false);
     setBrandMenuOpen(false);
     toast.info("Restored English");
-  };
-
-  const catalogById = useMemo(
-    () => new Map(ALL_CATALOG_ITEMS.map((item) => [item.id, item])),
-    []
-  );
-
-  const activeGroupId = useMemo(() => {
-    if (!pathname.startsWith("/components/")) return null;
-    const slug = pathname.slice("/components/".length);
-    return (
-      COMPONENT_GROUPS.find((g) => g.items.includes(slug))?.id ?? null
-    );
-  }, [pathname]);
-
-  const [openGroupId, setOpenGroupId] = useState<string | null>(
-    () => activeGroupId ?? "inputs"
-  );
-
-  useEffect(() => {
-    if (activeGroupId) {
-      setOpenGroupId(activeGroupId);
-    }
-  }, [activeGroupId]);
-
-  const toggleGroup = (id: string) => {
-    setOpenGroupId((prev) => (prev === id ? null : id));
   };
 
   const filteredComponents = useMemo(() => {

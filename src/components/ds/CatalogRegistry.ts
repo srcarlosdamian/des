@@ -641,9 +641,12 @@ export const ALL_CATALOG_ITEMS: CatalogItem[] = [
   },
 ];
 
-export const ALL_66_COMPONENTS = ALL_CATALOG_ITEMS.map((c) => ({
+export const ALL_CATALOG_COMPONENTS = ALL_CATALOG_ITEMS.map((c) => ({
   id: c.id,
   name: c.name,
   group: c.atomic,
   isNew: c.isNew,
 }));
+
+/** @deprecated Use `ALL_CATALOG_COMPONENTS` instead. */
+export const ALL_66_COMPONENTS = ALL_CATALOG_COMPONENTS;

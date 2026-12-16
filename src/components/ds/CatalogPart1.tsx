@@ -7,13 +7,9 @@ import {
   type ButtonProps,
   type SimulatedControlState,
 } from "@/components/ui/button";
-import {
-  useDesignSystem,
-  type ButtonFillStyle,
-} from "@/context/DesignSystemContext";
+import { useDesignSystem } from "@/context/DesignSystemContext";
 import { copyToClipboard } from "@/lib/utils";
 import {
-  Badge,
   ComponentDocCard,
   PlaygroundCheck,
   PlaygroundSelect,
@@ -22,7 +18,7 @@ import { LiveIcon } from "./LiveIcon";
 
 export const CatalogPart1: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds }) => {
   const show = (id: string) => visibleIds.has(id);
-  const { config, scales, updateConfig } = useDesignSystem();
+  const { config, scales } = useDesignSystem();
 
   const [openAcc, setOpenAcc] = useState<string | null>("item-1");
   const [alertDialogOpen, setAlertDialogOpen] = useState(false);
@@ -63,11 +59,6 @@ export const CatalogPart1: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [btnLeadingIcon, setBtnLeadingIcon] = useState(true);
   const [btnTrailingIcon, setBtnTrailingIcon] = useState(false);
 
-  const [btnGroupIcons, setBtnGroupIcons] = useState(false);
-  const [btnGroupDisabled, setBtnGroupDisabled] = useState(false);
-  const [btnGroupType, setBtnGroupType] = useState<"default" | "split" | "nested" | "input">("default");
-  const [btnGroupOrientation, setBtnGroupOrientation] = useState<"horizontal" | "vertical">("horizontal");
-  const [btnGroupSize, setBtnGroupSize] = useState<"sm" | "default" | "lg">("default");
   const [calMode, setCalMode] = useState<"single" | "range" | "presets" | "time">("single");
   const [calHeader, setCalHeader] = useState<"split" | "centered">("split");
   const [calDropdowns, setCalDropdowns] = useState(true);
@@ -83,10 +74,7 @@ export const CatalogPart1: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [checkboxStatus, setCheckboxStatus] = useState<"default" | "invalid">("default");
   const [checkboxGroup, setCheckboxGroup] = useState(true);
   const [checkboxDesc, setCheckboxDesc] = useState(false);
-  const [checkboxRadius, setCheckboxRadius] = useState<"system" | "0px" | "4px" | "9999px">("system");
-  const [btnGroupAlign, setBtnGroupAlign] = useState<"left" | "center" | "right">("left");
   const [selectedDay, setSelectedDay] = useState<number>(18);
-  const [slideIdx, setSlideIdx] = useState(0);
   const [chartType, setChartType] = useState<"area" | "bar" | "line" | "step">("area");
   const [chartLegend, setChartLegend] = useState(true);
   const [chartStacked, setChartStacked] = useState(false);
