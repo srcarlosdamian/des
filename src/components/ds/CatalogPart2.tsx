@@ -814,18 +814,25 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     className="fixed z-[70] w-56 rounded-box border-solid border-border bg-popover p-1 shadow-floating text-xs text-popover-foreground space-y-0.5"
                   >
                 {[
-                  { label: "Back", shortcut: "⌘[", icon: "arrow-left" },
-                  { label: "Forward", shortcut: "⌘]", icon: "arrow-right" },
-                  { label: "Reload", shortcut: "⌘R", icon: "rotate-ccw" },
+                  { label: "Back", shortcut: "⌘[", icon: "arrow-left", disabled: false },
+                  { label: "Forward", shortcut: "⌘]", icon: "arrow-right", disabled: true },
+                  { label: "Reload", shortcut: "⌘R", icon: "rotate-ccw", disabled: false },
                 ].map((item) => (
                   <button
                     key={item.label}
                     type="button"
+                    disabled={item.disabled}
                     onClick={() => {
+                      if (item.disabled) return;
                       toast.info(item.label);
                       setCtxPos(null);
                     }}
-                    className="w-full px-2.5 py-1.5 rounded-item hover:bg-accent flex items-center justify-between cursor-pointer transition-colors"
+                    className={cn(
+                      "w-full px-2.5 py-1.5 rounded-item flex items-center justify-between transition-colors",
+                      item.disabled
+                        ? "opacity-45 pointer-events-none"
+                        : "hover:bg-accent cursor-pointer"
+                    )}
                   >
                     <span className="flex items-center gap-2">
                       {ctxIcons && (
@@ -890,14 +897,9 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   onClick={() => setCtxBookmarks((v) => !v)}
                   className="w-full px-2.5 py-1.5 rounded-item hover:bg-accent flex items-center justify-between cursor-pointer transition-colors"
                 >
-                  <span className="flex items-center gap-2">
-                    <span className="w-3.5 flex items-center justify-center">
-                      {ctxBookmarks && <LiveIcon name="check" size={12} className="text-primary" />}
-                    </span>
-                    <span>Show Bookmarks</span>
-                  </span>
-                  {ctxShortcuts && (
-                    <span className="font-mono text-[10px] text-muted-foreground">⇧⌘B</span>
+                  <span>Show Bookmarks</span>
+                  {ctxBookmarks && (
+                    <LiveIcon name="check" size={13} className="text-foreground shrink-0" />
                   )}
                 </button>
                 <button
@@ -905,16 +907,14 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   onClick={() => setCtxUrls((v) => !v)}
                   className="w-full px-2.5 py-1.5 rounded-item hover:bg-accent flex items-center justify-between cursor-pointer transition-colors"
                 >
-                  <span className="flex items-center gap-2">
-                    <span className="w-3.5 flex items-center justify-center">
-                      {ctxUrls && <LiveIcon name="check" size={12} className="text-primary" />}
-                    </span>
-                    <span>Show Full URLs</span>
-                  </span>
+                  <span>Show Full URLs</span>
+                  {ctxUrls && (
+                    <LiveIcon name="check" size={13} className="text-foreground shrink-0" />
+                  )}
                 </button>
 
                 <div className="my-1 h-px bg-border/60" />
-                <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                <div className="px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
                   People
                 </div>
 
@@ -927,14 +927,12 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     key={person.id}
                     type="button"
                     onClick={() => setCtxPerson(person.id)}
-                    className="w-full px-2.5 py-1.5 rounded-item hover:bg-accent flex items-center gap-2 cursor-pointer transition-colors"
+                    className="w-full px-2.5 py-1.5 rounded-item hover:bg-accent flex items-center justify-between cursor-pointer transition-colors"
                   >
-                    <span className="w-3.5 flex items-center justify-center">
-                      {ctxPerson === person.id && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                      )}
-                    </span>
                     <span>{person.name}</span>
+                    {ctxPerson === person.id && (
+                      <LiveIcon name="check" size={13} className="text-foreground shrink-0" />
+                    )}
                   </button>
                 ))}
 
