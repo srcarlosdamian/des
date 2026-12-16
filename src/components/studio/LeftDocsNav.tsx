@@ -106,11 +106,9 @@ const COMPONENT_GROUPS: NavGroupDef[] = [
     label: "AI & Chat",
     items: [
       "attachment",
-      "bubble",
       "code-block",
       "marker",
       "message",
-      "message-scroller",
       "questionnaire",
       "trace",
     ],

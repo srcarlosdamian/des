@@ -322,7 +322,7 @@ function renderComponentDemoHtml(
   <span class="ds-avatar ds-avatar-primary" style="flex-shrink:0;">AI</span>
   <div>
     <div style="font-size:12px;font-weight:600;margin-bottom:4px;">Assistant <span class="ds-mono ds-muted" style="font-weight:400;font-size:10px;">12:04</span></div>
-    <div class="ds-bubble">Ready to export all 59 components into standalone HTML.</div>
+    <div class="ds-bubble">Ready to export all 57 components into standalone HTML.</div>
   </div>
 </div>`;
 

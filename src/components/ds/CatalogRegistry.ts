@@ -99,17 +99,6 @@ export const ALL_CATALOG_ITEMS: CatalogItem[] = [
     ],
   },
   {
-    id: "bubble",
-    name: "Bubble",
-    atomic: "Molecule",
-    shortDesc: "Chat message container for user and AI replies.",
-    whenToUse: [
-      "AI chatbots, customer support widgets, and team messaging.",
-      "Separating user prompts from assistant responses visually.",
-      "Inline feedback or quick-reply previews inside cards.",
-    ],
-  },
-  {
     id: "button",
     name: "Button",
     atomic: "Atom",
@@ -356,22 +345,11 @@ export const ALL_CATALOG_ITEMS: CatalogItem[] = [
     id: "message",
     name: "Message",
     atomic: "Organism",
-    shortDesc: "Full chat turn with avatar, name, timestamp, and bubble.",
+    shortDesc: "AI & chat turns with bubbles, avatars, action footers, and auto-scroll.",
     whenToUse: [
-      "AI chat interfaces, copilot sidebars, and customer support threads.",
-      "Comment feeds showing who spoke, when, and their message.",
-      "Pairing text replies with attachments or code blocks.",
-    ],
-  },
-  {
-    id: "message-scroller",
-    name: "Message Scroller",
-    atomic: "Organism",
-    shortDesc: "Auto-scrolling chat area with a jump-to-bottom button.",
-    whenToUse: [
-      "Long AI or team conversations that stream new messages at the bottom.",
-      "Showing a floating 'Jump to latest' button when the user scrolls up.",
-      "Keeping chat height bounded inside a sidebar or modal.",
+      "AI assistants, chatbots, and team threads with user and assistant bubbles.",
+      "Pairing replies with avatars, Copy/Retry/Feedback footer actions, and status indicators.",
+      "Long streaming conversations inside a MessageScroller with jump-to-bottom.",
     ],
   },
   {

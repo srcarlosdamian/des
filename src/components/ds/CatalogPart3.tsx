@@ -42,6 +42,13 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [menuFullUrls, setMenuFullUrls] = useState(true);
   const [menuProfile, setMenuProfile] = useState<"andy" | "benoit" | "luis">("benoit");
   const [menuShareOpen, setMenuShareOpen] = useState(false);
+  const [msgView, setMsgView] = useState<"scroller" | "single">("scroller");
+  const [msgAlign, setMsgAlign] = useState<"both" | "start" | "end">("both");
+  const [msgStatus, setMsgStatus] = useState<"sent" | "streaming" | "error">("sent");
+  const [msgAvatar, setMsgAvatar] = useState(true);
+  const [msgFooter, setMsgFooter] = useState(true);
+  const [msgReactions, setMsgReactions] = useState(false);
+  const [msgLiked, setMsgLiked] = useState(false);
   const menubarRef = useRef<HTMLDivElement>(null);
   const selectRef = useRef<HTMLDivElement>(null);
 
@@ -625,81 +632,262 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
         </ComponentDocCard>
       )}
 
-      {/* #39 MESSAGE */}
+      {/* #39 MESSAGE (Unified: Message + Bubble + Message Scroller) */}
       {show("message") && (
-        <ComponentDocCard id="message" name="Message">
-          <div className="flex items-start gap-3 text-[13px] w-full max-w-md">
-            <div className="h-7 w-7 rounded-full bg-neutral-200 dark:bg-neutral-800 text-foreground flex items-center justify-center font-mono font-semibold text-[10px] shrink-0 mt-0.5">
-              DS
-            </div>
-            <div className="space-y-1 flex-1 min-w-0">
-              <div className="flex items-baseline gap-2">
-                <span className="text-xs font-medium text-foreground">Des Assistant</span>
-                <span className="font-mono text-[10px] text-muted-foreground/75">16:32</span>
+        <ComponentDocCard
+          id="message"
+          name="Message"
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="View"
+                value={msgView}
+                options={[
+                  { value: "scroller", label: "Thread · Scroller" },
+                  { value: "single", label: "Single Turn" },
+                ]}
+                onChange={(v) => setMsgView(v as typeof msgView)}
+              />
+              {msgView === "single" && (
+                <PlaygroundSelect
+                  label="Align"
+                  value={msgAlign}
+                  options={[
+                    { value: "both", label: "Both" },
+                    { value: "start", label: "Assistant · Start" },
+                    { value: "end", label: "User · End" },
+                  ]}
+                  onChange={(v) => setMsgAlign(v as typeof msgAlign)}
+                />
+              )}
+              <PlaygroundSelect
+                label="Status"
+                value={msgStatus}
+                options={[
+                  { value: "sent", label: "Sent" },
+                  { value: "streaming", label: "Streaming" },
+                  { value: "error", label: "Error" },
+                ]}
+                onChange={(v) => setMsgStatus(v as typeof msgStatus)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5">
+                <PlaygroundCheck label="Avatars" checked={msgAvatar} onChange={setMsgAvatar} />
+                <PlaygroundCheck label="Footer" checked={msgFooter} onChange={setMsgFooter} />
+                <PlaygroundCheck label="Reactions" checked={msgReactions} onChange={setMsgReactions} />
               </div>
-              <div className="px-4 py-2.5 rounded-[18px] rounded-tl-[6px] bg-neutral-100/90 dark:bg-neutral-900 text-foreground leading-relaxed">
-                Generated the table and action controls strictly from your active color and typography tokens.
-              </div>
-            </div>
-          </div>
-        </ComponentDocCard>
-      )}
+            </>
+          }
+        >
+          {(() => {
+            const assistantSurface =
+              msgStatus === "error"
+                ? "bg-red-500/10 border-solid border-red-500/35 text-foreground"
+                : "bg-muted/70 border-solid border-border text-foreground";
+            const userSurface =
+              "bg-primary text-primary-foreground border-transparent";
 
-      {/* #40 MESSAGE SCROLLER */}
-      {show("message-scroller") && (
-        <ComponentDocCard id="message-scroller" name="Message Scroller">
-          <div className="relative w-full max-w-md">
-            <div
-              ref={scrollerRef}
-              className="h-36 overflow-y-auto space-y-2 pr-2 text-xs leading-relaxed"
-            >
-              {chatItems.map((m, idx) => (
+            const renderFooter = (isUser: boolean) => {
+              if (!msgFooter && !msgReactions && msgStatus === "sent") return null;
+              return (
                 <div
-                  key={idx}
-                  className={`px-3.5 py-2 rounded-[16px] max-w-[84%] ${
-                    m.from === "user"
-                      ? "ml-auto rounded-br-[5px] bg-neutral-200/85 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100"
-                      : "rounded-bl-[5px] bg-neutral-100/90 dark:bg-neutral-900 text-foreground"
-                  }`}
+                  className={cn(
+                    "flex flex-wrap items-center gap-2 pt-0.5 text-[11px] text-muted-foreground",
+                    isUser && "justify-end"
+                  )}
                 >
-                  {m.text}
+                  {msgFooter && !isUser && (
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => toast.success("Copied response")}
+                        className="p-1 rounded-item hover:bg-accent hover:text-foreground transition-colors cursor-pointer"
+                        aria-label="Copy message"
+                        title="Copy"
+                      >
+                        <LiveIcon name="copy" size={12} scaleWithSystem={false} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toast.info("Regenerating reply...")}
+                        className="p-1 rounded-item hover:bg-accent hover:text-foreground transition-colors cursor-pointer"
+                        aria-label="Retry message"
+                        title="Retry"
+                      >
+                        <LiveIcon name="rotate-ccw" size={12} scaleWithSystem={false} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMsgLiked((v) => !v)}
+                        className={cn(
+                          "p-1 rounded-item hover:bg-accent transition-colors cursor-pointer",
+                          msgLiked && "text-primary"
+                        )}
+                        aria-label="Helpful"
+                        title="Helpful"
+                      >
+                        <LiveIcon name="check" size={12} scaleWithSystem={false} />
+                      </button>
+                    </div>
+                  )}
+                  {msgReactions && (
+                    <button
+                      type="button"
+                      onClick={() => setMsgLiked((v) => !v)}
+                      className={cn(
+                        "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] transition-colors cursor-pointer",
+                        msgLiked
+                          ? "bg-primary/15 text-primary"
+                          : "bg-muted hover:bg-accent text-foreground"
+                      )}
+                    >
+                      <span>👍</span>
+                      <span className="font-mono">{msgLiked ? 3 : 2}</span>
+                    </button>
+                  )}
+                  {msgStatus === "streaming" && !isUser && (
+                    <span className="inline-flex items-center gap-1 font-mono text-[10px]">
+                      <LiveIcon name="loader" size={10} className="animate-spin" />
+                      <span>Streaming...</span>
+                    </span>
+                  )}
+                  {msgStatus === "error" && !isUser && (
+                    <button
+                      type="button"
+                      onClick={() => setMsgStatus("sent")}
+                      className="inline-flex items-center gap-1 font-mono text-[10px] text-red-600 dark:text-red-400 hover:underline cursor-pointer"
+                    >
+                      <LiveIcon name="alert-triangle" size={10} />
+                      <span>Failed · Retry</span>
+                    </button>
+                  )}
                 </div>
-              ))}
-            </div>
-            <div className="flex justify-between items-center pt-2 border-t border-border/50 mt-1">
-              <Button
-                size="xs"
-                variant="surface"
-                onClick={() => {
-                  setChatItems((prev) => [
-                    ...prev,
-                    { from: "ai", text: "New turn synced with DESIGN.md." },
-                  ]);
-                  setTimeout(() => {
-                    scrollerRef.current?.scrollTo({
-                      top: scrollerRef.current.scrollHeight,
-                      behavior: "smooth",
-                    });
-                  }, 40);
-                }}
-              >
-                + Append message
-              </Button>
-              <button
-                type="button"
-                onClick={() =>
-                  scrollerRef.current?.scrollTo({
-                    top: scrollerRef.current.scrollHeight,
-                    behavior: "smooth",
-                  })
-                }
-                className="h-6 w-6 rounded-full bg-muted hover:bg-accent flex items-center justify-center cursor-pointer"
-                title="Scroll to bottom"
-              >
-                <LiveIcon name="arrow-down" size={12} />
-              </button>
-            </div>
-          </div>
+              );
+            };
+
+            const renderTurn = (
+              role: "user" | "ai",
+              text: string,
+              time: string,
+              idx: number
+            ) => {
+              const isUser = role === "user";
+              return (
+                <div
+                  key={`${idx}-${time}`}
+                  className={cn(
+                    "flex items-start gap-2.5 text-xs",
+                    isUser && "flex-row-reverse"
+                  )}
+                >
+                  {msgAvatar && (
+                    <span
+                      className={cn(
+                        "h-7 w-7 rounded-full flex items-center justify-center font-mono font-semibold text-[10px] shrink-0 mt-0.5",
+                        isUser
+                          ? "bg-secondary text-secondary-foreground"
+                          : "bg-muted text-foreground"
+                      )}
+                    >
+                      {isUser ? "CD" : "DS"}
+                    </span>
+                  )}
+                  <div className={cn("space-y-1 max-w-[82%] min-w-0", isUser && "items-end flex flex-col")}>
+                    <div className={cn("flex items-baseline gap-2", isUser && "flex-row-reverse")}>
+                      <span className="text-[11px] font-medium text-foreground">
+                        {isUser ? "You" : "Des Assistant"}
+                      </span>
+                      <span className="font-mono text-[10px] text-muted-foreground">
+                        {time}
+                      </span>
+                    </div>
+                    <div
+                      style={{
+                        borderWidth: isUser ? "0px" : "var(--border-width)",
+                        ...(isUser
+                          ? { borderBottomRightRadius: "calc(var(--radius-card) * 0.3)" }
+                          : { borderBottomLeftRadius: "calc(var(--radius-card) * 0.3)" }),
+                      }}
+                      className={cn(
+                        "rounded-card px-3.5 py-2.5 leading-relaxed",
+                        isUser ? userSurface : assistantSurface
+                      )}
+                    >
+                      {text}
+                    </div>
+                    {renderFooter(isUser)}
+                  </div>
+                </div>
+              );
+            };
+
+            if (msgView === "single") {
+              return (
+                <div className="w-full max-w-md space-y-3">
+                  {(msgAlign === "both" || msgAlign === "end") &&
+                    renderTurn("user", "Update our cards and buttons to match DESIGN.md.", "16:31", 0)}
+                  {(msgAlign === "both" || msgAlign === "start") &&
+                    renderTurn(
+                      "ai",
+                      "Applied your active tokens across surfaces, typography, and footer actions.",
+                      "16:32",
+                      1
+                    )}
+                </div>
+              );
+            }
+
+            return (
+              <div className="relative w-full max-w-md">
+                <div
+                  ref={scrollerRef}
+                  className="h-52 overflow-y-auto space-y-3 pr-2"
+                >
+                  {chatItems.map((m, idx) =>
+                    renderTurn(
+                      m.from as "user" | "ai",
+                      m.text,
+                      `16:${30 + idx}`,
+                      idx
+                    )
+                  )}
+                </div>
+                <div className="flex justify-between items-center pt-2.5 border-t border-border/50 mt-2">
+                  <Button
+                    size="xs"
+                    variant="surface"
+                    onClick={() => {
+                      setChatItems((prev) => [
+                        ...prev,
+                        { from: "ai", text: "Streamed new turn synced with DESIGN.md." },
+                      ]);
+                      setTimeout(() => {
+                        scrollerRef.current?.scrollTo({
+                          top: scrollerRef.current.scrollHeight,
+                          behavior: "smooth",
+                        });
+                      }, 40);
+                    }}
+                  >
+                    + Stream reply
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      scrollerRef.current?.scrollTo({
+                        top: scrollerRef.current.scrollHeight,
+                        behavior: "smooth",
+                      })
+                    }
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-muted hover:bg-accent text-[11px] text-foreground transition-colors cursor-pointer"
+                    title="Jump to bottom"
+                  >
+                    <LiveIcon name="arrow-down" size={11} scaleWithSystem={false} />
+                    <span>Latest</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 

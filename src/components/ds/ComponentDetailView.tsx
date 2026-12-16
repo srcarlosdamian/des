@@ -132,7 +132,7 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
           Component “{slug}” not found
         </h1>
         <p className="text-sm text-muted-foreground max-w-md mx-auto">
-          This component slug does not exist in the 59-component Des catalog.
+          This component slug does not exist in the {ALL_CATALOG_ITEMS.length}-component Des catalog.
         </p>
         <div className="pt-2">
           <RouteLink to="/components">
