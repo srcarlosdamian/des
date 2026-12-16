@@ -1519,7 +1519,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     <LiveIcon
                       name="mail"
                       size={15}
-                      className="text-muted-foreground absolute left-3 pointer-events-none"
+                      className="text-muted-foreground absolute start-3 pointer-events-none"
                     />
                   )}
                   <input
