@@ -121,15 +121,37 @@ const StudioWorkspace: React.FC = () => {
       const params = new URLSearchParams(window.location.search);
       const exp = params.get("export") as ExportFormat | null;
       const validFormats = new Set<ExportFormat>(["md", "html", "css", "json", "figma", "uid", "prompt"]);
+      const validScopes = new Set<ExportScope>(["full", "tokens", "compact"]);
+      const rawScope = params.get("scope") as ExportScope | null;
+      const parsedScope: ExportScope = rawScope && validScopes.has(rawScope) ? rawScope : "full";
+      const rawComponents = params.get("components");
+      let parsedComponents: string[] | undefined;
+      if (rawComponents) {
+        const validIds = new Set(ALL_CATALOG_ITEMS.map((item) => item.id));
+        const filtered = rawComponents
+          .split(",")
+          .map((id) => id.trim())
+          .filter((id) => validIds.has(id));
+        if (filtered.length > 0) {
+          parsedComponents = filtered;
+        }
+      }
       if (exp && validFormats.has(exp)) {
         try {
           const cleanUrl = new URL(window.location.href);
           cleanUrl.searchParams.delete("export");
+          cleanUrl.searchParams.delete("scope");
+          cleanUrl.searchParams.delete("components");
           window.history.replaceState({}, "", cleanUrl.toString());
         } catch {
           // ignore
         }
-        return { open: true, format: exp, scope: "full" };
+        return {
+          open: true,
+          format: exp,
+          scope: parsedScope,
+          includedComponentIds: parsedComponents,
+        };
       }
     }
     return { open: false, format: "md", scope: "full" };

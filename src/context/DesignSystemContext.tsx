@@ -13,8 +13,18 @@ import {
   type ShadeEntry,
   type ShadeStep,
 } from "@/lib/colorEngine";
-import { ensureFontLoaded, getCssFontFamilyValue } from "@/lib/fontCatalog";
+import { ensureFontLoaded } from "@/lib/fontCatalog";
 import type { IconCategoryKey } from "@/components/ds/LiveIcon";
+import {
+  computeShadows,
+  getRootDataAttributes,
+  resolveModeTokens,
+  resolvePrimaryStepForMode,
+  type ElevationScaleTokens,
+} from "@/lib/tokenResolver";
+import { sanitizeConfigRecord } from "@/lib/configSchema";
+
+export { computeShadows, type ElevationScaleTokens };
 
 export type ShadowSize = "xs" | "sm" | "md" | "lg" | "xl" | "inset" | "hard";
 export type ShadowStrength = "soft" | "normal" | "medium" | "strong";
@@ -258,40 +268,6 @@ export const DEFAULT_CONFIG: DesignSystemConfig = {
 
 const toPresetMode = (m: ThemeMode | undefined): PresetMode =>
   m === "dark" || m === "light" || m === "system" ? m : "light";
-
-function resolvePrimaryStepForMode(
-  step: ShadeStep,
-  inkMode: PrimaryInkMode,
-  primarySat: number,
-  isDark: boolean,
-  adaptInDark?: boolean
-): { step: ShadeStep; inkMode: PrimaryInkMode; isDarkAchromatic: boolean } {
-  const isDarkAchromatic = isDark && primarySat <= 8 && Number(step) >= 800;
-  if (isDarkAchromatic) {
-    return {
-      step: step === "950" ? "50" : "100",
-      inkMode: "dark",
-      isDarkAchromatic: true,
-    };
-  }
-  if (isDark && adaptInDark && primarySat > 8) {
-    const darkMap: Partial<Record<ShadeStep, ShadeStep>> = {
-      "950": "500",
-      "900": "500",
-      "800": "400",
-      "700": "400",
-      "600": "400",
-      "500": "300",
-    };
-    const nextStep = darkMap[step] ?? step;
-    return {
-      step: nextStep,
-      inkMode: nextStep === "300" ? "auto" : inkMode,
-      isDarkAchromatic: false,
-    };
-  }
-  return { step, inkMode, isDarkAchromatic: false };
-}
 
 export const DESIGN_PRESETS: DesignSystemPreset[] = [
   {
@@ -1029,17 +1005,17 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       colorCount: 3,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
-      primaryHex: "#E1306C",
-      primaryStepUsed: "500",
+      primaryHex: "#D62976",
+      primaryStepUsed: "600",
       primaryInkMode: "light",
       secondaryScaleKey: "custom",
-      secondaryHex: "#F77737",
-      secondaryStepUsed: "500",
+      secondaryHex: "#C13584",
+      secondaryStepUsed: "600",
       secondaryInkMode: "light",
       tertiaryScaleKey: "custom",
-      tertiaryHex: "#FCAF45",
-      tertiaryStepUsed: "400",
-      tertiaryInkMode: "dark",
+      tertiaryHex: "#833AB4",
+      tertiaryStepUsed: "600",
+      tertiaryInkMode: "light",
       neutralScaleKey: "custom",
       neutralHex: "#737373",
       neutralTone: "oled",
@@ -1433,6 +1409,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       primaryHex: "#000080",
       primaryStepUsed: "800",
       primaryInkMode: "light",
+      adaptPrimaryStepInDark: true,
       secondaryScaleKey: "custom",
       secondaryHex: "#008080",
       secondaryStepUsed: "800",
@@ -1490,6 +1467,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       primaryHex: "#3D6B1E",
       primaryStepUsed: "900",
       primaryInkMode: "light",
+      adaptPrimaryStepInDark: true,
       neutralScaleKey: "custom",
       neutralHex: "#7FA650",
       neutralTone: "mist",
@@ -1673,6 +1651,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       primaryHex: "#441D24",
       primaryStepUsed: "900",
       primaryInkMode: "light",
+      adaptPrimaryStepInDark: true,
       secondaryScaleKey: "custom",
       secondaryHex: "#F4F88C",
       secondaryStepUsed: "300",
@@ -2771,340 +2750,18 @@ const STORAGE_KEY = "des_studio_system_v8";
 
 const DesignSystemContext = createContext<DesignSystemContextValue | null>(null);
 
-export interface ElevationScaleTokens {
-  input: string;
-  control: string;
-  card: string;
-  raised: string;
-  elevated: string;
-  floating: string;
-  modal: string;
-}
-
-/**
- * Computes a calibrated 6-tier z-axis elevation scale (Level 1 Input -> Level 6 Modal)
- * using dual-layer key + ambient shadow physics and dark-mode specular top highlights.
- */
-export function computeShadows(
-  hasShadow: boolean,
-  size: ShadowSize,
-  strength: ShadowStrength,
-  isDark: boolean,
-  hasSurfaceBorder = false
-): ElevationScaleTokens {
-  const safeFloating = hasSurfaceBorder
-    ? "0 0 #0000"
-    : isDark
-    ? "0 10px 28px rgba(0,0,0,0.48), inset 0 0 0 1px rgba(255,255,255,0.06)"
-    : "0 8px 24px rgba(0,0,0,0.07), 0 0 0 1px rgba(0,0,0,0.03)";
-
-  if (!hasShadow) {
-    return {
-      input: "0 0 #0000",
-      control: "0 0 #0000",
-      card: "0 0 #0000",
-      raised: "0 0 #0000",
-      elevated: "0 0 #0000",
-      floating: safeFloating,
-      modal: "0 0 #0000",
-    };
-  }
-
-  const fmt = (n: number) => Number(Math.min(0.92, Math.max(0, n)).toFixed(3));
-
-  // Calibrated intensity multipliers (Subtle / Balanced / Pronounced / High Contrast)
-  const keyBaseMap: Record<ShadowStrength, number> = isDark
-    ? { soft: 0.2, normal: 0.34, medium: 0.48, strong: 0.64 }
-    : { soft: 0.03, normal: 0.06, medium: 0.1, strong: 0.16 };
-
-  const ambBaseMap: Record<ShadowStrength, number> = isDark
-    ? { soft: 0.26, normal: 0.42, medium: 0.58, strong: 0.76 }
-    : { soft: 0.04, normal: 0.08, medium: 0.13, strong: 0.21 };
-
-  const rimBaseMap: Record<ShadowStrength, number> = isDark
-    ? { soft: 0.04, normal: 0.065, medium: 0.095, strong: 0.13 }
-    : { soft: 0, normal: 0, medium: 0, strong: 0 };
-
-  const k = keyBaseMap[strength
-];
-  const amb = ambBaseMap[strength
-];
-  const rim = rimBaseMap[strength
-];
-  const darkRim = (mult = 1) =>
-    isDark && rim > 0 ? `, inset 0 1px 0 rgba(255,255,255,${fmt(rim * mult)})` : "";
-
-  if (size === "inset") {
-    const hi = isDark ? fmt(0.08 + rim) : 0.22;
-    return {
-      input: `inset 0 1px 2px rgba(0,0,0,${fmt(k * 0.85)})`,
-      control: `inset 0 -1px 0 rgba(0,0,0,${fmt(k * 1.3)}), inset 0 1px 0 rgba(255,255,255,${hi}), 0 1px 2px rgba(0,0,0,${fmt(amb * 0.55)})`,
-      card: `inset 0 1px 0 rgba(255,255,255,${hi}), 0 2px 5px -1px rgba(0,0,0,${fmt(amb)}), 0 1px 2px rgba(0,0,0,${fmt(k * 0.8)})`,
-      raised: `inset 0 1px 0 rgba(255,255,255,${hi}), 0 6px 14px -2px rgba(0,0,0,${fmt(amb * 1.25)}), 0 2px 4px rgba(0,0,0,${fmt(k)})`,
-      elevated: `0 12px 28px -4px rgba(0,0,0,${fmt(amb * 1.5)}), 0 4px 10px rgba(0,0,0,${fmt(k * 1.1)})${darkRim(1.2)}`,
-      floating: `0 12px 28px -4px rgba(0,0,0,${fmt(amb * 1.5)}), 0 4px 10px rgba(0,0,0,${fmt(k * 1.1)})${darkRim(1.2)}`,
-      modal: `0 24px 56px -8px rgba(0,0,0,${fmt(amb * 2.1)}), 0 8px 20px rgba(0,0,0,${fmt(k * 1.4)})${darkRim(1.4)}`,
-    };
-  }
-
-  if (size === "hard") {
-    const hardAlpha = isDark
-      ? fmt(0.35 + k * 0.75)
-      : fmt(Math.min(1, 0.35 + amb * 3.1));
-    const color = isDark
-      ? `rgba(255,255,255,${hardAlpha})`
-      : `rgba(24,24,27,${hardAlpha})`;
-    return {
-      input: `1px 1px 0px ${color}`,
-      control: `2px 2px 0px ${color}`,
-      card: `4px 4px 0px ${color}`,
-      raised: `5px 5px 0px ${color}`,
-      elevated: `6px 6px 0px ${color}`,
-      floating: `6px 6px 0px ${color}`,
-      modal: `9px 9px 0px ${color}`,
-    };
-  }
-
-  // Z-altitude geometry profiles (inputs & controls stay tight across all profiles; surfaces scale progressively)
-  const profileMap: Record<
-    Exclude<ShadowSize, "inset" | "hard">,
-    {
-      ctrlY: number;
-      ctrlBlur: number;
-      card: [number, number, number, number
-]; // [ambY, ambBlur, keyY, keyBlur]
-      raised: [number, number, number, number
-];
-      elevated: [number, number, number, number
-];
-      modal: [number, number, number, number
-];
-    }
-  > = {
-    xs: {
-      ctrlY: 1,
-      ctrlBlur: 2,
-      card: [2, 5, 1, 2],
-      raised: [5, 12, 2, 4],
-      elevated: [10, 22, 3, 8],
-      modal: [18, 42, 6, 14],
-    },
-    sm: {
-      ctrlY: 1,
-      ctrlBlur: 2,
-      card: [4, 10, 1, 3],
-      raised: [8, 18, 2, 5],
-      elevated: [14, 30, 4, 10],
-      modal: [24, 52, 8, 18],
-    },
-    md: {
-      ctrlY: 1,
-      ctrlBlur: 3,
-      card: [8, 20, 2, 5],
-      raised: [12, 26, 4, 8],
-      elevated: [18, 38, 6, 12],
-      modal: [30, 64, 10, 22],
-    },
-    lg: {
-      ctrlY: 2,
-      ctrlBlur: 4,
-      card: [12, 28, 4, 8],
-      raised: [18, 36, 6, 12],
-      elevated: [24, 48, 8, 16],
-      modal: [36, 76, 12, 26],
-    },
-    xl: {
-      ctrlY: 2,
-      ctrlBlur: 5,
-      card: [18, 40, 6, 12],
-      raised: [24, 48, 8, 16],
-      elevated: [30, 60, 10, 20],
-      modal: [44, 90, 16, 32],
-    },
-  };
-
-  const g = profileMap[size
-];
-  const dual = (
-    [ay, ab, ky, kb]: [number, number, number, number],
-    mult: number,
-    rimMult = 1
-  ) =>
-    `0 ${ay}px ${ab}px -2px rgba(0,0,0,${fmt(amb * mult)}), 0 ${ky}px ${kb}px -1px rgba(0,0,0,${fmt(
-      k * mult
-    )})${darkRim(rimMult)}`;
-
-  const elevatedVal = dual(g.elevated, 1.6, 1.3);
-
-  return {
-    input: `0 1px 1.5px 0 rgba(0,0,0,${fmt(k * 0.45)})`,
-    control: `0 ${g.ctrlY}px ${g.ctrlBlur}px 0 rgba(0,0,0,${fmt(k * 0.72)}), 0 1px 1px 0 rgba(0,0,0,${fmt(
-      amb * 0.42
-    )})${darkRim(0.65)}`,
-    card: dual(g.card, 1.0, 1.0),
-    raised: dual(g.raised, 1.3, 1.15),
-    elevated: elevatedVal,
-    floating: elevatedVal,
-    modal: dual(g.modal, 2.1, 1.45),
-  };
-}
-
-const VALID_STEPS = new Set<ShadeStep>([
-  "50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950",
-]);
-const VALID_SHADOW_SIZES = new Set<ShadowSize>(["xs", "sm", "md", "lg", "xl", "inset", "hard"]);
-const VALID_SHADOW_STRENGTHS = new Set<ShadowStrength>(["soft", "normal", "medium", "strong"]);
-const VALID_GLASS_OPACITY = new Set<GlassOpacity>(["dense", "balanced", "sheer"]);
-const VALID_BLUR = new Set<8 | 14 | 22 | 32>([8, 14, 22, 32]);
-const VALID_MATERIAL = new Set<MaterialMode>(["matte", "glass", "liquid"]);
-const VALID_BORDER_MODE = new Set<BorderMode>(["none", "subtle", "controls", "surfaces", "all"]);
-const VALID_BORDER_CONTRAST = new Set<BorderContrast>(["hairline", "balanced", "high"]);
-const VALID_COLOR_USAGE = new Set<ColorUsage>(["minimal", "balanced", "expressive"]);
-const VALID_INPUT_VARIANT = new Set<InputVariant>(["outline-box", "filled-underline", "bevel"]);
-const VALID_DENSITY = new Set<DensityMode>(["compact", "comfortable", "spacious"]);
-const VALID_SCROLLBAR_STYLE = new Set<ScrollbarStyle>(["minimal", "thin", "classic"]);
-const VALID_TEXT_CASE = new Set<TextCaseMode>(["natural", "labels-upper", "ui-upper", "lowercase"]);
-const VALID_SURFACE = new Set<SurfaceStyle>(["flat", "outline", "tonal"]);
-const VALID_INK = new Set<PrimaryInkMode>(["dark", "auto", "light"]);
-const VALID_BTN_FILL = new Set<ButtonFillStyle>([
-  "solid", "glossy", "gradient-tonal", "gradient-blend", "ai-aurora", "gradient-border", "gradient-soft", "glass",
-]);
-const VALID_BTN_GLOW = new Set<ButtonGlow>(["none", "soft", "vivid"]);
-const VALID_SPECULAR = new Set<SpecularRim>(["off", "subtle", "crisp"]);
-const VALID_AMBIENT = new Set<AmbientGlow>(["none", "subtle", "aurora"]);
-const VALID_HARMONY = new Set<ColorHarmonyMode>(["manual", "tonal", "analogous", "split-complementary", "triadic"]);
-const VALID_NEUTRAL_TONE = new Set<NonNullable<DesignSystemConfig["neutralTone"]>>([
-  "oled", "carbon", "onyx", "obsidian", "charcoal", "graphite", "deep", "balanced", "elevated", "soft", "mist",
-]);
-const VALID_HEADING_WEIGHT = new Set<DesignSystemConfig["headingWeight"]>(["300", "400", "500", "600", "700", "800"]);
-const VALID_HEADING_TRACKING = new Set<DesignSystemConfig["headingTracking"]>(["-0.04em", "-0.03em", "-0.02em", "-0.01em", "0em"]);
-const VALID_GRADIENT_ANGLE = new Set<GradientAngle>(["135deg", "90deg", "180deg", "25deg"]);
-const VALID_ICON_LIBS = new Set<IconLibraryChoice>([
-  "lucide", "phosphor", "material", "ionicons", "remix", "tabler", "carbon", "heroicons", "radix", "iconoir", "octicons", "bootstrap",
-]);
-const VALID_ICON_CONTAINERS = new Set<IconContainerStyle>(["none", "soft", "tonal", "circle", "outline"]);
-const VALID_PHOSPHOR_WEIGHTS = new Set<DesignSystemConfig["phosphorWeight"]>(["thin", "light", "regular", "bold", "fill", "duotone"]);
-
-const isValidHex = (v: unknown): v is string =>
-  typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v.trim());
-
-export function sanitizePartialConfig(raw: Record<string, unknown>): Partial<DesignSystemConfig> {
-  const out: Partial<DesignSystemConfig> = {};
-  if (typeof raw.systemName === "string" && raw.systemName.trim()) {
-    out.systemName = raw.systemName.trim().slice(0, 60);
-  }
-  if (typeof raw.presetId === "string" && raw.presetId.trim()) {
-    out.presetId = raw.presetId.trim().slice(0, 60);
-  }
-  if (raw.language === "en" || raw.language === "es") {
-    out.language = raw.language;
-  }
-  if (VALID_HARMONY.has(raw.harmonyMode as ColorHarmonyMode)) {
-    out.harmonyMode = raw.harmonyMode as ColorHarmonyMode;
-  }
-  if (typeof raw.primaryScaleKey === "string" && raw.primaryScaleKey.trim()) out.primaryScaleKey = raw.primaryScaleKey.trim();
-  if (typeof raw.secondaryScaleKey === "string" && raw.secondaryScaleKey.trim()) out.secondaryScaleKey = raw.secondaryScaleKey.trim();
-  if (typeof raw.tertiaryScaleKey === "string" && raw.tertiaryScaleKey.trim()) out.tertiaryScaleKey = raw.tertiaryScaleKey.trim();
-  if (typeof raw.neutralScaleKey === "string" && raw.neutralScaleKey.trim()) out.neutralScaleKey = raw.neutralScaleKey.trim();
-  if (raw.mode === "light" || raw.mode === "dark" || raw.mode === "system" || raw.mode === "preset") {
-    out.mode = raw.mode;
-  } else if (raw.theme === "dark" || raw.appearance === "dark" || raw.colorScheme === "dark" || raw.darkMode === true) {
-    out.mode = "dark";
-  } else if (raw.theme === "light" || raw.appearance === "light" || raw.colorScheme === "light" || raw.darkMode === false) {
-    out.mode = "light";
-  }
-  if (raw.presetMode === "light" || raw.presetMode === "dark" || raw.presetMode === "system") {
-    out.presetMode = raw.presetMode;
-  }
-  if (raw.direction === "ltr" || raw.direction === "rtl") out.direction = raw.direction;
-  if (raw.colorCount === 1 || raw.colorCount === 2 || raw.colorCount === 3) out.colorCount = raw.colorCount;
-  if (isValidHex(raw.primaryHex)) out.primaryHex = raw.primaryHex.trim().toUpperCase();
-  if (isValidHex(raw.secondaryHex)) out.secondaryHex = raw.secondaryHex.trim().toUpperCase();
-  if (isValidHex(raw.tertiaryHex)) out.tertiaryHex = raw.tertiaryHex.trim().toUpperCase();
-  if (isValidHex(raw.neutralHex)) out.neutralHex = raw.neutralHex.trim().toUpperCase();
-  if (isValidHex(raw.accentHex)) out.accentHex = raw.accentHex.trim().toUpperCase();
-  if (VALID_STEPS.has(raw.primaryStepUsed as ShadeStep)) out.primaryStepUsed = raw.primaryStepUsed as ShadeStep;
-  if (VALID_STEPS.has(raw.secondaryStepUsed as ShadeStep)) out.secondaryStepUsed = raw.secondaryStepUsed as ShadeStep;
-  if (VALID_STEPS.has(raw.tertiaryStepUsed as ShadeStep)) out.tertiaryStepUsed = raw.tertiaryStepUsed as ShadeStep;
-  if (VALID_INK.has(raw.primaryInkMode as PrimaryInkMode)) out.primaryInkMode = raw.primaryInkMode as PrimaryInkMode;
-  if (VALID_INK.has(raw.secondaryInkMode as PrimaryInkMode)) out.secondaryInkMode = raw.secondaryInkMode as PrimaryInkMode;
-  if (VALID_INK.has(raw.tertiaryInkMode as PrimaryInkMode)) out.tertiaryInkMode = raw.tertiaryInkMode as PrimaryInkMode;
-  if (typeof raw.adaptPrimaryStepInDark === "boolean") out.adaptPrimaryStepInDark = raw.adaptPrimaryStepInDark;
-  if (VALID_NEUTRAL_TONE.has(raw.neutralTone as DesignSystemConfig["neutralTone"])) {
-    out.neutralTone = raw.neutralTone as DesignSystemConfig["neutralTone"];
-  }
-  if (typeof raw.canvasPureWhite === "boolean") out.canvasPureWhite = raw.canvasPureWhite;
-  if (typeof raw.surfaceLightnessOffset === "number" && Number.isFinite(raw.surfaceLightnessOffset)) {
-    out.surfaceLightnessOffset = Math.max(-12, Math.min(12, Math.round(raw.surfaceLightnessOffset)));
-  }
-  if (typeof raw.displayFont === "string" && raw.displayFont.trim()) out.displayFont = raw.displayFont.trim();
-  if (typeof raw.bodyFont === "string" && raw.bodyFont.trim()) out.bodyFont = raw.bodyFont.trim();
-  if (typeof raw.monoFont === "string" && raw.monoFont.trim()) out.monoFont = raw.monoFont.trim();
-  if (VALID_HEADING_WEIGHT.has(raw.headingWeight as DesignSystemConfig["headingWeight"])) {
-    out.headingWeight = raw.headingWeight as DesignSystemConfig["headingWeight"];
-  }
-  if (VALID_HEADING_TRACKING.has(raw.headingTracking as DesignSystemConfig["headingTracking"])) {
-    out.headingTracking = raw.headingTracking as DesignSystemConfig["headingTracking"];
-  }
-  if (typeof raw.baseFontSizePx === "number" && Number.isFinite(raw.baseFontSizePx)) {
-    out.baseFontSizePx = Math.max(12, Math.min(20, Math.round(raw.baseFontSizePx)));
-  }
-  if (VALID_BORDER_MODE.has(raw.borderMode as BorderMode)) out.borderMode = raw.borderMode as BorderMode;
-  if (VALID_BORDER_CONTRAST.has(raw.borderContrast as BorderContrast)) out.borderContrast = raw.borderContrast as BorderContrast;
-  if (VALID_COLOR_USAGE.has(raw.colorUsage as ColorUsage)) out.colorUsage = raw.colorUsage as ColorUsage;
-  if (VALID_INPUT_VARIANT.has(raw.inputVariant as InputVariant)) out.inputVariant = raw.inputVariant as InputVariant;
-  if (VALID_DENSITY.has(raw.density as DensityMode)) out.density = raw.density as DensityMode;
-  if (VALID_SCROLLBAR_STYLE.has(raw.scrollbarStyle as ScrollbarStyle)) out.scrollbarStyle = raw.scrollbarStyle as ScrollbarStyle;
-  if (VALID_TEXT_CASE.has(raw.textCase as TextCaseMode)) out.textCase = raw.textCase as TextCaseMode;
-  if (VALID_SURFACE.has(raw.surfaceStyle as SurfaceStyle)) out.surfaceStyle = raw.surfaceStyle as SurfaceStyle;
-  for (const k of [
-    "borderCards", "borderControls", "borderButtons", "borderBadges", "borderTables",
-    "fillCards", "fillInputs", "fillBadges", "fillTables",
-    "hasShadow", "shadowCards", "shadowControls", "shadowInputs", "shadowPopovers",
-    "materialCards", "materialButtons", "materialPopovers",
-    "gradientPrimary", "gradientSecondary", "gradientDestructive", "gradientBadges",
-  ] as const) {
-    if (typeof raw[k] === "boolean") (out as Record<string, unknown>)[k] = raw[k];
-  }
-  if (typeof raw.controlRadiusPx === "number" && Number.isFinite(raw.controlRadiusPx)) {
-    out.controlRadiusPx = raw.controlRadiusPx >= 999 ? 9999 : Math.max(0, Math.min(32, Math.round(raw.controlRadiusPx)));
-  }
-  if (typeof raw.buttonRadiusPx === "number" && Number.isFinite(raw.buttonRadiusPx)) {
-    out.buttonRadiusPx = raw.buttonRadiusPx >= 999 ? 9999 : Math.max(0, Math.min(32, Math.round(raw.buttonRadiusPx)));
-  }
-  if (typeof raw.cardRadiusPx === "number" && Number.isFinite(raw.cardRadiusPx)) {
-    out.cardRadiusPx = Math.max(0, Math.min(40, Math.round(raw.cardRadiusPx)));
-  }
-  if (typeof raw.borderWidthPx === "number" && Number.isFinite(raw.borderWidthPx)) {
-    out.borderWidthPx = Math.max(0, Math.min(4, raw.borderWidthPx));
-  }
-  if (VALID_SHADOW_SIZES.has(raw.shadowSize as ShadowSize)) out.shadowSize = raw.shadowSize as ShadowSize;
-  if (VALID_SHADOW_STRENGTHS.has(raw.shadowStrength as ShadowStrength)) out.shadowStrength = raw.shadowStrength as ShadowStrength;
-  if (VALID_MATERIAL.has(raw.materialMode as MaterialMode)) out.materialMode = raw.materialMode as MaterialMode;
-  if (VALID_BLUR.has(raw.glassBlurPx as 8 | 14 | 22 | 32)) out.glassBlurPx = raw.glassBlurPx as 8 | 14 | 22 | 32;
-  if (VALID_GLASS_OPACITY.has(raw.glassOpacity as GlassOpacity)) out.glassOpacity = raw.glassOpacity as GlassOpacity;
-  if (VALID_BTN_FILL.has(raw.buttonFillStyle as ButtonFillStyle)) out.buttonFillStyle = raw.buttonFillStyle as ButtonFillStyle;
-  if (VALID_BTN_GLOW.has(raw.buttonGlow as ButtonGlow)) out.buttonGlow = raw.buttonGlow as ButtonGlow;
-  if (VALID_GRADIENT_ANGLE.has(raw.gradientAngle as GradientAngle)) out.gradientAngle = raw.gradientAngle as GradientAngle;
-  if (VALID_SPECULAR.has(raw.specularRim as SpecularRim)) out.specularRim = raw.specularRim as SpecularRim;
-  if (VALID_AMBIENT.has(raw.ambientGlow as AmbientGlow)) out.ambientGlow = raw.ambientGlow as AmbientGlow;
-  if (VALID_ICON_LIBS.has(raw.iconLibrary as IconLibraryChoice)) out.iconLibrary = raw.iconLibrary as IconLibraryChoice;
-  if (typeof raw.iconSizePx === "number" && Number.isFinite(raw.iconSizePx)) {
-    out.iconSizePx = Math.max(12, Math.min(28, Math.round(raw.iconSizePx)));
-  }
-  if (VALID_ICON_CONTAINERS.has(raw.iconContainerStyle as IconContainerStyle)) out.iconContainerStyle = raw.iconContainerStyle as IconContainerStyle;
-  if (VALID_PHOSPHOR_WEIGHTS.has(raw.phosphorWeight as DesignSystemConfig["phosphorWeight"])) out.phosphorWeight = raw.phosphorWeight as DesignSystemConfig["phosphorWeight"];
-  if (typeof raw.iconCategory === "string" && raw.iconCategory.trim()) out.iconCategory = raw.iconCategory.trim() as IconCategoryKey;
-  if (raw.iconStyle === "outline" || raw.iconStyle === "solid") out.iconStyle = raw.iconStyle;
-  if (typeof raw.iconStrokeWidth === "number" && Number.isFinite(raw.iconStrokeWidth)) {
-    out.iconStrokeWidth = Math.max(1, Math.min(3, raw.iconStrokeWidth));
-  }
-  return out;
+export function sanitizePartialConfig(
+  raw: Record<string, unknown>
+): Partial<DesignSystemConfig> {
+  return sanitizeConfigRecord(raw);
 }
 
 export function encodeShareConfigUrl(
   config: DesignSystemConfig,
-  exportFormat?: string
+  exportFormat?: string,
+  exportScope?: "full" | "tokens" | "compact",
+  includedComponentIds?: string[],
+  totalComponentCount?: number
 ): string {
   const payload = JSON.stringify(config);
   const bytes = new TextEncoder().encode(payload);
@@ -3115,6 +2772,20 @@ export function encodeShareConfigUrl(
   url.searchParams.set("s", b64);
   if (exportFormat) {
     url.searchParams.set("export", exportFormat);
+  }
+  if (exportScope && exportScope !== "full") {
+    url.searchParams.set("scope", exportScope);
+  } else {
+    url.searchParams.delete("scope");
+  }
+  if (
+    includedComponentIds &&
+    (totalComponentCount === undefined ||
+      includedComponentIds.length < totalComponentCount)
+  ) {
+    url.searchParams.set("components", includedComponentIds.join(","));
+  } else {
+    url.searchParams.delete("components");
   }
   return url.toString();
 }
@@ -3679,8 +3350,8 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     ensureFontLoaded(config.monoFont);
 
     const root = document.documentElement;
-    const isDark = resolvedMode === "dark";
-    root.classList.toggle("dark", isDark);
+    const tokens = resolveModeTokens(config, scales, resolvedMode);
+    root.classList.toggle("dark", tokens.isDark);
     root.dir = config.direction;
 
     const setScaleVars = (prefix: string, entries: ShadeEntry[]) => {
@@ -3695,687 +3366,120 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     setScaleVars("neutral", scales.neutral);
     setScaleVars("accent", scales.accent);
 
-    const n = (step: ShadeStep) => scales.neutral.find((s) => s.step === step)!.hsl;
-    const p = (step: ShadeStep) => scales.primary.find((s) => s.step === step)!.hsl;
-    const sec = (step: ShadeStep) => scales.secondary.find((s) => s.step === step)!.hsl;
-    const ter = (step: ShadeStep) => scales.tertiary.find((s) => s.step === step)!.hsl;
+    // Surfaces
+    root.style.setProperty("--background", tokens.backgroundHsl);
+    root.style.setProperty("--sidebar-bg", tokens.sidebarBgHsl);
+    root.style.setProperty("--foreground", tokens.foregroundHsl);
+    root.style.setProperty("--card", tokens.cardHsl);
+    root.style.setProperty("--card-foreground", tokens.cardForegroundHsl);
+    root.style.setProperty("--popover", tokens.popoverHsl);
+    root.style.setProperty("--popover-foreground", tokens.popoverForegroundHsl);
+    root.style.setProperty("--muted", tokens.mutedHsl);
+    root.style.setProperty("--muted-foreground", tokens.mutedForegroundHsl);
+    root.style.setProperty("--accent", tokens.accentHsl);
+    root.style.setProperty("--accent-foreground", tokens.accentForegroundHsl);
+    root.style.setProperty("--border", tokens.borderHsl);
+    root.style.setProperty("--input", tokens.inputHsl);
+    root.style.setProperty("--input-bg", tokens.inputBg);
 
-    const hslCssToHex = (hslCss: string): string => {
-      const parts = hslCss.trim().split(/\s+/);
-      const h = parseFloat(parts[0] ?? "0") || 0;
-      const s = parseFloat(parts[1] ?? "0") || 0;
-      const l = parseFloat(parts[2] ?? "50") || 0;
-      return hslToHex(h, s, l);
-    };
-    const pickAccessibleMuted = (
-      surfaceHsls: string[],
-      candidates: ShadeStep[]
-    ): string => {
-      const surfaceHexes = surfaceHsls.map(hslCssToHex);
-      for (const step of candidates) {
-        const entry = scales.neutral.find((e) => e.step === step);
-        if (!entry) continue;
-        if (surfaceHexes.every((bgHex) => getContrastRatio(bgHex, entry.hex) >= 4.5)) {
-          return entry.hsl;
-        }
-      }
-      return n(candidates[candidates.length - 1]);
-    };
+    // Brand & semantic colors
+    root.style.setProperty("--primary", tokens.primaryActiveHsl);
+    root.style.setProperty("--primary-hover", tokens.primaryHoverHsl);
+    root.style.setProperty("--primary-soft", tokens.primarySoftHsl);
+    root.style.setProperty("--primary-foreground", tokens.primaryForegroundHsl);
 
-    const nextStepMap: Record<ShadeStep, ShadeStep> = {
-      "50": "100",
-      "100": "200",
-      "200": "300",
-      "300": "400",
-      "400": "500",
-      "500": "600",
-      "600": "700",
-      "700": "800",
-      "800": "900",
-      "900": "950",
-      "950": "900",
-    };
+    root.style.setProperty("--secondary", tokens.secondaryActiveHsl);
+    root.style.setProperty("--secondary-hover", tokens.secondaryHoverHsl);
+    root.style.setProperty("--secondary-soft", tokens.secondarySoftHsl);
+    root.style.setProperty("--secondary-foreground", tokens.secondaryForegroundHsl);
 
-    if (!isDark) {
-      const lightBg =
-        config.neutralTone === "mist"
-          ? n("200")
-          : config.neutralTone === "soft"
-          ? n("100")
-          : config.neutralTone === "elevated"
-          ? n("50")
-          : config.neutralTone === "deep"
-          ? "0 0% 100%"
-          : config.canvasPureWhite
-          ? "0 0% 100%"
-          : n("50");
-      const lightSidebar =
-        config.neutralTone === "mist" || config.neutralTone === "elevated"
-          ? n("100")
-          : config.neutralTone === "soft"
-          ? n("50")
-          : "0 0% 97.6%";
-      const lightCard =
-        config.surfaceStyle === "tonal"
-          ? p("50")
-          : config.neutralTone === "elevated"
-          ? "0 0% 100%"
-          : config.surfaceStyle === "flat"
-          ? n("50")
-          : "0 0% 100%";
-      const shiftL = (hslCss: string) => {
-        const delta = config.surfaceLightnessOffset ?? 0;
-        if (!delta) return hslCss;
-        const parts = hslCss.trim().split(/\s+/);
-        if (parts.length < 3) return hslCss;
-        const l = parseFloat(parts[2]);
-        if (Number.isNaN(l)) return hslCss;
-        const nextL = Math.max(0, Math.min(100, Math.round(l + delta)));
-        return `${parts[0]} ${parts[1]} ${nextL}%`;
-      };
-      const shiftedBg = shiftL(lightBg);
-      const shiftedCard = shiftL(lightCard);
-      root.style.setProperty("--background", shiftedBg);
-      root.style.setProperty("--sidebar-bg", shiftL(lightSidebar));
-      root.style.setProperty("--foreground", n("950"));
-      root.style.setProperty("--card", shiftedCard);
-      root.style.setProperty("--card-foreground", n("950"));
-      root.style.setProperty("--popover", shiftedCard);
-      root.style.setProperty("--popover-foreground", n("950"));
-      const lightMuted =
-        config.neutralTone === "elevated"
-          ? n("100")
-          : config.neutralTone === "soft"
-          ? n("200")
-          : config.neutralTone === "mist"
-          ? n("300")
-          : n("50");
-      root.style.setProperty("--muted", shiftL(lightMuted));
-      root.style.setProperty(
-        "--muted-foreground",
-        pickAccessibleMuted([shiftedBg, shiftedCard], ["600", "700", "800", "900", "950"])
-      );
-      root.style.setProperty("--accent", n("100"));
-      root.style.setProperty("--accent-foreground", n("950"));
-      const borderContrast = config.borderContrast ?? "balanced";
-      const lightBorder =
-        borderContrast === "hairline"
-          ? n("100")
-          : borderContrast === "high"
-          ? n("400")
-          : n("200");
-      root.style.setProperty("--border", lightBorder);
-      root.style.setProperty("--input", lightBorder);
-    } else {
-      const [nHue = "0", nSat = "0%"] = n("950").split(" ");
-      const darkBg =
-        config.neutralTone === "oled"
-          ? `${nHue} ${nSat} 0%`
-          : config.neutralTone === "carbon"
-          ? `${nHue} ${nSat} 1%`
-          : config.neutralTone === "onyx"
-          ? `${nHue} ${nSat} 2%`
-          : config.neutralTone === "obsidian"
-          ? `${nHue} ${nSat} 3%`
-          : config.neutralTone === "charcoal"
-          ? `${nHue} ${nSat} 5%`
-          : config.neutralTone === "graphite"
-          ? `${nHue} ${nSat} 7%`
-          : config.neutralTone === "mist"
-          ? n("800")
-          : config.neutralTone === "soft"
-          ? n("900")
-          : n("950");
-      const darkSidebar =
-        config.neutralTone === "oled"
-          ? `${nHue} ${nSat} 4%`
-          : config.neutralTone === "carbon" || config.neutralTone === "onyx"
-          ? `${nHue} ${nSat} 5%`
-          : config.neutralTone === "obsidian"
-          ? `${nHue} ${nSat} 6%`
-          : config.neutralTone === "charcoal"
-          ? `${nHue} ${nSat} 8%`
-          : config.neutralTone === "graphite"
-          ? `${nHue} ${nSat} 10%`
-          : config.neutralTone === "mist"
-          ? n("700")
-          : config.neutralTone === "soft"
-          ? n("800")
-          : config.neutralTone === "deep"
-          ? n("950")
-          : n("900");
-      const darkCard =
-        config.surfaceStyle === "tonal"
-          ? p("950")
-          : config.neutralTone === "oled"
-          ? `${nHue} ${nSat} 7%`
-          : config.neutralTone === "carbon"
-          ? `${nHue} ${nSat} 8%`
-          : config.neutralTone === "onyx"
-          ? `${nHue} ${nSat} 9%`
-          : config.neutralTone === "obsidian"
-          ? `${nHue} ${nSat} 10%`
-          : config.neutralTone === "charcoal"
-          ? `${nHue} ${nSat} 12%`
-          : config.neutralTone === "graphite"
-          ? `${nHue} ${nSat} 14%`
-          : config.neutralTone === "mist"
-          ? n("700")
-          : config.neutralTone === "elevated" || config.neutralTone === "soft"
-          ? n("800")
-          : n("900");
-      const darkInteractive =
-        config.neutralTone === "oled"
-          ? `${nHue} ${nSat} 12%`
-          : config.neutralTone === "carbon"
-          ? `${nHue} ${nSat} 13%`
-          : config.neutralTone === "onyx"
-          ? `${nHue} ${nSat} 14%`
-          : config.neutralTone === "obsidian"
-          ? `${nHue} ${nSat} 15%`
-          : config.neutralTone === "charcoal"
-          ? `${nHue} ${nSat} 17%`
-          : config.neutralTone === "graphite"
-          ? `${nHue} ${nSat} 19%`
-          : config.neutralTone === "mist"
-          ? n("600")
-          : config.neutralTone === "soft" || config.neutralTone === "elevated"
-          ? n("700")
-          : n("800");
-      const shiftL = (hslCss: string) => {
-        const delta = config.surfaceLightnessOffset ?? 0;
-        if (!delta) return hslCss;
-        const parts = hslCss.trim().split(/\s+/);
-        if (parts.length < 3) return hslCss;
-        const l = parseFloat(parts[2]);
-        if (Number.isNaN(l)) return hslCss;
-        const nextL = Math.max(0, Math.min(100, Math.round(l + delta)));
-        return `${parts[0]} ${parts[1]} ${nextL}%`;
-      };
-      const shiftedDarkBg = shiftL(darkBg);
-      const shiftedDarkCard = shiftL(darkCard);
-      root.style.setProperty("--background", shiftedDarkBg);
-      root.style.setProperty("--sidebar-bg", shiftL(darkSidebar));
-      root.style.setProperty("--foreground", n("50"));
-      root.style.setProperty("--card", shiftedDarkCard);
-      root.style.setProperty("--card-foreground", n("50"));
-      root.style.setProperty("--popover", shiftedDarkCard);
-      root.style.setProperty("--popover-foreground", n("50"));
-      root.style.setProperty("--muted", shiftL(darkInteractive));
-      root.style.setProperty(
-        "--muted-foreground",
-        pickAccessibleMuted([shiftedDarkBg, shiftedDarkCard], ["300", "200", "100", "50"])
-      );
-      root.style.setProperty("--accent", darkInteractive);
-      root.style.setProperty("--accent-foreground", n("50"));
-      const borderContrast = config.borderContrast ?? "balanced";
-      const darkBorder =
-        borderContrast === "hairline"
-          ? `${nHue} ${nSat} 12%`
-          : borderContrast === "high"
-          ? n("500")
-          : darkInteractive;
-      root.style.setProperty("--border", darkBorder);
-      root.style.setProperty("--input", darkBorder);
+    root.style.setProperty("--tertiary", tokens.tertiaryActiveHsl);
+    root.style.setProperty("--tertiary-hover", tokens.tertiaryHoverHsl);
+    root.style.setProperty("--tertiary-soft", tokens.tertiarySoftHsl);
+    root.style.setProperty("--tertiary-foreground", tokens.tertiaryForegroundHsl);
+
+    root.style.setProperty("--ring", tokens.ringHsl);
+    root.style.setProperty("--destructive", tokens.destructiveHsl);
+    root.style.setProperty("--destructive-foreground", tokens.destructiveForegroundHsl);
+    root.style.setProperty("--success", tokens.successHsl);
+    root.style.setProperty("--success-foreground", tokens.successForegroundHsl);
+    root.style.setProperty("--warning", tokens.warningHsl);
+    root.style.setProperty("--warning-foreground", tokens.warningForegroundHsl);
+
+    // Expressive surface accent variables
+    root.style.setProperty("--expressive-card-tint", tokens.expressiveCardTint);
+    root.style.setProperty("--expressive-border", tokens.expressiveBorder);
+    root.style.setProperty("--expressive-tab-bg", tokens.expressiveTabBg);
+    root.style.setProperty("--expressive-tab-fg", tokens.expressiveTabFg);
+
+    // Geometry, radii, density, scrollbars & borders
+    root.style.setProperty("--radius", tokens.controlRadiusCss);
+    root.style.setProperty("--radius-button", tokens.buttonRadiusCss);
+    root.style.setProperty("--radius-box", tokens.boxRadiusCss);
+    root.style.setProperty("--radius-item", tokens.itemRadiusCss);
+    root.style.setProperty("--radius-card", tokens.cardRadiusCss);
+    root.style.setProperty("--scrollbar-size", tokens.scrollbarSizeCss);
+    root.style.setProperty("--density-control-h", `${tokens.densityControlHeightPx}px`);
+    root.style.setProperty("--border-width", `${tokens.surfaceBorderPx}px`);
+    root.style.setProperty("--control-border-width", `${tokens.controlBorderPx}px`);
+    root.style.setProperty("--button-border-width", `${tokens.buttonBorderPx}px`);
+    root.style.setProperty("--badge-border-width", `${tokens.badgeBorderPx}px`);
+    root.style.setProperty("--table-border-width", `${tokens.tableBorderPx}px`);
+
+    // Per-surface gated shadows
+    root.style.setProperty("--shadow-input", tokens.shadows.input);
+    root.style.setProperty("--shadow-control", tokens.shadows.control);
+    root.style.setProperty("--shadow-card", tokens.shadows.card);
+    root.style.setProperty("--shadow-raised", tokens.shadows.raised);
+    root.style.setProperty("--shadow-elevated", tokens.shadows.elevated);
+    root.style.setProperty("--shadow-floating", tokens.shadows.floating);
+    root.style.setProperty("--shadow-modal", tokens.shadows.modal);
+
+    // Data attributes
+    const dataAttrs = getRootDataAttributes(config, tokens);
+    for (const [key, value] of Object.entries(dataAttrs)) {
+      root.dataset[key] = value;
     }
 
-    const { s: primarySat } = hexToHslTuple(config.primaryHex);
-    const {
-      step: effectivePrimaryStep,
-      isDarkAchromatic: isDarkAchromaticPrimary,
-    } = resolvePrimaryStepForMode(
-      config.primaryStepUsed,
-      config.primaryInkMode,
-      primarySat,
-      isDark,
-      config.adaptPrimaryStepInDark
-    );
-    const primaryHoverHsl = isDarkAchromaticPrimary
-      ? p("200")
-      : p(nextStepMap[effectivePrimaryStep]);
-    const primarySoftHsl = isDark
-      ? primarySat <= 8
-        ? p("800")
-        : p("900")
-      : p("100");
-
-    const activeColorUsage: ColorUsage = config.colorUsage ?? "balanced";
-    root.dataset.colorUsage = activeColorUsage;
-
-    const effectivePrimarySoft =
-      activeColorUsage === "minimal"
-        ? isDark
-          ? n("900")
-          : n("100")
-        : activeColorUsage === "expressive"
-        ? isDark
-          ? p("900")
-          : p("100")
-        : primarySoftHsl;
-
-    root.style.setProperty("--primary", hexToHslCss(scales.primaryActiveHex));
-    root.style.setProperty("--primary-hover", primaryHoverHsl);
-    root.style.setProperty("--primary-soft", effectivePrimarySoft);
-    root.style.setProperty("--primary-foreground", hexToHslCss(scales.primaryForegroundHex));
-
-    if (config.colorCount >= 2 && activeColorUsage !== "minimal") {
-      root.style.setProperty("--secondary", hexToHslCss(scales.secondaryActiveHex));
-      root.style.setProperty("--secondary-hover", sec(nextStepMap[config.secondaryStepUsed]));
-      root.style.setProperty("--secondary-soft", isDark ? sec("900") : sec("100"));
-      root.style.setProperty("--secondary-foreground", hexToHslCss(scales.secondaryForegroundHex));
-    } else {
-      root.style.setProperty("--secondary", isDark ? n("800") : n("200"));
-      root.style.setProperty("--secondary-hover", isDark ? n("700") : n("300"));
-      root.style.setProperty("--secondary-soft", isDark ? n("900") : n("100"));
-      root.style.setProperty("--secondary-foreground", isDark ? n("50") : n("950"));
-    }
-
-    if (config.colorCount === 3 && activeColorUsage !== "minimal") {
-      root.style.setProperty("--tertiary", hexToHslCss(scales.tertiaryActiveHex));
-      root.style.setProperty("--tertiary-hover", ter(nextStepMap[config.tertiaryStepUsed]));
-      root.style.setProperty("--tertiary-soft", isDark ? ter("900") : ter("100"));
-      root.style.setProperty("--tertiary-foreground", hexToHslCss(scales.tertiaryForegroundHex));
-    } else if (config.colorCount >= 2 && activeColorUsage !== "minimal") {
-      root.style.setProperty("--tertiary", hexToHslCss(scales.secondaryActiveHex));
-      root.style.setProperty("--tertiary-hover", sec(nextStepMap[config.secondaryStepUsed]));
-      root.style.setProperty("--tertiary-soft", isDark ? sec("900") : sec("100"));
-      root.style.setProperty("--tertiary-foreground", hexToHslCss(scales.secondaryForegroundHex));
-    } else if (activeColorUsage === "minimal") {
-      root.style.setProperty("--tertiary", isDark ? n("700") : n("300"));
-      root.style.setProperty("--tertiary-hover", isDark ? n("600") : n("400"));
-      root.style.setProperty("--tertiary-soft", isDark ? n("900") : n("100"));
-      root.style.setProperty("--tertiary-foreground", isDark ? n("50") : n("950"));
-    } else {
-      root.style.setProperty("--tertiary", hexToHslCss(scales.primaryActiveHex));
-      root.style.setProperty("--tertiary-hover", primaryHoverHsl);
-      root.style.setProperty("--tertiary-soft", effectivePrimarySoft);
-      root.style.setProperty("--tertiary-foreground", hexToHslCss(scales.primaryForegroundHex));
-    }
-
-    root.style.setProperty("--ring", isDarkAchromaticPrimary ? p("300") : p("400"));
-    root.style.setProperty("--destructive", "4 74% 49%");
-    root.style.setProperty("--destructive-foreground", "0 0% 100%");
-    root.style.setProperty("--success", "158 52% 36%");
-    root.style.setProperty("--success-foreground", "0 0% 100%");
-    root.style.setProperty("--warning", "42 82% 49%");
-    root.style.setProperty("--warning-foreground", n("950"));
-
-    const buttonRadius = config.buttonRadiusPx ?? config.controlRadiusPx;
-    root.style.setProperty("--radius", `${config.controlRadiusPx}px`);
-    root.style.setProperty("--radius-button", `${buttonRadius}px`);
-    root.style.setProperty(
-      "--radius-box",
-      `${config.controlRadiusPx >= 999 ? 20 : Math.min(config.controlRadiusPx, 16)}px`
-    );
-    root.style.setProperty(
-      "--radius-item",
-      `${config.controlRadiusPx >= 999 ? 9999 : Math.min(config.controlRadiusPx, 14)}px`
-    );
-    root.style.setProperty("--radius-card", `${config.cardRadiusPx}px`);
-
-    const activeDensity: DensityMode = config.density ?? "comfortable";
-    root.dataset.density = activeDensity;
-    const activeScrollbarStyle: ScrollbarStyle = config.scrollbarStyle ?? "minimal";
-    root.dataset.scrollbarStyle = activeScrollbarStyle;
-    root.style.setProperty(
-      "--scrollbar-size",
-      activeScrollbarStyle === "minimal"
-        ? "4px"
-        : activeScrollbarStyle === "thin"
-        ? "6px"
-        : "10px"
-    );
-    root.dataset.textCase = config.textCase ?? "natural";
-    root.dataset.inputVariant = config.inputVariant ?? "outline-box";
-    root.dataset.borderContrast = config.borderContrast ?? "balanced";
-    root.style.setProperty(
-      "--density-control-h",
-      activeDensity === "compact"
-        ? "32px"
-        : activeDensity === "spacious"
-        ? "42px"
-        : "36px"
-    );
-
-    const effectiveMode: BorderMode =
-      config.borderMode === "none" || config.borderWidthPx === 0
-        ? "none"
-        : config.borderMode;
-    const widthPx = config.borderWidthPx > 0 ? config.borderWidthPx : 1;
-    const baseSurfaceBorderPx =
-      effectiveMode === "all" || effectiveMode === "surfaces"
-        ? widthPx
-        : effectiveMode === "subtle"
-        ? 0.5
-        : 0;
-    const baseControlBorderPx =
-      effectiveMode === "none" || effectiveMode === "surfaces"
-        ? 0
-        : effectiveMode === "subtle"
-        ? 0.5
-        : widthPx;
-
-    const activeWidth = effectiveMode === "subtle" ? 0.5 : widthPx;
-    const surfaceBorderPx =
-      config.borderCards !== undefined
-        ? config.borderCards
-          ? activeWidth
-          : 0
-        : baseSurfaceBorderPx;
-    const controlBorderPx =
-      config.borderControls !== undefined
-        ? config.borderControls
-          ? activeWidth
-          : 0
-        : baseControlBorderPx;
-
-    const buttonBorderPx =
-      config.borderButtons !== undefined
-        ? config.borderButtons
-          ? activeWidth
-          : 0
-        : controlBorderPx;
-    const badgeBorderPx =
-      config.borderBadges !== undefined
-        ? config.borderBadges
-          ? activeWidth
-          : 0
-        : surfaceBorderPx;
-    const tableBorderPx =
-      config.borderTables !== undefined
-        ? config.borderTables
-          ? activeWidth
-          : 0
-        : surfaceBorderPx;
-
-    root.dataset.borders = effectiveMode;
-    root.style.setProperty("--border-width", `${surfaceBorderPx}px`);
-    root.style.setProperty("--control-border-width", `${controlBorderPx}px`);
-    root.style.setProperty("--button-border-width", `${buttonBorderPx}px`);
-    root.style.setProperty("--badge-border-width", `${badgeBorderPx}px`);
-    root.style.setProperty("--table-border-width", `${tableBorderPx}px`);
-
-    const inputsFilled =
-      config.fillInputs ??
-      (effectiveMode === "none" || effectiveMode === "surfaces" || controlBorderPx === 0);
-    root.dataset.fillCards = String(config.fillCards !== false);
-    root.dataset.fillInputs = String(inputsFilled);
-    root.dataset.fillBadges = String(config.fillBadges !== false);
-    root.dataset.fillTables = String(config.fillTables !== false);
-    root.dataset.borderTables = String(tableBorderPx > 0);
-    root.dataset.borderButtons = String(buttonBorderPx > 0);
-    root.style.setProperty(
-      "--input-bg",
-      inputsFilled
-        ? isDark
-          ? "rgba(255, 255, 255, 0.06)"
-          : "hsl(var(--foreground) / 0.045)"
-        : "transparent"
-    );
-
-    const shadows = computeShadows(
-      config.hasShadow,
-      config.shadowSize,
-      config.shadowStrength,
-      isDark,
-      surfaceBorderPx > 0
-    );
-    root.style.setProperty(
-      "--shadow-input",
-      config.shadowInputs === false ? "none" : shadows.input
-    );
-    root.style.setProperty(
-      "--shadow-control",
-      config.shadowControls === false ? "none" : shadows.control
-    );
-    root.style.setProperty(
-      "--shadow-card",
-      config.shadowCards === false ? "none" : shadows.card
-    );
-    root.style.setProperty(
-      "--shadow-raised",
-      config.shadowCards === false ? "none" : shadows.raised
-    );
-    root.style.setProperty(
-      "--shadow-elevated",
-      config.shadowPopovers === false ? "none" : shadows.elevated
-    );
-    root.style.setProperty(
-      "--shadow-floating",
-      config.shadowPopovers === false ? "none" : shadows.floating
-    );
-    root.style.setProperty(
-      "--shadow-modal",
-      config.shadowPopovers === false ? "none" : shadows.modal
-    );
-
-    // Materials, Glassmorphism, Specular Rims & Button Gradients
-    root.dataset.material = config.materialMode;
-    root.dataset.materialCards = String(config.materialCards !== false);
-    root.dataset.materialButtons = String(config.materialButtons !== false);
-    root.dataset.materialPopovers = String(config.materialPopovers !== false);
-    root.dataset.btnFill = config.buttonFillStyle;
-    root.dataset.gradPrimary = String(config.gradientPrimary !== false);
-    root.dataset.gradSecondary = String(config.gradientSecondary !== false);
-    root.dataset.gradDestructive = String(config.gradientDestructive === true);
-    root.dataset.gradBadges = String(config.gradientBadges === true);
-    root.dataset.btnGlow = config.buttonGlow;
-    root.dataset.specular = config.specularRim;
-    root.dataset.ambient = config.ambientGlow;
-
-    const alphaByOpacity: Record<
-      GlassOpacity,
-      { surface: number; popover: number; sidebar: number }
-    > = isDark
-      ? {
-          dense: { surface: 0.72, popover: 0.82, sidebar: 0.76 },
-          balanced: { surface: 0.52, popover: 0.68, sidebar: 0.62 },
-          sheer: { surface: 0.34, popover: 0.54, sidebar: 0.48 },
-        }
-      : {
-          dense: { surface: 0.82, popover: 0.88, sidebar: 0.84 },
-          balanced: { surface: 0.64, popover: 0.76, sidebar: 0.72 },
-          sheer: { surface: 0.46, popover: 0.64, sidebar: 0.58 },
-        };
-
-    const gAlpha = alphaByOpacity[config.glassOpacity
-];
+    // Materials, glass, rims, gradients & glows
     root.style.setProperty("--glass-blur", `${config.glassBlurPx}px`);
-    root.style.setProperty(
-      "--glass-saturation",
-      config.materialMode === "liquid" ? "185%" : "145%"
-    );
-    root.style.setProperty("--glass-surface-alpha", String(gAlpha.surface));
-    root.style.setProperty("--glass-popover-alpha", String(gAlpha.popover));
-    root.style.setProperty("--glass-sidebar-alpha", String(gAlpha.sidebar));
+    root.style.setProperty("--glass-saturation", tokens.glassSaturation);
+    root.style.setProperty("--glass-surface-alpha", String(tokens.glassSurfaceAlpha));
+    root.style.setProperty("--glass-popover-alpha", String(tokens.glassPopoverAlpha));
+    root.style.setProperty("--glass-sidebar-alpha", String(tokens.glassSidebarAlpha));
+    root.style.setProperty("--glass-rim", tokens.glassRim);
+    root.style.setProperty("--btn-specular-rim", tokens.btnSpecularRim);
+    root.style.setProperty("--gradient-angle", config.gradientAngle);
 
-    const rimShadow =
-      config.specularRim === "off"
-        ? "0 0 #0000"
-        : config.specularRim === "subtle"
-        ? isDark
-          ? "inset 0 1px 0 0 rgba(255,255,255,0.12), inset 0 0 0 1px rgba(255,255,255,0.06)"
-          : "inset 0 1px 0 0 rgba(255,255,255,0.65), inset 0 0 0 1px rgba(255,255,255,0.38)"
-        : isDark
-        ? "inset 0 1px 0 0 rgba(255,255,255,0.24), inset 0 -1px 0 0 rgba(255,255,255,0.05), inset 0 0 0 1px rgba(255,255,255,0.11)"
-        : "inset 0 1px 0 0 rgba(255,255,255,0.92), inset 0 -1px 0 0 rgba(15,23,42,0.04), inset 0 0 0 1px rgba(255,255,255,0.62)";
-    root.style.setProperty("--glass-rim", rimShadow);
+    root.style.setProperty("--btn-tonal-grad-primary", tokens.btnTonalGradPrimary);
+    root.style.setProperty("--btn-tonal-grad-secondary", tokens.btnTonalGradSecondary);
+    root.style.setProperty("--btn-tonal-grad-tertiary", tokens.btnTonalGradTertiary);
+    root.style.setProperty("--btn-tonal-grad-destructive", tokens.btnTonalGradDestructive);
 
-    const btnRimShadow =
-      config.specularRim === "off"
-        ? "0 0 #0000"
-        : config.specularRim === "crisp" || config.buttonFillStyle !== "solid"
-        ? isDark
-          ? "inset 0 1px 0 0 rgba(255,255,255,0.26), inset 0 -1px 0 0 rgba(0,0,0,0.22)"
-          : "inset 0 1px 0 0 rgba(255,255,255,0.34), inset 0 -1px 0 0 rgba(0,0,0,0.08)"
-        : "0 0 #0000";
-    root.style.setProperty("--btn-specular-rim", btnRimShadow);
+    root.style.setProperty("--btn-blend-grad-primary", tokens.btnBlendGradPrimary);
+    root.style.setProperty("--btn-blend-grad-secondary", tokens.btnBlendGradSecondary);
+    root.style.setProperty("--btn-blend-grad-tertiary", tokens.btnBlendGradTertiary);
+    root.style.setProperty("--btn-blend-fg-primary", tokens.btnBlendFgPrimaryHsl);
+    root.style.setProperty("--btn-blend-fg-secondary", tokens.btnBlendFgSecondaryHsl);
+    root.style.setProperty("--btn-blend-fg-tertiary", tokens.btnBlendFgTertiaryHsl);
 
-    const angle = config.gradientAngle;
-    root.style.setProperty("--gradient-angle", angle);
+    root.style.setProperty("--btn-aurora-grad-primary", tokens.btnAuroraGradPrimary);
+    root.style.setProperty("--btn-aurora-grad-secondary", tokens.btnAuroraGradSecondary);
+    root.style.setProperty("--btn-aurora-grad-tertiary", tokens.btnAuroraGradTertiary);
 
-    const prevStepMap: Record<ShadeStep, ShadeStep> = {
-      "50": "50",
-      "100": "50",
-      "200": "100",
-      "300": "200",
-      "400": "300",
-      "500": "400",
-      "600": "500",
-      "700": "600",
-      "800": "700",
-      "900": "800",
-      "950": "800",
-    };
+    root.style.setProperty("--btn-soft-grad-primary", tokens.btnSoftGradPrimary);
+    root.style.setProperty("--btn-soft-grad-secondary", tokens.btnSoftGradSecondary);
+    root.style.setProperty("--btn-soft-grad-tertiary", tokens.btnSoftGradTertiary);
 
-    const pLight = p(prevStepMap[effectivePrimaryStep]);
-    const pDeep = p(nextStepMap[effectivePrimaryStep]);
-    const sLight =
-      config.colorCount >= 2
-        ? sec(prevStepMap[config.secondaryStepUsed])
-        : isDark
-        ? n("700")
-        : n("100");
-    const sDeep =
-      config.colorCount >= 2
-        ? sec(nextStepMap[config.secondaryStepUsed])
-        : isDark
-        ? n("900")
-        : n("300");
-    const tLight =
-      config.colorCount === 3
-        ? ter(prevStepMap[config.tertiaryStepUsed])
-        : sLight;
-    const tDeep =
-      config.colorCount === 3
-        ? ter(nextStepMap[config.tertiaryStepUsed])
-        : sDeep;
+    root.style.setProperty("--btn-glow-primary", tokens.btnGlowPrimary);
+    root.style.setProperty("--btn-glow-secondary", tokens.btnGlowSecondary);
+    root.style.setProperty("--btn-glow-tertiary", tokens.btnGlowTertiary);
+    root.style.setProperty("--btn-glow-destructive", tokens.btnGlowDestructive);
 
-    // Semantic Tonal Depth Gradients
-    root.style.setProperty(
-      "--btn-tonal-grad-primary",
-      `linear-gradient(${angle}, hsl(${pLight}) 0%, hsl(var(--primary)) 48%, hsl(${pDeep}) 100%)`
-    );
-    root.style.setProperty(
-      "--btn-tonal-grad-secondary",
-      `linear-gradient(${angle}, hsl(${sLight}) 0%, hsl(var(--secondary)) 48%, hsl(${sDeep}) 100%)`
-    );
-    root.style.setProperty(
-      "--btn-tonal-grad-tertiary",
-      `linear-gradient(${angle}, hsl(${tLight}) 0%, hsl(var(--tertiary)) 48%, hsl(${tDeep}) 100%)`
-    );
-    root.style.setProperty(
-      "--btn-tonal-grad-destructive",
-      `linear-gradient(${angle}, #f87171 0%, hsl(var(--destructive)) 50%, #b91c1c 100%)`
-    );
-
-    // Chromatic Multi-Role Blend Gradients
-    const primaryBlend =
-      config.colorCount === 3
-        ? `linear-gradient(${angle}, hsl(var(--primary)) 0%, hsl(var(--secondary)) 52%, hsl(var(--tertiary)) 100%)`
-        : config.colorCount === 2
-        ? `linear-gradient(${angle}, hsl(var(--primary)) 0%, hsl(var(--secondary)) 100%)`
-        : `linear-gradient(${angle}, hsl(${pLight}) 0%, hsl(${pDeep}) 100%)`;
-    const secondaryBlend =
-      config.colorCount === 3
-        ? `linear-gradient(${angle}, hsl(var(--secondary)) 0%, hsl(var(--tertiary)) 100%)`
-        : `linear-gradient(${angle}, hsl(${sLight}) 0%, hsl(${sDeep}) 100%)`;
-    const tertiaryBlend =
-      config.colorCount === 3
-        ? `linear-gradient(${angle}, hsl(var(--tertiary)) 0%, hsl(var(--primary)) 100%)`
-        : `linear-gradient(${angle}, hsl(${tLight}) 0%, hsl(${tDeep}) 100%)`;
-
-    root.style.setProperty("--btn-blend-grad-primary", primaryBlend);
-    root.style.setProperty("--btn-blend-grad-secondary", secondaryBlend);
-    root.style.setProperty("--btn-blend-grad-tertiary", tertiaryBlend);
-
-    // AI Aurora Luminous Multi-Layer Gradients (top specular bloom + chromatic flow)
-    const auroraBloom =
-      "radial-gradient(120% 140% at 18% 0%, rgba(255,255,255,0.36) 0%, rgba(255,255,255,0) 54%)";
-    root.style.setProperty(
-      "--btn-aurora-grad-primary",
-      `${auroraBloom}, ${primaryBlend}`
-    );
-    root.style.setProperty(
-      "--btn-aurora-grad-secondary",
-      `${auroraBloom}, ${secondaryBlend}`
-    );
-    root.style.setProperty(
-      "--btn-aurora-grad-tertiary",
-      `${auroraBloom}, ${tertiaryBlend}`
-    );
-
-    // AI Soft Iridescent Shimmer Gradients
-    const softAlpha = isDark ? "0.2" : "0.14";
-    const softAlphaEnd = isDark ? "0.24" : "0.18";
-    root.style.setProperty(
-      "--btn-soft-grad-primary",
-      `linear-gradient(${angle}, hsl(var(--primary) / ${softAlpha}) 0%, hsl(var(--secondary) / ${softAlpha}) 50%, hsl(var(--tertiary) / ${softAlphaEnd}) 100%)`
-    );
-    root.style.setProperty(
-      "--btn-soft-grad-secondary",
-      `linear-gradient(${angle}, hsl(var(--secondary) / ${softAlpha}) 0%, hsl(var(--tertiary) / ${softAlphaEnd}) 100%)`
-    );
-    root.style.setProperty(
-      "--btn-soft-grad-tertiary",
-      `linear-gradient(${angle}, hsl(var(--tertiary) / ${softAlpha}) 0%, hsl(var(--primary) / ${softAlphaEnd}) 100%)`
-    );
-
-    // Chromatic Button Glow Shadows
-    const glowAlpha1 =
-      config.buttonGlow === "vivid"
-        ? isDark
-          ? "0.52"
-          : "0.38"
-        : config.buttonGlow === "soft"
-        ? isDark
-          ? "0.34"
-          : "0.24"
-        : "0";
-    const glowAlpha2 =
-      config.buttonGlow === "vivid"
-        ? isDark
-          ? "0.38"
-          : "0.28"
-        : config.buttonGlow === "soft"
-        ? isDark
-          ? "0.22"
-          : "0.15"
-        : "0";
-
-    const makeRoleGlow = (v1: string, v2: string) =>
-      config.buttonGlow === "none"
-        ? "0 0 #0000"
-        : `0 6px 22px -4px hsl(var(${v1}) / ${glowAlpha1}), 0 2px 10px -2px hsl(var(${v2}) / ${glowAlpha2})`;
-
-    root.style.setProperty(
-      "--btn-glow-primary",
-      makeRoleGlow(
-        "--primary",
-        config.colorCount >= 2 ? "--secondary" : "--primary"
-      )
-    );
-    root.style.setProperty(
-      "--btn-glow-secondary",
-      makeRoleGlow(
-        "--secondary",
-        config.colorCount === 3 ? "--tertiary" : "--secondary"
-      )
-    );
-    root.style.setProperty(
-      "--btn-glow-tertiary",
-      makeRoleGlow("--tertiary", "--primary")
-    );
-    root.style.setProperty(
-      "--btn-glow-destructive",
-      config.buttonGlow === "none"
-        ? "0 0 #0000"
-        : `0 6px 20px -4px rgba(239, 68, 68, ${glowAlpha1})`
-    );
-
-    root.style.setProperty("--font-display", getCssFontFamilyValue(config.displayFont, "sans"));
-    root.style.setProperty("--font-sans", getCssFontFamilyValue(config.bodyFont, "sans"));
-    root.style.setProperty("--font-mono", getCssFontFamilyValue(config.monoFont, "mono"));
+    // Typography
+    root.style.setProperty("--font-display", tokens.fontDisplayCss);
+    root.style.setProperty("--font-sans", tokens.fontSansCss);
+    root.style.setProperty("--font-mono", tokens.fontMonoCss);
     root.style.setProperty("--heading-weight", config.headingWeight);
     root.style.setProperty("--heading-tracking", config.headingTracking);
     root.style.setProperty("--base-font-size", `${config.baseFontSizePx}px`);
