@@ -27,6 +27,8 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [selectValue, setSelectValue] = useState("America/New_York (EST)");
   const [nativeInvalid, setNativeInvalid] = useState(false);
   const [nativeDisabled, setNativeDisabled] = useState(false);
+  const [nativeSize, setNativeSize] = useState<"default" | "sm">("default");
+  const [nativeGroups, setNativeGroups] = useState(true);
   const [pageDisabled, setPageDisabled] = useState(false);
   const [qDisabled, setQDisabled] = useState(false);
   const [radioDisabled, setRadioDisabled] = useState(false);
@@ -897,37 +899,76 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="native-select"
           name="Native Select"
           toolbar={
-            <div className="flex flex-wrap items-center gap-3.5">
-              <PlaygroundCheck label="Invalid" checked={nativeInvalid} onChange={setNativeInvalid} />
-              <PlaygroundCheck label="Disabled" checked={nativeDisabled} onChange={setNativeDisabled} />
-            </div>
+            <>
+              <PlaygroundSelect
+                label="Size"
+                value={nativeSize}
+                options={[
+                  { value: "default", label: "Default" },
+                  { value: "sm", label: "Small · sm" },
+                ]}
+                onChange={(v) => setNativeSize(v as typeof nativeSize)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5">
+                <PlaygroundCheck label="Groups" checked={nativeGroups} onChange={setNativeGroups} />
+                <PlaygroundCheck label="Invalid" checked={nativeInvalid} onChange={setNativeInvalid} />
+                <PlaygroundCheck label="Disabled" checked={nativeDisabled} onChange={setNativeDisabled} />
+              </div>
+            </>
           }
         >
-          <div className={cn("relative w-full max-w-xs", nativeDisabled && "opacity-45 pointer-events-none")}>
-            <select
-              defaultValue="des-preset"
-              disabled={nativeDisabled}
-              aria-label="Theme preset"
-              style={{
-                borderWidth: "var(--control-border-width)",
-                backgroundColor: "var(--input-bg)",
-              }}
-              className={cn(
-                "w-full h-10 pl-3.5 pr-9 rounded-control border-solid border-foreground/15 text-xs font-medium appearance-none cursor-pointer focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25",
-                nativeInvalid && "border-red-500 ring-2 ring-red-500/20"
-              )}
-            >
-              <option value="des-preset">Des Preset</option>
-              <option value="carbon">Carbon · Square</option>
-              <option value="geist">Geist · Monochrome</option>
-              <option value="fluent">Fluent · Layered</option>
-            </select>
-            <LiveIcon
-              name="chevron-down"
-              size={14}
-              scaleWithSystem={false}
-              className="text-muted-foreground absolute right-3 top-3 pointer-events-none"
-            />
+          <div className={cn("w-full max-w-xs space-y-1.5", nativeDisabled && "opacity-45 pointer-events-none")}>
+            <div className="relative">
+              <select
+                defaultValue="linear"
+                disabled={nativeDisabled}
+                aria-invalid={nativeInvalid}
+                aria-label="Design preset"
+                style={{
+                  borderWidth: "var(--control-border-width)",
+                  backgroundColor: "var(--input-bg)",
+                }}
+                className={cn(
+                  "w-full ps-3 pe-9 rounded-control border-solid border-foreground/15 text-xs font-medium appearance-none cursor-pointer focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors",
+                  nativeSize === "sm" ? "h-8" : "h-9",
+                  nativeInvalid && "border-red-500 ring-2 ring-red-500/20"
+                )}
+              >
+                {nativeGroups ? (
+                  <>
+                    <optgroup label="Product & AI">
+                      <option value="linear">Linear · Minimal Dark</option>
+                      <option value="anthropic">Anthropic · Editorial</option>
+                      <option value="stripe">Stripe · Fintech</option>
+                    </optgroup>
+                    <optgroup label="Retro & Hardware">
+                      <option value="metal-gear">Metal Gear Solid</option>
+                      <option value="teenage-engineering">Teenage Engineering</option>
+                      <option value="ms-dos">MS-DOS</option>
+                    </optgroup>
+                  </>
+                ) : (
+                  <>
+                    <option value="">Select preset...</option>
+                    <option value="linear">Linear · Minimal Dark</option>
+                    <option value="anthropic">Anthropic · Editorial</option>
+                    <option value="stripe">Stripe · Fintech</option>
+                    <option value="obsidian">Obsidian · Cobalt</option>
+                  </>
+                )}
+              </select>
+              <LiveIcon
+                name="chevron-down"
+                size={14}
+                scaleWithSystem={false}
+                className="text-muted-foreground absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              />
+            </div>
+            {nativeInvalid && (
+              <p className="text-[11px] font-medium text-red-600 dark:text-red-400">
+                Please select a valid option.
+              </p>
+            )}
           </div>
         </ComponentDocCard>
       )}
