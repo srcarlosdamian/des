@@ -99,6 +99,11 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [inputInlineButton, setInputInlineButton] = useState(true);
   const [groupComment, setGroupComment] = useState("");
   const [groupCopied, setGroupCopied] = useState(false);
+  const [itemVariant, setItemVariant] = useState<"default" | "outline" | "muted">("outline");
+  const [itemSize, setItemSize] = useState<"default" | "sm" | "xs">("default");
+  const [itemMedia, setItemMedia] = useState<"icon" | "avatar" | "image" | "none">("icon");
+  const [itemGroup, setItemGroup] = useState(true);
+  const [itemAsLink, setItemAsLink] = useState(false);
 
   return (
     <>
@@ -1578,26 +1583,191 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #34 ITEM */}
       {show("item") && (
-        <ComponentDocCard id="item" name="Item">
-          <div className="divide-y divide-border/60 text-xs w-full max-w-md">
-            {[
-              { title: "DESIGN.md Exporter", sub: "Schema v2 ready for AI coding agents", badge: "Ready" },
-              { title: "Typography Engine", sub: "Google Fonts + Fontshare ITF + Open Foundries", badge: "2,200+" },
-            ].map((it) => (
-              <div key={it.title} className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="h-8 w-8 rounded-item bg-muted flex items-center justify-center shrink-0">
-                    <LiveIcon name="folder" size={14} className="text-foreground" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="font-medium text-foreground truncate">{it.title}</div>
-                    <div className="text-[11px] text-muted-foreground truncate">{it.sub}</div>
-                  </div>
-                </div>
-                <Badge variant="secondary">{it.badge}</Badge>
+        <ComponentDocCard
+          id="item"
+          name="Item"
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Variant"
+                value={itemVariant}
+                options={[
+                  { value: "outline", label: "Outline" },
+                  { value: "muted", label: "Muted" },
+                  { value: "default", label: "Default" },
+                ]}
+                onChange={(v) => setItemVariant(v as typeof itemVariant)}
+              />
+              <PlaygroundSelect
+                label="Size"
+                value={itemSize}
+                options={[
+                  { value: "default", label: "Default" },
+                  { value: "sm", label: "Small · sm" },
+                  { value: "xs", label: "Extra Small · xs" },
+                ]}
+                onChange={(v) => setItemSize(v as typeof itemSize)}
+              />
+              <PlaygroundSelect
+                label="Media"
+                value={itemMedia}
+                options={[
+                  { value: "icon", label: "Icon" },
+                  { value: "avatar", label: "Avatar" },
+                  { value: "image", label: "Image" },
+                  { value: "none", label: "None" },
+                ]}
+                onChange={(v) => setItemMedia(v as typeof itemMedia)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5">
+                <PlaygroundCheck label="Group" checked={itemGroup} onChange={setItemGroup} />
+                <PlaygroundCheck label="Link" checked={itemAsLink} onChange={setItemAsLink} />
               </div>
-            ))}
-          </div>
+            </>
+          }
+        >
+          {(() => {
+            const sampleItems = [
+              {
+                id: "verified",
+                title: "Your profile has been verified",
+                desc: "Security checks passed · Ready for production",
+                icon: "check",
+                initials: "CD",
+                meta: "2m ago",
+                action: "View",
+              },
+              {
+                id: "tokens",
+                title: "DESIGN.md Exporter",
+                desc: "Schema v2 tokens & component anatomy",
+                icon: "layers",
+                initials: "DS",
+                meta: "v2.4",
+                action: "Sync",
+              },
+              {
+                id: "team",
+                title: "Design Systems Team",
+                desc: "3 collaborators with edit access",
+                icon: "users",
+                initials: "TM",
+                meta: "Active",
+                action: "Invite",
+              },
+            ];
+            const visible = itemGroup ? sampleItems : [sampleItems[0]];
+            const sizeCls =
+              itemSize === "xs"
+                ? "px-2.5 py-2 gap-2"
+                : itemSize === "sm"
+                ? "px-3 py-2.5 gap-2.5"
+                : "px-4 py-3 gap-3";
+            const variantCls =
+              itemVariant === "outline"
+                ? "border-solid border-border bg-card"
+                : itemVariant === "muted"
+                ? "border-transparent bg-muted/70"
+                : "border-transparent bg-transparent";
+
+            return (
+              <div
+                className={cn(
+                  "w-full max-w-md text-xs",
+                  itemGroup && itemVariant !== "default" ? "space-y-2" : itemGroup ? "divide-y divide-border/60" : ""
+                )}
+              >
+                {visible.map((it, idx) => {
+                  const Tag = itemAsLink ? "a" : "div";
+                  return (
+                    <Tag
+                      key={it.id}
+                      href={itemAsLink ? `#item-${it.id}` : undefined}
+                      onClick={(e: React.MouseEvent) => {
+                        if (itemAsLink) {
+                          e.preventDefault();
+                          toast.info(`Opened: ${it.title}`);
+                        }
+                      }}
+                      style={{
+                        borderWidth: itemVariant === "outline" ? "var(--border-width)" : "0px",
+                      }}
+                      className={cn(
+                        "rounded-card flex items-center justify-between transition-colors",
+                        sizeCls,
+                        variantCls,
+                        itemAsLink && "hover:bg-accent/70 cursor-pointer"
+                      )}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        {itemMedia === "icon" && (
+                          <span className="h-8 w-8 rounded-item bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                            <LiveIcon name={it.icon} size={15} scaleWithSystem={false} />
+                          </span>
+                        )}
+                        {itemMedia === "avatar" && (
+                          <span
+                            className={cn(
+                              "h-8 w-8 rounded-full text-[11px] font-semibold flex items-center justify-center shrink-0",
+                              idx === 0
+                                ? "bg-primary text-primary-foreground"
+                                : idx === 1
+                                ? "bg-secondary text-secondary-foreground"
+                                : "bg-muted text-foreground"
+                            )}
+                          >
+                            {it.initials}
+                          </span>
+                        )}
+                        {itemMedia === "image" && (
+                          <span
+                            className="h-9 w-9 rounded-item shrink-0 flex items-center justify-center text-white shadow-control"
+                            style={{
+                              background:
+                                idx === 0
+                                  ? "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))"
+                                  : idx === 1
+                                  ? "linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--primary)))"
+                                  : "linear-gradient(135deg, hsl(var(--primary-700)), hsl(var(--primary-400)))",
+                            }}
+                          >
+                            <LiveIcon name="music" size={14} scaleWithSystem={false} />
+                          </span>
+                        )}
+                        <div className="min-w-0">
+                          <div className="font-medium text-foreground truncate">{it.title}</div>
+                          {itemSize !== "xs" && (
+                            <div className="text-[11px] text-muted-foreground truncate">
+                              {it.desc}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        {itemAsLink ? (
+                          <LiveIcon name="chevron-right" size={14} className="text-muted-foreground" />
+                        ) : (
+                          <>
+                            <span className="font-mono text-[10px] text-muted-foreground hidden sm:inline">
+                              {it.meta}
+                            </span>
+                            <Button
+                              size="xs"
+                              variant="outline"
+                              onClick={() => toast.info(`${it.action}: ${it.title}`)}
+                            >
+                              {it.action}
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    </Tag>
+                  );
+                })}
+              </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
     </>
