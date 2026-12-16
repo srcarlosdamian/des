@@ -13,7 +13,7 @@ import {
   type ShadeEntry,
   type ShadeStep,
 } from "@/lib/colorEngine";
-import { ensureFontLoaded, getCssFontFamilyValue } from "@/lib/fontCatalog";
+import { ensureFontLoaded, getCssFontFamilyValue } from "@/lib/fontLoader";
 import type { IconCategoryKey } from "@/components/ds/LiveIcon";
 
 export type ShadowSize = "xs" | "sm" | "md" | "lg" | "xl" | "inset" | "hard";
