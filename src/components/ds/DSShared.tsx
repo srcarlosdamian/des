@@ -101,7 +101,7 @@ export const Card: React.FC<{
   return (
     <div
       className={cn(
-        "ds-surface rounded-card shadow-card border border-border transition-all",
+        "ds-surface rounded-card shadow-card border-solid border-[length:var(--border-width)] border-border transition-all",
         resolved === "glass"
           ? "ds-glass-panel"
           : config.fillCards === false

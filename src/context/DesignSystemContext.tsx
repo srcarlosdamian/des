@@ -4076,7 +4076,9 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     root.style.setProperty("--glass-rim", rimShadow);
 
     const btnRimShadow =
-      config.specularRim === "crisp" || config.buttonFillStyle !== "solid"
+      config.specularRim === "off"
+        ? "0 0 #0000"
+        : config.specularRim === "crisp" || config.buttonFillStyle !== "solid"
         ? isDark
           ? "inset 0 1px 0 0 rgba(255,255,255,0.26), inset 0 -1px 0 0 rgba(0,0,0,0.22)"
           : "inset 0 1px 0 0 rgba(255,255,255,0.34), inset 0 -1px 0 0 rgba(0,0,0,0.08)"

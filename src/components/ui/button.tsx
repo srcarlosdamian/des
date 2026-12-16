@@ -14,7 +14,7 @@ const buttonVariants = cva(
         tonal:
           "bg-primary-soft text-primary-700 dark:text-primary-200 shadow-none hover:bg-primary-200/80 dark:hover:bg-primary-800/80 active:scale-[0.98]",
         "outline-primary":
-          "border-solid border-[1px] border-primary/50 bg-transparent text-primary-600 dark:text-primary-300 shadow-control hover:bg-primary-soft/55 active:scale-[0.98]",
+          "ds-btn-outline border-solid border-[length:var(--button-border-width)] border-primary/50 bg-transparent text-primary-600 dark:text-primary-300 shadow-control hover:bg-primary-soft/55 active:scale-[0.98]",
         "ghost-primary":
           "bg-transparent text-primary-600 dark:text-primary-300 shadow-none hover:bg-primary-soft/60 active:scale-[0.98]",
         link:
@@ -26,7 +26,7 @@ const buttonVariants = cva(
         soft:
           "bg-secondary-soft text-secondary-800 dark:text-secondary-200 shadow-none hover:bg-secondary-200/80 dark:hover:bg-secondary-800/80 active:scale-[0.98]",
         "outline-secondary":
-          "border-solid border-[1px] border-secondary/50 bg-transparent text-secondary-700 dark:text-secondary-300 shadow-control hover:bg-secondary-soft/55 active:scale-[0.98]",
+          "ds-btn-outline border-solid border-[length:var(--button-border-width)] border-secondary/50 bg-transparent text-secondary-700 dark:text-secondary-300 shadow-control hover:bg-secondary-soft/55 active:scale-[0.98]",
         "ghost-secondary":
           "bg-transparent text-secondary-700 dark:text-secondary-300 shadow-none hover:bg-secondary-soft/60 active:scale-[0.98]",
         "link-secondary":
@@ -38,7 +38,7 @@ const buttonVariants = cva(
         "tertiary-soft":
           "bg-tertiary-soft text-tertiary-800 dark:text-tertiary-200 shadow-none hover:bg-tertiary-200/80 dark:hover:bg-tertiary-800/80 active:scale-[0.98]",
         "outline-tertiary":
-          "border-solid border-[1px] border-tertiary/50 bg-transparent text-tertiary-700 dark:text-tertiary-300 shadow-control hover:bg-tertiary-soft/55 active:scale-[0.98]",
+          "ds-btn-outline border-solid border-[length:var(--button-border-width)] border-tertiary/50 bg-transparent text-tertiary-700 dark:text-tertiary-300 shadow-control hover:bg-tertiary-soft/55 active:scale-[0.98]",
         "ghost-tertiary":
           "bg-transparent text-tertiary-700 dark:text-tertiary-300 shadow-none hover:bg-tertiary-soft/60 active:scale-[0.98]",
         "link-tertiary":
@@ -64,7 +64,7 @@ const buttonVariants = cva(
         "destructive-soft":
           "bg-red-500/15 dark:bg-red-500/20 text-red-700 dark:text-red-300 shadow-none hover:bg-red-500/25 active:scale-[0.98]",
         "destructive-outline":
-          "border-solid border-[1px] border-red-500/50 bg-transparent text-red-600 dark:text-red-400 shadow-control hover:bg-red-500/10 active:scale-[0.98]",
+          "ds-btn-outline border-solid border-[length:var(--button-border-width)] border-red-500/50 bg-transparent text-red-600 dark:text-red-400 shadow-control hover:bg-red-500/10 active:scale-[0.98]",
         "destructive-ghost":
           "bg-transparent text-red-600 dark:text-red-400 shadow-none hover:bg-red-500/10 active:scale-[0.98]",
         "link-destructive":
