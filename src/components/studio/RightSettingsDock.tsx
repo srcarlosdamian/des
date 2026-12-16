@@ -910,24 +910,35 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
   };
 
   return (
-    <div className="relative flex h-full shrink-0 select-none z-30">
-      {isOpen && (
-        <div
-          className="fixed inset-0 bg-black/25 z-30 lg:hidden"
-          onClick={() => setIsOpen(false)}
-        />
+    <>
+      {!isOpen && (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="lg:hidden fixed top-3.5 end-3.5 z-30 h-8 w-8 rounded-item bg-sidebar/90 backdrop-blur-sm shadow-control flex items-center justify-center text-foreground cursor-pointer"
+          aria-label="Open design settings"
+        >
+          <LiveIcon name="sliders" size={15} scaleWithSystem={false} />
+        </button>
       )}
-      <div
-        aria-hidden={!isOpen}
-        {...(!isOpen ? ({ inert: "" } as Record<string, string>) : {})}
-        className={cn(
-          "h-full flex flex-col bg-sidebar transition-all duration-200 ease-out overflow-hidden",
-          "fixed end-[64px] top-0 bottom-0 z-40 lg:relative lg:end-auto lg:z-auto",
-          isOpen
-            ? "w-[272px] opacity-100 shadow-elevated lg:shadow-none"
-            : "w-0 opacity-0 pointer-events-none"
+      <div className="relative flex h-full shrink-0 select-none z-30">
+        {isOpen && (
+          <div
+            className="fixed inset-0 bg-black/25 z-30 lg:hidden"
+            onClick={() => setIsOpen(false)}
+          />
         )}
-      >
+        <div
+          aria-hidden={!isOpen}
+          {...(!isOpen ? ({ inert: "" } as Record<string, string>) : {})}
+          className={cn(
+            "h-full flex flex-col bg-sidebar transition-all duration-200 ease-out overflow-hidden",
+            "fixed end-[64px] top-0 bottom-0 z-40 lg:relative lg:end-auto lg:z-auto",
+            isOpen
+              ? "w-[272px] opacity-100 shadow-elevated lg:shadow-none"
+              : "w-0 opacity-0 pointer-events-none"
+          )}
+        >
         <div className="h-11 px-4 flex items-center justify-between shrink-0 border-b border-border/50">
           <span className="text-xs font-semibold text-foreground">
             {activeTitle}
@@ -3273,7 +3284,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
       </div>
 
       <aside
-        className="w-[64px] h-full flex flex-col items-center justify-between py-4 px-1.5 bg-sidebar shrink-0 z-40"
+        className={cn(
+          "w-[64px] h-full flex-col items-center justify-between py-4 px-1.5 bg-sidebar shrink-0 z-40",
+          isOpen
+            ? "flex fixed end-0 top-0 bottom-0 lg:relative lg:end-auto"
+            : "hidden lg:flex"
+        )}
         aria-label="Settings"
       >
         <div className="w-full flex flex-col items-center gap-1.5">
@@ -3448,5 +3464,6 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
         </div>
       )}
     </div>
+    </>
   );
 };

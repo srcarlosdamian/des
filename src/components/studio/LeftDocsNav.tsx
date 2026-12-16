@@ -144,9 +144,17 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
   const { config, updateConfig, resetConfig } = useDesignSystem();
   const [searchQuery, setSearchQuery] = useState("");
   const [modeOpen, setModeOpen] = useState(false);
-  const [stylesOpen, setStylesOpen] = useState(() => pathname.startsWith("/styles"));
+  const [stylesOpen, setStylesOpen] = useState(() =>
+    typeof window === "undefined"
+      ? true
+      : window.innerWidth >= 1024 || pathname.startsWith("/styles")
+  );
   const [componentsOpen, setComponentsOpen] = useState(() =>
-    pathname.startsWith("/components") || pathname.startsWith("/ui/components")
+    typeof window === "undefined"
+      ? true
+      : window.innerWidth >= 1024 ||
+        pathname.startsWith("/components") ||
+        pathname.startsWith("/ui/components")
   );
   const modeRef = useRef<HTMLDivElement>(null);
 
