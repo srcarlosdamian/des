@@ -125,17 +125,17 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            <Button size="xs" variant="surface" onClick={handleCopy}>
+            <Button size="xs" variant="surface" onClick={handleDownload}>
+              <LiveIcon name="download" size={14} scaleWithSystem={false} />
+              <span>Download</span>
+            </Button>
+            <Button size="xs" variant="default" onClick={handleCopy}>
               <LiveIcon
                 name={copied ? "check" : "copy"}
                 size={14}
                 scaleWithSystem={false}
               />
               <span>{copied ? "Copied" : "Copy"}</span>
-            </Button>
-            <Button size="xs" variant="default" onClick={handleDownload}>
-              <LiveIcon name="download" size={14} scaleWithSystem={false} />
-              <span>Download</span>
             </Button>
           </div>
         </div>

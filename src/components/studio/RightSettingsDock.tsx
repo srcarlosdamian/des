@@ -707,7 +707,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
   const [exportFormat, setExportFormat] = useState<ExportFormat>("md");
   const [exportScope, setExportScope] = useState<ExportScope>("full");
   const [exportDelivery, setExportDelivery] =
-    useState<ExportDelivery>("download");
+    useState<ExportDelivery>("copy");
   const [exportDone, setExportDone] = useState(false);
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [importText, setImportText] = useState("");
@@ -3246,8 +3246,8 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 label="Method"
                 value={exportDelivery}
                 options={[
-                  { value: "download", label: "Download file" },
                   { value: "copy", label: "Copy to clipboard" },
+                  { value: "download", label: "Download file" },
                   { value: "preview", label: "Preview code" },
                   { value: "share", label: "Share link (URL)" },
                 ]}
