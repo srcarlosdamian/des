@@ -33,6 +33,9 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [selectInvalid, setSelectInvalid] = useState(false);
   const [selectDisabled, setSelectDisabled] = useState(false);
   const [kbdVariant, setKbdVariant] = useState<"all" | "group" | "button" | "tooltip">("all");
+  const [lblRequired, setLblRequired] = useState(true);
+  const [lblDisabled, setLblDisabled] = useState(false);
+  const [lblTerms, setLblTerms] = useState(true);
   const selectRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -149,21 +152,92 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #36 LABEL */}
       {show("label") && (
-        <ComponentDocCard id="label" name="Label">
-          <div className="space-y-1.5 w-full max-w-xs">
-            <label htmlFor="lbl-demo" className="text-xs font-medium text-foreground flex items-center justify-between">
-              <span>Document title</span>
-              <span className="font-mono text-[10px] text-muted-foreground">Optional</span>
-            </label>
-            <input
-              id="lbl-demo"
-              placeholder="Design System v1"
-              style={{
-                borderWidth: "var(--control-border-width)",
-                backgroundColor: "var(--input-bg)",
-              }}
-              className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
-            />
+        <ComponentDocCard
+          id="label"
+          name="Label"
+          toolbar={
+            <div className="flex flex-wrap items-center gap-3.5">
+              <PlaygroundCheck label="Required" checked={lblRequired} onChange={setLblRequired} />
+              <PlaygroundCheck label="Disabled" checked={lblDisabled} onChange={setLblDisabled} />
+            </div>
+          }
+        >
+          <div
+            className={cn(
+              "space-y-4 w-full max-w-xs transition-opacity",
+              lblDisabled && "opacity-50 pointer-events-none"
+            )}
+          >
+            {/* Input Label + Inline Link */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="lbl-demo" className="text-xs font-medium text-foreground">
+                  Password {lblRequired && <span className="text-red-500">*</span>}
+                </label>
+                <a
+                  href="#forgot-password"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    toast.info("Opened password reset");
+                  }}
+                  className="text-[11px] font-medium text-primary hover:underline"
+                >
+                  Forgot password?
+                </a>
+              </div>
+              <input
+                id="lbl-demo"
+                type="password"
+                disabled={lblDisabled}
+                defaultValue="••••••••••••"
+                style={{
+                  borderWidth: "var(--control-border-width)",
+                  backgroundColor: "var(--input-bg)",
+                }}
+                className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors"
+              />
+            </div>
+
+            {/* Checkbox Label + Inline Link */}
+            <div className="flex items-center gap-2">
+              <button
+                id="lbl-terms"
+                type="button"
+                role="checkbox"
+                aria-checked={lblTerms}
+                disabled={lblDisabled}
+                onClick={() => setLblTerms((v) => !v)}
+                style={{
+                  borderWidth: lblTerms ? undefined : "var(--control-border-width)",
+                  backgroundColor: lblTerms ? undefined : "var(--input-bg)",
+                  borderRadius: "min(var(--radius), 5px)",
+                }}
+                className={cn(
+                  "h-4 w-4 shrink-0 flex items-center justify-center transition-colors cursor-pointer",
+                  lblTerms
+                    ? "bg-primary text-primary-foreground"
+                    : "border-solid border-foreground/25"
+                )}
+              >
+                {lblTerms && <LiveIcon name="check" size={11} scaleWithSystem={false} />}
+              </button>
+              <label
+                htmlFor="lbl-terms"
+                className="text-xs font-medium text-foreground select-none cursor-pointer"
+              >
+                Accept{" "}
+                <a
+                  href="#terms"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    toast.info("Opened terms");
+                  }}
+                  className="text-primary hover:underline"
+                >
+                  terms & conditions
+                </a>
+              </label>
+            </div>
           </div>
         </ComponentDocCard>
       )}
