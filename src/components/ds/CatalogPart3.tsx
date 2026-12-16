@@ -38,7 +38,34 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [lblTerms, setLblTerms] = useState(true);
   const [markerVariant, setMarkerVariant] = useState<"all" | "inline" | "bordered" | "separator">("all");
   const [markerIcon, setMarkerIcon] = useState(true);
+  const [menuBookmarks, setMenuBookmarks] = useState(false);
+  const [menuFullUrls, setMenuFullUrls] = useState(true);
+  const [menuProfile, setMenuProfile] = useState<"andy" | "benoit" | "luis">("benoit");
+  const [menuShareOpen, setMenuShareOpen] = useState(false);
+  const menubarRef = useRef<HTMLDivElement>(null);
   const selectRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!activeMenu) return;
+    const onDown = (e: MouseEvent) => {
+      if (menubarRef.current && !menubarRef.current.contains(e.target as Node)) {
+        setActiveMenu(null);
+        setMenuShareOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setActiveMenu(null);
+        setMenuShareOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [activeMenu]);
 
   useEffect(() => {
     if (!selectOpen) return;
@@ -339,44 +366,261 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       {/* #38 MENUBAR */}
       {show("menubar") && (
         <ComponentDocCard id="menubar" name="Menubar">
-          <div className="relative inline-block">
-            <div
-              style={{ borderWidth: "var(--border-width)" }}
-              className="ds-surface inline-flex items-center gap-1 p-1 rounded-box border-solid border-foreground/15 bg-card text-xs"
-            >
-              {["File", "Edit", "View", "Tokens"].map((menu) => (
-                <button
-                  key={menu}
-                  type="button"
-                  onClick={() => setActiveMenu(activeMenu === menu ? null : menu)}
-                  className={`px-2.5 py-1 rounded font-medium cursor-pointer ${
-                    activeMenu === menu
-                      ? "bg-background text-foreground shadow-control"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {menu}
-                </button>
-              ))}
-            </div>
-            {activeMenu && (
-              <div
-                style={{ borderWidth: "var(--border-width)" }}
-                className="absolute left-0 top-full mt-1.5 w-48 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-1 shadow-elevated text-xs z-30"
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    toast.info(`${activeMenu} → New preset`);
-                    setActiveMenu(null);
-                  }}
-                  className="w-full px-2.5 py-1.5 rounded hover:bg-muted flex justify-between cursor-pointer"
-                >
-                  <span>New {activeMenu} action</span>
-                  <span className="font-mono text-[10px] text-muted-foreground">⌘N</span>
-                </button>
-              </div>
-            )}
+          <div
+            ref={menubarRef}
+            style={{ borderWidth: "var(--border-width)" }}
+            className="ds-surface inline-flex items-center gap-1 p-1 rounded-box border-solid border-foreground/15 bg-card text-xs"
+          >
+            {(["File", "Edit", "View", "Profiles"] as const).map((menu) => {
+              const isOpen = activeMenu === menu;
+              return (
+                <div key={menu} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveMenu(isOpen ? null : menu);
+                      setMenuShareOpen(false);
+                    }}
+                    className={cn(
+                      "px-2.5 py-1 rounded-item font-medium cursor-pointer transition-colors",
+                      isOpen
+                        ? "bg-accent text-accent-foreground"
+                        : "text-foreground/85 hover:bg-accent/60 hover:text-foreground"
+                    )}
+                  >
+                    {menu}
+                  </button>
+
+                  {isOpen && (
+                    <div
+                      style={{ borderWidth: "var(--border-width)" }}
+                      className="absolute left-0 top-full mt-1.5 w-56 rounded-card border-solid border-border bg-popover text-popover-foreground p-1 shadow-elevated text-xs z-40 space-y-0.5"
+                    >
+                      {menu === "File" && (
+                        <>
+                          {[
+                            { label: "New Tab", shortcut: "⌘T", disabled: false },
+                            { label: "New Window", shortcut: "⌘N", disabled: false },
+                            { label: "New Incognito Window", shortcut: "", disabled: true },
+                          ].map((it) => (
+                            <button
+                              key={it.label}
+                              type="button"
+                              disabled={it.disabled}
+                              onClick={() => {
+                                if (it.disabled) return;
+                                toast.info(it.label);
+                                setActiveMenu(null);
+                              }}
+                              className={cn(
+                                "w-full px-2.5 py-1.5 rounded-item flex items-center justify-between transition-colors",
+                                it.disabled
+                                  ? "opacity-45 pointer-events-none"
+                                  : "hover:bg-accent cursor-pointer"
+                              )}
+                            >
+                              <span>{it.label}</span>
+                              {it.shortcut && (
+                                <span className="font-mono text-[10px] text-muted-foreground">
+                                  {it.shortcut}
+                                </span>
+                              )}
+                            </button>
+                          ))}
+                          <div className="my-1 h-px bg-border/60" />
+                          <div
+                            className="relative"
+                            onMouseEnter={() => setMenuShareOpen(true)}
+                            onMouseLeave={() => setMenuShareOpen(false)}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setMenuShareOpen((s) => !s)}
+                              className="w-full px-2.5 py-1.5 rounded-item hover:bg-accent flex items-center justify-between cursor-pointer transition-colors"
+                            >
+                              <span>Share</span>
+                              <LiveIcon name="chevron-right" size={13} className="text-muted-foreground" />
+                            </button>
+                            {menuShareOpen && (
+                              <div
+                                style={{ borderWidth: "var(--border-width)" }}
+                                className="absolute left-full top-0 ml-1 w-40 rounded-card border-solid border-border bg-popover p-1 shadow-elevated space-y-0.5"
+                              >
+                                {["Email link", "Messages", "Notes"].map((sub) => (
+                                  <button
+                                    key={sub}
+                                    type="button"
+                                    onClick={() => {
+                                      toast.info(`Shared via ${sub}`);
+                                      setActiveMenu(null);
+                                      setMenuShareOpen(false);
+                                    }}
+                                    className="w-full text-left px-2.5 py-1.5 rounded-item hover:bg-accent cursor-pointer transition-colors"
+                                  >
+                                    {sub}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                          <div className="my-1 h-px bg-border/60" />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              toast.info("Print...");
+                              setActiveMenu(null);
+                            }}
+                            className="w-full px-2.5 py-1.5 rounded-item hover:bg-accent flex items-center justify-between cursor-pointer transition-colors"
+                          >
+                            <span>Print...</span>
+                            <span className="font-mono text-[10px] text-muted-foreground">⌘P</span>
+                          </button>
+                        </>
+                      )}
+
+                      {menu === "Edit" && (
+                        <>
+                          {[
+                            { label: "Undo", shortcut: "⌘Z" },
+                            { label: "Redo", shortcut: "⇧⌘Z" },
+                          ].map((it) => (
+                            <button
+                              key={it.label}
+                              type="button"
+                              onClick={() => {
+                                toast.info(it.label);
+                                setActiveMenu(null);
+                              }}
+                              className="w-full px-2.5 py-1.5 rounded-item hover:bg-accent flex items-center justify-between cursor-pointer transition-colors"
+                            >
+                              <span>{it.label}</span>
+                              <span className="font-mono text-[10px] text-muted-foreground">
+                                {it.shortcut}
+                              </span>
+                            </button>
+                          ))}
+                          <div className="my-1 h-px bg-border/60" />
+                          {["Cut", "Copy", "Paste"].map((it) => (
+                            <button
+                              key={it}
+                              type="button"
+                              onClick={() => {
+                                toast.info(it);
+                                setActiveMenu(null);
+                              }}
+                              className="w-full text-left px-2.5 py-1.5 rounded-item hover:bg-accent cursor-pointer transition-colors"
+                            >
+                              {it}
+                            </button>
+                          ))}
+                        </>
+                      )}
+
+                      {menu === "View" && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setMenuBookmarks((v) => !v)}
+                            className="w-full px-2.5 py-1.5 rounded-item hover:bg-accent flex items-center justify-between cursor-pointer transition-colors"
+                          >
+                            <span>Always Show Bookmarks Bar</span>
+                            {menuBookmarks && (
+                              <LiveIcon name="check" size={13} className="text-foreground shrink-0" />
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setMenuFullUrls((v) => !v)}
+                            className="w-full px-2.5 py-1.5 rounded-item hover:bg-accent flex items-center justify-between cursor-pointer transition-colors"
+                          >
+                            <span>Always Show Full URLs</span>
+                            {menuFullUrls && (
+                              <LiveIcon name="check" size={13} className="text-foreground shrink-0" />
+                            )}
+                          </button>
+                          <div className="my-1 h-px bg-border/60" />
+                          {[
+                            { label: "Reload", shortcut: "⌘R" },
+                            { label: "Force Reload", shortcut: "⇧⌘R" },
+                          ].map((it) => (
+                            <button
+                              key={it.label}
+                              type="button"
+                              onClick={() => {
+                                toast.info(it.label);
+                                setActiveMenu(null);
+                              }}
+                              className="w-full px-2.5 py-1.5 rounded-item hover:bg-accent flex items-center justify-between cursor-pointer transition-colors"
+                            >
+                              <span>{it.label}</span>
+                              <span className="font-mono text-[10px] text-muted-foreground">
+                                {it.shortcut}
+                              </span>
+                            </button>
+                          ))}
+                          <div className="my-1 h-px bg-border/60" />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              toast.info("Toggle Fullscreen");
+                              setActiveMenu(null);
+                            }}
+                            className="w-full text-left px-2.5 py-1.5 rounded-item hover:bg-accent cursor-pointer transition-colors"
+                          >
+                            Toggle Fullscreen
+                          </button>
+                        </>
+                      )}
+
+                      {menu === "Profiles" && (
+                        <>
+                          {(
+                            [
+                              { id: "andy", label: "Andy" },
+                              { id: "benoit", label: "Benoit" },
+                              { id: "luis", label: "Luis" },
+                            ] as const
+                          ).map((p) => (
+                            <button
+                              key={p.id}
+                              type="button"
+                              onClick={() => setMenuProfile(p.id)}
+                              className="w-full px-2.5 py-1.5 rounded-item hover:bg-accent flex items-center justify-between cursor-pointer transition-colors"
+                            >
+                              <span>{p.label}</span>
+                              {menuProfile === p.id && (
+                                <LiveIcon name="check" size={13} className="text-foreground shrink-0" />
+                              )}
+                            </button>
+                          ))}
+                          <div className="my-1 h-px bg-border/60" />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              toast.info("Edit profile");
+                              setActiveMenu(null);
+                            }}
+                            className="w-full text-left px-2.5 py-1.5 rounded-item hover:bg-accent cursor-pointer transition-colors"
+                          >
+                            Edit...
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              toast.info("Add profile");
+                              setActiveMenu(null);
+                            }}
+                            className="w-full text-left px-2.5 py-1.5 rounded-item hover:bg-accent cursor-pointer transition-colors"
+                          >
+                            Add Profile...
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </ComponentDocCard>
       )}
