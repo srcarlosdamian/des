@@ -17,6 +17,25 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
     { from: "ai", text: "Applied variant=\"tonal\" buttons at compact sm height." },
   ]);
   const [navTab, setNavTab] = useState<null | "foundations" | "components">(null);
+  const navMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!navTab) return;
+    const onDown = (e: MouseEvent) => {
+      if (navMenuRef.current && !navMenuRef.current.contains(e.target as Node)) {
+        setNavTab(null);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setNavTab(null);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [navTab]);
   const [page, setPage] = useState(2);
   const [popOpen, setPopOpen] = useState(false);
   const [progressVal, setProgressVal] = useState(68);
@@ -976,57 +995,146 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       {/* #42 NAVIGATION MENU */}
       {show("navigation-menu") && (
         <ComponentDocCard id="navigation-menu" name="Navigation Menu">
-          <div className="space-y-2 text-xs w-full max-w-md">
-            <div className="flex items-center gap-1">
+          <div ref={navMenuRef} className="relative text-xs w-full max-w-lg">
+            <div className="flex flex-wrap items-center gap-1">
               <button
                 type="button"
+                aria-expanded={navTab === "foundations"}
                 onClick={() =>
                   setNavTab(navTab === "foundations" ? null : "foundations")
                 }
-                className="px-3 py-1.5 rounded-control hover:bg-muted font-medium inline-flex items-center gap-1 cursor-pointer"
+                className={cn(
+                  "px-3 py-1.5 rounded-control font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors",
+                  navTab === "foundations"
+                    ? "bg-accent text-accent-foreground"
+                    : "hover:bg-accent/60 text-foreground"
+                )}
               >
-                <span>Foundations</span>
-                <LiveIcon name="chevron-down" size={12} />
+                <span>Getting started</span>
+                <LiveIcon
+                  name="chevron-down"
+                  size={12}
+                  scaleWithSystem={false}
+                  className={cn(
+                    "transition-transform duration-150",
+                    navTab === "foundations" && "rotate-180"
+                  )}
+                />
               </button>
               <button
                 type="button"
+                aria-expanded={navTab === "components"}
                 onClick={() =>
                   setNavTab(navTab === "components" ? null : "components")
                 }
-                className="px-3 py-1.5 rounded-control hover:bg-muted font-medium inline-flex items-center gap-1 cursor-pointer"
+                className={cn(
+                  "px-3 py-1.5 rounded-control font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors",
+                  navTab === "components"
+                    ? "bg-accent text-accent-foreground"
+                    : "hover:bg-accent/60 text-foreground"
+                )}
               >
                 <span>Components</span>
-                <LiveIcon name="chevron-down" size={12} />
+                <LiveIcon
+                  name="chevron-down"
+                  size={12}
+                  scaleWithSystem={false}
+                  className={cn(
+                    "transition-transform duration-150",
+                    navTab === "components" && "rotate-180"
+                  )}
+                />
               </button>
-              <span className="px-3 py-1.5 rounded-control hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer">
-                Changelog
-              </span>
+              <a
+                href="#docs"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setNavTab(null);
+                  toast.info("Opened Docs");
+                }}
+                className="px-3 py-1.5 rounded-control hover:bg-accent/60 font-medium text-foreground transition-colors"
+              >
+                Docs
+              </a>
             </div>
-            {navTab && (
+
+            {navTab === "foundations" && (
               <div
                 style={{ borderWidth: "var(--border-width)" }}
-                className="grid grid-cols-2 gap-2 p-3 rounded-card border-solid border-foreground/15 bg-popover shadow-elevated"
+                className="mt-2 grid grid-cols-1 sm:grid-cols-[0.85fr_1fr] gap-2 p-3 rounded-card border-solid border-border bg-popover text-popover-foreground shadow-elevated"
               >
-                <div className="p-2 rounded-lg bg-background">
-                  <div className="font-semibold">
-                    {navTab === "foundations" ? "50–950 Scales" : "Core Primitives"}
-                  </div>
-                  <div className="text-[11px] text-muted-foreground">
-                    {navTab === "foundations"
-                      ? "28 color palettes in HSL and HEX."
-                      : "Buttons, modals, tables, and inputs."}
-                  </div>
+                <a
+                  href="#des"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setNavTab(null);
+                    toast.info("Opened Des Overview");
+                  }}
+                  className="rounded-control bg-muted/70 hover:bg-muted p-4 flex flex-col justify-end gap-1.5 transition-colors"
+                >
+                  <span className="h-7 w-7 rounded-item bg-primary text-primary-foreground flex items-center justify-center mb-1">
+                    <LiveIcon name="layers" size={14} scaleWithSystem={false} />
+                  </span>
+                  <div className="font-semibold text-sm text-foreground">Des Studio</div>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    Tokens, surfaces, and 57 components ready for AI coding.
+                  </p>
+                </a>
+                <div className="space-y-1">
+                  {[
+                    { title: "Introduction", desc: "Core tokens, contrast, and typography setup." },
+                    { title: "DESIGN.md", desc: "Export rules for Cursor, Codex, and Claude." },
+                    { title: "Theming", desc: "Light/dark modes, scales, and surface fills." },
+                  ].map((item) => (
+                    <a
+                      key={item.title}
+                      href={`#${item.title.toLowerCase()}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setNavTab(null);
+                        toast.info(`Navigated to ${item.title}`);
+                      }}
+                      className="block p-2.5 rounded-item hover:bg-accent transition-colors"
+                    >
+                      <div className="font-medium text-foreground">{item.title}</div>
+                      <div className="text-[11px] text-muted-foreground leading-snug">
+                        {item.desc}
+                      </div>
+                    </a>
+                  ))}
                 </div>
-                <div className="p-2 rounded-lg bg-background">
-                  <div className="font-semibold">
-                    {navTab === "foundations" ? "2,200+ Typefaces" : "AI Elements"}
-                  </div>
-                  <div className="text-[11px] text-muted-foreground">
-                    {navTab === "foundations"
-                      ? "Google Fonts, Fontshare, and Geist."
-                      : "Trace, Questionnaire, Bubble, and Code Block."}
-                  </div>
-                </div>
+              </div>
+            )}
+
+            {navTab === "components" && (
+              <div
+                style={{ borderWidth: "var(--border-width)" }}
+                className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-3 rounded-card border-solid border-border bg-popover text-popover-foreground shadow-elevated"
+              >
+                {[
+                  { title: "Alert Dialog", desc: "Confirmation popup before risky actions." },
+                  { title: "Hover Card", desc: "Preview card when hovering over a link." },
+                  { title: "Progress", desc: "Task completion bar with percentage." },
+                  { title: "Scroll Area", desc: "Scrollable box with slim scrollbars." },
+                  { title: "Tabs", desc: "Switch between views under one header." },
+                  { title: "Tooltip", desc: "Quick 1-line hint on hover or focus." },
+                ].map((item) => (
+                  <a
+                    key={item.title}
+                    href={`#${item.title.toLowerCase().replace(/\s+/g, "-")}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setNavTab(null);
+                      toast.info(`Opened ${item.title}`);
+                    }}
+                    className="block p-2.5 rounded-item hover:bg-accent transition-colors"
+                  >
+                    <div className="font-medium text-foreground">{item.title}</div>
+                    <div className="text-[11px] text-muted-foreground leading-snug">
+                      {item.desc}
+                    </div>
+                  </a>
+                ))}
               </div>
             )}
           </div>
