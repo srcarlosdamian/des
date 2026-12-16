@@ -298,6 +298,8 @@ function buildStrictComplianceRules(
   controlBorderPx: number
 ): string {
   const active = mode === "dark" ? surfaces.dark : surfaces.light;
+  const controlHeightPx =
+    config.density === "compact" ? 32 : config.density === "spacious" ? 42 : 36;
   const borderContrast = config.borderContrast ?? "balanced";
   const borderContrastRule =
     borderContrast === "hairline"
@@ -357,7 +359,7 @@ function buildStrictComplianceRules(
 - **Fonts & Weights:** Always load the Web Fonts \`<link>\` stylesheets (if listed) in your HTML \`<head>\` / root layout and bind display (\`${config.displayFont}\`), body (\`${config.bodyFont}\`), and mono (\`${config.monoFont}\`) font stacks. Set heading weights explicitly to \`${effectiveHeadingWeight}\` (supported by \`${config.displayFont}\`: \`${supportedWeights.join(", ")}\`; tracking \`${config.headingTracking}\`) and body base size to \`${config.baseFontSizePx}px\` — remove conflicting bold (\`700\` / \`font-bold\`) overrides or synthetic bold on weights not supported by the font.
 - **Typography Case:** ${textCaseRule}
 - **Surface Hierarchy (${mode} active):** Canvas \`${active.bgHex}\`, Sidebar \`${active.sidebarHex}\`, Card \`${active.cardHex}\`, Muted/Accent \`${active.mutedHex}\`, Border \`${active.borderHex}\`. Never leave avatars, badges, or cards transparent-on-transparent when fills are enabled, and keep ghost/tonal/soft buttons flush (\`0dp\`).
-- **Pre-Delivery Self-Check:** Before finishing, verify: (1) zero hardcoded \`#000\`/\`border-gray-*\`/\`border-zinc-*\`/\`border-white/*\` overrides remain, (2) canvas/card/border contrast matches \`${active.bgHex}\` / \`${active.cardHex}\` / \`${active.borderHex}\` (\`${borderContrast}\`), (3) color restraint matches \`${colorUsage}\`, (4) hover states and \`${scrollbarStyle}\` (\`${scrollbarPx}px\`) scrollbars are visibly styled, (5) fonts (\`${config.displayFont}\` / \`${config.bodyFont}\`) and heading weight (\`${effectiveHeadingWeight}\`, valid for \`${config.displayFont}\`) are loaded and applied, (6) text casing matches \`${textCase}\`, and (7) button/card radii and shadows match the tokens.`;
+- **Post-Application Design System Audit & Report (Required):** After applying these tokens, scan the entire project for UI/token drift and **fix or flag** any mismatches before finishing: (1) **Size & height consistency** — detect oversized buttons/inputs or mismatched control heights in the same toolbar/form and normalize them to \`${controlHeightPx}px\` (\`${config.density ?? "comfortable"}\` density), (2) **Hardcoded colors & contrast** — verify zero \`#000\`/\`bg-white\`/\`text-black\`/\`bg-zinc-*\`/\`border-gray-*\`/\`border-white/*\` overrides remain and canvas/card/border matches \`${active.bgHex}\` / \`${active.cardHex}\` / \`${active.borderHex}\` (\`${borderContrast}\`), (3) **Borders, radii & shadows** — remove stray \`1px\` borders or shadows when \`borderWidth === 0px\` or \`hasShadow === false\`, (4) **Typography & casing** — confirm \`${config.displayFont}\` (\`${effectiveHeadingWeight}\`) / \`${config.bodyFont}\` are loaded and \`${textCase}\` casing is respected, (5) **Interactive & dual-mode parity** — verify hover/focus states, \`${scrollbarStyle}\` (\`${scrollbarPx}px\`) scrollbars, and both \`:root\` + \`.dark\` modes. End your response with a brief **Design System Audit** listing what you normalized and any remaining component/layout inconsistencies you recommend fixing.`;
 }
 
 export function generateCssTokens(
