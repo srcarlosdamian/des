@@ -37,6 +37,9 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
     };
   }, [navTab]);
   const [page, setPage] = useState(2);
+  const [pageVariant, setPageVariant] = useState<"all" | "default" | "simple" | "icons" | "table">("all");
+  const [pageEllipsis, setPageEllipsis] = useState(true);
+  const [pageRowsPerPage, setPageRowsPerPage] = useState("25");
   const [popOpen, setPopOpen] = useState(false);
   const [progressVal, setProgressVal] = useState(68);
   const [qChoice, setQChoice] = useState<string>("phosphor");
@@ -1147,44 +1150,217 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="pagination"
           name="Pagination"
           toolbar={
-            <PlaygroundCheck label="Disabled" checked={pageDisabled} onChange={setPageDisabled} />
+            <>
+              <PlaygroundSelect
+                label="Variant"
+                value={pageVariant}
+                options={[
+                  { value: "all", label: "All" },
+                  { value: "default", label: "Default" },
+                  { value: "simple", label: "Simple" },
+                  { value: "icons", label: "Icons Only" },
+                  { value: "table", label: "Data Table" },
+                ]}
+                onChange={(v) => setPageVariant(v as typeof pageVariant)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5">
+                <PlaygroundCheck label="Ellipsis" checked={pageEllipsis} onChange={setPageEllipsis} />
+                <PlaygroundCheck label="Disabled" checked={pageDisabled} onChange={setPageDisabled} />
+              </div>
+            </>
           }
         >
-          <div
-            className={cn(
-              "flex items-center justify-center gap-1",
-              pageDisabled && "opacity-45 pointer-events-none"
-            )}
-          >
-            <Button
-              size="xs"
-              variant="ghost"
-              disabled={pageDisabled || page === 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-            >
-              <LiveIcon name="chevron-left" size={14} /> Previous
-            </Button>
-            {[1, 2, 3, 4].map((n) => (
-              <Button
-                key={n}
-                size="icon-sm"
-                variant={page === n ? "default" : "ghost"}
-                disabled={pageDisabled}
-                onClick={() => setPage(n)}
-                className="font-mono text-xs"
+          {(() => {
+            const totalPages = pageEllipsis ? 10 : 4;
+            const currentPage = Math.min(page, totalPages);
+            const items: Array<number | "ellipsis-left" | "ellipsis-right"> = (() => {
+              if (!pageEllipsis) return [1, 2, 3, 4];
+              if (currentPage <= 3) return [1, 2, 3, "ellipsis-right", 10];
+              if (currentPage >= 8) return [1, "ellipsis-left", 8, 9, 10];
+              return [1, "ellipsis-left", currentPage - 1, currentPage, currentPage + 1, "ellipsis-right", 10];
+            })();
+
+            return (
+              <div
+                className={cn(
+                  "w-full max-w-lg space-y-4",
+                  pageDisabled && "opacity-45 pointer-events-none"
+                )}
               >
-                {n}
-              </Button>
-            ))}
-            <Button
-              size="xs"
-              variant="ghost"
-              disabled={pageDisabled || page === 4}
-              onClick={() => setPage((p) => Math.min(4, p + 1))}
-            >
-              Next <LiveIcon name="chevron-right" size={14} />
-            </Button>
-          </div>
+                {(pageVariant === "all" || pageVariant === "default") && (
+                  <div className="space-y-1.5">
+                    {pageVariant === "all" && (
+                      <div className="text-[11px] font-medium text-muted-foreground text-center">
+                        Default {pageEllipsis ? "with Ellipsis" : ""}
+                      </div>
+                    )}
+                    <nav aria-label="Pagination" className="flex flex-wrap items-center justify-center gap-1">
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        disabled={pageDisabled || currentPage === 1}
+                        onClick={() => setPage((p) => Math.max(1, Math.min(p, totalPages) - 1))}
+                      >
+                        <LiveIcon name="chevron-left" size={14} /> Previous
+                      </Button>
+                      {items.map((item) =>
+                        typeof item === "string" ? (
+                          <span
+                            key={item}
+                            aria-hidden
+                            className="flex h-8 w-8 items-center justify-center text-muted-foreground"
+                          >
+                            <LiveIcon name="more-horizontal" size={14} />
+                          </span>
+                        ) : (
+                          <Button
+                            key={item}
+                            size="icon-sm"
+                            variant={currentPage === item ? "default" : "ghost"}
+                            aria-current={currentPage === item ? "page" : undefined}
+                            disabled={pageDisabled}
+                            onClick={() => setPage(item)}
+                            className="font-mono text-xs"
+                          >
+                            {item}
+                          </Button>
+                        )
+                      )}
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        disabled={pageDisabled || currentPage === totalPages}
+                        onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      >
+                        Next <LiveIcon name="chevron-right" size={14} />
+                      </Button>
+                    </nav>
+                  </div>
+                )}
+
+                {(pageVariant === "all" || pageVariant === "simple") && (
+                  <div className="space-y-1.5">
+                    {pageVariant === "all" && (
+                      <div className="text-[11px] font-medium text-muted-foreground text-center">
+                        Simple (Numbers Only)
+                      </div>
+                    )}
+                    <nav aria-label="Simple pagination" className="flex items-center justify-center gap-1">
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <Button
+                          key={n}
+                          size="icon-sm"
+                          variant={currentPage === n ? "default" : "ghost"}
+                          aria-current={currentPage === n ? "page" : undefined}
+                          disabled={pageDisabled}
+                          onClick={() => setPage(n)}
+                          className="font-mono text-xs"
+                        >
+                          {n}
+                        </Button>
+                      ))}
+                    </nav>
+                  </div>
+                )}
+
+                {(pageVariant === "all" || pageVariant === "icons") && (
+                  <div className="space-y-1.5">
+                    {pageVariant === "all" && (
+                      <div className="text-[11px] font-medium text-muted-foreground text-center">
+                        Icons Only
+                      </div>
+                    )}
+                    <div className="flex items-center justify-center gap-1.5">
+                      <Button
+                        size="icon-sm"
+                        variant="outline"
+                        aria-label="Previous page"
+                        disabled={pageDisabled || currentPage === 1}
+                        onClick={() => setPage((p) => Math.max(1, Math.min(p, totalPages) - 1))}
+                      >
+                        <LiveIcon name="chevron-left" size={14} />
+                      </Button>
+                      <Button
+                        size="icon-sm"
+                        variant="outline"
+                        aria-label="Next page"
+                        disabled={pageDisabled || currentPage === totalPages}
+                        onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      >
+                        <LiveIcon name="chevron-right" size={14} />
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {(pageVariant === "all" || pageVariant === "table") && (
+                  <div className="space-y-1.5">
+                    {pageVariant === "all" && (
+                      <div className="text-[11px] font-medium text-muted-foreground text-center">
+                        Data Table Bar
+                      </div>
+                    )}
+                    <div
+                      style={{ borderWidth: "var(--border-width)" }}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-card border-solid border-foreground/10 px-3 py-2 text-xs"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-muted-foreground">Rows per page</span>
+                        <div className="relative">
+                          <select
+                            aria-label="Rows per page"
+                            value={pageRowsPerPage}
+                            disabled={pageDisabled}
+                            onChange={(e) => setPageRowsPerPage(e.target.value)}
+                            style={{
+                              borderWidth: "var(--control-border-width)",
+                              backgroundColor: "var(--input-bg)",
+                            }}
+                            className="h-7 ps-2.5 pe-7 rounded-control border-solid border-foreground/15 text-xs font-mono appearance-none cursor-pointer focus:outline-none focus:border-primary"
+                          >
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                          </select>
+                          <LiveIcon
+                            name="chevron-down"
+                            size={12}
+                            scaleWithSystem={false}
+                            className="text-muted-foreground absolute end-2 top-1/2 -translate-y-1/2 pointer-events-none"
+                          />
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                          Page {currentPage} of {totalPages}
+                        </span>
+                        <div className="flex items-center gap-1">
+                          <Button
+                            size="icon-sm"
+                            variant="outline"
+                            aria-label="Previous page"
+                            disabled={pageDisabled || currentPage === 1}
+                            onClick={() => setPage((p) => Math.max(1, Math.min(p, totalPages) - 1))}
+                          >
+                            <LiveIcon name="chevron-left" size={14} />
+                          </Button>
+                          <Button
+                            size="icon-sm"
+                            variant="outline"
+                            aria-label="Next page"
+                            disabled={pageDisabled || currentPage === totalPages}
+                            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                          >
+                            <LiveIcon name="chevron-right" size={14} />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
