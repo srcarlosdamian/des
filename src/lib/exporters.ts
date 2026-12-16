@@ -412,8 +412,10 @@ export function generateCssTokens(
   const bodyFontCss = getCssFontFamilyValue(config.bodyFont, "sans");
   const monoFontCss = getCssFontFamilyValue(config.monoFont, "mono");
 
+  const cssCredit = "/* Des Design System · Created by Carlos Damian (https://carlosdamian.com) */\n";
+
   if (compact) {
-    return `${importsBlock}:root {
+    return `${importsBlock}${cssCredit}:root {
   --background: ${surfaces.light.bgHsl};
   --foreground: ${scales.neutral[10].hsl};
   --card: ${surfaces.light.cardHsl};
@@ -473,7 +475,7 @@ export function generateCssTokens(
 `;
   }
 
-  return `${importsBlock}:root {
+  return `${importsBlock}${cssCredit}:root {
 ${cssVarsScale("primary", scales.primary)}${
     config.colorCount >= 2 ? `\n${cssVarsScale("secondary", scales.secondary)}` : ""
   }${

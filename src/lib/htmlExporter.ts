@@ -882,6 +882,7 @@ html.dark {
   const safeCssForScript = cssBlock.replace(/<\/script/gi, "<\\/script");
 
   return `<!DOCTYPE html>
+<!-- Des Design System · Created by Carlos Damian (https://carlosdamian.com) -->
 <html lang="en" dir="${config.direction}" class="${startDark ? "dark" : ""}" data-input-variant="${inputVariant}">
 <head>
   <meta charset="UTF-8" />
