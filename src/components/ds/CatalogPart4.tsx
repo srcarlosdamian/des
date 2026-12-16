@@ -11,13 +11,40 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const show = (id: string) => visibleIds.has(id);
 
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetSide, setSheetSide] = useState<"right" | "left" | "top" | "bottom">("right");
+  const [sidebarActive, setSidebarActive] = useState<"overview" | "tokens" | "settings">("overview");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [skeletonVariant, setSkeletonVariant] = useState<"all" | "avatar" | "card" | "table">("all");
   const [sliderVal, setSliderVal] = useState(72);
+  const [sliderStep, setSliderStep] = useState<1 | 10>(1);
+  const [sliderShowVal, setSliderShowVal] = useState(true);
+  const [spinnerSize, setSpinnerSize] = useState<"sm" | "md" | "lg">("md");
+  const [spinnerBusy, setSpinnerBusy] = useState(true);
   const [switchStates, setSwitchStates] = useState({ zeroShadow: true, autoDark: false });
+  const [switchSize, setSwitchSize] = useState<"default" | "sm">("default");
+  const [switchVariant, setSwitchVariant] = useState<"list" | "card">("list");
   const [tabVal, setTabVal] = useState<"preview" | "tokens" | "usage">("preview");
+  const [tabsVariant, setTabsVariant] = useState<"pill" | "line">("pill");
+  const [tabsOrient, setTabsOrient] = useState<"horizontal" | "vertical">("horizontal");
+  const [textareaLabel, setTextareaLabel] = useState(true);
+  const [textareaHelper, setTextareaHelper] = useState(true);
+  const [textareaBtn, setTextareaBtn] = useState(true);
+  const [textareaText, setTextareaText] = useState(
+    "Build a clean project overview screen using flat bg-muted cards and compact primary actions."
+  );
   const [boldOn, setBoldOn] = useState(true);
+  const [toggleVariant, setToggleVariant] = useState<"default" | "outline">("outline");
+  const [toggleSize, setToggleSize] = useState<"sm" | "default" | "lg">("default");
   const [alignVal, setAlignVal] = useState<"left" | "center" | "right">("left");
+  const [tgType, setTgType] = useState<"single" | "multiple">("single");
+  const [tgMulti, setTgMulti] = useState<string[]>(["bold"]);
+  const [tgVariant, setTgVariant] = useState<"default" | "outline">("default");
+  const [tgSize, setTgSize] = useState<"sm" | "default" | "lg">("default");
   const [tipVisible, setTipVisible] = useState(false);
+  const [tipSide, setTipSide] = useState<"top" | "right" | "bottom" | "left">("top");
+  const [tipShortcut, setTipShortcut] = useState(true);
   const [traceExpanded, setTraceExpanded] = useState(true);
+  const [typoVariant, setTypoVariant] = useState<"prose" | "scale">("prose");
   const [sliderDisabled, setSliderDisabled] = useState(false);
   const [switchDisabled, setSwitchDisabled] = useState(false);
   const [tabsWithIcons, setTabsWithIcons] = useState(true);
@@ -50,9 +77,25 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #52 SHEET */}
       {show("sheet") && (
-        <ComponentDocCard id="sheet" name="Sheet">
+        <ComponentDocCard
+          id="sheet"
+          name="Sheet"
+          toolbar={
+            <PlaygroundSelect
+              label="Side"
+              value={sheetSide}
+              options={[
+                { value: "right", label: "Right" },
+                { value: "left", label: "Left" },
+                { value: "top", label: "Top" },
+                { value: "bottom", label: "Bottom" },
+              ]}
+              onChange={(v) => setSheetSide(v as typeof sheetSide)}
+            />
+          }
+        >
           <Button size="sm" variant="outline" onClick={() => setSheetOpen(true)}>
-            <LiveIcon name="panel-right" size={16} /> Open Sheet
+            <LiveIcon name="panel-right" size={16} /> Open Sheet ({sheetSide})
           </Button>
 
           {sheetOpen &&
@@ -61,24 +104,41 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               <div
                 role="dialog"
                 aria-modal="true"
-                aria-label="Property Inspector"
+                aria-label="Edit profile"
                 tabIndex={-1}
                 ref={(el) => el?.focus()}
                 onKeyDown={(e) => {
                   if (e.key === "Escape") setSheetOpen(false);
                 }}
-                className="fixed inset-0 z-[70] bg-black/40 ds-overlay flex justify-end"
+                className={cn(
+                  "fixed inset-0 z-[70] bg-black/40 ds-overlay flex",
+                  sheetSide === "right" && "justify-end",
+                  sheetSide === "left" && "justify-start",
+                  sheetSide === "top" && "items-start",
+                  sheetSide === "bottom" && "items-end"
+                )}
                 onClick={() => setSheetOpen(false)}
               >
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-sm h-full bg-popover border-l border-border p-6 flex flex-col justify-between shadow-modal"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-border">
-                    <h4 className="ds-heading text-lg font-medium">
-                      Property Inspector
-                    </h4>
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className={cn(
+                    "bg-popover text-popover-foreground border-border p-6 flex flex-col justify-between shadow-modal gap-6",
+                    (sheetSide === "right" || sheetSide === "left") && "w-full max-w-sm h-full",
+                    sheetSide === "right" && "border-l",
+                    sheetSide === "left" && "border-r",
+                    (sheetSide === "top" || sheetSide === "bottom") && "w-full max-h-[70vh]",
+                    sheetSide === "top" && "border-b",
+                    sheetSide === "bottom" && "border-t"
+                  )}
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between pb-3 border-b border-border">
+                      <div>
+                        <h4 className="ds-heading text-lg font-medium">Edit profile</h4>
+                        <p className="text-[11px] text-muted-foreground">
+                          Make changes to your workspace profile here.
+                        </p>
+                      </div>
                       <button
                         type="button"
                         onClick={() => setSheetOpen(false)}
@@ -87,51 +147,166 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                       >
                         <LiveIcon name="x" size={16} />
                       </button>
+                    </div>
+                    <div className="space-y-3 text-xs">
+                      <div className="space-y-1">
+                        <label htmlFor="sheet-name" className="font-medium block">
+                          Name
+                        </label>
+                        <input
+                          id="sheet-name"
+                          defaultValue="Carlos Damian"
+                          style={{
+                            borderWidth: "var(--control-border-width)",
+                            backgroundColor: "var(--input-bg)",
+                          }}
+                          className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 text-xs focus:outline-none focus:border-primary"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label htmlFor="sheet-handle" className="font-medium block">
+                          Username
+                        </label>
+                        <input
+                          id="sheet-handle"
+                          defaultValue="@carlosdamian"
+                          style={{
+                            borderWidth: "var(--control-border-width)",
+                            backgroundColor: "var(--input-bg)",
+                          }}
+                          className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 font-mono text-xs focus:outline-none focus:border-primary"
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Side-docked overlay ideal for detailed editors, filters, and activity logs without leaving the current page.
-                  </p>
+                  <div className="flex items-center justify-end gap-2">
+                    <Button variant="outline" size="sm" onClick={() => setSheetOpen(false)}>
+                      Cancel
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        setSheetOpen(false);
+                        toast.success("Profile saved");
+                      }}
+                    >
+                      Save changes
+                    </Button>
+                  </div>
                 </div>
-                <Button onClick={() => setSheetOpen(false)}>Save & Close</Button>
-              </div>
-            </div>,
-            document.body
-          )}
+              </div>,
+              document.body
+            )}
         </ComponentDocCard>
       )}
 
       {/* #53 SIDEBAR */}
       {show("sidebar") && (
-        <ComponentDocCard id="sidebar" name="Sidebar">
-          <div className="rounded-box bg-sidebar p-3 space-y-1 text-xs w-full max-w-[240px]">
-            <span className="font-mono text-[10px] text-muted-foreground block px-2 pb-1">
-              Des Workspace
-            </span>
-            <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-primary-soft text-foreground font-medium">
-              <LiveIcon name="grid" size={14} />
-              <span>Overview</span>
-            </div>
-            <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-muted-foreground hover:text-foreground">
-              <LiveIcon name="layers" size={14} />
-              <span>Des Tokens</span>
-            </div>
-            <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-muted-foreground hover:text-foreground">
-              <LiveIcon name="settings" size={14} />
-              <span>Settings</span>
-            </div>
+        <ComponentDocCard
+          id="sidebar"
+          name="Sidebar"
+          toolbar={
+            <PlaygroundCheck label="Collapsed" checked={sidebarCollapsed} onChange={setSidebarCollapsed} />
+          }
+        >
+          <div
+            style={{ borderWidth: "var(--border-width)" }}
+            className={cn(
+              "rounded-box border-solid border-foreground/10 bg-sidebar p-2.5 space-y-1 text-xs transition-all",
+              sidebarCollapsed ? "w-14" : "w-full max-w-[240px]"
+            )}
+          >
+            {!sidebarCollapsed && (
+              <div className="flex items-center justify-between px-2 pb-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                  Workspace
+                </span>
+                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                  v2
+                </span>
+              </div>
+            )}
+            {(
+              [
+                { id: "overview", icon: "grid", label: "Overview" },
+                { id: "tokens", icon: "layers", label: "Des Tokens" },
+                { id: "settings", icon: "settings", label: "Settings" },
+              ] as const
+            ).map((item) => {
+              const active = sidebarActive === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  title={item.label}
+                  onClick={() => setSidebarActive(item.id)}
+                  className={cn(
+                    "w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-control cursor-pointer transition-colors",
+                    sidebarCollapsed && "justify-center px-0",
+                    active
+                      ? "bg-primary-soft text-foreground font-medium"
+                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                  )}
+                >
+                  <LiveIcon name={item.icon} size={14} className="shrink-0" />
+                  {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                </button>
+              );
+            })}
           </div>
         </ComponentDocCard>
       )}
 
       {/* #54 SKELETON */}
       {show("skeleton") && (
-        <ComponentDocCard id="skeleton" name="Skeleton">
-          <div className="flex items-center gap-3 w-full max-w-sm">
-            <div className="h-10 w-10 rounded-full bg-accent animate-pulse shrink-0" />
-            <div className="space-y-2 flex-1">
-              <div className="h-3.5 w-3/5 rounded bg-accent animate-pulse" />
-              <div className="h-3 w-2/5 rounded bg-muted animate-pulse" />
-            </div>
+        <ComponentDocCard
+          id="skeleton"
+          name="Skeleton"
+          toolbar={
+            <PlaygroundSelect
+              label="Variant"
+              value={skeletonVariant}
+              options={[
+                { value: "all", label: "All" },
+                { value: "avatar", label: "Avatar" },
+                { value: "card", label: "Card" },
+                { value: "table", label: "Table" },
+              ]}
+              onChange={(v) => setSkeletonVariant(v as typeof skeletonVariant)}
+            />
+          }
+        >
+          <div className="space-y-4 w-full max-w-md">
+            {(skeletonVariant === "all" || skeletonVariant === "avatar") && (
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-full bg-accent animate-pulse shrink-0" />
+                <div className="space-y-2 flex-1">
+                  <div className="h-3.5 w-3/5 rounded bg-accent animate-pulse" />
+                  <div className="h-3 w-2/5 rounded bg-muted animate-pulse" />
+                </div>
+              </div>
+            )}
+            {(skeletonVariant === "all" || skeletonVariant === "card") && (
+              <div
+                style={{ borderWidth: "var(--border-width)" }}
+                className="rounded-card border-solid border-foreground/10 p-3 space-y-2.5"
+              >
+                <div className="h-24 w-full rounded-box bg-accent animate-pulse" />
+                <div className="h-3.5 w-2/3 rounded bg-accent animate-pulse" />
+                <div className="h-3 w-1/2 rounded bg-muted animate-pulse" />
+              </div>
+            )}
+            {(skeletonVariant === "all" || skeletonVariant === "table") && (
+              <div className="space-y-2">
+                {[0, 1, 2].map((r) => (
+                  <div key={r} className="flex items-center gap-3">
+                    <div className="h-3 w-1/4 rounded bg-accent animate-pulse" />
+                    <div className="h-3 w-1/2 rounded bg-muted animate-pulse" />
+                    <div className="h-3 w-1/4 rounded bg-accent animate-pulse" />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </ComponentDocCard>
       )}
@@ -142,7 +317,21 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="slider"
           name="Slider"
           toolbar={
-            <PlaygroundCheck label="Disabled" checked={sliderDisabled} onChange={setSliderDisabled} />
+            <>
+              <PlaygroundSelect
+                label="Step"
+                value={String(sliderStep)}
+                options={[
+                  { value: "1", label: "Step 1" },
+                  { value: "10", label: "Step 10" },
+                ]}
+                onChange={(v) => setSliderStep(Number(v) as 1 | 10)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5">
+                <PlaygroundCheck label="Show value" checked={sliderShowVal} onChange={setSliderShowVal} />
+                <PlaygroundCheck label="Disabled" checked={sliderDisabled} onChange={setSliderDisabled} />
+              </div>
+            </>
           }
         >
           <div
@@ -151,37 +340,84 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               sliderDisabled && "opacity-45 pointer-events-none"
             )}
           >
-            <div className="flex justify-between">
-              <span className="font-medium">Output level</span>
-              <span className="font-mono tabular-nums text-muted-foreground">
-                {sliderVal}%
-              </span>
-            </div>
+            {sliderShowVal && (
+              <div className="flex justify-between">
+                <span className="font-medium">Output level</span>
+                <span className="font-mono tabular-nums text-muted-foreground">
+                  {sliderVal}%
+                </span>
+              </div>
+            )}
             <input
               type="range"
               disabled={sliderDisabled}
               min={0}
               max={100}
+              step={sliderStep}
               value={sliderVal}
               onChange={(e) => setSliderVal(Number(e.target.value))}
               aria-label="Output level"
-              className="w-full accent-neutral-900 dark:accent-white cursor-pointer"
+              className="w-full accent-primary cursor-pointer"
             />
+            {sliderStep === 10 && (
+              <div className="flex justify-between text-[10px] font-mono text-muted-foreground px-0.5">
+                <span>0</span>
+                <span>25</span>
+                <span>50</span>
+                <span>75</span>
+                <span>100</span>
+              </div>
+            )}
           </div>
         </ComponentDocCard>
       )}
 
       {/* #56 SPINNER */}
       {show("spinner") && (
-        <ComponentDocCard id="spinner" name="Spinner">
-          <div className="flex flex-wrap items-center gap-4">
-            <LiveIcon name="loader" size={16} className="animate-spin text-muted-foreground" />
-            <LiveIcon name="loader" size={20} className="animate-spin text-primary-600" />
-            <Button size="sm" disabled>
-              <LiveIcon name="loader" size={14} className="animate-spin" />
-              Compiling…
-            </Button>
-          </div>
+        <ComponentDocCard
+          id="spinner"
+          name="Spinner"
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Size"
+                value={spinnerSize}
+                options={[
+                  { value: "sm", label: "Small · 14px" },
+                  { value: "md", label: "Medium · 18px" },
+                  { value: "lg", label: "Large · 24px" },
+                ]}
+                onChange={(v) => setSpinnerSize(v as typeof spinnerSize)}
+              />
+              <PlaygroundCheck label="Loading" checked={spinnerBusy} onChange={setSpinnerBusy} />
+            </>
+          }
+        >
+          {(() => {
+            const px = spinnerSize === "sm" ? 14 : spinnerSize === "lg" ? 24 : 18;
+            return (
+              <div className="flex flex-wrap items-center gap-4 text-xs">
+                <LiveIcon
+                  name="loader"
+                  size={px}
+                  className={cn("text-muted-foreground", spinnerBusy && "animate-spin")}
+                />
+                <LiveIcon
+                  name="loader"
+                  size={px}
+                  className={cn("text-primary", spinnerBusy && "animate-spin")}
+                />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted text-foreground font-medium text-[11px]">
+                  <LiveIcon name="loader" size={12} className={spinnerBusy ? "animate-spin" : ""} />
+                  {spinnerBusy ? "Syncing" : "Idle"}
+                </span>
+                <Button size="sm" disabled={spinnerBusy} onClick={() => toast.info("Triggered action")}>
+                  {spinnerBusy && <LiveIcon name="loader" size={14} className="animate-spin" />}
+                  {spinnerBusy ? "Compiling…" : "Compile"}
+                </Button>
+              </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
@@ -191,38 +427,82 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="switch"
           name="Switch"
           toolbar={
-            <PlaygroundCheck label="Disabled" checked={switchDisabled} onChange={setSwitchDisabled} />
+            <>
+              <PlaygroundSelect
+                label="Variant"
+                value={switchVariant}
+                options={[
+                  { value: "list", label: "List" },
+                  { value: "card", label: "Card" },
+                ]}
+                onChange={(v) => setSwitchVariant(v as typeof switchVariant)}
+              />
+              <PlaygroundSelect
+                label="Size"
+                value={switchSize}
+                options={[
+                  { value: "default", label: "Default" },
+                  { value: "sm", label: "Small · sm" },
+                ]}
+                onChange={(v) => setSwitchSize(v as typeof switchSize)}
+              />
+              <PlaygroundCheck label="Disabled" checked={switchDisabled} onChange={setSwitchDisabled} />
+            </>
           }
         >
           <div
             className={cn(
-              "space-y-3 text-xs w-full max-w-xs",
+              "space-y-2.5 text-xs w-full max-w-sm",
               switchDisabled && "opacity-45 pointer-events-none"
             )}
           >
             {[
-              { key: "zeroShadow" as const, label: "Flat Zero-Shadow Mode" },
-              { key: "autoDark" as const, label: "Sync theme with OS preference" },
+              {
+                key: "zeroShadow" as const,
+                label: "Flat Zero-Shadow Mode",
+                desc: "Disable elevation across cards and controls.",
+              },
+              {
+                key: "autoDark" as const,
+                label: "Sync theme with OS",
+                desc: "Automatically follow system light/dark mode.",
+              },
             ].map((sw) => {
               const on = switchStates[sw.key];
+              const isSm = switchSize === "sm";
               return (
-                <div key={sw.key} className="flex items-center justify-between">
-                  <span className="font-medium">{sw.label}</span>
+                <div
+                  key={sw.key}
+                  style={switchVariant === "card" ? { borderWidth: "var(--border-width)" } : undefined}
+                  className={cn(
+                    "flex items-center justify-between gap-3",
+                    switchVariant === "card" && "p-3 rounded-box border-solid border-foreground/15 bg-card"
+                  )}
+                >
+                  <div>
+                    <div className="font-medium text-foreground">{sw.label}</div>
+                    {switchVariant === "card" && (
+                      <div className="text-[11px] text-muted-foreground mt-0.5">{sw.desc}</div>
+                    )}
+                  </div>
                   <button
                     type="button"
                     role="switch"
                     aria-checked={on}
-                    onClick={() =>
-                      setSwitchStates((p) => ({ ...p, [sw.key]: !p[sw.key] }))
-                    }
-                    className={`w-9 h-5 rounded-full p-0.5 transition-colors cursor-pointer ${
+                    disabled={switchDisabled}
+                    onClick={() => setSwitchStates((p) => ({ ...p, [sw.key]: !p[sw.key] }))}
+                    className={cn(
+                      "rounded-full p-0.5 transition-colors cursor-pointer shrink-0",
+                      isSm ? "w-7 h-4" : "w-9 h-5",
                       on ? "bg-primary" : "bg-accent"
-                    }`}
+                    )}
                   >
                     <span
-                      className={`block h-4 w-4 rounded-full bg-background shadow-control transition-transform ${
-                        on ? "translate-x-4" : "translate-x-0"
-                      }`}
+                      className={cn(
+                        "block rounded-full bg-background shadow-control transition-transform",
+                        isSm ? "h-3 w-3" : "h-4 w-4",
+                        on ? (isSm ? "translate-x-3" : "translate-x-4") : "translate-x-0"
+                      )}
                     />
                   </button>
                 </div>
@@ -241,43 +521,98 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="tabs"
           name="Tabs"
           toolbar={
-            <div className="flex flex-wrap items-center gap-3.5">
-              <PlaygroundCheck label="Icons" checked={tabsWithIcons} onChange={setTabsWithIcons} />
-              <PlaygroundCheck label="Disabled" checked={tabsDisabled} onChange={setTabsDisabled} />
-            </div>
+            <>
+              <PlaygroundSelect
+                label="Variant"
+                value={tabsVariant}
+                options={[
+                  { value: "pill", label: "Pill" },
+                  { value: "line", label: "Line" },
+                ]}
+                onChange={(v) => setTabsVariant(v as typeof tabsVariant)}
+              />
+              <PlaygroundSelect
+                label="Orientation"
+                value={tabsOrient}
+                options={[
+                  { value: "horizontal", label: "Horizontal" },
+                  { value: "vertical", label: "Vertical" },
+                ]}
+                onChange={(v) => setTabsOrient(v as typeof tabsOrient)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5">
+                <PlaygroundCheck label="Icons" checked={tabsWithIcons} onChange={setTabsWithIcons} />
+                <PlaygroundCheck label="Disabled" checked={tabsDisabled} onChange={setTabsDisabled} />
+              </div>
+            </>
           }
         >
           <div
             className={cn(
-              "space-y-3 text-xs w-full max-w-md",
+              "text-xs w-full max-w-md",
+              tabsOrient === "vertical" ? "flex items-start gap-4" : "space-y-3",
               tabsDisabled && "opacity-45 pointer-events-none"
             )}
           >
-            <div className="inline-flex p-1 rounded-item bg-muted gap-1">
+            <div
+              role="tablist"
+              aria-orientation={tabsOrient}
+              className={cn(
+                "shrink-0",
+                tabsVariant === "pill" && "inline-flex p-1 rounded-item bg-muted gap-1",
+                tabsVariant === "line" &&
+                  (tabsOrient === "vertical"
+                    ? "flex flex-col border-l border-border"
+                    : "flex items-center gap-4 border-b border-border"),
+                tabsOrient === "vertical" && tabsVariant === "pill" && "flex-col items-stretch"
+              )}
+            >
               {(
                 [
                   { id: "preview", label: "Preview", icon: "eye" },
                   { id: "tokens", label: "Tokens", icon: "layers" },
                   { id: "usage", label: "Spec", icon: "terminal" },
                 ] as const
-              ).map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  disabled={tabsDisabled}
-                  onClick={() => setTabVal(t.id)}
-                  className={`px-3 py-1 rounded-sm font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer ${
-                    tabVal === t.id
-                      ? "bg-background text-foreground shadow-control"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {tabsWithIcons && <LiveIcon name={t.icon} size={13} />}
-                  <span>{t.label}</span>
-                </button>
-              ))}
+              ).map((t) => {
+                const active = tabVal === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    disabled={tabsDisabled}
+                    onClick={() => setTabVal(t.id)}
+                    className={cn(
+                      "font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer",
+                      tabsVariant === "pill" && "px-3 py-1 rounded-sm",
+                      tabsVariant === "pill" &&
+                        (active
+                          ? "bg-background text-foreground shadow-control"
+                          : "text-muted-foreground hover:text-foreground"),
+                      tabsVariant === "line" &&
+                        (tabsOrient === "vertical"
+                          ? cn(
+                              "px-3 py-1.5 -ml-px border-l-2",
+                              active
+                                ? "border-primary text-foreground"
+                                : "border-transparent text-muted-foreground hover:text-foreground"
+                            )
+                          : cn(
+                              "pb-2 -mb-px border-b-2",
+                              active
+                                ? "border-primary text-foreground"
+                                : "border-transparent text-muted-foreground hover:text-foreground"
+                            ))
+                    )}
+                  >
+                    {tabsWithIcons && <LiveIcon name={t.icon} size={13} />}
+                    <span>{t.label}</span>
+                  </button>
+                );
+              })}
             </div>
-            <div className="p-3 rounded-box bg-muted/50 text-muted-foreground">
+            <div className="p-3 rounded-box bg-muted/50 text-muted-foreground flex-1">
               {tabVal === "preview" && "Interactive preview rendered with live CSS variables."}
               {tabVal === "tokens" && "Active HSL tokens: --primary, --secondary, --muted."}
               {tabVal === "usage" && "Included directly in your exported DESIGN.md file."}
@@ -292,34 +627,77 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="textarea"
           name="Textarea"
           toolbar={
-            <PlaygroundSelect
-              label="Status"
-              value={textareaStatus}
-              options={[
-                { value: "default", label: "Default" },
-                { value: "focus", label: "Focus" },
-                { value: "invalid", label: "Invalid" },
-                { value: "disabled", label: "Disabled" },
-              ]}
-              onChange={(v) => setTextareaStatus(v as typeof textareaStatus)}
-            />
+            <>
+              <PlaygroundSelect
+                label="Status"
+                value={textareaStatus}
+                options={[
+                  { value: "default", label: "Default" },
+                  { value: "focus", label: "Focus" },
+                  { value: "invalid", label: "Invalid" },
+                  { value: "disabled", label: "Disabled" },
+                ]}
+                onChange={(v) => setTextareaStatus(v as typeof textareaStatus)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5">
+                <PlaygroundCheck label="Label" checked={textareaLabel} onChange={setTextareaLabel} />
+                <PlaygroundCheck label="Counter" checked={textareaHelper} onChange={setTextareaHelper} />
+                <PlaygroundCheck label="Button" checked={textareaBtn} onChange={setTextareaBtn} />
+              </div>
+            </>
           }
         >
-          <textarea
-            disabled={textareaStatus === "disabled"}
-            aria-invalid={textareaStatus === "invalid"}
-            defaultValue="Build a clean project overview screen using flat bg-muted cards and compact primary actions."
-            style={{
-              borderWidth: "var(--control-border-width)",
-              backgroundColor: "var(--input-bg)",
-            }}
-            className={cn(
-              "w-full max-w-md min-h-[84px] px-3.5 py-2.5 rounded-box border-solid border-foreground/15 text-xs leading-relaxed focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors",
-              textareaStatus === "focus" && "ring-2 ring-ring",
-              textareaStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20",
-              textareaStatus === "disabled" && "opacity-45 pointer-events-none"
+          <div className="w-full max-w-md space-y-1.5 text-xs">
+            {textareaLabel && (
+              <label htmlFor="ds-textarea-demo" className="font-medium text-foreground block">
+                System Prompt Notes
+              </label>
             )}
-          />
+            <textarea
+              id="ds-textarea-demo"
+              disabled={textareaStatus === "disabled"}
+              aria-invalid={textareaStatus === "invalid"}
+              value={textareaText}
+              onChange={(e) => setTextareaText(e.target.value)}
+              style={{
+                borderWidth: "var(--control-border-width)",
+                backgroundColor: "var(--input-bg)",
+              }}
+              className={cn(
+                "w-full min-h-[84px] px-3.5 py-2.5 rounded-box border-solid border-foreground/15 text-xs leading-relaxed focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors",
+                textareaStatus === "focus" && "ring-2 ring-ring",
+                textareaStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20",
+                textareaStatus === "disabled" && "opacity-45 pointer-events-none"
+              )}
+            />
+            {(textareaHelper || textareaBtn || textareaStatus === "invalid") && (
+              <div className="flex items-center justify-between gap-2 pt-0.5">
+                <span
+                  className={cn(
+                    "text-[11px]",
+                    textareaStatus === "invalid"
+                      ? "font-medium text-red-600 dark:text-red-400"
+                      : "text-muted-foreground font-mono tabular-nums"
+                  )}
+                >
+                  {textareaStatus === "invalid"
+                    ? "Description must be at least 10 characters."
+                    : textareaHelper
+                      ? `${textareaText.length} / 280 characters`
+                      : ""}
+                </span>
+                {textareaBtn && (
+                  <Button
+                    size="xs"
+                    disabled={textareaStatus === "disabled"}
+                    onClick={() => toast.success("Message posted")}
+                  >
+                    Post
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
         </ComponentDocCard>
       )}
 
@@ -331,7 +709,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               size="xs"
               onClick={() => toast.success("DESIGN.md is ready for export")}
             >
-              Success Toast
+              Success
             </Button>
             <Button
               size="xs"
@@ -342,14 +720,48 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 })
               }
             >
-              With Description
+              Description
             </Button>
             <Button
               size="xs"
               variant="outline"
-              onClick={() => toast.error("Low contrast warning")}
+              onClick={() =>
+                toast("Token removed", {
+                  action: {
+                    label: "Undo",
+                    onClick: () => toast.info("Restored token"),
+                  },
+                })
+              }
             >
-              Error Toast
+              Action (Undo)
+            </Button>
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() =>
+                toast.promise(new Promise((r) => setTimeout(r, 900)), {
+                  loading: "Exporting tokens…",
+                  success: "Export complete",
+                  error: "Export failed",
+                })
+              }
+            >
+              Promise
+            </Button>
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() => toast.warning("Contrast ratio below 4.5:1")}
+            >
+              Warning
+            </Button>
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() => toast.error("Low contrast error")}
+            >
+              Error
             </Button>
           </div>
         </ComponentDocCard>
@@ -361,7 +773,28 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="toggle"
           name="Toggle"
           toolbar={
-            <PlaygroundCheck label="Disabled" checked={toggleDisabled} onChange={setToggleDisabled} />
+            <>
+              <PlaygroundSelect
+                label="Variant"
+                value={toggleVariant}
+                options={[
+                  { value: "default", label: "Default" },
+                  { value: "outline", label: "Outline" },
+                ]}
+                onChange={(v) => setToggleVariant(v as typeof toggleVariant)}
+              />
+              <PlaygroundSelect
+                label="Size"
+                value={toggleSize}
+                options={[
+                  { value: "sm", label: "Small · sm" },
+                  { value: "default", label: "Default" },
+                  { value: "lg", label: "Large · lg" },
+                ]}
+                onChange={(v) => setToggleSize(v as typeof toggleSize)}
+              />
+              <PlaygroundCheck label="Disabled" checked={toggleDisabled} onChange={setToggleDisabled} />
+            </>
           }
         >
           <div className={cn("flex items-center gap-2", toggleDisabled && "opacity-45 pointer-events-none")}>
@@ -370,11 +803,15 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               disabled={toggleDisabled}
               aria-pressed={boldOn}
               onClick={() => setBoldOn((b) => !b)}
-              className={`h-9 px-3 rounded-control border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+              style={toggleVariant === "outline" ? { borderWidth: "var(--control-border-width)" } : undefined}
+              className={cn(
+                "rounded-control text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors",
+                toggleSize === "sm" ? "h-8 px-2.5" : toggleSize === "lg" ? "h-10 px-4" : "h-9 px-3",
+                toggleVariant === "outline" ? "border-solid border-foreground/15" : "border-0",
                 boldOn
-                  ? "bg-primary-soft border-primary/40 text-foreground"
-                  : "bg-background border-border text-muted-foreground hover:bg-muted"
-              }`}
+                  ? "bg-primary-soft text-foreground border-primary/40"
+                  : "bg-transparent text-muted-foreground hover:bg-muted"
+              )}
             >
               <LiveIcon name="bold" size={14} />
               <span>Bold ({boldOn ? "On" : "Off"})</span>
@@ -389,50 +826,131 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="toggle-group"
           name="Toggle Group"
           toolbar={
-            <PlaygroundCheck
-              label="Disabled"
-              checked={toggleGroupDisabled}
-              onChange={setToggleGroupDisabled}
-            />
+            <>
+              <PlaygroundSelect
+                label="Type"
+                value={tgType}
+                options={[
+                  { value: "single", label: "Single" },
+                  { value: "multiple", label: "Multiple" },
+                ]}
+                onChange={(v) => setTgType(v as typeof tgType)}
+              />
+              <PlaygroundSelect
+                label="Variant"
+                value={tgVariant}
+                options={[
+                  { value: "default", label: "Default" },
+                  { value: "outline", label: "Outline" },
+                ]}
+                onChange={(v) => setTgVariant(v as typeof tgVariant)}
+              />
+              <PlaygroundSelect
+                label="Size"
+                value={tgSize}
+                options={[
+                  { value: "sm", label: "Small · sm" },
+                  { value: "default", label: "Default" },
+                  { value: "lg", label: "Large · lg" },
+                ]}
+                onChange={(v) => setTgSize(v as typeof tgSize)}
+              />
+              <PlaygroundCheck
+                label="Disabled"
+                checked={toggleGroupDisabled}
+                onChange={setToggleGroupDisabled}
+              />
+            </>
           }
         >
-          <div
-            style={{ borderWidth: "var(--border-width)" }}
-            className={cn(
-              "inline-flex p-1 rounded-item border-solid border-foreground/15 bg-muted/50 gap-1",
-              toggleGroupDisabled && "opacity-45 pointer-events-none"
-            )}
-          >
-            {[
-              { id: "left" as const, icon: "align-left", label: "Align left" },
-              { id: "center" as const, icon: "align-center", label: "Align center" },
-              { id: "right" as const, icon: "align-right", label: "Align right" },
-            ].map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                disabled={toggleGroupDisabled}
-                aria-label={item.label}
-                onClick={() => setAlignVal(item.id)}
-                className={`h-7 w-8 rounded flex items-center justify-center cursor-pointer transition-all ${
-                  alignVal === item.id
-                    ? "bg-background text-foreground shadow-control"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
+          {(() => {
+            const btnSize = tgSize === "sm" ? "h-7 w-7" : tgSize === "lg" ? "h-9 w-10" : "h-8 w-8";
+            const items =
+              tgType === "single"
+                ? [
+                    { id: "left", icon: "align-left", label: "Align left" },
+                    { id: "center", icon: "align-center", label: "Align center" },
+                    { id: "right", icon: "align-right", label: "Align right" },
+                  ]
+                : [
+                    { id: "bold", icon: "bold", label: "Toggle bold" },
+                    { id: "code", icon: "code", label: "Toggle code" },
+                    { id: "link", icon: "link", label: "Toggle link" },
+                  ];
+
+            return (
+              <div
+                style={{ borderWidth: tgVariant === "outline" ? "var(--border-width)" : "var(--border-width)" }}
+                className={cn(
+                  "inline-flex p-1 rounded-item border-solid border-foreground/15 bg-muted/50 gap-1",
+                  toggleGroupDisabled && "opacity-45 pointer-events-none"
+                )}
               >
-                <LiveIcon name={item.icon} size={14} />
-              </button>
-            ))}
-          </div>
+                {items.map((item) => {
+                  const active =
+                    tgType === "single" ? alignVal === item.id : tgMulti.includes(item.id);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      disabled={toggleGroupDisabled}
+                      aria-label={item.label}
+                      aria-pressed={active}
+                      onClick={() => {
+                        if (tgType === "single") {
+                          setAlignVal(item.id as typeof alignVal);
+                        } else {
+                          setTgMulti((prev) =>
+                            prev.includes(item.id)
+                              ? prev.filter((x) => x !== item.id)
+                              : [...prev, item.id]
+                          );
+                        }
+                      }}
+                      className={cn(
+                        btnSize,
+                        "rounded flex items-center justify-center cursor-pointer transition-all",
+                        active
+                          ? "bg-background text-foreground shadow-control"
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      <LiveIcon name={item.icon} size={14} />
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
       {/* #64 TOOLTIP */}
       {show("tooltip") && (
-        <ComponentDocCard id="tooltip" name="Tooltip">
-          <div className="relative inline-flex items-center justify-center py-2">
+        <ComponentDocCard
+          id="tooltip"
+          name="Tooltip"
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Side"
+                value={tipSide}
+                options={[
+                  { value: "top", label: "Top" },
+                  { value: "right", label: "Right" },
+                  { value: "bottom", label: "Bottom" },
+                  { value: "left", label: "Left" },
+                ]}
+                onChange={(v) => setTipSide(v as typeof tipSide)}
+              />
+              <PlaygroundCheck label="Shortcut" checked={tipShortcut} onChange={setTipShortcut} />
+            </>
+          }
+        >
+          <div className="relative inline-flex items-center justify-center py-4">
             <Button
-              variant="subtle"
+              variant="outline"
+              size="sm"
               onMouseEnter={() => setTipVisible(true)}
               onMouseLeave={() => setTipVisible(false)}
               onFocus={() => setTipVisible(true)}
@@ -441,8 +959,22 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               Hover to preview tooltip
             </Button>
             {tipVisible && (
-              <div className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground text-background px-2.5 py-1 text-[11px] font-medium shadow-raised">
-                Quick action · ⌘T
+              <div
+                role="tooltip"
+                className={cn(
+                  "absolute whitespace-nowrap rounded-md bg-foreground text-background px-2.5 py-1 text-[11px] font-medium shadow-raised inline-flex items-center gap-1.5 z-30",
+                  tipSide === "top" && "bottom-full mb-1 left-1/2 -translate-x-1/2",
+                  tipSide === "bottom" && "top-full mt-1 left-1/2 -translate-x-1/2",
+                  tipSide === "right" && "left-full ml-2 top-1/2 -translate-y-1/2",
+                  tipSide === "left" && "right-full mr-2 top-1/2 -translate-y-1/2"
+                )}
+              >
+                <span>Add to library</span>
+                {tipShortcut && (
+                  <kbd className="px-1 py-0.5 rounded bg-background/15 text-[10px] font-mono">
+                    ⌘T
+                  </kbd>
+                )}
               </div>
             )}
           </div>
@@ -501,22 +1033,56 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #66 TYPOGRAPHY */}
       {show("typography") && (
-        <ComponentDocCard id="typography" name="Typography">
-          <article className="space-y-2.5 text-xs leading-relaxed w-full max-w-lg">
-            <h4 className="ds-heading text-base font-medium text-foreground">
-              Intentional Product Aesthetics
-            </h4>
-            <p className="text-muted-foreground">
-              A strong design system pairs the composability of{" "}
-              <code className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-muted text-foreground">
-                shadcn/ui
-              </code>{" "}
-              with clear, machine-readable visual tokens.
-            </p>
-            <blockquote className="pl-3 border-l-2 border-primary italic text-foreground">
-              “Visual consistency is never an accident—it comes from explicit design tokens.”
-            </blockquote>
-          </article>
+        <ComponentDocCard
+          id="typography"
+          name="Typography"
+          toolbar={
+            <PlaygroundSelect
+              label="View"
+              value={typoVariant}
+              options={[
+                { value: "prose", label: "Prose" },
+                { value: "scale", label: "Type Scale" },
+              ]}
+              onChange={(v) => setTypoVariant(v as typeof typoVariant)}
+            />
+          }
+        >
+          {typoVariant === "prose" ? (
+            <article className="space-y-2.5 text-xs leading-relaxed w-full max-w-lg">
+              <h4 className="ds-heading text-base font-medium text-foreground">
+                Intentional Product Aesthetics
+              </h4>
+              <p className="text-muted-foreground">
+                A strong design system pairs the composability of{" "}
+                <code className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-muted text-foreground">
+                  shadcn/ui
+                </code>{" "}
+                with clear, machine-readable visual tokens.
+              </p>
+              <blockquote className="pl-3 border-l-2 border-primary italic text-foreground">
+                “Visual consistency is never an accident—it comes from explicit design tokens.”
+              </blockquote>
+            </article>
+          ) : (
+            <div className="space-y-2.5 w-full max-w-lg">
+              <div className="ds-heading text-2xl font-semibold tracking-tight text-foreground">
+                H1 · Display Heading
+              </div>
+              <div className="ds-heading text-lg font-medium text-foreground">
+                H2 · Section Title
+              </div>
+              <div className="text-sm text-foreground">
+                Body · Regular paragraph copy using your active body font.
+              </div>
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <span>Muted · Supporting metadata</span>
+                <code className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-muted text-foreground">
+                  --font-mono
+                </code>
+              </div>
+            </div>
+          )}
         </ComponentDocCard>
       )}
     </>

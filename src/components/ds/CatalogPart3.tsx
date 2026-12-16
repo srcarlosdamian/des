@@ -68,9 +68,16 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [progressLabel, setProgressLabel] = useState(true);
   const [qChoice, setQChoice] = useState<string>("phosphor");
   const [radioPlan, setRadioPlan] = useState("studio");
+  const [radioVariant, setRadioVariant] = useState<"cards" | "list" | "horizontal">("cards");
+  const [radioInvalid, setRadioInvalid] = useState(false);
   const [splitPct, setSplitPct] = useState(55);
+  const [resizableDir, setResizableDir] = useState<"horizontal" | "vertical">("horizontal");
+  const resizableRef = useRef<HTMLDivElement>(null);
+  const [scrollOrient, setScrollOrient] = useState<"vertical" | "horizontal">("vertical");
   const [selectOpen, setSelectOpen] = useState(false);
   const [selectValue, setSelectValue] = useState("America/New_York (EST)");
+  const [selectSize, setSelectSize] = useState<"default" | "sm">("default");
+  const [selectGroups, setSelectGroups] = useState(false);
   const [nativeInvalid, setNativeInvalid] = useState(false);
   const [nativeDisabled, setNativeDisabled] = useState(false);
   const [nativeSize, setNativeSize] = useState<"default" | "sm">("default");
@@ -1733,59 +1740,196 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="radio-group"
           name="Radio Group"
           toolbar={
-            <PlaygroundCheck label="Disabled" checked={radioDisabled} onChange={setRadioDisabled} />
+            <>
+              <PlaygroundSelect
+                label="Variant"
+                value={radioVariant}
+                options={[
+                  { value: "cards", label: "Cards" },
+                  { value: "list", label: "List" },
+                  { value: "horizontal", label: "Horizontal" },
+                ]}
+                onChange={(v) => setRadioVariant(v as typeof radioVariant)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5">
+                <PlaygroundCheck label="Invalid" checked={radioInvalid} onChange={setRadioInvalid} />
+                <PlaygroundCheck label="Disabled" checked={radioDisabled} onChange={setRadioDisabled} />
+              </div>
+            </>
           }
         >
-          <div
-            className={cn(
-              "grid sm:grid-cols-2 gap-2.5 text-xs w-full max-w-md",
-              radioDisabled && "opacity-45 pointer-events-none"
-            )}
-          >
-            {[
+          {(() => {
+            const options = [
               { id: "starter", title: "Des Personal", desc: "Unlimited DESIGN.md exports" },
               { id: "studio", title: "Des Team", desc: "Shared system presets & tokens" },
-            ].map((plan) => {
-              const active = radioPlan === plan.id;
-              return (
-                <button
-                  key={plan.id}
-                  type="button"
-                  onClick={() => setRadioPlan(plan.id)}
-                  className={`p-3 rounded-box border text-left cursor-pointer ${
-                    active ? "border-foreground bg-muted" : "border-border hover:bg-muted/40"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold">{plan.title}</span>
-                    <span className="h-3.5 w-3.5 rounded-full border-px border-foreground flex items-center justify-center">
-                      {active && <span className="h-2 w-2 rounded-full bg-foreground" />}
-                    </span>
+              { id: "enterprise", title: "Enterprise", desc: "Custom governance & SSO" },
+            ];
+            return (
+              <div className={cn("w-full max-w-md space-y-2", radioDisabled && "opacity-45 pointer-events-none")}>
+                {radioVariant === "cards" ? (
+                  <div role="radiogroup" aria-label="Plan" className="grid sm:grid-cols-2 gap-2.5 text-xs">
+                    {options.slice(0, 2).map((plan) => {
+                      const active = radioPlan === plan.id;
+                      return (
+                        <button
+                          key={plan.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          disabled={radioDisabled}
+                          onClick={() => setRadioPlan(plan.id)}
+                          style={{ borderWidth: "var(--control-border-width)" }}
+                          className={cn(
+                            "p-3 rounded-box border-solid text-left cursor-pointer transition-colors",
+                            radioInvalid && "border-red-500/70",
+                            active
+                              ? "border-primary bg-primary/5"
+                              : "border-foreground/15 hover:bg-muted/40"
+                          )}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold">{plan.title}</span>
+                            <span
+                              className={cn(
+                                "h-4 w-4 rounded-full border flex items-center justify-center shrink-0",
+                                active ? "border-primary" : "border-foreground/30"
+                              )}
+                            >
+                              {active && <span className="h-2 w-2 rounded-full bg-primary" />}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-muted-foreground mt-0.5">{plan.desc}</p>
+                        </button>
+                      );
+                    })}
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">{plan.desc}</p>
-                </button>
-              );
-            })}
-          </div>
+                ) : (
+                  <div
+                    role="radiogroup"
+                    aria-label="Plan"
+                    className={cn(
+                      "text-xs",
+                      radioVariant === "horizontal" ? "flex flex-wrap items-center gap-4" : "space-y-2.5"
+                    )}
+                  >
+                    {options.map((plan) => {
+                      const active = radioPlan === plan.id;
+                      return (
+                        <button
+                          key={plan.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          disabled={radioDisabled}
+                          onClick={() => setRadioPlan(plan.id)}
+                          className="flex items-start gap-2.5 text-left cursor-pointer group"
+                        >
+                          <span
+                            className={cn(
+                              "mt-0.5 h-4 w-4 rounded-full border flex items-center justify-center shrink-0 transition-colors",
+                              radioInvalid
+                                ? "border-red-500"
+                                : active
+                                  ? "border-primary"
+                                  : "border-foreground/30 group-hover:border-foreground/60"
+                            )}
+                          >
+                            {active && <span className="h-2 w-2 rounded-full bg-primary" />}
+                          </span>
+                          <div>
+                            <div className="font-medium text-foreground leading-tight">{plan.title}</div>
+                            {radioVariant === "list" && (
+                              <div className="text-[11px] text-muted-foreground mt-0.5">{plan.desc}</div>
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {radioInvalid && (
+                  <p className="text-[11px] font-medium text-red-600 dark:text-red-400">
+                    Please choose a valid plan before continuing.
+                  </p>
+                )}
+              </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
       {/* #48 RESIZABLE */}
       {show("resizable") && (
-        <ComponentDocCard id="resizable" name="Resizable">
+        <ComponentDocCard
+          id="resizable"
+          name="Resizable"
+          toolbar={
+            <PlaygroundSelect
+              label="Direction"
+              value={resizableDir}
+              options={[
+                { value: "horizontal", label: "Horizontal" },
+                { value: "vertical", label: "Vertical" },
+              ]}
+              onChange={(v) => setResizableDir(v as typeof resizableDir)}
+            />
+          }
+        >
           <div className="space-y-2 w-full max-w-md">
             <div
+              ref={resizableRef}
               style={{ borderWidth: "var(--border-width)" }}
-              className="ds-surface h-24 rounded-box border-solid border-foreground/15 bg-card overflow-hidden flex text-xs"
+              className={cn(
+                "ds-surface rounded-box border-solid border-foreground/15 bg-card overflow-hidden flex text-xs select-none",
+                resizableDir === "horizontal" ? "h-28 flex-row" : "h-40 flex-col"
+              )}
             >
               <div
-                style={{ width: `${splitPct}%` }}
-                className="bg-muted/60 flex items-center justify-center font-mono text-[11px]"
+                style={resizableDir === "horizontal" ? { width: `${splitPct}%` } : { height: `${splitPct}%` }}
+                className="bg-muted/60 flex items-center justify-center font-mono text-[11px] shrink-0"
               >
                 Canvas ({splitPct}%)
               </div>
-              <div className="w-3 bg-border/60 flex items-center justify-center cursor-col-resize">
-                <LiveIcon name="grip-vertical" size={14} className="text-muted-foreground" />
+              <div
+                role="separator"
+                aria-orientation={resizableDir}
+                aria-valuenow={splitPct}
+                aria-valuemin={25}
+                aria-valuemax={75}
+                tabIndex={0}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  const container = resizableRef.current;
+                  if (!container) return;
+                  const onMove = (ev: PointerEvent) => {
+                    const rect = container.getBoundingClientRect();
+                    const pct =
+                      resizableDir === "horizontal"
+                        ? ((ev.clientX - rect.left) / rect.width) * 100
+                        : ((ev.clientY - rect.top) / rect.height) * 100;
+                    setSplitPct(Math.round(Math.min(75, Math.max(25, pct))));
+                  };
+                  const onUp = () => {
+                    window.removeEventListener("pointermove", onMove);
+                    window.removeEventListener("pointerup", onUp);
+                  };
+                  window.addEventListener("pointermove", onMove);
+                  window.addEventListener("pointerup", onUp);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowLeft" || e.key === "ArrowUp") setSplitPct((p) => Math.max(25, p - 5));
+                  if (e.key === "ArrowRight" || e.key === "ArrowDown") setSplitPct((p) => Math.min(75, p + 5));
+                }}
+                className={cn(
+                  "bg-border/60 hover:bg-primary/20 flex items-center justify-center transition-colors shrink-0",
+                  resizableDir === "horizontal" ? "w-3 cursor-col-resize" : "h-3 cursor-row-resize"
+                )}
+              >
+                <LiveIcon
+                  name="grip-vertical"
+                  size={14}
+                  className={cn("text-muted-foreground", resizableDir === "vertical" && "rotate-90")}
+                />
               </div>
               <div className="flex-1 bg-background flex items-center justify-center font-mono text-[11px]">
                 Inspector ({100 - splitPct}%)
@@ -1798,7 +1942,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               value={splitPct}
               onChange={(e) => setSplitPct(Number(e.target.value))}
               aria-label="Resize panels"
-              className="w-full h-1 accent-neutral-900 dark:accent-white cursor-pointer"
+              className="w-full h-1 accent-primary cursor-pointer"
             />
           </div>
         </ComponentDocCard>
@@ -1806,18 +1950,54 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #49 SCROLL AREA */}
       {show("scroll-area") && (
-        <ComponentDocCard id="scroll-area" name="Scroll Area">
-          <div
-            style={{ borderWidth: "var(--border-width)" }}
-            className="ds-surface h-28 w-full max-w-sm overflow-y-auto rounded-box border-solid border-foreground/15 bg-card p-3 space-y-1.5 text-xs"
-          >
-            {Array.from({ length: 8 }, (_, i) => (
-              <div key={i} className="flex justify-between font-mono text-[11px]">
-                <span>Token Step #{i + 1}</span>
-                <span className="text-muted-foreground">5px thin scrollbar</span>
+        <ComponentDocCard
+          id="scroll-area"
+          name="Scroll Area"
+          toolbar={
+            <PlaygroundSelect
+              label="Orientation"
+              value={scrollOrient}
+              options={[
+                { value: "vertical", label: "Vertical" },
+                { value: "horizontal", label: "Horizontal" },
+              ]}
+              onChange={(v) => setScrollOrient(v as typeof scrollOrient)}
+            />
+          }
+        >
+          {scrollOrient === "vertical" ? (
+            <div
+              style={{ borderWidth: "var(--border-width)" }}
+              className="ds-surface h-36 w-full max-w-sm overflow-y-auto rounded-box border-solid border-foreground/15 bg-card p-3 divide-y divide-border/60 text-xs"
+            >
+              {Array.from({ length: 12 }, (_, i) => (
+                <div key={i} className="flex justify-between py-1.5 font-mono text-[11px]">
+                  <span>v1.{i}.0-token-release</span>
+                  <span className="text-muted-foreground">#{100 + i}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div
+              style={{ borderWidth: "var(--border-width)" }}
+              className="ds-surface w-full max-w-md overflow-x-auto rounded-box border-solid border-foreground/15 bg-card p-3"
+            >
+              <div className="flex gap-3 w-max">
+                {["Obsidian", "Daylit", "Editorial", "Bauhaus", "Teenage", "Terminal"].map((name, i) => (
+                  <div
+                    key={name}
+                    style={{ borderWidth: "var(--border-width)" }}
+                    className="w-28 shrink-0 rounded-control border-solid border-foreground/10 bg-muted/40 p-2.5 space-y-1.5"
+                  >
+                    <div className="h-12 rounded bg-primary/15 flex items-center justify-center font-mono text-[10px] text-primary">
+                      0{i + 1}
+                    </div>
+                    <div className="text-[11px] font-medium truncate">{name}</div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+          )}
         </ComponentDocCard>
       )}
 
@@ -1827,58 +2007,115 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="select"
           name="Select"
           toolbar={
-            <div className="flex flex-wrap items-center gap-3.5">
-              <PlaygroundCheck label="Invalid" checked={selectInvalid} onChange={setSelectInvalid} />
-              <PlaygroundCheck
-                label="Disabled"
-                checked={selectDisabled}
-                onChange={(next) => {
-                  setSelectDisabled(next);
-                  if (next) setSelectOpen(false);
-                }}
+            <>
+              <PlaygroundSelect
+                label="Size"
+                value={selectSize}
+                options={[
+                  { value: "default", label: "Default" },
+                  { value: "sm", label: "Small · sm" },
+                ]}
+                onChange={(v) => setSelectSize(v as typeof selectSize)}
               />
-            </div>
+              <div className="flex flex-wrap items-center gap-3.5">
+                <PlaygroundCheck label="Groups" checked={selectGroups} onChange={setSelectGroups} />
+                <PlaygroundCheck label="Invalid" checked={selectInvalid} onChange={setSelectInvalid} />
+                <PlaygroundCheck
+                  label="Disabled"
+                  checked={selectDisabled}
+                  onChange={(next) => {
+                    setSelectDisabled(next);
+                    if (next) setSelectOpen(false);
+                  }}
+                />
+              </div>
+            </>
           }
         >
-          <div ref={selectRef} className={cn("relative w-full max-w-xs text-xs", selectDisabled && "opacity-45 pointer-events-none")}>
+          <div ref={selectRef} className={cn("relative w-full max-w-xs text-xs space-y-1.5", selectDisabled && "opacity-45 pointer-events-none")}>
             <button
               type="button"
               disabled={selectDisabled}
+              aria-expanded={selectOpen}
               onClick={() => setSelectOpen((v) => !v)}
               style={{
                 borderWidth: "var(--control-border-width)",
                 backgroundColor: "var(--input-bg)",
               }}
               className={cn(
-                "w-full h-10 px-3.5 rounded-control border-solid border-foreground/15 shadow-input flex items-center justify-between font-medium cursor-pointer",
+                "w-full px-3.5 rounded-control border-solid border-foreground/15 shadow-input flex items-center justify-between font-medium cursor-pointer transition-colors",
+                selectSize === "sm" ? "h-8" : "h-10",
                 selectInvalid && "border-red-500 ring-2 ring-red-500/20"
               )}
             >
-              <span>{selectValue}</span>
-              <LiveIcon name="chevron-down" size={14} className="text-muted-foreground" />
+              <span className="truncate">{selectValue}</span>
+              <LiveIcon
+                name="chevron-down"
+                size={14}
+                scaleWithSystem={false}
+                className={cn("text-muted-foreground shrink-0 transition-transform", selectOpen && "rotate-180")}
+              />
             </button>
+            {selectInvalid && (
+              <p className="text-[11px] font-medium text-red-600 dark:text-red-400">
+                Please select a timezone.
+              </p>
+            )}
             {selectOpen && !selectDisabled && (
               <div
                 style={{ borderWidth: "var(--border-width)" }}
-                className="absolute left-0 right-0 top-full mt-1.5 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-1 shadow-elevated space-y-0.5 z-30"
+                className="absolute left-0 right-0 top-full mt-1.5 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-1 shadow-elevated space-y-0.5 z-30 max-h-56 overflow-y-auto"
               >
-                {[
-                  "America/New_York (EST)",
-                  "America/Los_Angeles (PST)",
-                  "Europe/London (GMT)",
-                  "Asia/Tokyo (JST)",
-                ].map((tz) => (
-                  <button
-                    key={tz}
-                    type="button"
-                    onClick={() => {
-                      setSelectValue(tz);
-                      setSelectOpen(false);
-                    }}
-                    className="w-full text-left px-2.5 py-1.5 rounded hover:bg-muted cursor-pointer"
-                  >
-                    {tz}
-                  </button>
+                {(selectGroups
+                  ? [
+                      {
+                        group: "North America",
+                        items: ["America/New_York (EST)", "America/Los_Angeles (PST)"],
+                      },
+                      {
+                        group: "Europe & Asia",
+                        items: ["Europe/London (GMT)", "Asia/Tokyo (JST)"],
+                      },
+                    ]
+                  : [
+                      {
+                        group: null,
+                        items: [
+                          "America/New_York (EST)",
+                          "America/Los_Angeles (PST)",
+                          "Europe/London (GMT)",
+                          "Asia/Tokyo (JST)",
+                        ],
+                      },
+                    ]
+                ).map((section, idx) => (
+                  <div key={section.group ?? idx}>
+                    {section.group && (
+                      <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        {section.group}
+                      </div>
+                    )}
+                    {section.items.map((tz) => {
+                      const active = selectValue === tz;
+                      return (
+                        <button
+                          key={tz}
+                          type="button"
+                          onClick={() => {
+                            setSelectValue(tz);
+                            setSelectOpen(false);
+                          }}
+                          className={cn(
+                            "w-full text-left px-2.5 py-1.5 rounded flex items-center justify-between gap-2 hover:bg-muted cursor-pointer",
+                            active && "bg-muted/70 font-medium"
+                          )}
+                        >
+                          <span className="truncate">{tz}</span>
+                          {active && <LiveIcon name="check" size={12} className="text-primary shrink-0" />}
+                        </button>
+                      );
+                    })}
+                  </div>
                 ))}
               </div>
             )}
