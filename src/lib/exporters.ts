@@ -7,6 +7,7 @@ import {
 import {
   getCssFontFamilyValue,
   getFontStylesheetUrls,
+  getFontSupportedWeights,
 } from "@/lib/fontCatalog";
 import { ALL_CATALOG_ITEMS } from "@/components/ds/CatalogRegistry";
 import { buildStandaloneHtmlDocument } from "@/lib/htmlExporter";
@@ -323,6 +324,12 @@ function buildStrictComplianceRules(
       ? "Expressive (60%+ accent): use rich tonal surfaces, tinted badges, icon tiles, and multi-role secondary/tertiary accents across cards, charts, and highlights."
       : "Balanced (~30% accent): use `--primary` for primary CTAs and active states, with subtle tinted badges and charts.";
 
+  const supportedWeights = getFontSupportedWeights(config.displayFont);
+  const effectiveHeadingWeight = supportedWeights.includes(config.headingWeight)
+    ? config.headingWeight
+    : supportedWeights.includes("400")
+    ? "400"
+    : supportedWeights[0];
   const scrollbarStyle = config.scrollbarStyle ?? "minimal";
   const scrollbarPx = scrollbarStyle === "minimal" ? 4 : scrollbarStyle === "thin" ? 6 : 10;
   const scrollbarRule =
@@ -346,10 +353,10 @@ function buildStrictComplianceRules(
   }\`, Badges \`${config.borderBadges ? `${controlBorderPx}px` : "0px"}\`, Tables \`${
     config.borderTables !== false ? `${surfaceBorderPx}px` : "0px"
   }\`.
-- **Fonts & Weights:** Always load the Web Fonts \`<link>\` stylesheets (if listed) in your HTML \`<head>\` / root layout and bind display (\`${config.displayFont}\`), body (\`${config.bodyFont}\`), and mono (\`${config.monoFont}\`) font stacks. Set heading weights explicitly to \`${config.headingWeight}\` (tracking \`${config.headingTracking}\`) and body base size to \`${config.baseFontSizePx}px\` — remove conflicting bold (\`700\` / \`font-bold\`) overrides if the preset specifies a lighter heading weight.
+- **Fonts & Weights:** Always load the Web Fonts \`<link>\` stylesheets (if listed) in your HTML \`<head>\` / root layout and bind display (\`${config.displayFont}\`), body (\`${config.bodyFont}\`), and mono (\`${config.monoFont}\`) font stacks. Set heading weights explicitly to \`${effectiveHeadingWeight}\` (supported by \`${config.displayFont}\`: \`${supportedWeights.join(", ")}\`; tracking \`${config.headingTracking}\`) and body base size to \`${config.baseFontSizePx}px\` — remove conflicting bold (\`700\` / \`font-bold\`) overrides or synthetic bold on weights not supported by the font.
 - **Typography Case:** ${textCaseRule}
 - **Surface Hierarchy (${mode} active):** Canvas \`${active.bgHex}\`, Sidebar \`${active.sidebarHex}\`, Card \`${active.cardHex}\`, Muted/Accent \`${active.mutedHex}\`, Border \`${active.borderHex}\`. Never leave avatars, badges, or cards transparent-on-transparent when fills are enabled, and keep ghost/tonal/soft buttons flush (\`0dp\`).
-- **Pre-Delivery Self-Check:** Before finishing, verify: (1) zero hardcoded \`#000\`/\`border-gray-*\`/\`border-zinc-*\`/\`border-white/*\` overrides remain, (2) canvas/card/border contrast matches \`${active.bgHex}\` / \`${active.cardHex}\` / \`${active.borderHex}\` (\`${borderContrast}\`), (3) color restraint matches \`${colorUsage}\`, (4) hover states and \`${scrollbarStyle}\` (\`${scrollbarPx}px\`) scrollbars are visibly styled, (5) fonts (\`${config.displayFont}\` / \`${config.bodyFont}\`) and heading weight (\`${config.headingWeight}\`) are loaded and applied, (6) text casing matches \`${textCase}\`, and (7) button/card radii and shadows match the tokens.`;
+- **Pre-Delivery Self-Check:** Before finishing, verify: (1) zero hardcoded \`#000\`/\`border-gray-*\`/\`border-zinc-*\`/\`border-white/*\` overrides remain, (2) canvas/card/border contrast matches \`${active.bgHex}\` / \`${active.cardHex}\` / \`${active.borderHex}\` (\`${borderContrast}\`), (3) color restraint matches \`${colorUsage}\`, (4) hover states and \`${scrollbarStyle}\` (\`${scrollbarPx}px\`) scrollbars are visibly styled, (5) fonts (\`${config.displayFont}\` / \`${config.bodyFont}\`) and heading weight (\`${effectiveHeadingWeight}\`, valid for \`${config.displayFont}\`) are loaded and applied, (6) text casing matches \`${textCase}\`, and (7) button/card radii and shadows match the tokens.`;
 }
 
 export function generateCssTokens(
@@ -1138,7 +1145,7 @@ DESIGN SYSTEM: ${config.systemName}
       : "~30% accent coverage"
   })
 - Typography & Icons:
-  * Headings: "${config.displayFont}" (weight ${config.headingWeight}, tracking ${config.headingTracking})
+  * Headings: "${config.displayFont}" (weight ${config.headingWeight}, supported: ${getFontSupportedWeights(config.displayFont).join("/")}, tracking ${config.headingTracking})
   * Body text: "${config.bodyFont}" (${config.baseFontSizePx}px base)
   * Code / numbers: "${config.monoFont}"
   * Text case: ${config.textCase ?? "natural"}
