@@ -165,7 +165,7 @@ export const TestView: React.FC = () => {
                   className={cn(
                     "rounded-card p-6 sm:p-7 shadow-card flex flex-col justify-between gap-6",
                     config.colorUsage === "minimal"
-                      ? "bg-card text-foreground border border-border"
+                      ? "bg-card text-foreground border-solid border-[length:var(--border-width)] border-border"
                       : "bg-primary text-primary-foreground",
                     !isMobile && "lg:col-span-2"
                   )}
@@ -295,7 +295,7 @@ export const TestView: React.FC = () => {
               <div className={cn("grid gap-4", isMobile ? "grid-cols-1" : "md:grid-cols-3 md:grid-rows-[1fr_auto]")}>
                 {/* Bento 1: Categorized Items */}
                 <div className={cn("flex flex-col gap-3", !isMobile && "md:row-span-2 md:grid md:grid-rows-subgrid")}>
-                  <div className="rounded-card ds-bento-shell bg-muted/60 border border-border/50 p-4 flex flex-col justify-center gap-2.5 h-full">
+                  <div className="rounded-card ds-bento-shell bg-muted/60 border-solid border-[length:var(--border-width)] border-border/50 p-4 flex flex-col justify-center gap-2.5 h-full">
                     {[
                       { title: "Groceries", sub: "9 transactions", icon: "tag" },
                       { title: "Household", sub: "12 transactions", icon: "home" },
@@ -332,7 +332,7 @@ export const TestView: React.FC = () => {
 
                 {/* Bento 2: 24/7 Chat Support */}
                 <div className={cn("flex flex-col gap-3", !isMobile && "md:row-span-2 md:grid md:grid-rows-subgrid")}>
-                  <div className="rounded-card ds-bento-shell bg-muted/60 border border-border/50 p-4 flex flex-col justify-between h-full">
+                  <div className="rounded-card ds-bento-shell bg-muted/60 border-solid border-[length:var(--border-width)] border-border/50 p-4 flex flex-col justify-between h-full">
                     <Card className="p-3.5 space-y-3 flex-1 flex flex-col justify-between">
                       <div className="flex items-start gap-2.5">
                         <span className="h-7 w-7 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center shrink-0">
@@ -377,7 +377,7 @@ export const TestView: React.FC = () => {
 
                 {/* Bento 3: Spending & Savings Sparklines */}
                 <div className={cn("flex flex-col gap-3", !isMobile && "md:row-span-2 md:grid md:grid-rows-subgrid")}>
-                  <div className="rounded-card ds-bento-shell bg-muted/60 border border-border/50 p-4 flex flex-col justify-center gap-2.5 h-full">
+                  <div className="rounded-card ds-bento-shell bg-muted/60 border-solid border-[length:var(--border-width)] border-border/50 p-4 flex flex-col justify-center gap-2.5 h-full">
                     {[
                       { label: "Expenses", val: "$15,989", prev: "$18,871 last period", path: "M2 18 L18 12 L34 15 L50 8 L66 13 L82 6", color: "hsl(var(--primary))" },
                       { label: "Savings", val: "$12,543", prev: "$10,221 last period", path: "M2 16 L18 14 L34 10 L50 12 L66 6 L82 4", color: "hsl(var(--secondary))" },
@@ -434,7 +434,7 @@ export const TestView: React.FC = () => {
                   className={cn(
                     "rounded-card p-6 flex flex-col justify-between gap-5 shadow-card",
                     config.colorUsage === "minimal"
-                      ? "bg-card text-foreground border border-border"
+                      ? "bg-card text-foreground border-solid border-[length:var(--border-width)] border-border"
                       : "bg-secondary text-secondary-foreground",
                     !isMobile && "lg:col-span-2"
                   )}
@@ -808,7 +808,7 @@ export const TestView: React.FC = () => {
                       className="w-full accent-[hsl(var(--primary))] cursor-pointer"
                     />
                   </div>
-                  <div className="rounded-control bg-muted/60 border border-border/60 p-2.5 flex items-center justify-between gap-3">
+                  <div className="rounded-control bg-muted/60 border-solid border-[length:var(--control-border-width)] border-border/60 p-2.5 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span className="h-8 w-8 shrink-0 rounded-control bg-primary text-primary-foreground flex items-center justify-center">
                         <LiveIcon name="music" size={14} scaleWithSystem={false} />
@@ -892,7 +892,7 @@ export const TestView: React.FC = () => {
                     ].map((node) => (
                       <div
                         key={node.env}
-                        className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-control bg-muted/40 border border-border/50"
+                        className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-control bg-muted/40 border-solid border-[length:var(--border-width)] border-border/50"
                       >
                         <span className="font-medium text-foreground truncate">{node.env}</span>
                         <div className="flex items-center gap-2 shrink-0">

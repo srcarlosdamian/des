@@ -853,6 +853,9 @@ html.dark {
       ? "inset 0 1px 0 rgba(255,255,255,0.22), "
       : "";
 
+  const primaryGetsGrad = config.gradientPrimary !== false;
+  const badgesGetGrad = config.gradientBadges === true && config.colorUsage !== "minimal";
+
   const btnBgOverride =
     buttonFillStyle === "gradient-blend" || buttonFillStyle === "ai-aurora"
       ? `linear-gradient(${gradientAngle}, ${scales.primaryActiveHex}, ${scales.secondaryActiveHex})`
@@ -868,9 +871,10 @@ html.dark {
       ? `color-mix(in srgb, var(--primary) 26%, transparent)`
       : "var(--primary)";
   const btnUsesDarkText =
-    buttonFillStyle === "glass" ||
-    buttonFillStyle === "gradient-soft" ||
-    buttonFillStyle === "gradient-border";
+    primaryGetsGrad &&
+    (buttonFillStyle === "glass" ||
+      buttonFillStyle === "gradient-soft" ||
+      buttonFillStyle === "gradient-border");
 
   const btnGlowShadow =
     buttonGlow === "vivid"
@@ -961,7 +965,7 @@ ${cssBlock}
     }
     .ds-btn:hover { filter: brightness(1.05); }
     .ds-btn-sm { height: calc(var(--control-h) - 6px); padding-inline: 10px; font-size: 12px; }
-    .ds-btn-primary { background: ${btnBgOverride}; color: ${btnUsesDarkText ? "hsl(var(--foreground))" : "var(--primary-foreground)"}; ${buttonFillStyle === "gradient-border" ? "border: 1.5px solid transparent;" : ""} box-shadow: ${rimCss}var(--shadow-control)${btnGlowShadow}; }
+    .ds-btn-primary { background: ${primaryGetsGrad ? btnBgOverride : "var(--primary)"}; color: ${btnUsesDarkText ? "hsl(var(--foreground))" : "var(--primary-foreground)"}; ${primaryGetsGrad && buttonFillStyle === "gradient-border" ? "border: 1.5px solid transparent;" : ""} box-shadow: ${rimCss}var(--shadow-control)${btnGlowShadow}; }
     .ds-btn-secondary { background: var(--secondary); color: var(--secondary-foreground); box-shadow: var(--shadow-control); }
     .ds-btn-tertiary { background: var(--tertiary); color: var(--tertiary-foreground); box-shadow: var(--shadow-control); }
     .ds-btn-surface { background: hsl(var(--accent)); color: hsl(var(--foreground)); }
@@ -992,7 +996,7 @@ ${cssBlock}
       box-shadow: inset 1px 1px 0 hsl(var(--foreground) / 0.55), inset -1px -1px 0 rgba(255,255,255,0.72);
     }
     .ds-badge { display: inline-flex; align-items: center; padding: 2px 9px; font-size: 11px; font-weight: 500; border-radius: 9999px; border: var(--badge-border-width) solid transparent; }
-    .ds-badge-primary { background: var(--primary); color: var(--primary-foreground); }
+    .ds-badge-primary { background: ${badgesGetGrad ? btnBgOverride : "var(--primary)"}; color: ${badgesGetGrad && (buttonFillStyle === "glass" || buttonFillStyle === "gradient-soft" || buttonFillStyle === "gradient-border") ? "hsl(var(--foreground))" : "var(--primary-foreground)"}; }
     .ds-badge-soft { background: var(--primary-soft); color: hsl(var(--foreground)); }
     .ds-badge-secondary { background: var(--secondary); color: var(--secondary-foreground); }
     .ds-badge-outline { border-color: var(--border-color); color: hsl(var(--foreground)); }
