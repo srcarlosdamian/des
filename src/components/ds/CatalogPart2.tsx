@@ -90,13 +90,13 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
       document.removeEventListener("keydown", onKey);
     };
   }, [comboOpen, cmdDialogOpen, cmdTrigger]);
-  const [inputRequired, setInputRequired] = useState(false);
+  const [inputRequired, setInputRequired] = useState(true);
   const [inputStatus, setInputStatus] = useState<"default" | "focus" | "invalid" | "disabled">("default");
   const [inputVariant, setInputVariant] = useState<"text" | "color" | "group" | "otp">("text");
   const [inputWithIcon, setInputWithIcon] = useState(true);
-  const [inputWithLabel, setInputWithLabel] = useState(false);
-  const [inputWithHelper, setInputWithHelper] = useState(false);
-  const [inputInlineButton, setInputInlineButton] = useState(false);
+  const [inputWithLabel, setInputWithLabel] = useState(true);
+  const [inputWithHelper, setInputWithHelper] = useState(true);
+  const [inputInlineButton, setInputInlineButton] = useState(true);
 
   return (
     <>
