@@ -195,7 +195,7 @@ export const DropdownMenuShowcase: React.FC = () => {
         {open && (
           <div
             style={{ borderWidth: "var(--border-width)" }}
-            className="absolute left-0 top-full mt-1.5 w-56 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-1.5 shadow-elevated text-xs space-y-0.5 z-30"
+            className="absolute left-0 top-full mt-1.5 w-56 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-1.5 shadow-elevated text-xs space-y-0.5 z-50"
           >
             {variant === "checkboxes" && (
               <>
@@ -206,7 +206,7 @@ export const DropdownMenuShowcase: React.FC = () => {
                 {(
                   [
                     { key: "statusBar", label: "Status Bar" },
-                    { key: "activityBar", label: "Activity Bar", disabled: true },
+                    { key: "activityBar", label: "Activity Bar" },
                     { key: "panel", label: "Panel" },
                   ] as const
                 ).map((item) => {
@@ -215,20 +215,25 @@ export const DropdownMenuShowcase: React.FC = () => {
                     <button
                       key={item.key}
                       type="button"
-                      disabled={"disabled" in item && item.disabled}
+                      role="menuitemcheckbox"
+                      aria-checked={active}
                       onClick={() =>
                         setChecks((prev) => ({
                           ...prev,
                           [item.key]: !prev[item.key],
                         }))
                       }
-                      className={cn(
-                        "w-full px-2.5 py-1.5 rounded-control flex items-center gap-2 hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer",
-                        "disabled" in item && item.disabled && "opacity-45 pointer-events-none"
-                      )}
+                      className="w-full px-2.5 py-1.5 rounded-control flex items-center gap-2 hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer"
                     >
-                      <span className="w-3.5 inline-flex items-center justify-center">
-                        {active && <LiveIcon name="check" size={12} />}
+                      <span
+                        className={cn(
+                          "w-3.5 h-3.5 rounded-[3px] border inline-flex items-center justify-center shrink-0 transition-colors",
+                          active
+                            ? "bg-primary border-primary text-primary-foreground"
+                            : "border-foreground/30 bg-transparent"
+                        )}
+                      >
+                        {active && <LiveIcon name="check" size={10} scaleWithSystem={false} />}
                       </span>
                       <span>{item.label}</span>
                     </button>
