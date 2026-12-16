@@ -97,6 +97,8 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [inputWithLabel, setInputWithLabel] = useState(true);
   const [inputWithHelper, setInputWithHelper] = useState(true);
   const [inputInlineButton, setInputInlineButton] = useState(true);
+  const [groupComment, setGroupComment] = useState("");
+  const [groupCopied, setGroupCopied] = useState(false);
 
   return (
     <>
@@ -1326,7 +1328,9 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 {inputVariant === "text" && (
                   <PlaygroundCheck label="Leading icon" checked={inputWithIcon} onChange={setInputWithIcon} />
                 )}
-                <PlaygroundCheck label="Inline button" checked={inputInlineButton} onChange={setInputInlineButton} />
+                {(inputVariant === "text" || inputVariant === "color") && (
+                  <PlaygroundCheck label="Inline button" checked={inputInlineButton} onChange={setInputInlineButton} />
+                )}
               </div>
             </>
           }
@@ -1359,39 +1363,107 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               {inputVariant === "color" ? (
                 <ColorInputControl id="input-color-playground" status={inputStatus} />
               ) : inputVariant === "group" ? (
-                <div
-                  style={{
-                    borderWidth: "var(--control-border-width)",
-                    backgroundColor: "var(--input-bg)",
-                  }}
-                  className={cn(
-                    "input-group-shell flex-1 flex items-center h-9 rounded-control border-solid border-foreground/15 overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 transition-colors",
-                    inputStatus === "focus" && "border-primary ring-2 ring-primary/25",
-                    inputStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20",
-                    inputStatus === "disabled" && "opacity-45 pointer-events-none"
-                  )}
-                >
-                  <span className="px-3 h-full flex items-center bg-muted/70 border-r border-foreground/10 font-mono text-[11px] text-muted-foreground select-none">
-                    https://
-                  </span>
-                  <input
-                    id="input-group-playground"
-                    disabled={inputStatus === "disabled"}
-                    aria-invalid={inputStatus === "invalid"}
-                    defaultValue="des.system/tokens"
-                    className="flex-1 min-w-0 px-3 bg-transparent outline-none text-xs text-foreground"
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    disabled={inputStatus === "disabled"}
-                    onClick={() => toast.success("Copied URL")}
-                    className="mr-1 shrink-0"
-                    aria-label="Copy URL"
+                <div className="w-full space-y-3">
+                  {/* 1. URL Prefix + Copy Icon Button */}
+                  <div
+                    style={{
+                      borderWidth: "var(--control-border-width)",
+                      backgroundColor: "var(--input-bg)",
+                    }}
+                    className={cn(
+                      "input-group-shell flex items-center h-9 rounded-control border-solid border-foreground/15 overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 transition-colors",
+                      inputStatus === "focus" && "border-primary ring-2 ring-primary/25",
+                      inputStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20",
+                      inputStatus === "disabled" && "opacity-45 pointer-events-none"
+                    )}
                   >
-                    <LiveIcon name="link" size={13} />
-                  </Button>
+                    <span className="px-3 h-full flex items-center bg-muted/70 border-r border-foreground/10 font-mono text-[11px] text-muted-foreground select-none">
+                      https://
+                    </span>
+                    <input
+                      id="input-group-playground"
+                      disabled={inputStatus === "disabled"}
+                      aria-invalid={inputStatus === "invalid"}
+                      defaultValue="des.system/tokens"
+                      className="flex-1 min-w-0 px-3 bg-transparent outline-none text-xs text-foreground"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-xs"
+                      disabled={inputStatus === "disabled"}
+                      onClick={() => {
+                        setGroupCopied(true);
+                        toast.success("Copied URL");
+                        setTimeout(() => setGroupCopied(false), 1200);
+                      }}
+                      className="mr-1 shrink-0"
+                      aria-label="Copy URL"
+                    >
+                      <LiveIcon name={groupCopied ? "check" : "copy"} size={13} />
+                    </Button>
+                  </div>
+
+                  {/* 2. Search Icon + Kbd Shortcut */}
+                  <div
+                    style={{
+                      borderWidth: "var(--control-border-width)",
+                      backgroundColor: "var(--input-bg)",
+                    }}
+                    className={cn(
+                      "input-group-shell flex items-center h-9 px-3 gap-2 rounded-control border-solid border-foreground/15 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 transition-colors",
+                      inputStatus === "disabled" && "opacity-45 pointer-events-none"
+                    )}
+                  >
+                    <LiveIcon name="search" size={14} className="text-muted-foreground shrink-0" />
+                    <input
+                      type="text"
+                      disabled={inputStatus === "disabled"}
+                      placeholder="Search..."
+                      className="flex-1 min-w-0 bg-transparent outline-none text-xs text-foreground placeholder:text-muted-foreground"
+                    />
+                    <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0">
+                      ⌘K
+                    </kbd>
+                  </div>
+
+                  {/* 3. Textarea Group with block-end Footer */}
+                  <div
+                    style={{
+                      borderWidth: "var(--control-border-width)",
+                      backgroundColor: "var(--input-bg)",
+                    }}
+                    className={cn(
+                      "input-group-shell rounded-control border-solid border-foreground/15 overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 transition-colors",
+                      inputStatus === "disabled" && "opacity-45 pointer-events-none"
+                    )}
+                  >
+                    <textarea
+                      rows={2}
+                      maxLength={280}
+                      disabled={inputStatus === "disabled"}
+                      value={groupComment}
+                      onChange={(e) => setGroupComment(e.target.value)}
+                      placeholder="Write a comment..."
+                      className="w-full px-3 pt-2.5 pb-1.5 bg-transparent outline-none resize-none text-xs text-foreground placeholder:text-muted-foreground"
+                    />
+                    <div className="px-3 pb-2 pt-1 flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                        {groupComment.length}/280
+                      </span>
+                      <Button
+                        type="button"
+                        size="xs"
+                        disabled={inputStatus === "disabled"}
+                        onClick={() => {
+                          toast.success("Comment posted");
+                          setGroupComment("");
+                        }}
+                      >
+                        Post
+                      </Button>
+                    </div>
+                  </div>
                 </div>
               ) : inputVariant === "otp" ? (
                 <div
