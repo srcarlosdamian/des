@@ -1775,7 +1775,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
   },
   {
     id: "crypto-meme",
-    name: "Crypto & Meme",
+    name: "Crypto",
     group: "Web3",
     config: {
       mode: "dark",
