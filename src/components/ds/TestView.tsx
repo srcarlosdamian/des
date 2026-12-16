@@ -292,10 +292,10 @@ export const TestView: React.FC = () => {
               )}
 
               {/* 3-Column Bento Feature Cards */}
-              <div className={cn("grid gap-4", isMobile ? "grid-cols-1" : "md:grid-cols-3")}>
+              <div className={cn("grid gap-4", isMobile ? "grid-cols-1" : "md:grid-cols-3 md:grid-rows-[1fr_auto]")}>
                 {/* Bento 1: Categorized Items */}
-                <div className="space-y-3">
-                  <div className="rounded-card ds-bento-shell bg-muted/60 border border-border/50 p-4 space-y-2.5">
+                <div className={cn("flex flex-col gap-3", !isMobile && "md:row-span-2 md:grid md:grid-rows-subgrid")}>
+                  <div className="rounded-card ds-bento-shell bg-muted/60 border border-border/50 p-4 flex flex-col justify-center gap-2.5 h-full">
                     {[
                       { title: "Groceries", sub: "9 transactions", icon: "tag" },
                       { title: "Household", sub: "12 transactions", icon: "home" },
@@ -331,8 +331,8 @@ export const TestView: React.FC = () => {
                 </div>
 
                 {/* Bento 2: 24/7 Chat Support */}
-                <div className="space-y-3">
-                  <div className="rounded-card ds-bento-shell bg-muted/60 border border-border/50 p-4 flex flex-col justify-between min-h-[214px]">
+                <div className={cn("flex flex-col gap-3", !isMobile && "md:row-span-2 md:grid md:grid-rows-subgrid")}>
+                  <div className="rounded-card ds-bento-shell bg-muted/60 border border-border/50 p-4 flex flex-col justify-between h-full">
                     <Card className="p-3.5 space-y-3 flex-1 flex flex-col justify-between">
                       <div className="flex items-start gap-2.5">
                         <span className="h-7 w-7 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center shrink-0">
@@ -376,8 +376,8 @@ export const TestView: React.FC = () => {
                 </div>
 
                 {/* Bento 3: Spending & Savings Sparklines */}
-                <div className="space-y-3">
-                  <div className="rounded-card ds-bento-shell bg-muted/60 border border-border/50 p-4 space-y-2.5">
+                <div className={cn("flex flex-col gap-3", !isMobile && "md:row-span-2 md:grid md:grid-rows-subgrid")}>
+                  <div className="rounded-card ds-bento-shell bg-muted/60 border border-border/50 p-4 flex flex-col justify-center gap-2.5 h-full">
                     {[
                       { label: "Expenses", val: "$15,989", prev: "$18,871 last period", path: "M2 18 L18 12 L34 15 L50 8 L66 13 L82 6", color: "hsl(var(--primary))" },
                       { label: "Savings", val: "$12,543", prev: "$10,221 last period", path: "M2 16 L18 14 L34 10 L50 12 L66 6 L82 4", color: "hsl(var(--secondary))" },
@@ -745,7 +745,7 @@ export const TestView: React.FC = () => {
 
               <div className={cn("grid gap-4", isMobile ? "grid-cols-1" : "lg:grid-cols-2")}>
                 {/* iOS / macOS Control Center & Media (Apple OS + Material 3) */}
-                <Card className="p-4 space-y-3.5 text-xs">
+                <Card className="p-4 flex flex-col justify-between gap-3.5 text-xs">
                   <div className="flex items-center justify-between">
                     <div>
                       <div className="font-semibold text-foreground">Control Center</div>
@@ -830,7 +830,7 @@ export const TestView: React.FC = () => {
                 </Card>
 
                 {/* MUI / Radix Filter Chips & Release Pipeline */}
-                <Card className="p-4 space-y-3.5 text-xs">
+                <Card className="p-4 flex flex-col justify-between gap-3.5 text-xs">
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <div className="font-semibold text-foreground">Deployment Pipeline</div>
@@ -967,8 +967,8 @@ export const TestView: React.FC = () => {
                 </Card>
 
                 {/* Team Empty + Status Badges */}
-                <div className="space-y-3.5">
-                  <Card className="p-5 text-center space-y-3">
+                <div className="flex flex-col gap-3.5 h-full">
+                  <Card className="p-5 text-center space-y-3 flex-1 flex flex-col items-center justify-center">
                     <div className="flex items-center justify-center -space-x-2">
                       {["AL", "MK", "CD"].map((init, i) => (
                         <span
