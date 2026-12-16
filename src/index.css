@@ -800,3 +800,17 @@ html[data-btn-glow="vivid"] .ds-btn-destructive {
   border: 2px solid #17191c;
   cursor: pointer;
 }
+
+@keyframes ds-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+.ds-progress-indeterminate {
+  width: 38%;
+  animation: ds-indeterminate 1.4s ease-in-out infinite;
+}

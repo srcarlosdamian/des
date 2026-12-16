@@ -63,6 +63,9 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
     };
   }, [popOpen]);
   const [progressVal, setProgressVal] = useState(68);
+  const [progressVariant, setProgressVariant] = useState<"all" | "default" | "segmented" | "quota" | "indeterminate">("all");
+  const [progressSize, setProgressSize] = useState<"sm" | "md" | "lg">("md");
+  const [progressLabel, setProgressLabel] = useState(true);
   const [qChoice, setQChoice] = useState<string>("phosphor");
   const [radioPlan, setRadioPlan] = useState("studio");
   const [splitPct, setSplitPct] = useState(55);
@@ -1483,31 +1486,190 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #45 PROGRESS */}
       {show("progress") && (
-        <ComponentDocCard id="progress" name="Progress">
-          <div className="space-y-2.5 text-xs w-full max-w-sm">
-            <div className="flex justify-between font-mono text-[11px]">
-              <span>Syncing tokens</span>
-              <span>{progressVal}%</span>
-            </div>
-            <div className="h-2 w-full rounded-full bg-accent overflow-hidden">
-              <div
-                className="h-full rounded-full bg-primary transition-all duration-300"
-                style={{ width: `${progressVal}%` }}
+        <ComponentDocCard
+          id="progress"
+          name="Progress"
+          toolbar={
+            <>
+              <PlaygroundSelect
+                label="Variant"
+                value={progressVariant}
+                options={[
+                  { value: "all", label: "All" },
+                  { value: "default", label: "Linear" },
+                  { value: "segmented", label: "Segmented" },
+                  { value: "quota", label: "Quota / Usage" },
+                  { value: "indeterminate", label: "Indeterminate" },
+                ]}
+                onChange={(v) => setProgressVariant(v as typeof progressVariant)}
               />
-            </div>
-            <div className="flex gap-1.5">
-              {[25, 68, 100].map((v) => (
-                <Button
-                  key={v}
-                  size="xs"
-                  variant="subtle"
-                  onClick={() => setProgressVal(v)}
-                >
-                  {v}%
-                </Button>
-              ))}
-            </div>
-          </div>
+              <PlaygroundSelect
+                label="Size"
+                value={progressSize}
+                options={[
+                  { value: "sm", label: "Small · sm" },
+                  { value: "md", label: "Medium · md" },
+                  { value: "lg", label: "Large · lg" },
+                ]}
+                onChange={(v) => setProgressSize(v as typeof progressSize)}
+              />
+              <PlaygroundCheck label="Label" checked={progressLabel} onChange={setProgressLabel} />
+            </>
+          }
+        >
+          {(() => {
+            const trackH = progressSize === "sm" ? "h-1" : progressSize === "lg" ? "h-3" : "h-2";
+            const steps = ["Setup", "Tokens", "Components", "Export"];
+            const activeStepIdx = Math.min(3, Math.floor((progressVal / 100) * 4));
+            const quotaPct = 84;
+
+            return (
+              <div className="space-y-5 text-xs w-full max-w-md">
+                {(progressVariant === "all" || progressVariant === "default") && (
+                  <div className="space-y-2">
+                    {progressLabel && (
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-medium text-foreground">
+                          {progressVal === 100 ? "Tokens synced" : "Syncing design tokens"}
+                        </span>
+                        <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                          {progressVal}%
+                        </span>
+                      </div>
+                    )}
+                    <div
+                      role="progressbar"
+                      aria-valuenow={progressVal}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      className={cn("w-full rounded-full bg-accent overflow-hidden", trackH)}
+                    >
+                      <div
+                        className={cn(
+                          "h-full rounded-full transition-all duration-300",
+                          progressVal === 100 ? "bg-emerald-500" : "bg-primary"
+                        )}
+                        style={{ width: `${progressVal}%` }}
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                      <div className="flex flex-wrap gap-1.5">
+                        {[0, 25, 68, 100].map((v) => (
+                          <Button
+                            key={v}
+                            size="xs"
+                            variant={progressVal === v ? "default" : "subtle"}
+                            onClick={() => setProgressVal(v)}
+                          >
+                            {v}%
+                          </Button>
+                        ))}
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        value={progressVal}
+                        aria-label="Progress value"
+                        onChange={(e) => setProgressVal(Number(e.target.value))}
+                        className="w-24 accent-primary cursor-pointer"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {(progressVariant === "all" || progressVariant === "segmented") && (
+                  <div className="space-y-2">
+                    {progressLabel && (
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-medium text-foreground">Onboarding Pipeline</span>
+                        <span className="font-mono text-muted-foreground tabular-nums">
+                          Step {activeStepIdx + 1} of {steps.length}
+                        </span>
+                      </div>
+                    )}
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {steps.map((step, i) => {
+                        const threshold = (i + 1) * 25;
+                        const filled = progressVal >= threshold;
+                        const partial = !filled && progressVal > i * 25;
+                        return (
+                          <button
+                            key={step}
+                            type="button"
+                            onClick={() => setProgressVal(threshold)}
+                            className="text-left space-y-1.5 cursor-pointer group"
+                          >
+                            <div className={cn("w-full rounded-full bg-accent overflow-hidden", trackH)}>
+                              <div
+                                className={cn(
+                                  "h-full rounded-full transition-all duration-300",
+                                  filled ? "bg-primary w-full" : partial ? "bg-primary/60 w-1/2" : "w-0"
+                                )}
+                              />
+                            </div>
+                            {progressLabel && (
+                              <span
+                                className={cn(
+                                  "block text-[10px] truncate transition-colors",
+                                  filled || partial ? "text-foreground font-medium" : "text-muted-foreground"
+                                )}
+                              >
+                                {step}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {(progressVariant === "all" || progressVariant === "quota") && (
+                  <div className="space-y-1.5">
+                    {progressLabel && (
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-medium text-foreground">API Credits Usage</span>
+                        <span className="font-mono tabular-nums text-amber-600 dark:text-amber-400">
+                          8,400 / 10,000 ({quotaPct}%)
+                        </span>
+                      </div>
+                    )}
+                    <div
+                      role="progressbar"
+                      aria-valuenow={quotaPct}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      className={cn("w-full rounded-full bg-accent overflow-hidden", trackH)}
+                    >
+                      <div
+                        className="h-full rounded-full bg-amber-500 transition-all duration-300"
+                        style={{ width: `${quotaPct}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {(progressVariant === "all" || progressVariant === "indeterminate") && (
+                  <div className="space-y-1.5">
+                    {progressLabel && (
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-medium text-foreground">Building production bundle…</span>
+                        <span className="font-mono text-muted-foreground">Working</span>
+                      </div>
+                    )}
+                    <div
+                      role="progressbar"
+                      aria-label="Building production bundle"
+                      className={cn("w-full rounded-full bg-accent overflow-hidden", trackH)}
+                    >
+                      <div className="h-full rounded-full bg-primary ds-progress-indeterminate" />
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
