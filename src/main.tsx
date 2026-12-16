@@ -32,13 +32,14 @@ if (typeof window !== "undefined") {
   };
 
   window.addEventListener("vite:preloadError", (event) => {
+    if (triggerSafeChunkReload()) {
+      event.preventDefault();
+      return;
+    }
     Sentry.captureException(
       (event as unknown as { payload?: unknown })?.payload ??
         new Error("Vite preloadError")
     );
-    if (triggerSafeChunkReload()) {
-      event.preventDefault();
-    }
   });
 
   try {
