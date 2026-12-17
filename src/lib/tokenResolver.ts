@@ -497,13 +497,17 @@ export function resolveModeTokens(
         ? n("50")
         : "0 0% 100%";
     const lightMuted =
-      config.neutralTone === "elevated"
-        ? n("100")
-        : config.neutralTone === "soft"
+      config.neutralTone === "soft"
         ? n("200")
         : config.neutralTone === "mist"
         ? n("300")
-        : n("50");
+        : n("100");
+    const lightAccent =
+      config.neutralTone === "soft"
+        ? n("300")
+        : config.neutralTone === "mist"
+        ? n("400")
+        : n("200");
 
     backgroundHsl = shiftHslLightness(lightBg, delta);
     sidebarBgHsl = shiftHslLightness(lightSidebar, delta);
@@ -514,7 +518,7 @@ export function resolveModeTokens(
       [backgroundHsl, cardHsl],
       ["600", "700", "800", "900", "950"]
     );
-    accentHsl = n("100");
+    accentHsl = shiftHslLightness(lightAccent, delta);
     accentForegroundHsl = n("950");
     borderHsl =
       borderContrast === "hairline"
@@ -608,7 +612,7 @@ export function resolveModeTokens(
       [backgroundHsl, cardHsl],
       ["300", "200", "100", "50"]
     );
-    accentHsl = darkInteractive;
+    accentHsl = shiftHslLightness(mutedHsl, 6);
     accentForegroundHsl = n("50");
     borderHsl =
       borderContrast === "hairline"

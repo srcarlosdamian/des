@@ -32,26 +32,25 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [textareaText, setTextareaText] = useState(
     "Build a clean project overview screen using flat bg-muted cards and compact primary actions."
   );
-  const [boldOn, setBoldOn] = useState(true);
+  const [bookmarkOn, setBookmarkOn] = useState(true);
+  const [boldOn, setBoldOn] = useState(false);
+  const [toggleMode, setToggleMode] = useState<"all" | "single" | "group-single" | "group-multiple">("all");
   const [toggleVariant, setToggleVariant] = useState<"default" | "outline">("outline");
   const [toggleSize, setToggleSize] = useState<"sm" | "default" | "lg">("default");
   const [alignVal, setAlignVal] = useState<"left" | "center" | "right">("left");
-  const [tgType, setTgType] = useState<"single" | "multiple">("single");
   const [tgMulti, setTgMulti] = useState<string[]>(["bold"]);
-  const [tgVariant, setTgVariant] = useState<"default" | "outline">("default");
-  const [tgSize, setTgSize] = useState<"sm" | "default" | "lg">("default");
   const [tipVisible, setTipVisible] = useState(false);
   const [tipSide, setTipSide] = useState<"top" | "right" | "bottom" | "left">("top");
   const [tipShortcut, setTipShortcut] = useState(true);
+  const [tipDisabled, setTipDisabled] = useState(false);
   const [traceExpanded, setTraceExpanded] = useState(true);
-  const [typoVariant, setTypoVariant] = useState<"prose" | "scale">("prose");
+  const [traceVariant, setTraceVariant] = useState<"collapsible" | "basic" | "status">("collapsible");
   const [sliderDisabled, setSliderDisabled] = useState(false);
   const [switchDisabled, setSwitchDisabled] = useState(false);
   const [tabsWithIcons, setTabsWithIcons] = useState(true);
   const [tabsDisabled, setTabsDisabled] = useState(false);
   const [textareaStatus, setTextareaStatus] = useState<"default" | "focus" | "invalid" | "disabled">("default");
   const [toggleDisabled, setToggleDisabled] = useState(false);
-  const [toggleGroupDisabled, setToggleGroupDisabled] = useState(false);
 
   return (
     <>
@@ -540,7 +539,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setTabsOrient(v as typeof tabsOrient)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Icons" checked={tabsWithIcons} onChange={setTabsWithIcons} />
                 <PlaygroundCheck label="Disabled" checked={tabsDisabled} onChange={setTabsDisabled} />
               </div>
@@ -767,7 +766,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
         </ComponentDocCard>
       )}
 
-      {/* #62 TOGGLE */}
+      {/* #62 TOGGLE (Single + Group) */}
       {show("toggle") && (
         <ComponentDocCard
           id="toggle"
@@ -775,11 +774,22 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           toolbar={
             <>
               <PlaygroundSelect
+                label="Mode"
+                value={toggleMode}
+                options={[
+                  { value: "all", label: "All" },
+                  { value: "single", label: "Single Toggle" },
+                  { value: "group-single", label: "Group · Single" },
+                  { value: "group-multiple", label: "Group · Multiple" },
+                ]}
+                onChange={(v) => setToggleMode(v as typeof toggleMode)}
+              />
+              <PlaygroundSelect
                 label="Variant"
                 value={toggleVariant}
                 options={[
-                  { value: "default", label: "Default" },
                   { value: "outline", label: "Outline" },
+                  { value: "default", label: "Default" },
                 ]}
                 onChange={(v) => setToggleVariant(v as typeof toggleVariant)}
               />
@@ -797,128 +807,165 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             </>
           }
         >
-          <div className={cn("flex items-center gap-2", toggleDisabled && "opacity-45 pointer-events-none")}>
-            <button
-              type="button"
-              disabled={toggleDisabled}
-              aria-pressed={boldOn}
-              onClick={() => setBoldOn((b) => !b)}
-              style={toggleVariant === "outline" ? { borderWidth: "var(--control-border-width)" } : undefined}
-              className={cn(
-                "rounded-control text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors",
-                toggleSize === "sm" ? "h-8 px-2.5" : toggleSize === "lg" ? "h-10 px-4" : "h-9 px-3",
-                toggleVariant === "outline" ? "border-solid border-foreground/15" : "border-0",
-                boldOn
-                  ? "bg-primary-soft text-foreground border-primary/40"
-                  : "bg-transparent text-muted-foreground hover:bg-muted"
-              )}
-            >
-              <LiveIcon name="bold" size={14} />
-              <span>Bold ({boldOn ? "On" : "Off"})</span>
-            </button>
-          </div>
-        </ComponentDocCard>
-      )}
-
-      {/* #63 TOGGLE GROUP */}
-      {show("toggle-group") && (
-        <ComponentDocCard
-          id="toggle-group"
-          name="Toggle Group"
-          toolbar={
-            <>
-              <PlaygroundSelect
-                label="Type"
-                value={tgType}
-                options={[
-                  { value: "single", label: "Single" },
-                  { value: "multiple", label: "Multiple" },
-                ]}
-                onChange={(v) => setTgType(v as typeof tgType)}
-              />
-              <PlaygroundSelect
-                label="Variant"
-                value={tgVariant}
-                options={[
-                  { value: "default", label: "Default" },
-                  { value: "outline", label: "Outline" },
-                ]}
-                onChange={(v) => setTgVariant(v as typeof tgVariant)}
-              />
-              <PlaygroundSelect
-                label="Size"
-                value={tgSize}
-                options={[
-                  { value: "sm", label: "Small · sm" },
-                  { value: "default", label: "Default" },
-                  { value: "lg", label: "Large · lg" },
-                ]}
-                onChange={(v) => setTgSize(v as typeof tgSize)}
-              />
-              <PlaygroundCheck
-                label="Disabled"
-                checked={toggleGroupDisabled}
-                onChange={setToggleGroupDisabled}
-              />
-            </>
-          }
-        >
           {(() => {
-            const btnSize = tgSize === "sm" ? "h-7 w-7" : tgSize === "lg" ? "h-9 w-10" : "h-8 w-8";
-            const items =
-              tgType === "single"
-                ? [
-                    { id: "left", icon: "align-left", label: "Align left" },
-                    { id: "center", icon: "align-center", label: "Align center" },
-                    { id: "right", icon: "align-right", label: "Align right" },
-                  ]
-                : [
-                    { id: "bold", icon: "bold", label: "Toggle bold" },
-                    { id: "code", icon: "code", label: "Toggle code" },
-                    { id: "link", icon: "link", label: "Toggle link" },
-                  ];
+            const hCls = toggleSize === "sm" ? "h-8" : toggleSize === "lg" ? "h-10" : "h-9";
+            const pxTextCls = toggleSize === "sm" ? "px-2.5" : toggleSize === "lg" ? "px-3.5" : "px-3";
+            const wIconCls = toggleSize === "sm" ? "w-8" : toggleSize === "lg" ? "w-10" : "w-9";
+            const outlineBorder =
+              toggleVariant === "outline" ? { borderWidth: "var(--control-border-width)" } : undefined;
+            const singleBase = cn(
+              "inline-flex items-center justify-center gap-1.5 rounded-control text-xs font-medium cursor-pointer transition-colors",
+              hCls,
+              toggleVariant === "outline" ? "border-solid border-foreground/15" : "border-0"
+            );
 
             return (
               <div
-                style={{ borderWidth: tgVariant === "outline" ? "var(--border-width)" : "var(--border-width)" }}
                 className={cn(
-                  "inline-flex p-1 rounded-item border-solid border-foreground/15 bg-muted/50 gap-1",
-                  toggleGroupDisabled && "opacity-45 pointer-events-none"
+                  "flex flex-wrap items-center gap-4",
+                  toggleDisabled && "opacity-45 pointer-events-none"
                 )}
               >
-                {items.map((item) => {
-                  const active =
-                    tgType === "single" ? alignVal === item.id : tgMulti.includes(item.id);
-                  return (
+                {(toggleMode === "all" || toggleMode === "single") && (
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
-                      key={item.id}
                       type="button"
-                      disabled={toggleGroupDisabled}
-                      aria-label={item.label}
-                      aria-pressed={active}
-                      onClick={() => {
-                        if (tgType === "single") {
-                          setAlignVal(item.id as typeof alignVal);
-                        } else {
-                          setTgMulti((prev) =>
-                            prev.includes(item.id)
-                              ? prev.filter((x) => x !== item.id)
-                              : [...prev, item.id]
-                          );
-                        }
-                      }}
+                      disabled={toggleDisabled}
+                      aria-label="Toggle star"
+                      aria-pressed={bookmarkOn}
+                      onClick={() => setBookmarkOn((v) => !v)}
+                      style={outlineBorder}
                       className={cn(
-                        btnSize,
-                        "rounded flex items-center justify-center cursor-pointer transition-all",
-                        active
-                          ? "bg-background text-foreground shadow-control"
-                          : "text-muted-foreground hover:text-foreground"
+                        singleBase,
+                        pxTextCls,
+                        bookmarkOn
+                          ? "bg-accent text-accent-foreground"
+                          : "bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
                       )}
                     >
-                      <LiveIcon name={item.icon} size={14} />
+                      <LiveIcon
+                        name="star"
+                        size={14}
+                        className={bookmarkOn ? "text-primary" : undefined}
+                      />
+                      <span>Star</span>
                     </button>
-                  );
-                })}
+
+                    <button
+                      type="button"
+                      disabled={toggleDisabled}
+                      aria-label="Toggle bold"
+                      aria-pressed={boldOn}
+                      onClick={() => setBoldOn((v) => !v)}
+                      style={outlineBorder}
+                      className={cn(
+                        singleBase,
+                        wIconCls,
+                        boldOn
+                          ? "bg-accent text-accent-foreground"
+                          : "bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
+                      )}
+                    >
+                      <LiveIcon name="bold" size={14} />
+                    </button>
+                  </div>
+                )}
+
+                {(toggleMode === "all" || toggleMode === "group-single") && (
+                  <div
+                    role="group"
+                    aria-label="Text alignment"
+                    className={cn(
+                      "inline-flex items-center",
+                      toggleVariant === "default" && "gap-1"
+                    )}
+                  >
+                    {(
+                      [
+                        { id: "left", icon: "align-left", label: "Align left" },
+                        { id: "center", icon: "align-center", label: "Align center" },
+                        { id: "right", icon: "align-right", label: "Align right" },
+                      ] as const
+                    ).map((item) => {
+                      const active = alignVal === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          disabled={toggleDisabled}
+                          aria-label={item.label}
+                          aria-pressed={active}
+                          onClick={() => setAlignVal(item.id)}
+                          style={outlineBorder}
+                          className={cn(
+                            "inline-flex items-center justify-center text-xs font-medium cursor-pointer transition-colors",
+                            hCls,
+                            wIconCls,
+                            toggleVariant === "outline"
+                              ? "border-solid border-foreground/15 rounded-none first:rounded-l-control last:rounded-r-control -ml-px first:ml-0"
+                              : "rounded-control border-0",
+                            active
+                              ? "bg-accent text-accent-foreground z-10"
+                              : "bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
+                          )}
+                        >
+                          <LiveIcon name={item.icon} size={14} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {(toggleMode === "all" || toggleMode === "group-multiple") && (
+                  <div
+                    role="group"
+                    aria-label="Formatting"
+                    className={cn(
+                      "inline-flex items-center",
+                      toggleVariant === "default" && "gap-1"
+                    )}
+                  >
+                    {(
+                      [
+                        { id: "bold", icon: "bold", label: "Toggle bold" },
+                        { id: "code", icon: "code", label: "Toggle code" },
+                        { id: "link", icon: "link", label: "Toggle link" },
+                      ] as const
+                    ).map((item) => {
+                      const active = tgMulti.includes(item.id);
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          disabled={toggleDisabled}
+                          aria-label={item.label}
+                          aria-pressed={active}
+                          onClick={() =>
+                            setTgMulti((prev) =>
+                              prev.includes(item.id)
+                                ? prev.filter((x) => x !== item.id)
+                                : [...prev, item.id]
+                            )
+                          }
+                          style={outlineBorder}
+                          className={cn(
+                            "inline-flex items-center justify-center text-xs font-medium cursor-pointer transition-colors",
+                            hCls,
+                            wIconCls,
+                            toggleVariant === "outline"
+                              ? "border-solid border-foreground/15 rounded-none first:rounded-l-control last:rounded-r-control -ml-px first:ml-0"
+                              : "rounded-control border-0",
+                            active
+                              ? "bg-accent text-accent-foreground z-10"
+                              : "bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
+                          )}
+                        >
+                          <LiveIcon name={item.icon} size={14} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             );
           })()}
@@ -943,7 +990,17 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setTipSide(v as typeof tipSide)}
               />
-              <PlaygroundCheck label="Shortcut" checked={tipShortcut} onChange={setTipShortcut} />
+              <div className="flex flex-wrap items-center gap-3.5">
+                <PlaygroundCheck label="Shortcut" checked={tipShortcut} onChange={setTipShortcut} />
+                <PlaygroundCheck
+                  label="Disabled"
+                  checked={tipDisabled}
+                  onChange={(next) => {
+                    setTipDisabled(next);
+                    if (next) setTipVisible(false);
+                  }}
+                />
+              </div>
             </>
           }
         >
@@ -951,14 +1008,15 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             <Button
               variant="outline"
               size="sm"
-              onMouseEnter={() => setTipVisible(true)}
+              disabled={tipDisabled}
+              onMouseEnter={() => !tipDisabled && setTipVisible(true)}
               onMouseLeave={() => setTipVisible(false)}
-              onFocus={() => setTipVisible(true)}
+              onFocus={() => !tipDisabled && setTipVisible(true)}
               onBlur={() => setTipVisible(false)}
             >
               Hover to preview tooltip
             </Button>
-            {tipVisible && (
+            {tipVisible && !tipDisabled && (
               <div
                 role="tooltip"
                 className={cn(
@@ -983,48 +1041,144 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #65 TRACE */}
       {show("trace") && (
-        <ComponentDocCard id="trace" name="Trace">
-          <div
-            style={{ borderWidth: "var(--border-width)" }}
-            className="ds-surface w-full max-w-md rounded-box border-solid border-foreground/15 bg-card p-3 space-y-2 text-xs"
-          >
-            <button
-              type="button"
-              onClick={() => setTraceExpanded((e) => !e)}
-              className="w-full flex items-center justify-between font-medium cursor-pointer"
-            >
-              <span className="inline-flex items-center gap-2">
-                <LiveIcon name="cpu" size={14} className="text-primary-600" />
-                <span>Agent Execution · 3 steps completed</span>
-              </span>
-              <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                820ms
-              </span>
-            </button>
+        <ComponentDocCard
+          id="trace"
+          name="Trace"
+          toolbar={
+            <PlaygroundSelect
+              label="Variant"
+              value={traceVariant}
+              options={[
+                { value: "collapsible", label: "Collapsible" },
+                { value: "basic", label: "Basic" },
+                { value: "status", label: "Status" },
+              ]}
+              onChange={(v) => setTraceVariant(v as typeof traceVariant)}
+            />
+          }
+        >
+          <div className="w-full max-w-md space-y-1 text-xs">
+            {traceVariant === "basic" && (
+              <div className="space-y-2">
+                {[
+                  { icon: "search", title: "Searched for design tokens", meta: "12 files" },
+                  { icon: "file", title: "Read DESIGN.md specification", meta: "45ms" },
+                  { icon: "terminal", title: "Ran npm run build", meta: "1.2s" },
+                ].map((line) => (
+                  <div key={line.title} className="flex items-center justify-between gap-3 py-1">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="text-muted-foreground shrink-0 flex items-center">
+                        <LiveIcon name={line.icon} size={14} />
+                      </span>
+                      <span className="text-foreground truncate">{line.title}</span>
+                    </div>
+                    <span className="font-mono text-[11px] text-muted-foreground shrink-0 tabular-nums">
+                      {line.meta}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
 
-            {traceExpanded && (
-              <div className="pl-4 border-l border-border space-y-1.5 pt-1 font-mono text-[11px]">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-foreground">
-                    <LiveIcon name="check-circle" size={12} className="text-emerald-600" />
-                    read_file("DESIGN.md")
-                  </span>
-                  <span className="text-muted-foreground">45ms</span>
+            {traceVariant === "collapsible" && (
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-3 py-1">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-muted-foreground shrink-0 flex items-center">
+                      <LiveIcon name="search" size={14} />
+                    </span>
+                    <span className="text-foreground truncate">Searched for minimumReleaseAge</span>
+                  </div>
+                  <span className="font-mono text-[11px] text-muted-foreground shrink-0">3 results</span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-foreground">
-                    <LiveIcon name="check-circle" size={12} className="text-emerald-600" />
-                    apply_tokens("primary-50..950")
-                  </span>
-                  <span className="text-muted-foreground">210ms</span>
+
+                <div>
+                  <button
+                    type="button"
+                    aria-expanded={traceExpanded}
+                    onClick={() => setTraceExpanded((e) => !e)}
+                    className="w-full flex items-center justify-between gap-3 py-1 text-left cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="text-muted-foreground shrink-0 flex items-center">
+                        <LiveIcon name="terminal" size={14} />
+                      </span>
+                      <span className="text-foreground font-medium truncate group-hover:underline">
+                        Ran node command
+                      </span>
+                      <LiveIcon
+                        name="chevron-down"
+                        size={12}
+                        className={cn(
+                          "text-muted-foreground transition-transform shrink-0",
+                          traceExpanded && "rotate-180"
+                        )}
+                      />
+                    </div>
+                    <span className="font-mono text-[11px] text-muted-foreground shrink-0 tabular-nums">
+                      820ms
+                    </span>
+                  </button>
+
+                  {traceExpanded && (
+                    <div className="ml-[7px] pl-4 border-l border-border/80 mt-1 space-y-1.5 pb-1">
+                      <div className="flex items-center justify-between gap-2 py-0.5 text-[11px]">
+                        <span className="inline-flex items-center gap-2 text-muted-foreground">
+                          <LiveIcon name="file-code" size={12} />
+                          <span>Validated src/lib/exporters.ts</span>
+                        </span>
+                        <span className="font-mono text-muted-foreground tabular-nums">210ms</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 py-0.5 text-[11px]">
+                        <span className="inline-flex items-center gap-2 text-muted-foreground">
+                          <LiveIcon name="check-circle" size={12} className="text-emerald-500" />
+                          <span>Generated dist/index.html bundle</span>
+                        </span>
+                        <span className="font-mono text-muted-foreground tabular-nums">610ms</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-foreground">
-                    <LiveIcon name="terminal" size={12} className="text-primary-600" />
-                    vite build --mode production
-                  </span>
-                  <span className="text-muted-foreground">565ms</span>
-                </div>
+              </div>
+            )}
+
+            {traceVariant === "status" && (
+              <div className="space-y-2">
+                {[
+                  {
+                    icon: "check-circle",
+                    iconClass: "text-emerald-500",
+                    title: "Loaded preset tokens",
+                    status: "Done",
+                    statusClass: "text-emerald-600 dark:text-emerald-400",
+                  },
+                  {
+                    icon: "loader",
+                    iconClass: "text-primary animate-spin",
+                    title: "Verifying contrast ratios",
+                    status: "Running",
+                    statusClass: "text-primary",
+                  },
+                  {
+                    icon: "alert-triangle",
+                    iconClass: "text-red-500",
+                    title: "Check third-party font fallback",
+                    status: "Failed",
+                    statusClass: "text-red-600 dark:text-red-400",
+                  },
+                ].map((line) => (
+                  <div key={line.title} className="flex items-center justify-between gap-3 py-1">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className={cn("shrink-0 flex items-center", line.iconClass)}>
+                        <LiveIcon name={line.icon} size={14} />
+                      </span>
+                      <span className="text-foreground truncate">{line.title}</span>
+                    </div>
+                    <span className={cn("font-mono text-[11px] shrink-0", line.statusClass)}>
+                      {line.status}
+                    </span>
+                  </div>
+                ))}
               </div>
             )}
           </div>
@@ -1033,56 +1187,22 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #66 TYPOGRAPHY */}
       {show("typography") && (
-        <ComponentDocCard
-          id="typography"
-          name="Typography"
-          toolbar={
-            <PlaygroundSelect
-              label="View"
-              value={typoVariant}
-              options={[
-                { value: "prose", label: "Prose" },
-                { value: "scale", label: "Type Scale" },
-              ]}
-              onChange={(v) => setTypoVariant(v as typeof typoVariant)}
-            />
-          }
-        >
-          {typoVariant === "prose" ? (
-            <article className="space-y-2.5 text-xs leading-relaxed w-full max-w-lg">
-              <h4 className="ds-heading text-base font-medium text-foreground">
-                Intentional Product Aesthetics
-              </h4>
-              <p className="text-muted-foreground">
-                A strong design system pairs the composability of{" "}
-                <code className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-muted text-foreground">
-                  shadcn/ui
-                </code>{" "}
-                with clear, machine-readable visual tokens.
-              </p>
-              <blockquote className="pl-3 border-l-2 border-primary italic text-foreground">
-                “Visual consistency is never an accident—it comes from explicit design tokens.”
-              </blockquote>
-            </article>
-          ) : (
-            <div className="space-y-2.5 w-full max-w-lg">
-              <div className="ds-heading text-2xl font-semibold tracking-tight text-foreground">
-                H1 · Display Heading
-              </div>
-              <div className="ds-heading text-lg font-medium text-foreground">
-                H2 · Section Title
-              </div>
-              <div className="text-sm text-foreground">
-                Body · Regular paragraph copy using your active body font.
-              </div>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span>Muted · Supporting metadata</span>
-                <code className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-muted text-foreground">
-                  --font-mono
-                </code>
-              </div>
-            </div>
-          )}
+        <ComponentDocCard id="typography" name="Typography">
+          <article className="space-y-2.5 text-xs leading-relaxed w-full max-w-lg">
+            <h4 className="ds-heading text-base font-medium text-foreground">
+              Intentional Product Aesthetics
+            </h4>
+            <p className="text-muted-foreground">
+              A strong design system pairs the composability of{" "}
+              <code className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-muted text-foreground">
+                shadcn/ui
+              </code>{" "}
+              with clear, machine-readable visual tokens.
+            </p>
+            <blockquote className="pl-3 border-l-2 border-primary italic text-foreground">
+              “Visual consistency is never an accident—it comes from explicit design tokens.”
+            </blockquote>
+          </article>
         </ComponentDocCard>
       )}
     </>
