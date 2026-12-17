@@ -672,7 +672,6 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             const isCentered = sliderMode === "centered";
             const minVal = isRange ? sliderRange[0] : isCentered ? Math.min(50, sliderVal) : 0;
             const maxVal = isRange ? sliderRange[1] : isCentered ? Math.max(50, sliderVal) : sliderVal;
-            const gapPx = 8; // M3 6dp gap + half of 4dp handle
             const stops = sliderStep === 10 ? [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100] : [];
 
             const renderHandle = (which: "single" | "min" | "max", pct: number) => (
@@ -707,12 +706,12 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   else setSliderRange(([min]) => [min, Math.max(next, min + 10)]);
                 }}
                 style={{ left: `${pct}%` }}
-                className="group/thumb absolute top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center px-2 py-1 cursor-grab active:cursor-grabbing focus:outline-none"
+                className="group/thumb absolute top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center p-1.5 cursor-grab active:cursor-grabbing focus:outline-none"
               >
-                {/* M3 Value Indicator */}
+                {/* Value Indicator */}
                 <div
                   className={cn(
-                    "absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full bg-foreground text-background font-mono text-[11px] font-medium tabular-nums shadow-raised pointer-events-none transition-all duration-150",
+                    "absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-foreground text-background font-mono text-[10px] font-medium tabular-nums shadow-raised pointer-events-none transition-all duration-150",
                     sliderDragging === which
                       ? "opacity-100 scale-100"
                       : "opacity-0 scale-90 group-hover/thumb:opacity-100 group-hover/thumb:scale-100"
@@ -720,11 +719,13 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 >
                   {pct}
                 </div>
-                {/* M3 4dp x 40dp Handle */}
+                {/* shadcn Circular 16px Thumb */}
                 <span
                   className={cn(
-                    "block h-10 rounded-full bg-primary transition-all duration-100",
-                    sliderDragging === which ? "w-0.5" : "w-1 group-hover/thumb:w-1.5"
+                    "block h-4 w-4 rounded-full border-2 border-primary bg-background shadow-control transition-all duration-100",
+                    sliderDragging === which
+                      ? "ring-4 ring-primary/25 scale-110"
+                      : "group-hover/thumb:ring-4 group-hover/thumb:ring-primary/20 group-focus-visible/thumb:ring-4 group-focus-visible/thumb:ring-ring"
                   )}
                 />
               </div>
@@ -733,7 +734,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             return (
               <div
                 className={cn(
-                  "space-y-3 text-xs w-full max-w-sm pt-5 pb-1",
+                  "space-y-3 text-xs w-full max-w-sm pt-4 pb-1",
                   sliderDisabled && "opacity-45 pointer-events-none"
                 )}
               >
@@ -764,90 +765,37 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                       startDrag(dMin <= dMax ? "min" : "max", e);
                     }
                   }}
-                  className="relative h-10 flex items-center cursor-pointer select-none touch-none"
+                  className="relative h-6 flex items-center cursor-pointer select-none touch-none"
                 >
-                  {/* Left Inactive Segment (only when Range or Centered < 50) */}
-                  {(isRange || isCentered) && minVal > 1 && (
+                  {/* shadcn Track (h-1.5 = 6px rounded-full) */}
+                  <div className="relative w-full h-1.5 rounded-full bg-muted overflow-hidden">
+                    {/* Active Range Fill */}
                     <div
+                      className="absolute top-0 bottom-0 rounded-full bg-primary transition-[left,width] duration-75"
                       style={{
-                        left: "0%",
-                        width: `calc(${minVal}% - ${
-                          isRange || sliderVal < 50 ? gapPx : 0
-                        }px)`,
+                        left: `${minVal}%`,
+                        width: `${Math.max(0, maxVal - minVal)}%`,
                       }}
-                      className={cn(
-                        "absolute top-1/2 -translate-y-1/2 h-4 bg-muted rounded-l-full",
-                        isRange || sliderVal < 50 ? "rounded-r-[2px]" : "rounded-r-full"
-                      )}
                     />
-                  )}
-
-                  {/* Active Track Segment */}
-                  {maxVal - minVal > 0 && (
-                    <div
-                      style={{
-                        left:
-                          isRange || (isCentered && sliderVal < 50)
-                            ? `calc(${minVal}% + ${isRange || sliderVal < 50 ? gapPx : 0}px)`
-                            : isCentered
-                            ? "50%"
-                            : "0%",
-                        width: `calc(${maxVal - minVal}% - ${
-                          (isRange ? gapPx * 2 : isCentered ? gapPx : gapPx)
-                        }px)`,
-                      }}
-                      className={cn(
-                        "absolute top-1/2 -translate-y-1/2 h-4 bg-primary",
-                        isRange
-                          ? "rounded-[2px]"
-                          : isCentered
-                          ? sliderVal >= 50
-                            ? "rounded-l-full rounded-r-[2px]"
-                            : "rounded-l-[2px] rounded-r-full"
-                          : "rounded-l-full rounded-r-[2px]"
-                      )}
-                    />
-                  )}
-
-                  {/* Right Inactive Segment */}
-                  {maxVal < 99 && (
-                    <div
-                      style={{
-                        left: `calc(${maxVal}% + ${
-                          isRange || !isCentered || sliderVal >= 50 ? gapPx : 0
-                        }px)`,
-                        right: "0%",
-                      }}
-                      className={cn(
-                        "absolute top-1/2 -translate-y-1/2 h-4 bg-muted rounded-r-full",
-                        isRange || !isCentered || sliderVal >= 50
-                          ? "rounded-l-[2px]"
-                          : "rounded-l-full"
-                      )}
-                    >
-                      {/* M3 End Stop Dot */}
-                      <span className="absolute right-1.5 top-1/2 -translate-y-1/2 h-1 w-1 rounded-full bg-primary" />
-                    </div>
-                  )}
-
-                  {/* Discrete Step Stop Dots */}
-                  {stops.map((s) => {
-                    const nearHandle = isRange
-                      ? Math.abs(s - sliderRange[0]) < 3 || Math.abs(s - sliderRange[1]) < 3
-                      : Math.abs(s - sliderVal) < 3;
-                    if (nearHandle) return null;
-                    const inActive = s >= minVal && s <= maxVal;
-                    return (
-                      <span
-                        key={s}
-                        style={{ left: `${s}%` }}
-                        className={cn(
-                          "absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-1 w-1 rounded-full pointer-events-none z-10",
-                          inActive ? "bg-primary-foreground/80" : "bg-foreground/35"
-                        )}
-                      />
-                    );
-                  })}
+                    {/* Discrete Stop Dots */}
+                    {stops.map((s) => {
+                      const nearHandle = isRange
+                        ? Math.abs(s - sliderRange[0]) < 3 || Math.abs(s - sliderRange[1]) < 3
+                        : Math.abs(s - sliderVal) < 3;
+                      if (nearHandle) return null;
+                      const inActive = s >= minVal && s <= maxVal;
+                      return (
+                        <span
+                          key={s}
+                          style={{ left: `${s}%` }}
+                          className={cn(
+                            "absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-1 w-1 rounded-full pointer-events-none",
+                            inActive ? "bg-primary-foreground/80" : "bg-foreground/35"
+                          )}
+                        />
+                      );
+                    })}
+                  </div>
 
                   {!isRange ? (
                     renderHandle("single", sliderVal)
