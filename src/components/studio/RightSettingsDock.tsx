@@ -48,6 +48,7 @@ import {
   type IconCategoryKey,
 } from "@/components/ds/LiveIcon";
 import { Button } from "@/components/ui/button";
+import { RangeSlider } from "@/components/ds/DSShared";
 import { cn, copyToClipboard, downloadTextFile } from "@/lib/utils";
 
 export type RightTabId =
@@ -229,18 +230,16 @@ const MinimalSlider: React.FC<{
           {options[idx]?.label ?? value}
         </span>
       </div>
-      <input
-        type="range"
+      <RangeSlider
         min={0}
         max={Math.max(0, options.length - 1)}
         step={1}
         value={idx}
-        aria-label={label}
-        onChange={(e) => {
-          const next = options[Number(e.target.value)];
+        ariaLabel={label}
+        onChange={(v) => {
+          const next = options[v];
           if (next) onChange(next.value);
         }}
-        className="w-full accent-primary cursor-pointer"
       />
     </div>
   );
@@ -884,6 +883,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
           />
         )}
         <div
+          data-sidebar-panel="right"
           aria-hidden={!isOpen}
           {...(!isOpen ? ({ inert: "" } as Record<string, string>) : {})}
           className={cn(
@@ -1923,15 +1923,14 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         {tones[idx]?.label ?? config.neutralTone}
                       </span>
                     </div>
-                    <input
-                      type="range"
+                    <RangeSlider
                       min={0}
                       max={tones.length - 1}
                       step={1}
                       value={idx}
-                      aria-label="Surface tone"
-                      onChange={(e) => {
-                        const next = tones[Number(e.target.value)];
+                      ariaLabel="Surface tone"
+                      onChange={(v) => {
+                        const next = tones[v];
                         if (next) {
                           updateConfig({
                             neutralTone: next.value,
@@ -1940,7 +1939,6 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           });
                         }
                       }}
-                      className="w-full accent-primary cursor-pointer"
                     />
                   </div>
                 );
@@ -1957,20 +1955,19 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       : `${config.surfaceLightnessOffset ?? 0}%`}
                   </span>
                 </div>
-                <input
-                  type="range"
+                <RangeSlider
                   min={-12}
                   max={12}
                   step={1}
+                  centered
                   value={config.surfaceLightnessOffset ?? 0}
-                  aria-label="Brightness"
-                  onChange={(e) =>
+                  ariaLabel="Brightness"
+                  onChange={(v) =>
                     updateConfig({
-                      surfaceLightnessOffset: Number(e.target.value),
+                      surfaceLightnessOffset: v,
                       presetId: "custom",
                     })
                   }
-                  className="w-full accent-primary cursor-pointer"
                 />
               </div>
 
@@ -2563,15 +2560,14 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                               <span className="text-muted-foreground">Backdrop blur</span>
                               <span className="font-mono text-foreground">{blurs[idx]?.label ?? `${config.glassBlurPx}px`}</span>
                             </div>
-                            <input
-                              type="range"
+                            <RangeSlider
                               min={0}
                               max={blurs.length - 1}
                               step={1}
                               value={idx}
-                              aria-label="Glass blur"
-                              onChange={(e) => {
-                                const next = blurs[Number(e.target.value)];
+                              ariaLabel="Glass blur"
+                              onChange={(v) => {
+                                const next = blurs[v];
                                 if (!next) return;
                                 if (next.value === 0) {
                                   updateConfig({ materialMode: "matte" });
@@ -2582,7 +2578,6 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                                   });
                                 }
                               }}
-                              className="w-full accent-primary cursor-pointer"
                             />
                           </div>
                         );
@@ -2601,18 +2596,16 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                             <span className="text-muted-foreground">Translucency</span>
                             <span className="font-mono text-foreground">{opacities[idx]?.label ?? config.glassOpacity}</span>
                           </div>
-                          <input
-                            type="range"
+                          <RangeSlider
                             min={0}
                             max={opacities.length - 1}
                             step={1}
                             value={idx}
-                            aria-label="Glass opacity"
-                            onChange={(e) => {
-                              const next = opacities[Number(e.target.value)];
+                            ariaLabel="Glass opacity"
+                            onChange={(v) => {
+                              const next = opacities[v];
                               if (next) updateConfig({ glassOpacity: next.value });
                             }}
-                            className="w-full accent-primary cursor-pointer"
                           />
                         </div>
                       );
@@ -2633,15 +2626,14 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                                 <span className="text-muted-foreground">Specular rim</span>
                                 <span className="font-mono text-foreground">{rims[idx]?.label ?? config.specularRim}</span>
                               </div>
-                              <input
-                                type="range"
+                              <RangeSlider
                                 min={0}
                                 max={rims.length - 1}
                                 step={1}
                                 value={idx}
-                                aria-label="Specular rim"
-                                onChange={(e) => {
-                                  const next = rims[Number(e.target.value)];
+                                ariaLabel="Specular rim"
+                                onChange={(v) => {
+                                  const next = rims[v];
                                   if (next) {
                                     updateConfig({
                                       specularRim: next.value,
@@ -2649,7 +2641,6 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                                     });
                                   }
                                 }}
-                                className="w-full accent-primary cursor-pointer"
                               />
                             </div>
                           );
@@ -3360,6 +3351,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
       </div>
 
       <aside
+        data-sidebar-panel="right"
         className={cn(
           "w-[64px] h-full flex-col items-center justify-between py-4 px-1.5 bg-sidebar shrink-0 z-40",
           isOpen

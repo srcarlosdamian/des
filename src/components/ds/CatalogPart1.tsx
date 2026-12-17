@@ -1539,8 +1539,13 @@ export function QuickActions() {
                 )}
               >
                 {cardType === "media" && (
-                  <div className="h-32 w-full bg-muted flex items-center justify-center">
-                    <LiveIcon name="image" size={24} className="text-muted-foreground/60" />
+                  <div className="h-36 w-full bg-muted overflow-hidden">
+                    <img
+                      src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=720&q=80"
+                      alt="Minimalist collaborative workspace"
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
                   </div>
                 )}
 

@@ -23,11 +23,11 @@ const INITIAL_ROWS: TableRowItem[] = [
 ];
 
 export const TableShowcase: React.FC = () => {
-  const [variant, setVariant] = useState<"basic" | "striped" | "data-table">("data-table");
-  const [withSelection, setWithSelection] = useState(true);
-  const [withSearch, setWithSearch] = useState(true);
-  const [withColumns, setWithColumns] = useState(true);
-  const [withPagination, setWithPagination] = useState(true);
+  const [variant, setVariant] = useState<"basic" | "striped" | "data-table">("basic");
+  const [withSelection, setWithSelection] = useState(false);
+  const [withSearch, setWithSearch] = useState(false);
+  const [withColumns, setWithColumns] = useState(false);
+  const [withPagination, setWithPagination] = useState(false);
   const [withFooter, setWithFooter] = useState(true);
 
   const [query, setQuery] = useState("");

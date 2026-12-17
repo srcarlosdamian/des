@@ -10,14 +10,14 @@ import { TableShowcase } from "./TableShowcase";
 export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds }) => {
   const show = (id: string) => visibleIds.has(id);
 
-  const [sepVariant, setSepVariant] = useState<"all" | "basic" | "vertical" | "menu" | "list">("all");
+  const [sepVariant, setSepVariant] = useState<"basic" | "vertical" | "menu" | "list" | "all">("basic");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetSide, setSheetSide] = useState<"right" | "left" | "top" | "bottom">("right");
   const [sidebarActive, setSidebarActive] = useState<string>("home");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [sidebarVariant, setSidebarVariant] = useState<"sidebar" | "floating" | "inset">("inset");
+  const [sidebarVariant, setSidebarVariant] = useState<"sidebar" | "floating" | "inset">("sidebar");
   const [sidebarSide, setSidebarSide] = useState<"left" | "right">("left");
-  const [skeletonVariant, setSkeletonVariant] = useState<"all" | "avatar" | "card" | "table">("all");
+  const [skeletonVariant, setSkeletonVariant] = useState<"all" | "avatar" | "card" | "table">("avatar");
   const [sliderVal, setSliderVal] = useState(64);
   const [sliderRange, setSliderRange] = useState<[number, number]>([20, 75]);
   const [sliderMode, setSliderMode] = useState<"continuous" | "centered" | "range">("continuous");
@@ -26,11 +26,12 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [sliderShowVal, setSliderShowVal] = useState(true);
   const [sliderDragging, setSliderDragging] = useState<"single" | "min" | "max" | null>(null);
   const sliderTrackRef = useRef<HTMLDivElement>(null);
+  const [spinnerVariant, setSpinnerVariant] = useState<"default" | "primary" | "badge" | "button">("default");
   const [spinnerSize, setSpinnerSize] = useState<"sm" | "md" | "lg">("md");
   const [spinnerBusy, setSpinnerBusy] = useState(true);
-  const [switchStates, setSwitchStates] = useState({ zeroShadow: true, autoDark: false });
+  const [switchStates, setSwitchStates] = useState({ airplane: false, zeroShadow: true, autoDark: false });
   const [switchSize, setSwitchSize] = useState<"default" | "sm">("default");
-  const [switchVariant, setSwitchVariant] = useState<"list" | "card">("list");
+  const [switchVariant, setSwitchVariant] = useState<"default" | "list" | "card">("default");
   const [tabVal, setTabVal] = useState<"preview" | "tokens" | "usage">("preview");
   const [tabsVariant, setTabsVariant] = useState<"pill" | "line">("pill");
   const [tabsOrient, setTabsOrient] = useState<"horizontal" | "vertical">("horizontal");
@@ -72,11 +73,11 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               label="Example"
               value={sepVariant}
               options={[
-                { value: "all", label: "All" },
                 { value: "basic", label: "Horizontal & Vertical" },
                 { value: "vertical", label: "Vertical" },
                 { value: "menu", label: "Menu" },
                 { value: "list", label: "List" },
+                { value: "all", label: "All" },
               ]}
               onChange={(v) => setSepVariant(v as typeof sepVariant)}
             />
@@ -789,6 +790,17 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           toolbar={
             <>
               <PlaygroundSelect
+                label="Variant"
+                value={spinnerVariant}
+                options={[
+                  { value: "default", label: "Default" },
+                  { value: "primary", label: "Primary" },
+                  { value: "badge", label: "Badge" },
+                  { value: "button", label: "Button" },
+                ]}
+                onChange={(v) => setSpinnerVariant(v as typeof spinnerVariant)}
+              />
+              <PlaygroundSelect
                 label="Size"
                 value={spinnerSize}
                 options={[
@@ -805,25 +817,33 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           {(() => {
             const px = spinnerSize === "sm" ? 14 : spinnerSize === "lg" ? 24 : 18;
             return (
-              <div className="flex flex-wrap items-center gap-4 text-xs">
-                <LiveIcon
-                  name="loader"
-                  size={px}
-                  className={cn("text-muted-foreground", spinnerBusy && "animate-spin")}
-                />
-                <LiveIcon
-                  name="loader"
-                  size={px}
-                  className={cn("text-primary", spinnerBusy && "animate-spin")}
-                />
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted text-foreground font-medium text-[11px]">
-                  <LiveIcon name="loader" size={12} className={spinnerBusy ? "animate-spin" : ""} />
-                  {spinnerBusy ? "Syncing" : "Idle"}
-                </span>
-                <Button size="sm" disabled={spinnerBusy} onClick={() => toast.info("Triggered action")}>
-                  {spinnerBusy && <LiveIcon name="loader" size={14} className="animate-spin" />}
-                  {spinnerBusy ? "Compiling…" : "Compile"}
-                </Button>
+              <div className="flex items-center justify-center text-xs">
+                {spinnerVariant === "default" && (
+                  <LiveIcon
+                    name="loader"
+                    size={px}
+                    className={cn("text-muted-foreground", spinnerBusy && "animate-spin")}
+                  />
+                )}
+                {spinnerVariant === "primary" && (
+                  <LiveIcon
+                    name="loader"
+                    size={px}
+                    className={cn("text-primary", spinnerBusy && "animate-spin")}
+                  />
+                )}
+                {spinnerVariant === "badge" && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted text-foreground font-medium text-[11px]">
+                    <LiveIcon name="loader" size={px === 24 ? 14 : 12} className={spinnerBusy ? "animate-spin" : ""} />
+                    {spinnerBusy ? "Syncing" : "Idle"}
+                  </span>
+                )}
+                {spinnerVariant === "button" && (
+                  <Button size="sm" disabled={spinnerBusy} onClick={() => toast.info("Triggered action")}>
+                    {spinnerBusy && <LiveIcon name="loader" size={px === 24 ? 16 : 14} className="animate-spin" />}
+                    {spinnerBusy ? "Compiling…" : "Compile"}
+                  </Button>
+                )}
               </div>
             );
           })()}
@@ -841,6 +861,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 label="Variant"
                 value={switchVariant}
                 options={[
+                  { value: "default", label: "Default" },
                   { value: "list", label: "List" },
                   { value: "card", label: "Card" },
                 ]}
@@ -859,65 +880,103 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             </>
           }
         >
-          <div
-            className={cn(
-              "space-y-2.5 text-xs w-full max-w-sm",
-              switchDisabled && "opacity-45 pointer-events-none"
-            )}
-          >
-            {[
-              {
-                key: "zeroShadow" as const,
-                label: "Flat Zero-Shadow Mode",
-                desc: "Disable elevation across cards and controls.",
-              },
-              {
-                key: "autoDark" as const,
-                label: "Sync theme with OS",
-                desc: "Automatically follow system light/dark mode.",
-              },
-            ].map((sw) => {
-              const on = switchStates[sw.key];
-              const isSm = switchSize === "sm";
-              return (
-                <div
-                  key={sw.key}
-                  style={switchVariant === "card" ? { borderWidth: "var(--border-width)" } : undefined}
+          {switchVariant === "default" ? (
+            <div
+              className={cn(
+                "flex items-center justify-center gap-2.5 text-xs",
+                switchDisabled && "opacity-45 pointer-events-none"
+              )}
+            >
+              <button
+                id="airplane-mode"
+                type="button"
+                role="switch"
+                aria-checked={switchStates.airplane}
+                disabled={switchDisabled}
+                onClick={() => setSwitchStates((p) => ({ ...p, airplane: !p.airplane }))}
+                className={cn(
+                  "rounded-full p-0.5 transition-colors cursor-pointer shrink-0",
+                  switchSize === "sm" ? "w-7 h-4" : "w-9 h-5",
+                  switchStates.airplane ? "bg-primary" : "bg-accent"
+                )}
+              >
+                <span
                   className={cn(
-                    "flex items-center justify-between gap-3",
-                    switchVariant === "card" && "p-3 rounded-box border-solid border-foreground/15 bg-card"
+                    "block rounded-full bg-background shadow-control transition-transform",
+                    switchSize === "sm" ? "h-3 w-3" : "h-4 w-4",
+                    switchStates.airplane
+                      ? switchSize === "sm"
+                        ? "translate-x-3"
+                        : "translate-x-4"
+                      : "translate-x-0"
                   )}
-                >
-                  <div>
-                    <div className="font-medium text-foreground">{sw.label}</div>
-                    {switchVariant === "card" && (
-                      <div className="text-[11px] text-muted-foreground mt-0.5">{sw.desc}</div>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={on}
-                    disabled={switchDisabled}
-                    onClick={() => setSwitchStates((p) => ({ ...p, [sw.key]: !p[sw.key] }))}
+                />
+              </button>
+              <label htmlFor="airplane-mode" className="font-medium text-foreground cursor-pointer select-none">
+                Airplane Mode
+              </label>
+            </div>
+          ) : (
+            <div
+              className={cn(
+                "space-y-2.5 text-xs w-full max-w-sm",
+                switchDisabled && "opacity-45 pointer-events-none"
+              )}
+            >
+              {[
+                {
+                  key: "zeroShadow" as const,
+                  label: "Flat Zero-Shadow Mode",
+                  desc: "Disable elevation across cards and controls.",
+                },
+                {
+                  key: "autoDark" as const,
+                  label: "Sync theme with OS",
+                  desc: "Automatically follow system light/dark mode.",
+                },
+              ].map((sw) => {
+                const on = switchStates[sw.key];
+                const isSm = switchSize === "sm";
+                return (
+                  <div
+                    key={sw.key}
+                    style={switchVariant === "card" ? { borderWidth: "var(--border-width)" } : undefined}
                     className={cn(
-                      "rounded-full p-0.5 transition-colors cursor-pointer shrink-0",
-                      isSm ? "w-7 h-4" : "w-9 h-5",
-                      on ? "bg-primary" : "bg-accent"
+                      "flex items-center justify-between gap-3",
+                      switchVariant === "card" && "p-3 rounded-box border-solid border-foreground/15 bg-card"
                     )}
                   >
-                    <span
-                      className={cn(
-                        "block rounded-full bg-background shadow-control transition-transform",
-                        isSm ? "h-3 w-3" : "h-4 w-4",
-                        on ? (isSm ? "translate-x-3" : "translate-x-4") : "translate-x-0"
+                    <div>
+                      <div className="font-medium text-foreground">{sw.label}</div>
+                      {switchVariant === "card" && (
+                        <div className="text-[11px] text-muted-foreground mt-0.5">{sw.desc}</div>
                       )}
-                    />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={on}
+                      disabled={switchDisabled}
+                      onClick={() => setSwitchStates((p) => ({ ...p, [sw.key]: !p[sw.key] }))}
+                      className={cn(
+                        "rounded-full p-0.5 transition-colors cursor-pointer shrink-0",
+                        isSm ? "w-7 h-4" : "w-9 h-5",
+                        on ? "bg-primary" : "bg-accent"
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "block rounded-full bg-background shadow-control transition-transform",
+                          isSm ? "h-3 w-3" : "h-4 w-4",
+                          on ? (isSm ? "translate-x-3" : "translate-x-4") : "translate-x-0"
+                        )}
+                      />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </ComponentDocCard>
       )}
 
@@ -968,7 +1027,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               aria-orientation={tabsOrient}
               className={cn(
                 "shrink-0",
-                tabsVariant === "pill" && "inline-flex p-1 rounded-item bg-muted gap-1",
+                tabsVariant === "pill" && "inline-flex p-1 rounded-control bg-muted gap-1",
                 tabsVariant === "line" &&
                   (tabsOrient === "vertical"
                     ? "flex flex-col border-l border-border"
@@ -994,7 +1053,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     onClick={() => setTabVal(t.id)}
                     className={cn(
                       "ds-tab font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer",
-                      tabsVariant === "pill" && "px-3 py-1 rounded-sm",
+                      tabsVariant === "pill" && "px-3 py-1.5 rounded-item",
                       tabsVariant === "pill" &&
                         (active
                           ? "bg-background text-foreground shadow-control"
