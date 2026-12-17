@@ -88,7 +88,7 @@ export const TestView: React.FC = () => {
           <div
             role="tablist"
             aria-label="Viewport preview"
-            className="inline-flex items-center p-1 rounded-full bg-muted border border-border/60"
+            className="inline-flex items-center p-1 rounded-control bg-muted border border-border/60"
           >
             <button
               type="button"
@@ -96,7 +96,7 @@ export const TestView: React.FC = () => {
               aria-selected={viewport === "desktop"}
               onClick={() => setViewport("desktop")}
               className={cn(
-                "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer",
+                "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-item text-xs font-medium transition-all cursor-pointer",
                 viewport === "desktop"
                   ? "bg-background text-foreground shadow-control"
                   : "text-muted-foreground hover:text-foreground"
@@ -111,7 +111,7 @@ export const TestView: React.FC = () => {
               aria-selected={viewport === "mobile"}
               onClick={() => setViewport("mobile")}
               className={cn(
-                "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer",
+                "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-item text-xs font-medium transition-all cursor-pointer",
                 viewport === "mobile"
                   ? "bg-background text-foreground shadow-control"
                   : "text-muted-foreground hover:text-foreground"
