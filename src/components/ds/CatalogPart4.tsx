@@ -44,7 +44,6 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [tipSide, setTipSide] = useState<"top" | "right" | "bottom" | "left">("top");
   const [tipShortcut, setTipShortcut] = useState(true);
   const [traceExpanded, setTraceExpanded] = useState(true);
-  const [typoVariant, setTypoVariant] = useState<"prose" | "scale">("prose");
   const [sliderDisabled, setSliderDisabled] = useState(false);
   const [switchDisabled, setSwitchDisabled] = useState(false);
   const [tabsWithIcons, setTabsWithIcons] = useState(true);
@@ -1033,56 +1032,22 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #66 TYPOGRAPHY */}
       {show("typography") && (
-        <ComponentDocCard
-          id="typography"
-          name="Typography"
-          toolbar={
-            <PlaygroundSelect
-              label="View"
-              value={typoVariant}
-              options={[
-                { value: "prose", label: "Prose" },
-                { value: "scale", label: "Type Scale" },
-              ]}
-              onChange={(v) => setTypoVariant(v as typeof typoVariant)}
-            />
-          }
-        >
-          {typoVariant === "prose" ? (
-            <article className="space-y-2.5 text-xs leading-relaxed w-full max-w-lg">
-              <h4 className="ds-heading text-base font-medium text-foreground">
-                Intentional Product Aesthetics
-              </h4>
-              <p className="text-muted-foreground">
-                A strong design system pairs the composability of{" "}
-                <code className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-muted text-foreground">
-                  shadcn/ui
-                </code>{" "}
-                with clear, machine-readable visual tokens.
-              </p>
-              <blockquote className="pl-3 border-l-2 border-primary italic text-foreground">
-                “Visual consistency is never an accident—it comes from explicit design tokens.”
-              </blockquote>
-            </article>
-          ) : (
-            <div className="space-y-2.5 w-full max-w-lg">
-              <div className="ds-heading text-2xl font-semibold tracking-tight text-foreground">
-                H1 · Display Heading
-              </div>
-              <div className="ds-heading text-lg font-medium text-foreground">
-                H2 · Section Title
-              </div>
-              <div className="text-sm text-foreground">
-                Body · Regular paragraph copy using your active body font.
-              </div>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span>Muted · Supporting metadata</span>
-                <code className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-muted text-foreground">
-                  --font-mono
-                </code>
-              </div>
-            </div>
-          )}
+        <ComponentDocCard id="typography" name="Typography">
+          <article className="space-y-2.5 text-xs leading-relaxed w-full max-w-lg">
+            <h4 className="ds-heading text-base font-medium text-foreground">
+              Intentional Product Aesthetics
+            </h4>
+            <p className="text-muted-foreground">
+              A strong design system pairs the composability of{" "}
+              <code className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-muted text-foreground">
+                shadcn/ui
+              </code>{" "}
+              with clear, machine-readable visual tokens.
+            </p>
+            <blockquote className="pl-3 border-l-2 border-primary italic text-foreground">
+              “Visual consistency is never an accident—it comes from explicit design tokens.”
+            </blockquote>
+          </article>
         </ComponentDocCard>
       )}
     </>
