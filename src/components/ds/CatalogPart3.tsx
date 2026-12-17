@@ -72,6 +72,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [radioInvalid, setRadioInvalid] = useState(false);
   const [splitPct, setSplitPct] = useState(55);
   const [resizableDir, setResizableDir] = useState<"horizontal" | "vertical">("horizontal");
+  const [resizableDisabled, setResizableDisabled] = useState(false);
   const resizableRef = useRef<HTMLDivElement>(null);
   const [scrollOrient, setScrollOrient] = useState<"vertical" | "horizontal">("vertical");
   const [selectOpen, setSelectOpen] = useState(false);
@@ -1864,18 +1865,21 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="resizable"
           name="Resizable"
           toolbar={
-            <PlaygroundSelect
-              label="Direction"
-              value={resizableDir}
-              options={[
-                { value: "horizontal", label: "Horizontal" },
-                { value: "vertical", label: "Vertical" },
-              ]}
-              onChange={(v) => setResizableDir(v as typeof resizableDir)}
-            />
+            <>
+              <PlaygroundSelect
+                label="Direction"
+                value={resizableDir}
+                options={[
+                  { value: "horizontal", label: "Horizontal" },
+                  { value: "vertical", label: "Vertical" },
+                ]}
+                onChange={(v) => setResizableDir(v as typeof resizableDir)}
+              />
+              <PlaygroundCheck label="Disabled" checked={resizableDisabled} onChange={setResizableDisabled} />
+            </>
           }
         >
-          <div className="space-y-2 w-full max-w-md">
+          <div className={cn("space-y-2 w-full max-w-md", resizableDisabled && "opacity-45 pointer-events-none")}>
             <div
               ref={resizableRef}
               style={{ borderWidth: "var(--border-width)" }}

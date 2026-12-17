@@ -25,6 +25,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const { config } = useDesignSystem();
 
   const [collapsibleOpen, setCollapsibleOpen] = useState(false);
+  const [collapsibleDisabled, setCollapsibleDisabled] = useState(false);
   const [collapsibleType, setCollapsibleType] = useState<"list" | "text" | "media">("list");
   const [comboOpen, setComboOpen] = useState(false);
   const [comboSearch, setComboSearch] = useState("");
@@ -130,10 +131,16 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   checked={collapsibleOpen}
                   onChange={setCollapsibleOpen}
                 />
+                <PlaygroundCheck
+                  label="Disabled"
+                  checked={collapsibleDisabled}
+                  onChange={setCollapsibleDisabled}
+                />
               </div>
             </>
           }
         >
+          <div className={cn("w-full", collapsibleDisabled && "opacity-45 pointer-events-none")}>
           {collapsibleType === "list" && (
             <div className="space-y-2 text-xs w-full max-w-sm">
               <div className="flex items-center justify-between px-3 py-2 rounded-control bg-muted">
@@ -225,6 +232,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               )}
             </div>
           )}
+          </div>
         </ComponentDocCard>
       )}
 

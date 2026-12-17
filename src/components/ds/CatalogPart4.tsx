@@ -43,6 +43,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [tipVisible, setTipVisible] = useState(false);
   const [tipSide, setTipSide] = useState<"top" | "right" | "bottom" | "left">("top");
   const [tipShortcut, setTipShortcut] = useState(true);
+  const [tipDisabled, setTipDisabled] = useState(false);
   const [traceExpanded, setTraceExpanded] = useState(true);
   const [traceVariant, setTraceVariant] = useState<"collapsible" | "basic" | "status">("collapsible");
   const [sliderDisabled, setSliderDisabled] = useState(false);
@@ -943,7 +944,17 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setTipSide(v as typeof tipSide)}
               />
-              <PlaygroundCheck label="Shortcut" checked={tipShortcut} onChange={setTipShortcut} />
+              <div className="flex flex-wrap items-center gap-3.5">
+                <PlaygroundCheck label="Shortcut" checked={tipShortcut} onChange={setTipShortcut} />
+                <PlaygroundCheck
+                  label="Disabled"
+                  checked={tipDisabled}
+                  onChange={(next) => {
+                    setTipDisabled(next);
+                    if (next) setTipVisible(false);
+                  }}
+                />
+              </div>
             </>
           }
         >
@@ -951,14 +962,15 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             <Button
               variant="outline"
               size="sm"
-              onMouseEnter={() => setTipVisible(true)}
+              disabled={tipDisabled}
+              onMouseEnter={() => !tipDisabled && setTipVisible(true)}
               onMouseLeave={() => setTipVisible(false)}
-              onFocus={() => setTipVisible(true)}
+              onFocus={() => !tipDisabled && setTipVisible(true)}
               onBlur={() => setTipVisible(false)}
             >
               Hover to preview tooltip
             </Button>
-            {tipVisible && (
+            {tipVisible && !tipDisabled && (
               <div
                 role="tooltip"
                 className={cn(
