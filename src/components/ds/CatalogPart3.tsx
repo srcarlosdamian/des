@@ -37,7 +37,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
     };
   }, [navTab]);
   const [page, setPage] = useState(2);
-  const [pageVariant, setPageVariant] = useState<"all" | "default" | "simple" | "icons" | "table">("all");
+  const [pageVariant, setPageVariant] = useState<"default" | "simple" | "icons" | "table" | "all">("default");
   const [pageEllipsis, setPageEllipsis] = useState(true);
   const [pageRowsPerPage, setPageRowsPerPage] = useState("25");
   const [popOpen, setPopOpen] = useState(false);
@@ -63,16 +63,28 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
     };
   }, [popOpen]);
   const [progressVal, setProgressVal] = useState(68);
-  const [progressVariant, setProgressVariant] = useState<"all" | "default" | "segmented" | "quota" | "indeterminate">("all");
+  const [progressVariant, setProgressVariant] = useState<"default" | "segmented" | "quota" | "indeterminate" | "all">("default");
   const [progressSize, setProgressSize] = useState<"sm" | "md" | "lg">("md");
   const [progressLabel, setProgressLabel] = useState(true);
-  const [qChoice, setQChoice] = useState<string>("phosphor");
+  const [qVariant, setQVariant] = useState<"multi-step" | "single" | "multiple" | "freeform">("multi-step");
+  const [qStep, setQStep] = useState(0);
+  const [qChoice, setQChoice] = useState<string>("lucide");
+  const [qMulti, setQMulti] = useState<string[]>(["cards", "controls"]);
+  const [qOther, setQOther] = useState("");
+  const [qNotes, setQNotes] = useState("");
+  const [qSubmitted, setQSubmitted] = useState(false);
+  const [qShowProgress, setQShowProgress] = useState(true);
+  const [qShowShortcuts, setQShowShortcuts] = useState(true);
   const [radioPlan, setRadioPlan] = useState("studio");
-  const [radioVariant, setRadioVariant] = useState<"cards" | "list" | "horizontal">("cards");
+  const [radioVariant, setRadioVariant] = useState<"cards" | "list" | "horizontal">("list");
   const [radioInvalid, setRadioInvalid] = useState(false);
-  const [splitPct, setSplitPct] = useState(55);
-  const [resizableDir, setResizableDir] = useState<"horizontal" | "vertical">("horizontal");
+  const [splitPct, setSplitPct] = useState(50);
+  const [nestedSplitPct, setNestedSplitPct] = useState(35);
+  const [resizableDir, setResizableDir] = useState<"nested" | "horizontal" | "vertical">("nested");
+  const [resizableHandle, setResizableHandle] = useState(true);
+  const [resizableDisabled, setResizableDisabled] = useState(false);
   const resizableRef = useRef<HTMLDivElement>(null);
+  const resizableNestedRef = useRef<HTMLDivElement>(null);
   const [scrollOrient, setScrollOrient] = useState<"vertical" | "horizontal">("vertical");
   const [selectOpen, setSelectOpen] = useState(false);
   const [selectValue, setSelectValue] = useState("America/New_York (EST)");
@@ -97,7 +109,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [menuFullUrls, setMenuFullUrls] = useState(true);
   const [menuProfile, setMenuProfile] = useState<"andy" | "benoit" | "luis">("benoit");
   const [menuShareOpen, setMenuShareOpen] = useState(false);
-  const [msgView, setMsgView] = useState<"scroller" | "single">("scroller");
+  const [msgView, setMsgView] = useState<"scroller" | "ai-prose" | "single">("scroller");
   const [msgAlign, setMsgAlign] = useState<"both" | "start" | "end">("both");
   const [msgStatus, setMsgStatus] = useState<"sent" | "streaming" | "error">("sent");
   const [msgAvatar, setMsgAvatar] = useState(true);
@@ -351,7 +363,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setMarkerVariant(v as typeof markerVariant)}
               />
-              <PlaygroundCheck label="Icon" checked={markerIcon} onChange={setMarkerIcon} />
+              <PlaygroundCheck label="Icon" checked={markerIcon} onChange={setMarkerIcon} className="ml-auto" />
             </>
           }
         >
@@ -699,11 +711,12 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 value={msgView}
                 options={[
                   { value: "scroller", label: "Thread · Scroller" },
+                  { value: "ai-prose", label: "AI · Plain Prose" },
                   { value: "single", label: "Single Turn" },
                 ]}
                 onChange={(v) => setMsgView(v as typeof msgView)}
               />
-              {msgView === "single" && (
+              {(msgView === "single" || msgView === "ai-prose") && (
                 <PlaygroundSelect
                   label="Align"
                   value={msgAlign}
@@ -725,7 +738,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setMsgStatus(v as typeof msgStatus)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Avatars" checked={msgAvatar} onChange={setMsgAvatar} />
                 <PlaygroundCheck label="Footer" checked={msgFooter} onChange={setMsgFooter} />
                 <PlaygroundCheck label="Reactions" checked={msgReactions} onChange={setMsgReactions} />
@@ -734,12 +747,16 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           }
         >
           {(() => {
+            const isAiProse = msgView === "ai-prose";
             const assistantSurface =
               msgStatus === "error"
                 ? "bg-red-500/10 border-solid border-red-500/35 text-foreground"
-                : "bg-muted/70 border-solid border-border text-foreground";
-            const userSurface =
-              "bg-primary text-primary-foreground border-transparent";
+                : isAiProse
+                  ? "bg-transparent border-transparent px-0 py-0.5 text-foreground"
+                  : "bg-muted/70 border-solid border-border text-foreground";
+            const userSurface = isAiProse
+              ? "bg-muted text-foreground border-transparent"
+              : "bg-primary text-primary-foreground border-transparent";
 
             const renderFooter = (isUser: boolean) => {
               if (!msgFooter && !msgReactions && msgStatus === "sent") return null;
@@ -780,7 +797,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                         aria-label="Helpful"
                         title="Helpful"
                       >
-                        <LiveIcon name="check" size={12} scaleWithSystem={false} />
+                        <LiveIcon name="thumbs-up" size={12} scaleWithSystem={false} />
                       </button>
                     </div>
                   )}
@@ -823,7 +840,8 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               role: "user" | "ai",
               text: string,
               time: string,
-              idx: number
+              idx: number,
+              isLastAi = false
             ) => {
               const isUser = role === "user";
               return (
@@ -843,13 +861,13 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                           : "bg-muted text-foreground"
                       )}
                     >
-                      {isUser ? "CD" : "DS"}
+                      {isUser ? "CD" : <LiveIcon name="sparkles" size={12} scaleWithSystem={false} />}
                     </span>
                   )}
                   <div className={cn("space-y-1 max-w-[82%] min-w-0", isUser && "items-end flex flex-col")}>
                     <div className={cn("flex items-baseline gap-2", isUser && "flex-row-reverse")}>
                       <span className="text-[11px] font-medium text-foreground">
-                        {isUser ? "You" : "Des Assistant"}
+                        {isUser ? "Carlos Damian" : "Des Assistant"}
                       </span>
                       <span className="font-mono text-[10px] text-muted-foreground">
                         {time}
@@ -857,17 +875,22 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     </div>
                     <div
                       style={{
-                        borderWidth: isUser ? "0px" : "var(--border-width)",
+                        borderWidth: isUser || isAiProse ? "0px" : "var(--border-width)",
                         ...(isUser
                           ? { borderBottomRightRadius: "calc(var(--radius-card) * 0.3)" }
-                          : { borderBottomLeftRadius: "calc(var(--radius-card) * 0.3)" }),
+                          : isAiProse
+                            ? {}
+                            : { borderBottomLeftRadius: "calc(var(--radius-card) * 0.3)" }),
                       }}
                       className={cn(
                         "rounded-card px-3.5 py-2.5 leading-relaxed",
                         isUser ? userSurface : assistantSurface
                       )}
                     >
-                      {text}
+                      <span>{text}</span>
+                      {isLastAi && msgStatus === "streaming" && (
+                        <span className="inline-block w-1.5 h-3.5 ml-1 align-middle bg-primary animate-pulse rounded-[1px]" />
+                      )}
                     </div>
                     {renderFooter(isUser)}
                   </div>
@@ -875,7 +898,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               );
             };
 
-            if (msgView === "single") {
+            if (msgView === "single" || msgView === "ai-prose") {
               return (
                 <div className="w-full max-w-md space-y-3">
                   {(msgAlign === "both" || msgAlign === "end") &&
@@ -883,9 +906,12 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   {(msgAlign === "both" || msgAlign === "start") &&
                     renderTurn(
                       "ai",
-                      "Applied your active tokens across surfaces, typography, and footer actions.",
+                      isAiProse
+                        ? "Done — updated Card to flat matte surfaces, bound Button to --radius-button, and kept minimal color restraint."
+                        : "Applied your active tokens across surfaces, typography, and footer actions.",
                       "16:32",
-                      1
+                      1,
+                      true
                     )}
                 </div>
               );
@@ -895,14 +921,20 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               <div className="relative w-full max-w-md">
                 <div
                   ref={scrollerRef}
-                  className="h-52 overflow-y-auto space-y-3 pr-2"
+                  className="h-56 overflow-y-auto space-y-3 pr-2"
                 >
+                  <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground">
+                    <span className="h-px flex-1 bg-border/60" />
+                    <span>Today</span>
+                    <span className="h-px flex-1 bg-border/60" />
+                  </div>
                   {chatItems.map((m, idx) =>
                     renderTurn(
                       m.from as "user" | "ai",
                       m.text,
                       `16:${30 + idx}`,
-                      idx
+                      idx,
+                      idx === chatItems.length - 1 && m.from === "ai"
                     )
                   )}
                 </div>
@@ -962,7 +994,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setNativeSize(v as typeof nativeSize)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Groups" checked={nativeGroups} onChange={setNativeGroups} />
                 <PlaygroundCheck label="Invalid" checked={nativeInvalid} onChange={setNativeInvalid} />
                 <PlaygroundCheck label="Disabled" checked={nativeDisabled} onChange={setNativeDisabled} />
@@ -1186,15 +1218,15 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 label="Variant"
                 value={pageVariant}
                 options={[
-                  { value: "all", label: "All" },
                   { value: "default", label: "Default" },
                   { value: "simple", label: "Simple" },
                   { value: "icons", label: "Icons Only" },
                   { value: "table", label: "Data Table" },
+                  { value: "all", label: "All" },
                 ]}
                 onChange={(v) => setPageVariant(v as typeof pageVariant)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Ellipsis" checked={pageEllipsis} onChange={setPageEllipsis} />
                 <PlaygroundCheck label="Disabled" checked={pageDisabled} onChange={setPageDisabled} />
               </div>
@@ -1247,7 +1279,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                           <Button
                             key={item}
                             size="icon-sm"
-                            variant={currentPage === item ? "default" : "ghost"}
+                            variant={currentPage === item ? "outline" : "ghost"}
                             aria-current={currentPage === item ? "page" : undefined}
                             disabled={pageDisabled}
                             onClick={() => setPage(item)}
@@ -1281,7 +1313,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                         <Button
                           key={n}
                           size="icon-sm"
-                          variant={currentPage === n ? "default" : "ghost"}
+                          variant={currentPage === n ? "outline" : "ghost"}
                           aria-current={currentPage === n ? "page" : undefined}
                           disabled={pageDisabled}
                           onClick={() => setPage(n)}
@@ -1421,7 +1453,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setPopAlign(v as typeof popAlign)}
               />
-              <PlaygroundCheck label="Disabled" checked={popDisabled} onChange={setPopDisabled} />
+              <PlaygroundCheck label="Disabled" checked={popDisabled} onChange={setPopDisabled} className="ml-auto" />
             </>
           }
         >
@@ -1446,7 +1478,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 role="dialog"
                 style={{ borderWidth: "var(--border-width)" }}
                 className={cn(
-                  "absolute top-full mt-2 w-72 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-4 shadow-elevated text-xs space-y-3 z-30",
+                  "ds-pop-in absolute top-full mt-2 w-72 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-4 shadow-elevated text-xs space-y-3 z-30",
                   popAlign === "start" && "left-0",
                   popAlign === "center" && "left-1/2 -translate-x-1/2",
                   popAlign === "end" && "right-0"
@@ -1502,11 +1534,11 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 label="Variant"
                 value={progressVariant}
                 options={[
-                  { value: "all", label: "All" },
-                  { value: "default", label: "Linear" },
+                  { value: "default", label: "Simple" },
                   { value: "segmented", label: "Segmented" },
                   { value: "quota", label: "Quota / Usage" },
                   { value: "indeterminate", label: "Indeterminate" },
+                  { value: "all", label: "All" },
                 ]}
                 onChange={(v) => setProgressVariant(v as typeof progressVariant)}
               />
@@ -1515,29 +1547,29 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 value={progressSize}
                 options={[
                   { value: "sm", label: "Small · sm" },
-                  { value: "md", label: "Medium · md" },
+                  { value: "md", label: "Default · md" },
                   { value: "lg", label: "Large · lg" },
                 ]}
                 onChange={(v) => setProgressSize(v as typeof progressSize)}
               />
-              <PlaygroundCheck label="Label" checked={progressLabel} onChange={setProgressLabel} />
+              <PlaygroundCheck label="Label" checked={progressLabel} onChange={setProgressLabel} className="ml-auto" />
             </>
           }
         >
           {(() => {
-            const trackH = progressSize === "sm" ? "h-1" : progressSize === "lg" ? "h-3" : "h-2";
+            const trackH = progressSize === "sm" ? "h-1" : progressSize === "lg" ? "h-2" : "h-1.5";
             const steps = ["Setup", "Tokens", "Components", "Export"];
             const activeStepIdx = Math.min(3, Math.floor((progressVal / 100) * 4));
             const quotaPct = 84;
 
             return (
-              <div className="space-y-5 text-xs w-full max-w-md">
+              <div className="space-y-5 text-xs w-full max-w-sm">
                 {(progressVariant === "all" || progressVariant === "default") && (
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     {progressLabel && (
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-medium text-foreground">
-                          {progressVal === 100 ? "Tokens synced" : "Syncing design tokens"}
+                          Upload progress
                         </span>
                         <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
                           {progressVal}%
@@ -1549,37 +1581,19 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                       aria-valuenow={progressVal}
                       aria-valuemin={0}
                       aria-valuemax={100}
-                      className={cn("w-full rounded-full bg-accent overflow-hidden", trackH)}
+                      title="Click anywhere on track to adjust progress"
+                      onClick={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const next = Math.round(
+                          Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100))
+                        );
+                        setProgressVal(next);
+                      }}
+                      className={cn("w-full rounded-full bg-muted overflow-hidden cursor-pointer", trackH)}
                     >
                       <div
-                        className={cn(
-                          "h-full rounded-full transition-all duration-300",
-                          progressVal === 100 ? "bg-emerald-500" : "bg-primary"
-                        )}
+                        className="h-full rounded-full bg-primary transition-all duration-200"
                         style={{ width: `${progressVal}%` }}
-                      />
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                      <div className="flex flex-wrap gap-1.5">
-                        {[0, 25, 68, 100].map((v) => (
-                          <Button
-                            key={v}
-                            size="xs"
-                            variant={progressVal === v ? "default" : "subtle"}
-                            onClick={() => setProgressVal(v)}
-                          >
-                            {v}%
-                          </Button>
-                        ))}
-                      </div>
-                      <input
-                        type="range"
-                        min={0}
-                        max={100}
-                        value={progressVal}
-                        aria-label="Progress value"
-                        onChange={(e) => setProgressVal(Number(e.target.value))}
-                        className="w-24 accent-primary cursor-pointer"
                       />
                     </div>
                   </div>
@@ -1686,51 +1700,318 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="questionnaire"
           name="Questionnaire"
           toolbar={
-            <PlaygroundCheck label="Disabled" checked={qDisabled} onChange={setQDisabled} />
+            <>
+              <PlaygroundSelect
+                label="Variant"
+                value={qVariant}
+                options={[
+                  { value: "multi-step", label: "Multi-step" },
+                  { value: "single", label: "Single Selection" },
+                  { value: "multiple", label: "Multiple Selection" },
+                  { value: "freeform", label: "Freeform" },
+                ]}
+                onChange={(v) => {
+                  const next = v as typeof qVariant;
+                  setQVariant(next);
+                  setQSubmitted(false);
+                  if (next === "single") setQStep(0);
+                  else if (next === "multiple") setQStep(1);
+                  else if (next === "freeform") setQStep(2);
+                  else setQStep(0);
+                }}
+              />
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+                <PlaygroundCheck label="Progress" checked={qShowProgress} onChange={setQShowProgress} />
+                <PlaygroundCheck label="Shortcuts" checked={qShowShortcuts} onChange={setQShowShortcuts} />
+                <PlaygroundCheck label="Disabled" checked={qDisabled} onChange={setQDisabled} />
+              </div>
+            </>
           }
         >
-          <div
-            className={cn(
-              "space-y-2.5 text-xs w-full max-w-md",
-              qDisabled && "opacity-45 pointer-events-none"
-            )}
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-foreground">
-                Which icon library should this project use?
-              </span>
-              <span className="font-mono text-[10px] text-muted-foreground">1 / 1</span>
-            </div>
-            <div className="space-y-1.5">
-              {[
-                { id: "phosphor", label: "(Recommended) Phosphor Icons — 6 multi-style weights" },
-                { id: "tabler", label: "Tabler Icons — 5,900+ technical SaaS icons" },
-                { id: "lucide", label: "Lucide React — Native shadcn default" },
-              ].map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setQChoice(opt.id)}
-                  className={`w-full text-left px-3 py-2 rounded-box border transition-colors cursor-pointer flex items-center justify-between ${
-                    qChoice === opt.id
-                      ? "border-primary bg-primary-soft/60 font-medium"
-                      : "border-border/70 hover:bg-muted"
-                  }`}
+          {(() => {
+            const totalSteps = qVariant === "multi-step" ? 3 : 1;
+            const activeStep =
+              qVariant === "single"
+                ? 0
+                : qVariant === "multiple"
+                  ? 1
+                  : qVariant === "freeform"
+                    ? 2
+                    : qStep;
+            const displayIndex = qVariant === "multi-step" ? qStep + 1 : 1;
+
+            if (qSubmitted) {
+              return (
+                <div
+                  style={{ borderWidth: "var(--border-width)" }}
+                  className={cn(
+                    "ds-surface w-full max-w-md rounded-card border-solid border-foreground/15 bg-card p-5 text-xs space-y-3",
+                    qDisabled && "opacity-45 pointer-events-none"
+                  )}
                 >
-                  <span>{opt.label}</span>
-                  <span
-                    className={`h-3.5 w-3.5 rounded-full border-px flex items-center justify-center ${
-                      qChoice === opt.id ? "border-foreground" : "border-muted-foreground"
-                    }`}
+                  <div className="flex items-center gap-2 font-semibold text-foreground">
+                    <LiveIcon name="check-circle" size={16} className="text-emerald-500" />
+                    <span>Preferences saved</span>
+                  </div>
+                  <p className="text-muted-foreground">
+                    Icon library: <span className="font-mono text-foreground">{qChoice}</span> ·
+                    Borders:{" "}
+                    <span className="font-mono text-foreground">
+                      {qMulti.length ? qMulti.join(", ") : "none"}
+                    </span>
+                    {qMulti.includes("other") && qOther.trim() ? ` (${qOther.trim()})` : ""}
+                    {qNotes.trim() ? ` · Notes: "${qNotes.trim()}"` : ""}
+                  </p>
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    disabled={qDisabled}
+                    onClick={() => {
+                      setQSubmitted(false);
+                      setQStep(0);
+                    }}
                   >
-                    {qChoice === opt.id && (
-                      <span className="h-2 w-2 rounded-full bg-foreground" />
+                    Start over
+                  </Button>
+                </div>
+              );
+            }
+
+            return (
+              <div
+                style={{ borderWidth: "var(--border-width)" }}
+                className={cn(
+                  "ds-surface w-full max-w-md rounded-card border-solid border-foreground/15 bg-card p-4 space-y-3.5 text-xs",
+                  qDisabled && "opacity-45 pointer-events-none"
+                )}
+              >
+                {qShowProgress && (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                      <span>Setup wizard</span>
+                      <span className="font-mono tabular-nums">
+                        {displayIndex} / {totalSteps}
+                      </span>
+                    </div>
+                    <div className="h-1 w-full rounded-full bg-muted overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-primary transition-all duration-200"
+                        style={{ width: `${(displayIndex / totalSteps) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {activeStep === 0 && (
+                  <div className="space-y-2.5">
+                    <div className="space-y-0.5">
+                      <div className="font-semibold text-foreground">
+                        Which icon library should this project use?
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">
+                        Choose one default icon set for all generated primitives.
+                      </p>
+                    </div>
+                    <div className="space-y-1.5">
+                      {[
+                        { id: "lucide", key: "1", label: "Lucide React — Native shadcn default" },
+                        { id: "phosphor", key: "2", label: "Phosphor Icons — 6 multi-style weights" },
+                        { id: "tabler", key: "3", label: "Tabler Icons — Technical SaaS icons" },
+                      ].map((opt) => {
+                        const active = qChoice === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            disabled={qDisabled}
+                            onClick={() => setQChoice(opt.id)}
+                            style={{ borderWidth: "var(--control-border-width)" }}
+                            className={cn(
+                              "w-full text-left px-3 py-2 rounded-control border-solid transition-colors cursor-pointer flex items-center justify-between gap-2",
+                              active
+                                ? "border-foreground/60 bg-muted/40 font-medium ring-1 ring-inset ring-foreground/20"
+                                : "border-foreground/15 hover:bg-muted/60"
+                            )}
+                          >
+                            <span className="flex items-center gap-2 min-w-0">
+                              {qShowShortcuts && (
+                                <kbd className="inline-flex h-4 min-w-[16px] items-center justify-center rounded bg-muted px-1 font-mono text-[10px] text-muted-foreground shrink-0">
+                                  {opt.key}
+                                </kbd>
+                              )}
+                              <span className="truncate">{opt.label}</span>
+                            </span>
+                            <span
+                              className={cn(
+                                "h-4 w-4 rounded-full ring-1 ring-inset flex items-center justify-center shrink-0",
+                                active ? "ring-primary" : "ring-foreground/35"
+                              )}
+                            >
+                              {active && <span className="h-2 w-2 rounded-full bg-primary" />}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {activeStep === 1 && (
+                  <div className="space-y-2.5">
+                    <div className="space-y-0.5">
+                      <div className="font-semibold text-foreground">
+                        Which surfaces should display borders?
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">
+                        Select all that apply. You can combine multiple surfaces.
+                      </p>
+                    </div>
+                    <div className="space-y-1.5">
+                      {[
+                        { id: "cards", key: "1", label: "Cards & panels" },
+                        { id: "controls", key: "2", label: "Inputs & selects" },
+                        { id: "tables", key: "3", label: "Tables & dividers" },
+                        { id: "other", key: "4", label: "Other (specify)" },
+                      ].map((opt) => {
+                        const checked = qMulti.includes(opt.id);
+                        return (
+                          <div key={opt.id} className="space-y-1.5">
+                            <button
+                              type="button"
+                              disabled={qDisabled}
+                              onClick={() =>
+                                setQMulti((prev) =>
+                                  prev.includes(opt.id)
+                                    ? prev.filter((x) => x !== opt.id)
+                                    : [...prev, opt.id]
+                                )
+                              }
+                              style={{ borderWidth: "var(--control-border-width)" }}
+                              className={cn(
+                                "w-full text-left px-3 py-2 rounded-control border-solid transition-colors cursor-pointer flex items-center justify-between gap-2",
+                                checked
+                                  ? "border-foreground/60 bg-muted/40 font-medium ring-1 ring-inset ring-foreground/20"
+                                  : "border-foreground/15 hover:bg-muted/60"
+                              )}
+                            >
+                              <span className="flex items-center gap-2 min-w-0">
+                                {qShowShortcuts && (
+                                  <kbd className="inline-flex h-4 min-w-[16px] items-center justify-center rounded bg-muted px-1 font-mono text-[10px] text-muted-foreground shrink-0">
+                                    {opt.key}
+                                  </kbd>
+                                )}
+                                <span className="truncate">{opt.label}</span>
+                              </span>
+                              <span
+                                className={cn(
+                                  "h-4 w-4 rounded ring-1 ring-inset flex items-center justify-center shrink-0",
+                                  checked
+                                    ? "bg-primary text-primary-foreground ring-primary"
+                                    : "ring-foreground/35"
+                                )}
+                              >
+                                {checked && <LiveIcon name="check" size={11} scaleWithSystem={false} />}
+                              </span>
+                            </button>
+                            {opt.id === "other" && checked && (
+                              <input
+                                type="text"
+                                disabled={qDisabled}
+                                value={qOther}
+                                onChange={(e) => setQOther(e.target.value)}
+                                placeholder="e.g. Popovers, tooltips, or modals…"
+                                style={{
+                                  borderWidth: "var(--control-border-width)",
+                                  backgroundColor: "var(--input-bg)",
+                                }}
+                                className="w-full h-8 px-3 rounded-control border-solid border-foreground/15 text-xs focus:outline-none focus:border-primary"
+                              />
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {activeStep === 2 && (
+                  <div className="space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="space-y-0.5">
+                        <label htmlFor="q-notes" className="font-semibold text-foreground block">
+                          Any extra token notes?
+                        </label>
+                        <p className="text-[11px] text-muted-foreground">
+                          Share any layout or token requirements in your own words.
+                        </p>
+                      </div>
+                      <span className="text-[10px] text-muted-foreground shrink-0 pt-0.5">Optional</span>
+                    </div>
+                    <textarea
+                      id="q-notes"
+                      disabled={qDisabled}
+                      value={qNotes}
+                      onChange={(e) => setQNotes(e.target.value)}
+                      placeholder="e.g. Keep buttons flat with hairline borders…"
+                      style={{
+                        borderWidth: "var(--control-border-width)",
+                        backgroundColor: "var(--input-bg)",
+                      }}
+                      className="w-full min-h-[72px] px-3 py-2 rounded-control border-solid border-foreground/15 text-xs focus:outline-none focus:border-primary"
+                    />
+                  </div>
+                )}
+
+                {/* QuestionnaireActions */}
+                <div className="flex items-center justify-between pt-1">
+                  <div>
+                    {qVariant === "multi-step" && qStep > 0 && (
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        disabled={qDisabled}
+                        onClick={() => setQStep((s) => Math.max(0, s - 1))}
+                      >
+                        Previous
+                      </Button>
                     )}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {(activeStep === 2 || qVariant === "multiple") && (
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        disabled={qDisabled}
+                        onClick={() => {
+                          if (activeStep === 2) setQNotes("");
+                          setQSubmitted(true);
+                        }}
+                      >
+                        Skip
+                      </Button>
+                    )}
+                    {qVariant === "multi-step" && qStep < totalSteps - 1 ? (
+                      <Button
+                        size="xs"
+                        disabled={qDisabled}
+                        onClick={() => setQStep((s) => Math.min(totalSteps - 1, s + 1))}
+                      >
+                        Next
+                      </Button>
+                    ) : (
+                      <Button
+                        size="xs"
+                        disabled={qDisabled}
+                        onClick={() => setQSubmitted(true)}
+                      >
+                        Submit
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
@@ -1751,7 +2032,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setRadioVariant(v as typeof radioVariant)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Invalid" checked={radioInvalid} onChange={setRadioInvalid} />
                 <PlaygroundCheck label="Disabled" checked={radioDisabled} onChange={setRadioDisabled} />
               </div>
@@ -1778,21 +2059,26 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                           aria-checked={active}
                           disabled={radioDisabled}
                           onClick={() => setRadioPlan(plan.id)}
-                          style={{ borderWidth: "var(--control-border-width)" }}
+                          style={{ borderWidth: "var(--border-width)" }}
                           className={cn(
-                            "p-3 rounded-box border-solid text-left cursor-pointer transition-colors",
-                            radioInvalid && "border-red-500/70",
-                            active
-                              ? "border-primary bg-primary/5"
-                              : "border-foreground/15 hover:bg-muted/40"
+                            "ds-surface p-3 rounded-box border-solid text-left cursor-pointer transition-colors",
+                            radioInvalid
+                              ? "border-red-500/70 ring-1 ring-inset ring-red-500/60"
+                              : active
+                                ? "border-foreground/60 bg-muted/40 ring-1 ring-inset ring-foreground/20"
+                                : "border-foreground/15 bg-card hover:bg-muted/50"
                           )}
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-semibold">{plan.title}</span>
                             <span
                               className={cn(
-                                "h-4 w-4 rounded-full border flex items-center justify-center shrink-0",
-                                active ? "border-primary" : "border-foreground/30"
+                                "h-4 w-4 rounded-full ring-1 ring-inset flex items-center justify-center shrink-0 transition-colors",
+                                radioInvalid
+                                  ? "ring-red-500"
+                                  : active
+                                    ? "ring-primary"
+                                    : "ring-foreground/35"
                               )}
                             >
                               {active && <span className="h-2 w-2 rounded-full bg-primary" />}
@@ -1826,12 +2112,12 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                         >
                           <span
                             className={cn(
-                              "mt-0.5 h-4 w-4 rounded-full border flex items-center justify-center shrink-0 transition-colors",
+                              "mt-0.5 h-4 w-4 rounded-full ring-1 ring-inset flex items-center justify-center shrink-0 transition-colors",
                               radioInvalid
-                                ? "border-red-500"
+                                ? "ring-red-500"
                                 : active
-                                  ? "border-primary"
-                                  : "border-foreground/30 group-hover:border-foreground/60"
+                                  ? "ring-primary"
+                                  : "ring-foreground/35 group-hover:ring-foreground/65"
                             )}
                           >
                             {active && <span className="h-2 w-2 rounded-full bg-primary" />}
@@ -1864,87 +2150,133 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="resizable"
           name="Resizable"
           toolbar={
-            <PlaygroundSelect
-              label="Direction"
-              value={resizableDir}
-              options={[
-                { value: "horizontal", label: "Horizontal" },
-                { value: "vertical", label: "Vertical" },
-              ]}
-              onChange={(v) => setResizableDir(v as typeof resizableDir)}
-            />
+            <>
+              <PlaygroundSelect
+                label="Layout"
+                value={resizableDir}
+                options={[
+                  { value: "nested", label: "Nested" },
+                  { value: "horizontal", label: "Horizontal" },
+                  { value: "vertical", label: "Vertical" },
+                ]}
+                onChange={(v) => setResizableDir(v as typeof resizableDir)}
+              />
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+                <PlaygroundCheck label="Handle" checked={resizableHandle} onChange={setResizableHandle} />
+                <PlaygroundCheck label="Disabled" checked={resizableDisabled} onChange={setResizableDisabled} />
+              </div>
+            </>
           }
         >
-          <div className="space-y-2 w-full max-w-md">
-            <div
-              ref={resizableRef}
-              style={{ borderWidth: "var(--border-width)" }}
-              className={cn(
-                "ds-surface rounded-box border-solid border-foreground/15 bg-card overflow-hidden flex text-xs select-none",
-                resizableDir === "horizontal" ? "h-28 flex-row" : "h-40 flex-col"
-              )}
-            >
-              <div
-                style={resizableDir === "horizontal" ? { width: `${splitPct}%` } : { height: `${splitPct}%` }}
-                className="bg-muted/60 flex items-center justify-center font-mono text-[11px] shrink-0"
-              >
-                Canvas ({splitPct}%)
-              </div>
+          {(() => {
+            const isVertical = resizableDir === "vertical";
+            const startResize = (
+              containerEl: HTMLDivElement | null,
+              axis: "horizontal" | "vertical",
+              setter: React.Dispatch<React.SetStateAction<number>>,
+              e: React.PointerEvent
+            ) => {
+              if (resizableDisabled || !containerEl) return;
+              e.preventDefault();
+              const onMove = (ev: PointerEvent) => {
+                const rect = containerEl.getBoundingClientRect();
+                const pct =
+                  axis === "horizontal"
+                    ? ((ev.clientX - rect.left) / rect.width) * 100
+                    : ((ev.clientY - rect.top) / rect.height) * 100;
+                setter(Math.round(Math.min(80, Math.max(20, pct))));
+              };
+              const onUp = () => {
+                window.removeEventListener("pointermove", onMove);
+                window.removeEventListener("pointerup", onUp);
+              };
+              window.addEventListener("pointermove", onMove);
+              window.addEventListener("pointerup", onUp);
+            };
+
+            const renderDivider = (
+              axis: "horizontal" | "vertical",
+              val: number,
+              setter: React.Dispatch<React.SetStateAction<number>>,
+              containerRef: React.RefObject<HTMLDivElement | null>
+            ) => (
               <div
                 role="separator"
-                aria-orientation={resizableDir}
-                aria-valuenow={splitPct}
-                aria-valuemin={25}
-                aria-valuemax={75}
-                tabIndex={0}
-                onPointerDown={(e) => {
-                  e.preventDefault();
-                  const container = resizableRef.current;
-                  if (!container) return;
-                  const onMove = (ev: PointerEvent) => {
-                    const rect = container.getBoundingClientRect();
-                    const pct =
-                      resizableDir === "horizontal"
-                        ? ((ev.clientX - rect.left) / rect.width) * 100
-                        : ((ev.clientY - rect.top) / rect.height) * 100;
-                    setSplitPct(Math.round(Math.min(75, Math.max(25, pct))));
-                  };
-                  const onUp = () => {
-                    window.removeEventListener("pointermove", onMove);
-                    window.removeEventListener("pointerup", onUp);
-                  };
-                  window.addEventListener("pointermove", onMove);
-                  window.addEventListener("pointerup", onUp);
-                }}
+                aria-orientation={axis}
+                aria-valuenow={val}
+                aria-valuemin={20}
+                aria-valuemax={80}
+                tabIndex={resizableDisabled ? -1 : 0}
+                onPointerDown={(e) => startResize(containerRef.current, axis, setter, e)}
                 onKeyDown={(e) => {
-                  if (e.key === "ArrowLeft" || e.key === "ArrowUp") setSplitPct((p) => Math.max(25, p - 5));
-                  if (e.key === "ArrowRight" || e.key === "ArrowDown") setSplitPct((p) => Math.min(75, p + 5));
+                  if (resizableDisabled) return;
+                  if (e.key === "ArrowLeft" || e.key === "ArrowUp") setter((p) => Math.max(20, p - 5));
+                  if (e.key === "ArrowRight" || e.key === "ArrowDown") setter((p) => Math.min(80, p + 5));
                 }}
                 className={cn(
-                  "bg-border/60 hover:bg-primary/20 flex items-center justify-center transition-colors shrink-0",
-                  resizableDir === "horizontal" ? "w-3 cursor-col-resize" : "h-3 cursor-row-resize"
+                  "relative bg-border flex items-center justify-center shrink-0 transition-colors hover:bg-primary/40 focus:outline-none focus-visible:bg-primary",
+                  axis === "horizontal" ? "w-px cursor-col-resize" : "h-px cursor-row-resize"
                 )}
               >
-                <LiveIcon
-                  name="grip-vertical"
-                  size={14}
-                  className={cn("text-muted-foreground", resizableDir === "vertical" && "rotate-90")}
-                />
+                {resizableHandle && (
+                  <div
+                    className={cn(
+                      "z-10 flex items-center justify-center rounded-sm border border-border bg-muted text-muted-foreground",
+                      axis === "horizontal" ? "h-4 w-3" : "h-3 w-4"
+                    )}
+                  >
+                    <LiveIcon
+                      name="grip-vertical"
+                      size={10}
+                      scaleWithSystem={false}
+                      className={axis === "vertical" ? "rotate-90" : undefined}
+                    />
+                  </div>
+                )}
               </div>
-              <div className="flex-1 bg-background flex items-center justify-center font-mono text-[11px]">
-                Inspector ({100 - splitPct}%)
+            );
+
+            return (
+              <div className={cn("w-full max-w-md", resizableDisabled && "opacity-45 pointer-events-none")}>
+                <div
+                  ref={resizableRef}
+                  style={{ borderWidth: "var(--border-width)" }}
+                  className={cn(
+                    "ds-surface h-48 rounded-card border-solid border-foreground/15 bg-background overflow-hidden flex text-xs select-none",
+                    isVertical ? "flex-col" : "flex-row"
+                  )}
+                >
+                  <div
+                    style={isVertical ? { height: `${splitPct}%` } : { width: `${splitPct}%` }}
+                    className="flex items-center justify-center p-4 font-semibold text-foreground shrink-0"
+                  >
+                    One
+                  </div>
+
+                  {renderDivider(isVertical ? "vertical" : "horizontal", splitPct, setSplitPct, resizableRef)}
+
+                  {resizableDir === "nested" ? (
+                    <div ref={resizableNestedRef} className="flex-1 flex flex-col min-w-0 min-h-0">
+                      <div
+                        style={{ height: `${nestedSplitPct}%` }}
+                        className="flex items-center justify-center p-4 font-semibold text-foreground shrink-0"
+                      >
+                        Two
+                      </div>
+                      {renderDivider("vertical", nestedSplitPct, setNestedSplitPct, resizableNestedRef)}
+                      <div className="flex-1 flex items-center justify-center p-4 font-semibold text-foreground">
+                        Three
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex-1 flex items-center justify-center p-4 font-semibold text-foreground">
+                      Two
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-            <input
-              type="range"
-              min={25}
-              max={75}
-              value={splitPct}
-              onChange={(e) => setSplitPct(Number(e.target.value))}
-              aria-label="Resize panels"
-              className="w-full h-1 accent-primary cursor-pointer"
-            />
-          </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
@@ -2017,7 +2349,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setSelectSize(v as typeof selectSize)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Groups" checked={selectGroups} onChange={setSelectGroups} />
                 <PlaygroundCheck label="Invalid" checked={selectInvalid} onChange={setSelectInvalid} />
                 <PlaygroundCheck
@@ -2044,7 +2376,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               }}
               className={cn(
                 "w-full px-3.5 rounded-control border-solid border-foreground/15 shadow-input flex items-center justify-between font-medium cursor-pointer transition-colors",
-                selectSize === "sm" ? "h-8" : "h-10",
+                selectSize === "sm" ? "h-8" : "h-9",
                 selectInvalid && "border-red-500 ring-2 ring-red-500/20"
               )}
             >

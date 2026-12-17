@@ -4,6 +4,7 @@ import { cn, copyToClipboard } from "@/lib/utils";
 import { useDesignSystem } from "@/context/DesignSystemContext";
 import { ALL_CATALOG_ITEMS } from "./CatalogRegistry";
 import { LiveIcon } from "./LiveIcon";
+import { SYSTEM_COLORS } from "@/lib/colorEngine";
 
 export const Badge: React.FC<{
   variant?:
@@ -123,7 +124,8 @@ export const PlaygroundCheck: React.FC<{
   label: string;
   checked: boolean;
   onChange: (next: boolean) => void;
-}> = ({ label, checked, onChange }) => {
+  className?: string;
+}> = ({ label, checked, onChange, className }) => {
   const { config } = useDesignSystem();
   const boxRadius = `${Math.min(config.controlRadiusPx, 5)}px`;
   return (
@@ -132,7 +134,10 @@ export const PlaygroundCheck: React.FC<{
       role="checkbox"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground transition-colors select-none cursor-pointer py-0.5"
+      className={cn(
+        "inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground transition-colors select-none cursor-pointer py-0.5",
+        className
+      )}
     >
       <span
         style={
@@ -320,7 +325,7 @@ export const ComponentDocCard: React.FC<{
     <div id={`comp-${id}`} className="space-y-3">
       <div className="relative w-full rounded-xl border border-foreground/[0.07] dark:border-white/[0.08] bg-background">
         {toolbar && (
-          <div className="relative z-20 px-4 py-2 rounded-t-[11px] bg-muted/35 border-b border-foreground/[0.06] dark:border-white/[0.07] flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="relative z-20 px-4 py-2 rounded-t-[11px] bg-muted/35 border-b border-foreground/[0.06] dark:border-white/[0.07] flex flex-wrap items-center justify-start gap-x-4 gap-y-2">
             {toolbar}
           </div>
         )}
@@ -336,6 +341,149 @@ export const ComponentDocCard: React.FC<{
           <span className="font-mono text-[11px]">/components/{id}</span>
         </div>
       )}
+    </div>
+  );
+};
+
+export const SystemColorsGrid: React.FC = () => {
+  const { resolvedMode } = useDesignSystem();
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-medium text-foreground">System Colors</span>
+          <span className="font-mono text-[10px] text-muted-foreground">
+            iOS &amp; Tailwind semantic · {resolvedMode === "dark" ? "Dark" : "Light"} calibrated
+          </span>
+        </div>
+        <span className="font-mono text-[11px] text-muted-foreground">Alerts · Badges · Charts</span>
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-1.5">
+        {SYSTEM_COLORS.map((item) => {
+          const hex = resolvedMode === "dark" ? item.darkHex : item.lightHex;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={async () => {
+                await copyToClipboard(hex);
+                toast.success(`Copied ${item.name} (${hex})`);
+              }}
+              title={`${item.name} · ${item.tailwind} · ${item.role} · ${hex}`}
+              className="group text-left rounded-lg overflow-hidden bg-muted transition-all hover:opacity-90 cursor-pointer"
+            >
+              <div
+                className="h-11 w-full p-1.5 flex items-end justify-between"
+                style={{ backgroundColor: hex }}
+              >
+                <span
+                  className={cn(
+                    "font-mono text-[10px] font-medium",
+                    item.isLight ? "text-neutral-900" : "text-white"
+                  )}
+                >
+                  {item.name}
+                </span>
+              </div>
+              <div className="px-1.5 py-1 space-y-0.5">
+                <div className="font-mono text-[9px] text-foreground/80 truncate">{hex}</div>
+                <div className="font-mono text-[9px] text-muted-foreground truncate">
+                  {item.tailwind}
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+export const RangeSlider: React.FC<{
+  min?: number;
+  max?: number;
+  step?: number;
+  value: number;
+  onChange: (value: number) => void;
+  ariaLabel?: string;
+  centered?: boolean;
+}> = ({ min = 0, max = 100, step = 1, value, onChange, ariaLabel, centered = false }) => {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [dragging, setDragging] = useState(false);
+
+  const clampStep = (raw: number) => {
+    const stepped = Math.round((raw - min) / step) * step + min;
+    return Math.max(min, Math.min(max, Number(stepped.toFixed(6))));
+  };
+
+  const updateFromClientX = (clientX: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+    onChange(clampStep(min + ratio * (max - min)));
+  };
+
+  const span = Math.max(1e-6, max - min);
+  const pct = Math.max(0, Math.min(100, ((value - min) / span) * 100));
+  const midPct = centered ? Math.max(0, Math.min(100, ((0 - min) / span) * 100)) : 0;
+  const fillLeft = centered ? Math.min(pct, midPct) : 0;
+  const fillWidth = centered ? Math.abs(pct - midPct) : pct;
+
+  return (
+    <div
+      ref={trackRef}
+      role="slider"
+      tabIndex={0}
+      aria-label={ariaLabel}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={value}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        setDragging(true);
+        updateFromClientX(e.clientX);
+      }}
+      onPointerMove={(e) => {
+        if (!dragging) return;
+        updateFromClientX(e.clientX);
+      }}
+      onPointerUp={(e) => {
+        if (dragging) {
+          setDragging(false);
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          }
+        }
+      }}
+      onPointerCancel={() => setDragging(false)}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+          e.preventDefault();
+          onChange(clampStep(value + step));
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+          e.preventDefault();
+          onChange(clampStep(value - step));
+        }
+      }}
+      className="relative h-5 w-full flex items-center select-none touch-none cursor-pointer focus:outline-none group"
+    >
+      <div className="relative h-1.5 w-full rounded-full bg-muted overflow-hidden">
+        <div
+          className={cn(
+            "absolute top-0 h-full rounded-full bg-primary",
+            !dragging && "transition-all duration-150"
+          )}
+          style={{ left: `${fillLeft}%`, width: `${fillWidth}%` }}
+        />
+      </div>
+      <div
+        className={cn(
+          "absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-4 w-4 rounded-full bg-primary shadow-sm ring-2 ring-background group-focus-visible:ring-ring transition-transform",
+          dragging ? "scale-110 transition-none" : "group-hover:scale-105"
+        )}
+        style={{ left: `${pct}%` }}
+      />
     </div>
   );
 };
