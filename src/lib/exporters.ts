@@ -12,9 +12,71 @@ import {
 import { ALL_CATALOG_ITEMS } from "@/components/ds/CatalogRegistry";
 import { buildStandaloneHtmlDocument } from "@/lib/htmlExporter";
 
-export type ExportFormat = "md" | "html" | "css" | "json" | "figma" | "uid" | "prompt";
+export type ExportFormat =
+  | "md"
+  | "cursor"
+  | "claude"
+  | "agents"
+  | "html"
+  | "css"
+  | "json"
+  | "figma"
+  | "uid"
+  | "prompt";
+export const VALID_EXPORT_FORMATS: readonly ExportFormat[] = [
+  "md",
+  "cursor",
+  "claude",
+  "agents",
+  "html",
+  "css",
+  "json",
+  "figma",
+  "uid",
+  "prompt",
+] as const;
 export type ExportScope = "full" | "tokens" | "compact";
 export type ExportDelivery = "download" | "copy" | "preview" | "share";
+
+export function buildTailwindThemeInlineBlock(config: DesignSystemConfig): string {
+  const secondaryEntries =
+    config.colorCount >= 2
+      ? `\n  --color-secondary: hsl(var(--secondary));\n  --color-secondary-foreground: hsl(var(--secondary-foreground));`
+      : "";
+  const tertiaryEntries =
+    config.colorCount === 3
+      ? `\n  --color-tertiary: hsl(var(--tertiary));\n  --color-tertiary-foreground: hsl(var(--tertiary-foreground));`
+      : "";
+
+  return `@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));${secondaryEntries}${tertiaryEntries}
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius-card);
+  --radius-control: var(--radius);
+  --radius-button: var(--radius-button);
+  --radius-card: var(--radius-card);
+  --font-display: var(--ds-font-display);
+  --font-sans: var(--ds-font-sans);
+  --font-mono: var(--ds-font-mono);
+}`;
+}
 
 function getFallbackMode(config: DesignSystemConfig): "light" | "dark" {
   if (config.mode === "dark") return "dark";
@@ -416,6 +478,7 @@ export function generateCssTokens(
   const monoFontCss = getCssFontFamilyValue(config.monoFont, "mono");
 
   const cssCredit = "/* Des Design System · Created by Carlos Damian (https://carlosdamian.com) */\n";
+  const themeInlineBlock = buildTailwindThemeInlineBlock(config);
 
   if (compact) {
     return `${importsBlock}${cssCredit}:root {
@@ -475,6 +538,8 @@ export function generateCssTokens(
   --shadow-card: ${darkShadows.card};
   --shadow-modal: ${darkShadows.modal};
 }
+
+${themeInlineBlock}
 `;
   }
 
@@ -493,9 +558,11 @@ ${cssVarsScale("neutral", scales.neutral)}
   --popover-foreground: var(--neutral-950);
   --primary: ${primaryActiveHsl};
   --primary-hover: ${primaryHoverHsl};
-  --primary-foreground: ${primaryFgHsl};
-  --secondary: ${secondaryActiveHsl};
-  --secondary-foreground: ${secondaryFgHsl};${
+  --primary-foreground: ${primaryFgHsl};${
+    config.colorCount >= 2
+      ? `\n  --secondary: ${secondaryActiveHsl};\n  --secondary-foreground: ${secondaryFgHsl};`
+      : ""
+  }${
     config.colorCount === 3
       ? `\n  --tertiary: ${tertiaryActiveHsl};\n  --tertiary-foreground: ${tertiaryFgHsl};`
       : ""
@@ -552,36 +619,7 @@ ${cssVarsScale("neutral", scales.neutral)}
   --shadow-modal: ${darkShadows.modal};
 }
 
-@theme inline {
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  --radius-sm: calc(var(--radius) * 0.5);
-  --radius-md: var(--radius);
-  --radius-lg: var(--radius-card);
-  --radius-control: var(--radius);
-  --radius-button: var(--radius-button);
-  --radius-card: var(--radius-card);
-  --font-display: var(--ds-font-display);
-  --font-sans: var(--ds-font-sans);
-  --font-mono: var(--ds-font-mono);
-}
+${themeInlineBlock}
 `;
 }
 
@@ -1075,20 +1113,21 @@ ${cssVarsScale("neutral", scales.neutral)}
   --popover: ${surfaces.light.cardHsl};
   --popover-foreground: var(--neutral-950);
   --primary: var(--primary-${config.primaryStepUsed});
-  --primary-foreground: ${scales.primaryForegroundHex === "#FFFFFF" ? "0 0% 100%" : "var(--neutral-950)"};
-  --secondary: ${
+  --primary-foreground: ${scales.primaryForegroundHex === "#FFFFFF" ? "0 0% 100%" : "var(--neutral-950)"};${
     config.colorCount >= 2
-      ? `var(--secondary-${config.secondaryStepUsed})`
-      : "var(--neutral-200)"
-  };${
+      ? `\n  --secondary: var(--secondary-${config.secondaryStepUsed});\n  --secondary-foreground: ${hexToHslCss(scales.secondaryForegroundHex)};`
+      : ""
+  }${
     config.colorCount === 3
-      ? `\n  --tertiary: var(--tertiary-${config.tertiaryStepUsed});`
+      ? `\n  --tertiary: var(--tertiary-${config.tertiaryStepUsed});\n  --tertiary-foreground: ${hexToHslCss(scales.tertiaryForegroundHex)};`
       : ""
   }
   --muted: ${surfaces.light.mutedHsl};
   --muted-foreground: var(--neutral-600);
   --accent: ${surfaces.light.accentHsl};
   --accent-foreground: var(--neutral-950);
+  --destructive: 4 74% 49%;
+  --destructive-foreground: 0 0% 100%;
   --border: ${surfaces.light.borderHsl};
   --input: ${surfaces.light.borderHsl};
   --ring: var(--primary-400);
@@ -1112,9 +1151,9 @@ ${cssVarsScale("neutral", scales.neutral)}
   --shadow-modal: ${lightShadows.modal};
   --glass-blur: ${config.glassBlurPx}px;
   --gradient-angle: ${config.gradientAngle};
-  --font-display: ${getCssFontFamilyValue(config.displayFont, "sans")};
-  --font-sans: ${getCssFontFamilyValue(config.bodyFont, "sans")};
-  --font-mono: ${getCssFontFamilyValue(config.monoFont, "mono")};
+  --ds-font-display: ${getCssFontFamilyValue(config.displayFont, "sans")};
+  --ds-font-sans: ${getCssFontFamilyValue(config.bodyFont, "sans")};
+  --ds-font-mono: ${getCssFontFamilyValue(config.monoFont, "mono")};
 }
 
 .dark {
@@ -1137,6 +1176,8 @@ ${cssVarsScale("neutral", scales.neutral)}
   --shadow-elevated: ${darkShadows.elevated};
   --shadow-modal: ${darkShadows.modal};
 }
+
+${buildTailwindThemeInlineBlock(config)}
 \`\`\`
 ${strictRulesSection}
 ${effectRecipesSection}${componentSections}`;
@@ -1236,6 +1277,79 @@ ${
 `;
 }
 
+export function generateAgentRule(
+  config: DesignSystemConfig,
+  scales: ComputedScales,
+  target: "cursor" | "claude" | "agents",
+  resolvedMode?: "light" | "dark"
+): string {
+  const mode = resolvedMode ?? getFallbackMode(config);
+  const iconPackage = ICON_PACKAGE_MAP[config.iconLibrary];
+  const { effectiveBorderMode, surfaceBorderPx, controlBorderPx } =
+    resolveExportGeometry(config, mode);
+  const surfaces = resolveExportSurfaces(config, scales);
+  const strictRulesSection = buildStrictComplianceRules(
+    config,
+    surfaces,
+    mode,
+    surfaceBorderPx,
+    controlBorderPx
+  );
+  const shadowLabel = config.hasShadow
+    ? `${config.shadowSize} (${config.shadowStrength})`
+    : "none";
+  const compactCss = generateCssTokens(config, scales, true, mode).trim();
+
+  const header =
+    target === "cursor"
+      ? `---
+description: "${config.systemName} design system tokens, Tailwind v4 theme, and UI compliance rules"
+globs: ["**/*.tsx", "**/*.jsx", "**/*.ts", "**/*.css", "**/*.html", "**/*.vue", "**/*.svelte"]
+alwaysApply: true
+---
+
+# ${config.systemName} — Cursor Design System Rule
+
+> Save to \`.cursor/rules/design-system.mdc\`. Apply these tokens and compliance rules automatically to all UI code.`
+      : target === "claude"
+      ? `# ${config.systemName} — Design System Rules (\`CLAUDE.md\`)
+
+> Place in your repository root as \`CLAUDE.md\` (or append to your existing \`CLAUDE.md\`). Claude Code must apply these tokens and compliance rules to every screen and component.`
+      : `# ${config.systemName} — Design System Rules (\`AGENTS.md\`)
+
+> Place in your repository root as \`AGENTS.md\` (or append to your existing \`AGENTS.md\`). Coding agents (Codex, etc.) must apply these tokens and compliance rules to every screen and component.`;
+
+  return `${header}
+
+## Core Tokens Summary
+- **Active Mode:** \`${mode}\` (Light & Dark tokens included)
+- **Colors (${config.colorCount} active):** Primary \`${scales.primaryActiveHex}\` (fg \`${scales.primaryForegroundHex}\`)${
+    config.colorCount >= 2
+      ? `, Secondary \`${scales.secondaryActiveHex}\` (fg \`${scales.secondaryForegroundHex}\`)`
+      : ""
+  }${
+    config.colorCount === 3
+      ? `, Tertiary \`${scales.tertiaryActiveHex}\` (fg \`${scales.tertiaryForegroundHex}\`)`
+      : ""
+  }, Neutral \`${config.neutralScaleKey}\`.
+- **Typography:** Display \`${config.displayFont}\` (\`${config.headingWeight}\`), Body \`${config.bodyFont}\` (\`${config.baseFontSizePx}px\`), Mono \`${config.monoFont}\`.
+- **Borders & Radii:** Mode \`${effectiveBorderMode}\` (surface \`${surfaceBorderPx}px\`, control \`${controlBorderPx}px\`, contrast \`${config.borderContrast ?? "balanced"}\`), control radius \`${
+    config.controlRadiusPx === 9999 ? "9999px" : `${config.controlRadiusPx}px`
+  }\`, card radius \`${config.cardRadiusPx}px\`.
+- **Elevation & Effects:** Shadows \`${shadowLabel}\`, Material \`${config.materialMode}\` (blur \`${config.glassBlurPx}px\`), Button finish \`${config.buttonFillStyle}\` (\`${config.gradientAngle}\`), Specular rim \`${config.specularRim}\`.
+- **Icons:** \`${iconPackage}\` at \`${config.iconSizePx}px\`.
+
+${strictRulesSection}
+
+## CSS Tokens & Tailwind v4 Theme
+Drop this into your global CSS file (works out of the box with Tailwind v4 \`@theme inline\`):
+
+\`\`\`css
+${compactCss}
+\`\`\`
+`;
+}
+
 export function buildExportArtifact(
   config: DesignSystemConfig,
   scales: ComputedScales,
@@ -1254,6 +1368,27 @@ export function buildExportArtifact(
         mimeType: "text/markdown;charset=utf-8",
         content: generateDesignMd(config, scales, scope, includedComponentIds, mode),
         formatLabel: "DESIGN.md",
+      };
+    case "cursor":
+      return {
+        filename: "design-system.mdc",
+        mimeType: "text/markdown;charset=utf-8",
+        content: generateAgentRule(config, scales, "cursor", mode),
+        formatLabel: "Cursor (.mdc)",
+      };
+    case "claude":
+      return {
+        filename: "CLAUDE.md",
+        mimeType: "text/markdown;charset=utf-8",
+        content: generateAgentRule(config, scales, "claude", mode),
+        formatLabel: "CLAUDE.md",
+      };
+    case "agents":
+      return {
+        filename: "AGENTS.md",
+        mimeType: "text/markdown;charset=utf-8",
+        content: generateAgentRule(config, scales, "agents", mode),
+        formatLabel: "AGENTS.md",
       };
     case "prompt":
       return {
