@@ -70,7 +70,7 @@ function buildComponentSnippet(
     </div>`,
     input: `<input
       type="email"
-      placeholder="team@des.system"
+      placeholder="hello@carlosdamian.com"
       className="w-full max-w-xs ${densityCls} rounded-[${config.controlRadiusPx}px] ${config.inputVariant === "filled-underline" ? "border-b bg-muted/60 rounded-b-none" : "border border-input bg-background"} focus:outline-none focus:ring-2 focus:ring-ring"
     />`,
     switch: `<button type="button" role="switch" aria-checked="true" className="w-9 h-5 rounded-full bg-primary p-0.5 flex justify-end">
