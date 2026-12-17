@@ -1782,21 +1782,26 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                           aria-checked={active}
                           disabled={radioDisabled}
                           onClick={() => setRadioPlan(plan.id)}
-                          style={{ borderWidth: "var(--control-border-width)" }}
+                          style={{ borderWidth: "var(--border-width)" }}
                           className={cn(
-                            "p-3 rounded-box border-solid text-left cursor-pointer transition-colors",
-                            radioInvalid && "border-red-500/70",
-                            active
-                              ? "border-primary bg-primary/5"
-                              : "border-foreground/15 hover:bg-muted/40"
+                            "ds-surface p-3 rounded-box border-solid text-left cursor-pointer transition-colors",
+                            radioInvalid
+                              ? "border-red-500/70 ring-1 ring-inset ring-red-500/60"
+                              : active
+                                ? "border-primary bg-primary/5 ring-1 ring-inset ring-primary/50"
+                                : "border-foreground/15 bg-card hover:bg-muted/50"
                           )}
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-semibold">{plan.title}</span>
                             <span
                               className={cn(
-                                "h-4 w-4 rounded-full border flex items-center justify-center shrink-0",
-                                active ? "border-primary" : "border-foreground/30"
+                                "h-4 w-4 rounded-full ring-1 ring-inset flex items-center justify-center shrink-0 transition-colors",
+                                radioInvalid
+                                  ? "ring-red-500"
+                                  : active
+                                    ? "ring-primary"
+                                    : "ring-foreground/35"
                               )}
                             >
                               {active && <span className="h-2 w-2 rounded-full bg-primary" />}
@@ -1830,12 +1835,12 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                         >
                           <span
                             className={cn(
-                              "mt-0.5 h-4 w-4 rounded-full border flex items-center justify-center shrink-0 transition-colors",
+                              "mt-0.5 h-4 w-4 rounded-full ring-1 ring-inset flex items-center justify-center shrink-0 transition-colors",
                               radioInvalid
-                                ? "border-red-500"
+                                ? "ring-red-500"
                                 : active
-                                  ? "border-primary"
-                                  : "border-foreground/30 group-hover:border-foreground/60"
+                                  ? "ring-primary"
+                                  : "ring-foreground/35 group-hover:ring-foreground/65"
                             )}
                           >
                             {active && <span className="h-2 w-2 rounded-full bg-primary" />}
