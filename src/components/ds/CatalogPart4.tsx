@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -15,9 +15,13 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [sidebarActive, setSidebarActive] = useState<"overview" | "tokens" | "settings">("overview");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [skeletonVariant, setSkeletonVariant] = useState<"all" | "avatar" | "card" | "table">("all");
-  const [sliderVal, setSliderVal] = useState(72);
+  const [sliderVal, setSliderVal] = useState(64);
+  const [sliderRange, setSliderRange] = useState<[number, number]>([20, 75]);
+  const [sliderMode, setSliderMode] = useState<"continuous" | "range">("continuous");
   const [sliderStep, setSliderStep] = useState<1 | 10>(1);
   const [sliderShowVal, setSliderShowVal] = useState(true);
+  const [sliderDragging, setSliderDragging] = useState<"single" | "min" | "max" | null>(null);
+  const sliderTrackRef = useRef<HTMLDivElement>(null);
   const [spinnerSize, setSpinnerSize] = useState<"sm" | "md" | "lg">("md");
   const [spinnerBusy, setSpinnerBusy] = useState(true);
   const [switchStates, setSwitchStates] = useState({ zeroShadow: true, autoDark: false });
@@ -310,7 +314,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
         </ComponentDocCard>
       )}
 
-      {/* #55 SLIDER */}
+      {/* #55 SLIDER (Material 3 style) */}
       {show("slider") && (
         <ComponentDocCard
           id="slider"
@@ -318,11 +322,20 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           toolbar={
             <>
               <PlaygroundSelect
+                label="Mode"
+                value={sliderMode}
+                options={[
+                  { value: "continuous", label: "Standard" },
+                  { value: "range", label: "Range" },
+                ]}
+                onChange={(v) => setSliderMode(v as typeof sliderMode)}
+              />
+              <PlaygroundSelect
                 label="Step"
                 value={String(sliderStep)}
                 options={[
-                  { value: "1", label: "Step 1" },
-                  { value: "10", label: "Step 10" },
+                  { value: "1", label: "Continuous · 1" },
+                  { value: "10", label: "Discrete · 10" },
                 ]}
                 onChange={(v) => setSliderStep(Number(v) as 1 | 10)}
               />
@@ -333,41 +346,164 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             </>
           }
         >
-          <div
-            className={cn(
-              "space-y-2 text-xs w-full max-w-sm",
-              sliderDisabled && "opacity-45 pointer-events-none"
-            )}
-          >
-            {sliderShowVal && (
-              <div className="flex justify-between">
-                <span className="font-medium">Output level</span>
-                <span className="font-mono tabular-nums text-muted-foreground">
-                  {sliderVal}%
-                </span>
+          {(() => {
+            const snap = (raw: number) => {
+              const clamped = Math.min(100, Math.max(0, raw));
+              return sliderStep === 10 ? Math.round(clamped / 10) * 10 : Math.round(clamped);
+            };
+            const getPctFromEvent = (clientX: number) => {
+              const el = sliderTrackRef.current;
+              if (!el) return 0;
+              const rect = el.getBoundingClientRect();
+              return snap(((clientX - rect.left) / rect.width) * 100);
+            };
+            const startDrag = (which: "single" | "min" | "max", e: React.PointerEvent) => {
+              if (sliderDisabled) return;
+              e.preventDefault();
+              e.stopPropagation();
+              setSliderDragging(which);
+              const update = (clientX: number) => {
+                const next = getPctFromEvent(clientX);
+                if (which === "single") {
+                  setSliderVal(next);
+                } else if (which === "min") {
+                  setSliderRange(([, max]) => [Math.min(next, max - 10), max]);
+                } else {
+                  setSliderRange(([min]) => [min, Math.max(next, min + 10)]);
+                }
+              };
+              update(e.clientX);
+              const onMove = (ev: PointerEvent) => update(ev.clientX);
+              const onUp = () => {
+                setSliderDragging(null);
+                window.removeEventListener("pointermove", onMove);
+                window.removeEventListener("pointerup", onUp);
+              };
+              window.addEventListener("pointermove", onMove);
+              window.addEventListener("pointerup", onUp);
+            };
+
+            const startPct = sliderMode === "range" ? sliderRange[0] : 0;
+            const endPct = sliderMode === "range" ? sliderRange[1] : sliderVal;
+            const stops = sliderStep === 10 ? [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100] : [];
+
+            const renderHandle = (
+              which: "single" | "min" | "max",
+              pct: number
+            ) => (
+              <div
+                key={which}
+                role="slider"
+                tabIndex={sliderDisabled ? -1 : 0}
+                aria-label={which === "min" ? "Range minimum" : which === "max" ? "Range maximum" : "Output level"}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={pct}
+                onPointerDown={(e) => startDrag(which, e)}
+                onKeyDown={(e) => {
+                  if (sliderDisabled) return;
+                  const delta = e.key === "ArrowRight" || e.key === "ArrowUp" ? sliderStep : e.key === "ArrowLeft" || e.key === "ArrowDown" ? -sliderStep : 0;
+                  if (!delta) return;
+                  e.preventDefault();
+                  const next = snap(pct + delta);
+                  if (which === "single") setSliderVal(next);
+                  else if (which === "min") setSliderRange(([, max]) => [Math.min(next, max - 10), max]);
+                  else setSliderRange(([min]) => [min, Math.max(next, min + 10)]);
+                }}
+                style={{ left: `${pct}%` }}
+                className="group/thumb absolute top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center px-1.5 py-2 cursor-grab active:cursor-grabbing focus:outline-none"
+              >
+                {/* M3 Value Indicator Bubble */}
+                <div
+                  className={cn(
+                    "absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-foreground text-background font-mono text-[10px] font-semibold tabular-nums shadow-raised pointer-events-none transition-all duration-150",
+                    sliderDragging === which
+                      ? "opacity-100 scale-100"
+                      : "opacity-0 scale-90 group-hover/thumb:opacity-100 group-hover/thumb:scale-100"
+                  )}
+                >
+                  {pct}
+                </div>
+                {/* M3 Vertical Pill Handle with background gap */}
+                <span
+                  className={cn(
+                    "block h-7 rounded-full bg-primary ring-4 ring-background transition-all",
+                    sliderDragging === which ? "w-1.5 scale-y-105" : "w-1 group-hover/thumb:w-1.5"
+                  )}
+                />
               </div>
-            )}
-            <input
-              type="range"
-              disabled={sliderDisabled}
-              min={0}
-              max={100}
-              step={sliderStep}
-              value={sliderVal}
-              onChange={(e) => setSliderVal(Number(e.target.value))}
-              aria-label="Output level"
-              className="w-full accent-primary cursor-pointer"
-            />
-            {sliderStep === 10 && (
-              <div className="flex justify-between text-[10px] font-mono text-muted-foreground px-0.5">
-                <span>0</span>
-                <span>25</span>
-                <span>50</span>
-                <span>75</span>
-                <span>100</span>
+            );
+
+            return (
+              <div
+                className={cn(
+                  "space-y-3 text-xs w-full max-w-sm pt-4",
+                  sliderDisabled && "opacity-45 pointer-events-none"
+                )}
+              >
+                {sliderShowVal && (
+                  <div className="flex items-center justify-between">
+                    <span className="font-medium text-foreground">
+                      {sliderMode === "range" ? "Price / Token range" : "Output level"}
+                    </span>
+                    <span className="font-mono tabular-nums text-muted-foreground">
+                      {sliderMode === "range" ? `${sliderRange[0]}% – ${sliderRange[1]}%` : `${sliderVal}%`}
+                    </span>
+                  </div>
+                )}
+
+                <div
+                  ref={sliderTrackRef}
+                  onPointerDown={(e) => {
+                    if (sliderMode === "continuous") {
+                      startDrag("single", e);
+                    } else {
+                      const clickPct = getPctFromEvent(e.clientX);
+                      const dMin = Math.abs(clickPct - sliderRange[0]);
+                      const dMax = Math.abs(clickPct - sliderRange[1]);
+                      startDrag(dMin <= dMax ? "min" : "max", e);
+                    }
+                  }}
+                  className="relative h-7 flex items-center cursor-pointer select-none touch-none"
+                >
+                  {/* Inactive Track (M3 tall pill) */}
+                  <div className="relative w-full h-3.5 rounded-full bg-primary/15 overflow-hidden">
+                    {/* Active Track Fill */}
+                    <div
+                      className="absolute top-0 bottom-0 rounded-full bg-primary transition-[left,width] duration-75"
+                      style={{
+                        left: `${startPct}%`,
+                        width: `${Math.max(0, endPct - startPct)}%`,
+                      }}
+                    />
+                    {/* Discrete M3 Stop Dots */}
+                    {stops.map((s) => {
+                      const active = s >= startPct && s <= endPct;
+                      return (
+                        <span
+                          key={s}
+                          style={{ left: `${s}%` }}
+                          className={cn(
+                            "absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-1 w-1 rounded-full pointer-events-none",
+                            active ? "bg-primary-foreground/70" : "bg-primary/50"
+                          )}
+                        />
+                      );
+                    })}
+                  </div>
+
+                  {sliderMode === "continuous"
+                    ? renderHandle("single", sliderVal)
+                    : (
+                      <>
+                        {renderHandle("min", sliderRange[0])}
+                        {renderHandle("max", sliderRange[1])}
+                      </>
+                    )}
+                </div>
               </div>
-            )}
-          </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
