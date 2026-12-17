@@ -109,7 +109,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [menuFullUrls, setMenuFullUrls] = useState(true);
   const [menuProfile, setMenuProfile] = useState<"andy" | "benoit" | "luis">("benoit");
   const [menuShareOpen, setMenuShareOpen] = useState(false);
-  const [msgView, setMsgView] = useState<"scroller" | "single">("scroller");
+  const [msgView, setMsgView] = useState<"scroller" | "ai-prose" | "single">("scroller");
   const [msgAlign, setMsgAlign] = useState<"both" | "start" | "end">("both");
   const [msgStatus, setMsgStatus] = useState<"sent" | "streaming" | "error">("sent");
   const [msgAvatar, setMsgAvatar] = useState(true);
@@ -711,11 +711,12 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 value={msgView}
                 options={[
                   { value: "scroller", label: "Thread · Scroller" },
+                  { value: "ai-prose", label: "AI · Plain Prose" },
                   { value: "single", label: "Single Turn" },
                 ]}
                 onChange={(v) => setMsgView(v as typeof msgView)}
               />
-              {msgView === "single" && (
+              {(msgView === "single" || msgView === "ai-prose") && (
                 <PlaygroundSelect
                   label="Align"
                   value={msgAlign}
@@ -746,12 +747,16 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           }
         >
           {(() => {
+            const isAiProse = msgView === "ai-prose";
             const assistantSurface =
               msgStatus === "error"
                 ? "bg-red-500/10 border-solid border-red-500/35 text-foreground"
-                : "bg-muted/70 border-solid border-border text-foreground";
-            const userSurface =
-              "bg-primary text-primary-foreground border-transparent";
+                : isAiProse
+                  ? "bg-transparent border-transparent px-0 py-0.5 text-foreground"
+                  : "bg-muted/70 border-solid border-border text-foreground";
+            const userSurface = isAiProse
+              ? "bg-muted text-foreground border-transparent"
+              : "bg-primary text-primary-foreground border-transparent";
 
             const renderFooter = (isUser: boolean) => {
               if (!msgFooter && !msgReactions && msgStatus === "sent") return null;
@@ -792,7 +797,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                         aria-label="Helpful"
                         title="Helpful"
                       >
-                        <LiveIcon name="check" size={12} scaleWithSystem={false} />
+                        <LiveIcon name="thumbs-up" size={12} scaleWithSystem={false} />
                       </button>
                     </div>
                   )}
@@ -835,7 +840,8 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               role: "user" | "ai",
               text: string,
               time: string,
-              idx: number
+              idx: number,
+              isLastAi = false
             ) => {
               const isUser = role === "user";
               return (
@@ -855,13 +861,13 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                           : "bg-muted text-foreground"
                       )}
                     >
-                      {isUser ? "CD" : "DS"}
+                      {isUser ? "CD" : <LiveIcon name="sparkles" size={12} scaleWithSystem={false} />}
                     </span>
                   )}
                   <div className={cn("space-y-1 max-w-[82%] min-w-0", isUser && "items-end flex flex-col")}>
                     <div className={cn("flex items-baseline gap-2", isUser && "flex-row-reverse")}>
                       <span className="text-[11px] font-medium text-foreground">
-                        {isUser ? "You" : "Des Assistant"}
+                        {isUser ? "Carlos Damian" : "Des Assistant"}
                       </span>
                       <span className="font-mono text-[10px] text-muted-foreground">
                         {time}
@@ -869,17 +875,22 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     </div>
                     <div
                       style={{
-                        borderWidth: isUser ? "0px" : "var(--border-width)",
+                        borderWidth: isUser || isAiProse ? "0px" : "var(--border-width)",
                         ...(isUser
                           ? { borderBottomRightRadius: "calc(var(--radius-card) * 0.3)" }
-                          : { borderBottomLeftRadius: "calc(var(--radius-card) * 0.3)" }),
+                          : isAiProse
+                            ? {}
+                            : { borderBottomLeftRadius: "calc(var(--radius-card) * 0.3)" }),
                       }}
                       className={cn(
                         "rounded-card px-3.5 py-2.5 leading-relaxed",
                         isUser ? userSurface : assistantSurface
                       )}
                     >
-                      {text}
+                      <span>{text}</span>
+                      {isLastAi && msgStatus === "streaming" && (
+                        <span className="inline-block w-1.5 h-3.5 ml-1 align-middle bg-primary animate-pulse rounded-[1px]" />
+                      )}
                     </div>
                     {renderFooter(isUser)}
                   </div>
@@ -887,7 +898,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               );
             };
 
-            if (msgView === "single") {
+            if (msgView === "single" || msgView === "ai-prose") {
               return (
                 <div className="w-full max-w-md space-y-3">
                   {(msgAlign === "both" || msgAlign === "end") &&
@@ -895,9 +906,12 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   {(msgAlign === "both" || msgAlign === "start") &&
                     renderTurn(
                       "ai",
-                      "Applied your active tokens across surfaces, typography, and footer actions.",
+                      isAiProse
+                        ? "Done — updated Card to flat matte surfaces, bound Button to --radius-button, and kept minimal color restraint."
+                        : "Applied your active tokens across surfaces, typography, and footer actions.",
                       "16:32",
-                      1
+                      1,
+                      true
                     )}
                 </div>
               );
@@ -907,14 +921,20 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               <div className="relative w-full max-w-md">
                 <div
                   ref={scrollerRef}
-                  className="h-52 overflow-y-auto space-y-3 pr-2"
+                  className="h-56 overflow-y-auto space-y-3 pr-2"
                 >
+                  <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground">
+                    <span className="h-px flex-1 bg-border/60" />
+                    <span>Today</span>
+                    <span className="h-px flex-1 bg-border/60" />
+                  </div>
                   {chatItems.map((m, idx) =>
                     renderTurn(
                       m.from as "user" | "ai",
                       m.text,
                       `16:${30 + idx}`,
-                      idx
+                      idx,
+                      idx === chatItems.length - 1 && m.from === "ai"
                     )
                   )}
                 </div>
