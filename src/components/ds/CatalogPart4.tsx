@@ -539,7 +539,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setTabsOrient(v as typeof tabsOrient)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Icons" checked={tabsWithIcons} onChange={setTabsWithIcons} />
                 <PlaygroundCheck label="Disabled" checked={tabsDisabled} onChange={setTabsDisabled} />
               </div>
