@@ -716,7 +716,10 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   <div className="relative w-full h-1.5 rounded-full bg-muted overflow-hidden">
                     {/* Active Range Fill */}
                     <div
-                      className="absolute top-0 bottom-0 rounded-full bg-primary transition-[left,width] duration-75"
+                      className={cn(
+                        "absolute top-0 bottom-0 rounded-full bg-primary",
+                        !sliderDragging && "transition-[left,width] duration-75"
+                      )}
                       style={{
                         left: `${minVal}%`,
                         width: `${Math.max(0, maxVal - minVal)}%`,
