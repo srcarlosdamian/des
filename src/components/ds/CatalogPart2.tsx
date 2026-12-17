@@ -1011,6 +1011,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 label="Actions"
                 checked={emptyWithActions}
                 onChange={setEmptyWithActions}
+                className="ml-auto"
               />
             </>
           }
@@ -1251,7 +1252,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               {hoverOpen && (
                 <div
                   style={{ borderWidth: "var(--border-width)" }}
-                  className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-72 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-4 shadow-elevated text-xs space-y-2.5 z-30"
+                  className="ds-pop-in absolute left-1/2 -translate-x-1/2 top-full mt-2 w-72 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-4 shadow-elevated text-xs space-y-2.5 z-30"
                 >
                   {hoverVariant === "preview" ? (
                     <>
@@ -1330,7 +1331,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setInputStatus(v as typeof inputStatus)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Label" checked={inputWithLabel} onChange={setInputWithLabel} />
                 {inputWithLabel && (
                   <PlaygroundCheck label="Required" checked={inputRequired} onChange={setInputRequired} />
@@ -1533,7 +1534,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     type="email"
                     disabled={inputStatus === "disabled"}
                     aria-invalid={inputStatus === "invalid"}
-                    placeholder="team@des.system"
+                    placeholder="hello@carlosdamian.com"
                     style={{
                       borderWidth: "var(--control-border-width)",
                       backgroundColor: "var(--input-bg)",
@@ -1625,7 +1626,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setItemMedia(v as typeof itemMedia)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Group" checked={itemGroup} onChange={setItemGroup} />
                 <PlaygroundCheck label="Link" checked={itemAsLink} onChange={setItemAsLink} />
               </div>

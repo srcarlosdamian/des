@@ -24,7 +24,10 @@ import {
   type SpecularRim,
   type SurfaceStyle,
 } from "@/context/DesignSystemContext";
-import { type ShadeStep } from "@/lib/colorEngine";
+import {
+  getContrastRatio,
+  type ShadeStep,
+} from "@/lib/colorEngine";
 import {
   buildExportArtifact,
   type ExportDelivery,
@@ -40,6 +43,7 @@ import {
   type IconCategoryKey,
 } from "@/components/ds/LiveIcon";
 import { Button } from "@/components/ui/button";
+import { RangeSlider } from "@/components/ds/DSShared";
 import { cn, copyToClipboard, downloadTextFile } from "@/lib/utils";
 
 export type RightTabId =
@@ -273,18 +277,16 @@ const MinimalSlider: React.FC<{
           {options[idx]?.label ?? value}
         </span>
       </div>
-      <input
-        type="range"
+      <RangeSlider
         min={0}
         max={Math.max(0, options.length - 1)}
         step={1}
         value={idx}
-        aria-label={label}
-        onChange={(e) => {
-          const next = options[Number(e.target.value)];
+        ariaLabel={label}
+        onChange={(v) => {
+          const next = options[v];
           if (next) onChange(next.value);
         }}
-        className="w-full accent-primary cursor-pointer"
       />
     </div>
   );
@@ -553,7 +555,9 @@ const ColorHexPicker: React.FC<{
 }> = ({ hex, contrastRatio, onChange }) => {
   const safeColor = /^#[0-9A-Fa-f]{6}$/.test(hex) ? hex : "#3B82F6";
   const wcagGrade =
-    contrastRatio >= 7 ? "AAA" : contrastRatio >= 4.5 ? "AA" : "AA+";
+    contrastRatio >= 7 ? "AAA" : contrastRatio >= 4.5 ? "AA" : "Low";
+  const isLow = contrastRatio < 4.5;
+  const isCritical = contrastRatio < 3;
 
   return (
     <div
@@ -591,10 +595,21 @@ const ColorHexPicker: React.FC<{
       />
 
       <span
-        className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-muted text-muted-foreground shrink-0"
-        title={`WCAG 2.1 contrast ratio: ${contrastRatio}:1`}
+        className={cn(
+          "px-1.5 py-0.5 rounded text-[10px] font-mono font-medium shrink-0",
+          isCritical
+            ? "bg-red-500/15 text-red-600 dark:text-red-400"
+            : isLow
+              ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+              : "bg-muted text-muted-foreground"
+        )}
+        title={
+          isLow
+            ? `Low WCAG contrast (${contrastRatio}:1, below 4.5:1 AA)`
+            : `WCAG 2.1 contrast ratio: ${contrastRatio}:1 (${wcagGrade})`
+        }
       >
-        {wcagGrade} {contrastRatio}:1
+        {wcagGrade} · {contrastRatio}:1
       </span>
     </div>
   );
@@ -889,6 +904,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
           />
         )}
         <div
+          data-sidebar-panel="right"
           aria-hidden={!isOpen}
           {...(!isOpen ? ({ inert: "" } as Record<string, string>) : {})}
           className={cn(
@@ -1131,6 +1147,45 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           })
                         }
                       />
+                      {(() => {
+                        const lightBg = config.canvasPureWhite
+                          ? "#FFFFFF"
+                          : scales.neutral[0]?.hex ?? "#FAFAFA";
+                        const darkBg = scales.neutral[10]?.hex ?? "#09090B";
+                        const lightRatio = getContrastRatio(scales.primaryActiveHex, lightBg);
+                        const darkRatio = getContrastRatio(scales.primaryActiveHex, darkBg);
+                        const renderPill = (modeLabel: string, ratio: number) => {
+                          const low = ratio < 4.5;
+                          const badge = ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : "Low";
+                          return (
+                            <span
+                              title={`${modeLabel} surface vs Primary: ${ratio}:1 (WCAG AA requires 4.5:1)`}
+                              className={cn(
+                                "inline-flex items-center justify-between gap-1 px-2 py-1 rounded-control text-[10px] font-mono",
+                                low
+                                  ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                                  : "bg-muted text-muted-foreground"
+                              )}
+                            >
+                              <span>{modeLabel}</span>
+                              <span className="font-semibold">
+                                {badge} · {ratio}:1
+                              </span>
+                            </span>
+                          );
+                        };
+                        return (
+                          <div className="pt-1 space-y-1">
+                            <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+                              <span>WCAG contrast (Primary vs Canvas)</span>
+                            </div>
+                            <div className="grid grid-cols-2 gap-1.5">
+                              {renderPill("Light", lightRatio)}
+                              {renderPill("Dark", darkRatio)}
+                            </div>
+                          </div>
+                        );
+                      })()}
                     </div>
                   )}
                 </div>
@@ -1417,7 +1472,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     <div className="pb-3.5 pt-1 px-1 space-y-2.5">
                       <ColorHexPicker
                         hex={config.neutralHex}
-                        contrastRatio={21}
+                        contrastRatio={getContrastRatio(
+                          scales.neutral[0]?.hex ?? "#FAFAFA",
+                          scales.neutral[10]?.hex ?? "#09090B"
+                        )}
                         onChange={(hex) =>
                           updateConfig({
                             neutralScaleKey: "custom",
@@ -1928,15 +1986,14 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         {tones[idx]?.label ?? config.neutralTone}
                       </span>
                     </div>
-                    <input
-                      type="range"
+                    <RangeSlider
                       min={0}
                       max={tones.length - 1}
                       step={1}
                       value={idx}
-                      aria-label="Surface tone"
-                      onChange={(e) => {
-                        const next = tones[Number(e.target.value)];
+                      ariaLabel="Surface tone"
+                      onChange={(v) => {
+                        const next = tones[v];
                         if (next) {
                           updateConfig({
                             neutralTone: next.value,
@@ -1945,7 +2002,6 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           });
                         }
                       }}
-                      className="w-full accent-primary cursor-pointer"
                     />
                   </div>
                 );
@@ -1962,20 +2018,19 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       : `${config.surfaceLightnessOffset ?? 0}%`}
                   </span>
                 </div>
-                <input
-                  type="range"
+                <RangeSlider
                   min={-12}
                   max={12}
                   step={1}
+                  centered
                   value={config.surfaceLightnessOffset ?? 0}
-                  aria-label="Brightness"
-                  onChange={(e) =>
+                  ariaLabel="Brightness"
+                  onChange={(v) =>
                     updateConfig({
-                      surfaceLightnessOffset: Number(e.target.value),
+                      surfaceLightnessOffset: v,
                       presetId: "custom",
                     })
                   }
-                  className="w-full accent-primary cursor-pointer"
                 />
               </div>
 
@@ -2568,15 +2623,14 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                               <span className="text-muted-foreground">Backdrop blur</span>
                               <span className="font-mono text-foreground">{blurs[idx]?.label ?? `${config.glassBlurPx}px`}</span>
                             </div>
-                            <input
-                              type="range"
+                            <RangeSlider
                               min={0}
                               max={blurs.length - 1}
                               step={1}
                               value={idx}
-                              aria-label="Glass blur"
-                              onChange={(e) => {
-                                const next = blurs[Number(e.target.value)];
+                              ariaLabel="Glass blur"
+                              onChange={(v) => {
+                                const next = blurs[v];
                                 if (!next) return;
                                 if (next.value === 0) {
                                   updateConfig({ materialMode: "matte" });
@@ -2587,7 +2641,6 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                                   });
                                 }
                               }}
-                              className="w-full accent-primary cursor-pointer"
                             />
                           </div>
                         );
@@ -2606,18 +2659,16 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                             <span className="text-muted-foreground">Translucency</span>
                             <span className="font-mono text-foreground">{opacities[idx]?.label ?? config.glassOpacity}</span>
                           </div>
-                          <input
-                            type="range"
+                          <RangeSlider
                             min={0}
                             max={opacities.length - 1}
                             step={1}
                             value={idx}
-                            aria-label="Glass opacity"
-                            onChange={(e) => {
-                              const next = opacities[Number(e.target.value)];
+                            ariaLabel="Glass opacity"
+                            onChange={(v) => {
+                              const next = opacities[v];
                               if (next) updateConfig({ glassOpacity: next.value });
                             }}
-                            className="w-full accent-primary cursor-pointer"
                           />
                         </div>
                       );
@@ -2638,15 +2689,14 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                                 <span className="text-muted-foreground">Specular rim</span>
                                 <span className="font-mono text-foreground">{rims[idx]?.label ?? config.specularRim}</span>
                               </div>
-                              <input
-                                type="range"
+                              <RangeSlider
                                 min={0}
                                 max={rims.length - 1}
                                 step={1}
                                 value={idx}
-                                aria-label="Specular rim"
-                                onChange={(e) => {
-                                  const next = rims[Number(e.target.value)];
+                                ariaLabel="Specular rim"
+                                onChange={(v) => {
+                                  const next = rims[v];
                                   if (next) {
                                     updateConfig({
                                       specularRim: next.value,
@@ -2654,7 +2704,6 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                                     });
                                   }
                                 }}
-                                className="w-full accent-primary cursor-pointer"
                               />
                             </div>
                           );
@@ -3365,6 +3414,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
       </div>
 
       <aside
+        data-sidebar-panel="right"
         className={cn(
           "w-[64px] h-full flex-col items-center justify-between py-4 px-1.5 bg-sidebar shrink-0 z-40",
           isOpen

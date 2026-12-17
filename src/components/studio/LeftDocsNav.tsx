@@ -133,6 +133,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
 
   return (
     <aside
+      data-sidebar-panel="left"
       className={cn(
         "w-[228px] shrink-0 h-full flex flex-col bg-sidebar select-none",
         className
