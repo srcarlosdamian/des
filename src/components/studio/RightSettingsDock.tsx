@@ -938,6 +938,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
           />
         )}
         <div
+          data-sidebar-panel="right"
           aria-hidden={!isOpen}
           {...(!isOpen ? ({ inert: "" } as Record<string, string>) : {})}
           className={cn(
@@ -3439,6 +3440,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
       </div>
 
       <aside
+        data-sidebar-panel="right"
         className={cn(
           "w-[64px] h-full flex-col items-center justify-between py-4 px-1.5 bg-sidebar shrink-0 z-40",
           isOpen

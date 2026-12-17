@@ -957,20 +957,20 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   >
                     + Stream reply
                   </Button>
-                  <button
-                    type="button"
+                  <Button
+                    size="xs"
+                    variant="outline"
                     onClick={() =>
                       scrollerRef.current?.scrollTo({
                         top: scrollerRef.current.scrollHeight,
                         behavior: "smooth",
                       })
                     }
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-muted hover:bg-accent text-[11px] text-foreground transition-colors cursor-pointer"
                     title="Jump to bottom"
                   >
                     <LiveIcon name="arrow-down" size={11} scaleWithSystem={false} />
                     <span>Latest</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
             );

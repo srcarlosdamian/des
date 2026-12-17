@@ -31,15 +31,12 @@ class ViewErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    Sentry.captureException(error, {
-      extra: { componentStack: errorInfo.componentStack },
-    });
     const msg = error?.message || "";
-    if (
+    const isChunkError =
       /Failed to fetch dynamically imported module|Importing a module script failed|Unable to preload CSS|Loading chunk/i.test(
         msg
-      )
-    ) {
+      );
+    if (isChunkError) {
       try {
         const last = Number(sessionStorage.getItem("des_chunk_reload_at") || "0");
         const now = Date.now();
@@ -48,11 +45,15 @@ class ViewErrorBoundary extends React.Component<
           const url = new URL(window.location.href);
           url.searchParams.set("_v", String(now));
           window.location.replace(url.toString());
+          return;
         }
       } catch {
-        // ignore
+        // fall through to Sentry if sessionStorage/reload fails
       }
     }
+    Sentry.captureException(error, {
+      extra: { componentStack: errorInfo.componentStack },
+    });
   }
 
   componentDidUpdate(prevProps: { resetKey: string }) {

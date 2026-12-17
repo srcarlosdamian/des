@@ -5,7 +5,7 @@ import type { ShadeEntry, ShadeStep } from "@/lib/colorEngine";
 import { cn, copyToClipboard } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { LiveIcon, UNIVERSAL_ICONS } from "./LiveIcon";
-import { Badge, SystemColorsGrid } from "./DSShared";
+import { Badge } from "./DSShared";
 import { ALL_CATALOG_ITEMS } from "./CatalogRegistry";
 import { RouteLink } from "@/lib/router";
 import { tr, trFormat, type AppLanguage } from "@/lib/i18n";
@@ -230,7 +230,6 @@ export const IntroView: React.FC = () => {
             entries={scales.neutral}
             lang={lang}
           />
-          <SystemColorsGrid />
         </div>
       </section>
 
