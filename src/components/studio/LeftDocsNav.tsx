@@ -5,11 +5,7 @@ import { LiveIcon } from "@/components/ds/LiveIcon";
 import { useDesignSystem } from "@/context/DesignSystemContext";
 import { RouteLink, useRouter } from "@/lib/router";
 import { tr } from "@/lib/i18n";
-import {
-  restoreOriginalEnglish,
-  startAutoTranslateObserver,
-  translatePageToSpanish,
-} from "@/lib/autoTranslate";
+import { getCachedSpanishTranslation } from "@/lib/autoTranslate";
 import { cn } from "@/lib/utils";
 
 interface LeftDocsNavProps {
@@ -143,7 +139,16 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
   className,
 }) => {
   const { pathname } = useRouter();
-  const { config, updateConfig, resetConfig } = useDesignSystem();
+  const {
+    config,
+    isSpanish,
+    translating,
+    enableSpanishAutoTranslate,
+    restoreEnglish,
+    updateConfig,
+    resetConfig,
+  } = useDesignSystem();
+  const activeLanguage = isSpanish ? "es" : config.language;
   const [searchQuery, setSearchQuery] = useState("");
   const [modeOpen, setModeOpen] = useState(false);
   const [stylesOpen, setStylesOpen] = useState(() =>
@@ -160,8 +165,6 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
   );
   const modeRef = useRef<HTMLDivElement>(null);
   const [brandMenuOpen, setBrandMenuOpen] = useState(false);
-  const [isSpanish, setIsSpanish] = useState(false);
-  const [translating, setTranslating] = useState(false);
   const brandMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -186,23 +189,18 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
   }, [modeOpen, brandMenuOpen]);
 
   const handleTranslateEs = async () => {
-    setTranslating(true);
     try {
-      await translatePageToSpanish();
-      startAutoTranslateObserver();
-      setIsSpanish(true);
+      await enableSpanishAutoTranslate();
       toast.success("Traducido al español (automático)");
     } catch {
       toast.error("No se pudo traducir en este momento");
     } finally {
-      setTranslating(false);
       setBrandMenuOpen(false);
     }
   };
 
   const handleRestoreEn = () => {
-    restoreOriginalEnglish();
-    setIsSpanish(false);
+    restoreEnglish();
     setBrandMenuOpen(false);
     toast.info("Restored English");
   };
@@ -237,13 +235,32 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
   const filteredComponents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
-    return ALL_CATALOG_ITEMS.filter(
-      (item) =>
+    const normalize = (value: string) =>
+      value
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    const normalizedQ = normalize(q);
+    return ALL_CATALOG_ITEMS.filter((item) => {
+      if (
         item.name.toLowerCase().includes(q) ||
         item.id.toLowerCase().includes(q) ||
         item.atomic.toLowerCase().includes(q)
-    );
-  }, [searchQuery]);
+      ) {
+        return true;
+      }
+      if (isSpanish) {
+        const esName = getCachedSpanishTranslation(item.name);
+        if (
+          esName &&
+          (esName.toLowerCase().includes(q) || normalize(esName).includes(normalizedQ))
+        ) {
+          return true;
+        }
+      }
+      return false;
+    });
+  }, [searchQuery, isSpanish, translating]);
 
   const navItemClass = (isActive: boolean) =>
     cn(
@@ -351,8 +368,8 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={tr(config.language, "Search components...")}
-            aria-label={tr(config.language, "Search components...")}
+            placeholder={tr(activeLanguage, "Search components...")}
+            aria-label={tr(activeLanguage, "Search components...")}
             style={{
               borderWidth: "var(--control-border-width)",
               backgroundColor: "var(--input-bg)",
@@ -382,7 +399,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
               pathname === "/" || pathname === "/ui" || pathname === "/ui/introduction"
             )}
           >
-            <span>{tr(config.language, "Introduction")}</span>
+            <span>{tr(activeLanguage, "Introduction")}</span>
           </RouteLink>
 
           <RouteLink
@@ -444,7 +461,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
                 "w-full cursor-pointer"
               )}
             >
-              <span>{tr(config.language, "Components")}</span>
+              <span>{tr(activeLanguage, "Components")}</span>
               <LiveIcon
                 name="chevron-down"
                 size={12}
@@ -480,7 +497,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
                     </div>
                   ) : (
                     <div className="px-3 py-3 text-xs text-muted-foreground">
-                      No components match "{searchQuery.trim()}".
+                      No components match &quot;<span data-no-translate>{searchQuery.trim()}</span>&quot;.
                     </div>
                   )
                 ) : (
