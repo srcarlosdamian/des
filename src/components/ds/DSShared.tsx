@@ -345,18 +345,7 @@ export const ComponentDocCard: React.FC<{
   );
 };
 
-const BASIC_TAILWIND_KEYS = [
-  "red",
-  "orange",
-  "amber",
-  "green",
-  "teal",
-  "cyan",
-  "blue",
-  "indigo",
-  "purple",
-  "pink",
-] as const;
+const BASIC_TAILWIND_KEYS = ["red", "amber", "green", "blue"] as const;
 
 export const SystemColorsGrid: React.FC = () => {
   const scales = BASIC_TAILWIND_KEYS.map((k) =>

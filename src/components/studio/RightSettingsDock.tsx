@@ -29,9 +29,11 @@ import {
 } from "@/context/DesignSystemContext";
 import {
   ALL_COLOR_SCALES,
+  getContrastRatio,
   type ColorHarmonyMode,
   type ShadeStep,
 } from "@/lib/colorEngine";
+import { parseCssOrDesignMd } from "@/lib/cssImporter";
 import {
   buildExportArtifact,
   type ExportDelivery,
@@ -559,7 +561,9 @@ const ColorHexPicker: React.FC<{
 }> = ({ hex, contrastRatio, onChange }) => {
   const safeColor = /^#[0-9A-Fa-f]{6}$/.test(hex) ? hex : "#3B82F6";
   const wcagGrade =
-    contrastRatio >= 7 ? "AAA" : contrastRatio >= 4.5 ? "AA" : "AA+";
+    contrastRatio >= 7 ? "AAA" : contrastRatio >= 4.5 ? "AA" : "Low";
+  const isLow = contrastRatio < 4.5;
+  const isCritical = contrastRatio < 3;
 
   return (
     <div
@@ -597,10 +601,21 @@ const ColorHexPicker: React.FC<{
       />
 
       <span
-        className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-muted text-muted-foreground shrink-0"
-        title={`WCAG 2.1 contrast ratio: ${contrastRatio}:1`}
+        className={cn(
+          "px-1.5 py-0.5 rounded text-[10px] font-mono font-medium shrink-0",
+          isCritical
+            ? "bg-red-500/15 text-red-600 dark:text-red-400"
+            : isLow
+              ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+              : "bg-muted text-muted-foreground"
+        )}
+        title={
+          isLow
+            ? `Low WCAG contrast (${contrastRatio}:1, below 4.5:1 AA)`
+            : `WCAG 2.1 contrast ratio: ${contrastRatio}:1 (${wcagGrade})`
+        }
       >
-        {wcagGrade} {contrastRatio}:1
+        {wcagGrade} · {contrastRatio}:1
       </span>
     </div>
   );
@@ -944,6 +959,19 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             {activeTitle}
           </span>
           <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={async () => {
+                const url = encodeShareConfigUrl(config, exportFormat);
+                await copyToClipboard(url);
+                toast.success("Copied shareable preset link");
+              }}
+              className="h-7 px-2 rounded-item hover:bg-muted flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+              title="Copy shareable preset URL"
+            >
+              <LiveIcon name="share" size={12} scaleWithSystem={false} />
+              <span>Share</span>
+            </button>
             {activeTab === "presets" && (
               <button
                 type="button"
@@ -1171,6 +1199,45 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           })
                         }
                       />
+                      {(() => {
+                        const lightBg = config.canvasPureWhite
+                          ? "#FFFFFF"
+                          : scales.neutral[0]?.hex ?? "#FAFAFA";
+                        const darkBg = scales.neutral[10]?.hex ?? "#09090B";
+                        const lightRatio = getContrastRatio(scales.primaryActiveHex, lightBg);
+                        const darkRatio = getContrastRatio(scales.primaryActiveHex, darkBg);
+                        const renderPill = (modeLabel: string, ratio: number) => {
+                          const low = ratio < 4.5;
+                          const badge = ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : "Low";
+                          return (
+                            <span
+                              title={`${modeLabel} surface vs Primary: ${ratio}:1 (WCAG AA requires 4.5:1)`}
+                              className={cn(
+                                "inline-flex items-center justify-between gap-1 px-2 py-1 rounded-control text-[10px] font-mono",
+                                low
+                                  ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                                  : "bg-muted text-muted-foreground"
+                              )}
+                            >
+                              <span>{modeLabel}</span>
+                              <span className="font-semibold">
+                                {badge} · {ratio}:1
+                              </span>
+                            </span>
+                          );
+                        };
+                        return (
+                          <div className="pt-1 space-y-1">
+                            <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+                              <span>WCAG contrast (Primary vs Canvas)</span>
+                            </div>
+                            <div className="grid grid-cols-2 gap-1.5">
+                              {renderPill("Light", lightRatio)}
+                              {renderPill("Dark", darkRatio)}
+                            </div>
+                          </div>
+                        );
+                      })()}
                     </div>
                   )}
                 </div>
@@ -1457,7 +1524,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     <div className="pb-3.5 pt-1 px-1 space-y-2.5">
                       <ColorHexPicker
                         hex={config.neutralHex}
-                        contrastRatio={21}
+                        contrastRatio={getContrastRatio(
+                          scales.neutral[0]?.hex ?? "#FAFAFA",
+                          scales.neutral[10]?.hex ?? "#09090B"
+                        )}
                         onChange={(hex) =>
                           updateConfig({
                             neutralScaleKey: "custom",
@@ -3473,10 +3543,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="ds-heading text-base font-semibold">
-                  Import Preset (.uid / JSON)
+                  Import Design (CSS / DESIGN.md / JSON)
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Paste the JSON generated by your AI or upload a <code className="font-mono">.uid</code> file.
+                  Paste <code className="font-mono">globals.css</code> (Tailwind v3/v4, shadcn, Lovable, v0), <code className="font-mono">DESIGN.md</code>, or a <code className="font-mono">.uid</code> JSON.
                 </p>
               </div>
               <Button
@@ -3493,10 +3563,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             <div className="flex items-center justify-between gap-2">
               <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-primary hover:underline cursor-pointer">
                 <LiveIcon name="file" size={12} scaleWithSystem={false} />
-                <span>Load .uid / .json file</span>
+                <span>Load .css / .md / .uid / .json</span>
                 <input
                   type="file"
-                  accept=".uid,.json,application/json"
+                  accept=".uid,.json,.css,.md,.txt,application/json,text/css,text/markdown"
                   className="hidden"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
@@ -3530,7 +3600,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 setImportText(e.target.value);
                 if (importError) setImportError(null);
               }}
-              placeholder='{ "name": "My UI", "config": { "primaryHex": "#3B82F6", ... } }'
+              placeholder=':root { --primary: 221 83% 53%; --radius: 0.5rem; }  or  DESIGN.md / JSON...'
               rows={7}
               style={{
                 borderWidth: "var(--control-border-width)",
@@ -3538,6 +3608,34 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               }}
               className="w-full p-3 rounded-box border-solid border-foreground/15 font-mono text-[11px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary resize-y"
             />
+
+            {(() => {
+              const trimmed = importText.trim();
+              if (!trimmed || trimmed.startsWith("{") || trimmed.startsWith("```json")) return null;
+              const preview = parseCssOrDesignMd(trimmed);
+              if (!preview.ok || !preview.summary) return null;
+              return (
+                <div className="rounded-control bg-muted/60 p-2.5 space-y-1 text-[11px]">
+                  <div className="text-foreground font-medium">
+                    Detected:{" "}
+                    <span className="font-mono font-normal text-muted-foreground">
+                      {preview.summary.detected.join(" · ")}
+                    </span>
+                  </div>
+                  {preview.summary.autoFilled.length > 0 && (
+                    <div className="text-muted-foreground">
+                      Auto-completed:{" "}
+                      <span className="font-mono">{preview.summary.autoFilled.join(", ")}</span>
+                    </div>
+                  )}
+                  {preview.summary.ignoredCount > 0 && (
+                    <div className="text-muted-foreground font-mono text-[10px]">
+                      Ignored {preview.summary.ignoredCount} external CSS vars safely
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             {importError && (
               <p className="text-[11px] text-red-950 dark:text-red-200">
