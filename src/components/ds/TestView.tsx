@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useDesignSystem } from "@/context/DesignSystemContext";
 import { cn } from "@/lib/utils";
-import { Badge, Card, Input, Select } from "./DSShared";
+import { Badge, Card, Input, Select, useOverlayFocus } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 
 type ViewportMode = "desktop" | "mobile";
@@ -51,6 +51,7 @@ export const TestView: React.FC = () => {
   const [cardMonth, setCardMonth] = useState("08");
   const [sameAddress, setSameAddress] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const dialogOverlayRef = useOverlayFocus(dialogOpen, () => setDialogOpen(false));
   const [currentPage, setCurrentPage] = useState(1);
   const [alertVisible, setAlertVisible] = useState(true);
   const [wifiOn, setWifiOn] = useState(true);
@@ -1183,13 +1184,10 @@ export const TestView: React.FC = () => {
         createPortal(
           <div
             className="fixed inset-0 z-[70] bg-black/40 ds-overlay flex items-center justify-center p-4"
-          tabIndex={-1}
-          ref={(el) => el?.focus()}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") setDialogOpen(false);
-          }}
-          onClick={() => setDialogOpen(false)}
-        >
+            tabIndex={-1}
+            ref={dialogOverlayRef}
+            onClick={() => setDialogOpen(false)}
+          >
           <div
             role="dialog"
             aria-modal="true"

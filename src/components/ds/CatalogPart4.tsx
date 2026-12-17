@@ -3,7 +3,12 @@ import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { ComponentDocCard, PlaygroundCheck, PlaygroundSelect } from "./DSShared";
+import {
+  ComponentDocCard,
+  PlaygroundCheck,
+  PlaygroundSelect,
+  useOverlayFocus,
+} from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 import { TableShowcase } from "./TableShowcase";
 
@@ -11,6 +16,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const show = (id: string) => visibleIds.has(id);
 
   const [sheetOpen, setSheetOpen] = useState(false);
+  const sheetOverlayRef = useOverlayFocus(sheetOpen, () => setSheetOpen(false));
   const [sheetSide, setSheetSide] = useState<"right" | "left" | "top" | "bottom">("right");
   const [sidebarActive, setSidebarActive] = useState<"overview" | "tokens" | "settings">("overview");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -105,10 +111,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 aria-modal="true"
                 aria-label="Edit profile"
                 tabIndex={-1}
-                ref={(el) => el?.focus()}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") setSheetOpen(false);
-                }}
+                ref={sheetOverlayRef}
                 className={cn(
                   "fixed inset-0 z-[70] bg-black/40 ds-overlay flex",
                   sheetSide === "right" && "justify-end",
