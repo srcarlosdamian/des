@@ -1430,7 +1430,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               <div
                 role="tooltip"
                 className={cn(
-                  "absolute whitespace-nowrap rounded-md bg-foreground text-background px-2.5 py-1 text-[11px] font-medium shadow-raised inline-flex items-center gap-1.5 z-30",
+                  "ds-pop-in absolute whitespace-nowrap rounded-md bg-foreground text-background px-2.5 py-1 text-[11px] font-medium shadow-raised inline-flex items-center gap-1.5 z-30",
                   tipSide === "top" && "bottom-full mb-1 left-1/2 -translate-x-1/2",
                   tipSide === "bottom" && "top-full mt-1 left-1/2 -translate-x-1/2",
                   tipSide === "right" && "left-full ml-2 top-1/2 -translate-y-1/2",

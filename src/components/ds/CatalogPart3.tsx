@@ -1455,7 +1455,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 role="dialog"
                 style={{ borderWidth: "var(--border-width)" }}
                 className={cn(
-                  "absolute top-full mt-2 w-72 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-4 shadow-elevated text-xs space-y-3 z-30",
+                  "ds-pop-in absolute top-full mt-2 w-72 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-4 shadow-elevated text-xs space-y-3 z-30",
                   popAlign === "start" && "left-0",
                   popAlign === "center" && "left-1/2 -translate-x-1/2",
                   popAlign === "end" && "right-0"
@@ -1581,15 +1581,24 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                           </Button>
                         ))}
                       </div>
-                      <input
-                        type="range"
-                        min={0}
-                        max={100}
-                        value={progressVal}
-                        aria-label="Progress value"
-                        onChange={(e) => setProgressVal(Number(e.target.value))}
-                        className="w-24 accent-primary cursor-pointer"
-                      />
+                      <div className="flex items-center gap-1">
+                        <Button
+                          size="xs"
+                          variant="outline"
+                          disabled={progressVal <= 0}
+                          onClick={() => setProgressVal((v) => Math.max(0, v - 10))}
+                        >
+                          -10%
+                        </Button>
+                        <Button
+                          size="xs"
+                          variant="outline"
+                          disabled={progressVal >= 100}
+                          onClick={() => setProgressVal((v) => Math.min(100, v + 10))}
+                        >
+                          +10%
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 )}

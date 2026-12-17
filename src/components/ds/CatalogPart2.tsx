@@ -1254,7 +1254,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               {hoverOpen && (
                 <div
                   style={{ borderWidth: "var(--border-width)" }}
-                  className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-72 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-4 shadow-elevated text-xs space-y-2.5 z-30"
+                  className="ds-pop-in absolute left-1/2 -translate-x-1/2 top-full mt-2 w-72 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-4 shadow-elevated text-xs space-y-2.5 z-30"
                 >
                   {hoverVariant === "preview" ? (
                     <>
