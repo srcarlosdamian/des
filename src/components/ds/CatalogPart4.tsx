@@ -20,7 +20,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [skeletonVariant, setSkeletonVariant] = useState<"all" | "avatar" | "card" | "table">("all");
   const [sliderVal, setSliderVal] = useState(64);
   const [sliderRange, setSliderRange] = useState<[number, number]>([20, 75]);
-  const [sliderMode, setSliderMode] = useState<"continuous" | "range">("continuous");
+  const [sliderMode, setSliderMode] = useState<"continuous" | "centered" | "range">("continuous");
   const [sliderStep, setSliderStep] = useState<1 | 10>(1);
   const [sliderShowVal, setSliderShowVal] = useState(true);
   const [sliderDragging, setSliderDragging] = useState<"single" | "min" | "max" | null>(null);
@@ -517,7 +517,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
         </ComponentDocCard>
       )}
 
-      {/* #55 SLIDER (Material 3 style) */}
+      {/* #55 SLIDER (Material 3 Specs) */}
       {show("slider") && (
         <ComponentDocCard
           id="slider"
@@ -525,10 +525,11 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           toolbar={
             <>
               <PlaygroundSelect
-                label="Mode"
+                label="Variant"
                 value={sliderMode}
                 options={[
                   { value: "continuous", label: "Standard" },
+                  { value: "centered", label: "Centered" },
                   { value: "range", label: "Range" },
                 ]}
                 onChange={(v) => setSliderMode(v as typeof sliderMode)}
@@ -586,26 +587,37 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               window.addEventListener("pointerup", onUp);
             };
 
-            const startPct = sliderMode === "range" ? sliderRange[0] : 0;
-            const endPct = sliderMode === "range" ? sliderRange[1] : sliderVal;
+            const isRange = sliderMode === "range";
+            const isCentered = sliderMode === "centered";
+            const minVal = isRange ? sliderRange[0] : isCentered ? Math.min(50, sliderVal) : 0;
+            const maxVal = isRange ? sliderRange[1] : isCentered ? Math.max(50, sliderVal) : sliderVal;
+            const gapPx = 8; // M3 6dp gap + half of 4dp handle
             const stops = sliderStep === 10 ? [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100] : [];
 
-            const renderHandle = (
-              which: "single" | "min" | "max",
-              pct: number
-            ) => (
+            const renderHandle = (which: "single" | "min" | "max", pct: number) => (
               <div
                 key={which}
                 role="slider"
                 tabIndex={sliderDisabled ? -1 : 0}
-                aria-label={which === "min" ? "Range minimum" : which === "max" ? "Range maximum" : "Output level"}
+                aria-label={
+                  which === "min"
+                    ? "Range minimum"
+                    : which === "max"
+                    ? "Range maximum"
+                    : "Slider value"
+                }
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={pct}
                 onPointerDown={(e) => startDrag(which, e)}
                 onKeyDown={(e) => {
                   if (sliderDisabled) return;
-                  const delta = e.key === "ArrowRight" || e.key === "ArrowUp" ? sliderStep : e.key === "ArrowLeft" || e.key === "ArrowDown" ? -sliderStep : 0;
+                  const delta =
+                    e.key === "ArrowRight" || e.key === "ArrowUp"
+                      ? sliderStep
+                      : e.key === "ArrowLeft" || e.key === "ArrowDown"
+                      ? -sliderStep
+                      : 0;
                   if (!delta) return;
                   e.preventDefault();
                   const next = snap(pct + delta);
@@ -614,12 +626,12 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   else setSliderRange(([min]) => [min, Math.max(next, min + 10)]);
                 }}
                 style={{ left: `${pct}%` }}
-                className="group/thumb absolute top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center px-1.5 py-2 cursor-grab active:cursor-grabbing focus:outline-none"
+                className="group/thumb absolute top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center px-2 py-1 cursor-grab active:cursor-grabbing focus:outline-none"
               >
-                {/* M3 Value Indicator Bubble */}
+                {/* M3 Value Indicator */}
                 <div
                   className={cn(
-                    "absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-foreground text-background font-mono text-[10px] font-semibold tabular-nums shadow-raised pointer-events-none transition-all duration-150",
+                    "absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full bg-foreground text-background font-mono text-[11px] font-medium tabular-nums shadow-raised pointer-events-none transition-all duration-150",
                     sliderDragging === which
                       ? "opacity-100 scale-100"
                       : "opacity-0 scale-90 group-hover/thumb:opacity-100 group-hover/thumb:scale-100"
@@ -627,11 +639,11 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 >
                   {pct}
                 </div>
-                {/* M3 Vertical Pill Handle with background gap */}
+                {/* M3 4dp x 40dp Handle */}
                 <span
                   className={cn(
-                    "block h-7 rounded-full bg-primary ring-4 ring-background transition-all",
-                    sliderDragging === which ? "w-1.5 scale-y-105" : "w-1 group-hover/thumb:w-1.5"
+                    "block h-10 rounded-full bg-primary transition-all duration-100",
+                    sliderDragging === which ? "w-0.5" : "w-1 group-hover/thumb:w-1.5"
                   )}
                 />
               </div>
@@ -640,17 +652,21 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             return (
               <div
                 className={cn(
-                  "space-y-3 text-xs w-full max-w-sm pt-4",
+                  "space-y-3 text-xs w-full max-w-sm pt-5 pb-1",
                   sliderDisabled && "opacity-45 pointer-events-none"
                 )}
               >
                 {sliderShowVal && (
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-foreground">
-                      {sliderMode === "range" ? "Price / Token range" : "Output level"}
+                      {isRange ? "Range selection" : isCentered ? "Centered balance" : "Output level"}
                     </span>
                     <span className="font-mono tabular-nums text-muted-foreground">
-                      {sliderMode === "range" ? `${sliderRange[0]}% – ${sliderRange[1]}%` : `${sliderVal}%`}
+                      {isRange
+                        ? `${sliderRange[0]} – ${sliderRange[1]}`
+                        : isCentered
+                        ? `${sliderVal - 50 > 0 ? `+${sliderVal - 50}` : sliderVal - 50}`
+                        : `${sliderVal}%`}
                     </span>
                   </div>
                 )}
@@ -658,7 +674,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 <div
                   ref={sliderTrackRef}
                   onPointerDown={(e) => {
-                    if (sliderMode === "continuous") {
+                    if (!isRange) {
                       startDrag("single", e);
                     } else {
                       const clickPct = getPctFromEvent(e.clientX);
@@ -667,42 +683,99 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                       startDrag(dMin <= dMax ? "min" : "max", e);
                     }
                   }}
-                  className="relative h-7 flex items-center cursor-pointer select-none touch-none"
+                  className="relative h-10 flex items-center cursor-pointer select-none touch-none"
                 >
-                  {/* Inactive Track (M3 tall pill) */}
-                  <div className="relative w-full h-3.5 rounded-full bg-primary/15 overflow-hidden">
-                    {/* Active Track Fill */}
+                  {/* Left Inactive Segment (only when Range or Centered < 50) */}
+                  {(isRange || isCentered) && minVal > 1 && (
                     <div
-                      className="absolute top-0 bottom-0 rounded-full bg-primary transition-[left,width] duration-75"
                       style={{
-                        left: `${startPct}%`,
-                        width: `${Math.max(0, endPct - startPct)}%`,
+                        left: "0%",
+                        width: `calc(${minVal}% - ${
+                          isRange || sliderVal < 50 ? gapPx : 0
+                        }px)`,
                       }}
+                      className={cn(
+                        "absolute top-1/2 -translate-y-1/2 h-4 bg-muted rounded-l-full",
+                        isRange || sliderVal < 50 ? "rounded-r-[2px]" : "rounded-r-full"
+                      )}
                     />
-                    {/* Discrete M3 Stop Dots */}
-                    {stops.map((s) => {
-                      const active = s >= startPct && s <= endPct;
-                      return (
-                        <span
-                          key={s}
-                          style={{ left: `${s}%` }}
-                          className={cn(
-                            "absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-1 w-1 rounded-full pointer-events-none",
-                            active ? "bg-primary-foreground/70" : "bg-primary/50"
-                          )}
-                        />
-                      );
-                    })}
-                  </div>
+                  )}
 
-                  {sliderMode === "continuous"
-                    ? renderHandle("single", sliderVal)
-                    : (
-                      <>
-                        {renderHandle("min", sliderRange[0])}
-                        {renderHandle("max", sliderRange[1])}
-                      </>
-                    )}
+                  {/* Active Track Segment */}
+                  {maxVal - minVal > 0 && (
+                    <div
+                      style={{
+                        left:
+                          isRange || (isCentered && sliderVal < 50)
+                            ? `calc(${minVal}% + ${isRange || sliderVal < 50 ? gapPx : 0}px)`
+                            : isCentered
+                            ? "50%"
+                            : "0%",
+                        width: `calc(${maxVal - minVal}% - ${
+                          (isRange ? gapPx * 2 : isCentered ? gapPx : gapPx)
+                        }px)`,
+                      }}
+                      className={cn(
+                        "absolute top-1/2 -translate-y-1/2 h-4 bg-primary",
+                        isRange
+                          ? "rounded-[2px]"
+                          : isCentered
+                          ? sliderVal >= 50
+                            ? "rounded-l-full rounded-r-[2px]"
+                            : "rounded-l-[2px] rounded-r-full"
+                          : "rounded-l-full rounded-r-[2px]"
+                      )}
+                    />
+                  )}
+
+                  {/* Right Inactive Segment */}
+                  {maxVal < 99 && (
+                    <div
+                      style={{
+                        left: `calc(${maxVal}% + ${
+                          isRange || !isCentered || sliderVal >= 50 ? gapPx : 0
+                        }px)`,
+                        right: "0%",
+                      }}
+                      className={cn(
+                        "absolute top-1/2 -translate-y-1/2 h-4 bg-muted rounded-r-full",
+                        isRange || !isCentered || sliderVal >= 50
+                          ? "rounded-l-[2px]"
+                          : "rounded-l-full"
+                      )}
+                    >
+                      {/* M3 End Stop Dot */}
+                      <span className="absolute right-1.5 top-1/2 -translate-y-1/2 h-1 w-1 rounded-full bg-primary" />
+                    </div>
+                  )}
+
+                  {/* Discrete Step Stop Dots */}
+                  {stops.map((s) => {
+                    const nearHandle = isRange
+                      ? Math.abs(s - sliderRange[0]) < 3 || Math.abs(s - sliderRange[1]) < 3
+                      : Math.abs(s - sliderVal) < 3;
+                    if (nearHandle) return null;
+                    const inActive = s >= minVal && s <= maxVal;
+                    return (
+                      <span
+                        key={s}
+                        style={{ left: `${s}%` }}
+                        className={cn(
+                          "absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-1 w-1 rounded-full pointer-events-none z-10",
+                          inActive ? "bg-primary-foreground/80" : "bg-foreground/35"
+                        )}
+                      />
+                    );
+                  })}
+
+                  {!isRange ? (
+                    renderHandle("single", sliderVal)
+                  ) : (
+                    <>
+                      {renderHandle("min", sliderRange[0])}
+                      {renderHandle("max", sliderRange[1])}
+                    </>
+                  )}
                 </div>
               </div>
             );
