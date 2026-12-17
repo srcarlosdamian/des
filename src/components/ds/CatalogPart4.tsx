@@ -10,6 +10,7 @@ import { TableShowcase } from "./TableShowcase";
 export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds }) => {
   const show = (id: string) => visibleIds.has(id);
 
+  const [sepVariant, setSepVariant] = useState<"all" | "basic" | "vertical" | "menu" | "list">("all");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetSide, setSheetSide] = useState<"right" | "left" | "top" | "bottom">("right");
   const [sidebarActive, setSidebarActive] = useState<string>("home");
@@ -63,20 +64,100 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
     <>
       {/* #51 SEPARATOR */}
       {show("separator") && (
-        <ComponentDocCard id="separator" name="Separator">
-          <div className="space-y-3 text-xs w-full max-w-sm">
-            <div>
-              <div className="font-semibold text-foreground">Des System Primitives</div>
-              <div className="text-muted-foreground">Clean token architecture for AI workflows.</div>
-            </div>
-            <div className="h-px w-full bg-border" />
-            <div className="flex items-center gap-3 h-4 text-[11px] font-mono text-muted-foreground">
-              <span>Tokens</span>
-              <span className="h-full w-px bg-border" />
-              <span>Components</span>
-              <span className="h-full w-px bg-border" />
-              <span>DESIGN.md</span>
-            </div>
+        <ComponentDocCard
+          id="separator"
+          name="Separator"
+          toolbar={
+            <PlaygroundSelect
+              label="Example"
+              value={sepVariant}
+              options={[
+                { value: "all", label: "All" },
+                { value: "basic", label: "Horizontal & Vertical" },
+                { value: "vertical", label: "Vertical" },
+                { value: "menu", label: "Menu" },
+                { value: "list", label: "List" },
+              ]}
+              onChange={(v) => setSepVariant(v as typeof sepVariant)}
+            />
+          }
+        >
+          <div className="space-y-6 text-xs w-full max-w-sm">
+            {(sepVariant === "all" || sepVariant === "basic") && (
+              <div className="space-y-3">
+                <div>
+                  <div className="font-semibold text-foreground">Des System Primitives</div>
+                  <div className="text-muted-foreground">Clean token architecture for AI workflows.</div>
+                </div>
+                <div role="separator" aria-orientation="horizontal" className="h-px w-full bg-border" />
+                <div className="flex items-center gap-3 h-4 text-[11px] font-mono text-muted-foreground">
+                  <span>Tokens</span>
+                  <span role="separator" aria-orientation="vertical" className="h-full w-px bg-border" />
+                  <span>Components</span>
+                  <span role="separator" aria-orientation="vertical" className="h-full w-px bg-border" />
+                  <span>DESIGN.md</span>
+                </div>
+              </div>
+            )}
+
+            {sepVariant === "vertical" && (
+              <div className="flex items-center justify-center gap-4 h-5 text-xs text-foreground">
+                <span>Blog</span>
+                <span role="separator" aria-orientation="vertical" className="h-full w-px bg-border" />
+                <span>Docs</span>
+                <span role="separator" aria-orientation="vertical" className="h-full w-px bg-border" />
+                <span>Source</span>
+              </div>
+            )}
+
+            {(sepVariant === "all" || sepVariant === "menu") && (
+              <div className="space-y-1">
+                {sepVariant === "all" && (
+                  <div className="text-[11px] font-medium text-muted-foreground pb-1">
+                    Menu Sections
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="font-medium text-foreground">Settings</span>
+                    <span className="text-[11px] text-muted-foreground">Manage preferences</span>
+                  </div>
+                  <span role="separator" aria-orientation="vertical" className="h-8 w-px bg-border" />
+                  <div className="flex flex-col gap-0.5">
+                    <span className="font-medium text-foreground">Account</span>
+                    <span className="text-[11px] text-muted-foreground">Profile &amp; security</span>
+                  </div>
+                  <span role="separator" aria-orientation="vertical" className="h-8 w-px bg-border" />
+                  <div className="flex flex-col gap-0.5">
+                    <span className="font-medium text-foreground">Help</span>
+                    <span className="text-[11px] text-muted-foreground">Docs &amp; support</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {(sepVariant === "all" || sepVariant === "list") && (
+              <div className="space-y-2">
+                {sepVariant === "all" && (
+                  <div className="text-[11px] font-medium text-muted-foreground">List Rows</div>
+                )}
+                {[
+                  { label: "Item 1", value: "Value 1" },
+                  { label: "Item 2", value: "Value 2" },
+                  { label: "Item 3", value: "Value 3" },
+                ].map((row, idx, arr) => (
+                  <React.Fragment key={row.label}>
+                    <div className="flex items-center justify-between py-0.5">
+                      <span className="font-medium text-foreground">{row.label}</span>
+                      <span className="font-mono text-[11px] text-muted-foreground">{row.value}</span>
+                    </div>
+                    {idx < arr.length - 1 && (
+                      <div role="separator" aria-orientation="horizontal" className="h-px w-full bg-border" />
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
+            )}
           </div>
         </ComponentDocCard>
       )}
