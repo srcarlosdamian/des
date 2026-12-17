@@ -299,68 +299,61 @@ export const BodyInspectorHelper: React.FC<{
     };
   }, [mainRef, enabled]);
 
-  if (!enabled) {
-    return (
-      <div
-        data-inspector-helper="true"
-        className="sticky bottom-3 z-30 flex justify-center px-4 pb-3 pointer-events-none"
-      >
-        <button
-          type="button"
-          onClick={() => setEnabled(true)}
-          title="Enable UI Element Inspector"
-          className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-popover/95 backdrop-blur-md border border-foreground/15 text-[11px] font-medium text-muted-foreground hover:text-foreground shadow-elevated cursor-pointer transition-colors"
-        >
-          <LiveIcon name="compass" size={13} scaleWithSystem={false} />
-          <span>Inspector</span>
-        </button>
-      </div>
-    );
-  }
-
   return (
     <div
       data-inspector-helper="true"
-      className="sticky bottom-3 z-30 flex justify-center px-4 pb-3 pointer-events-none"
+      className="sticky bottom-0 z-30 w-full border-t border-border/70 bg-background/95 backdrop-blur-md"
     >
-      <div
-        className={cn(
-          "pointer-events-auto inline-flex items-center gap-2.5 max-w-2xl px-3 py-1.5 rounded-full bg-popover/95 backdrop-blur-md border border-foreground/15 shadow-elevated text-[11px] transition-all"
-        )}
-      >
-        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary/15 text-primary font-mono font-medium shrink-0">
-          <LiveIcon name="compass" size={12} scaleWithSystem={false} />
-          <span>{info ? info.badge : "Inspector"}</span>
-        </span>
-
-        {info ? (
-          <div className="flex items-center gap-2 min-w-0 truncate">
-            {info.title && (
-              <span className="font-medium text-foreground shrink-0 max-w-[160px] truncate">
-                {info.title}
-              </span>
+      <div className="max-w-4xl mx-auto px-5 sm:px-12 h-9 flex items-center justify-between gap-3 text-[11px]">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <span
+            className={cn(
+              "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-control font-mono font-medium shrink-0",
+              enabled
+                ? "bg-primary/15 text-primary"
+                : "bg-muted text-muted-foreground"
             )}
-            {info.meta && (
-              <span className="font-mono text-[10px] text-muted-foreground shrink-0 hidden sm:inline">
-                {info.meta}
-              </span>
-            )}
-            <span className="text-muted-foreground truncate">{info.desc}</span>
-          </div>
-        ) : (
-          <span className="text-muted-foreground truncate">
-            Hover over any element in the canvas to inspect its role &amp; usage
+          >
+            <LiveIcon name="compass" size={12} scaleWithSystem={false} />
+            <span>{enabled ? (info ? info.badge : "Inspector") : "Paused"}</span>
           </span>
-        )}
+
+          {enabled ? (
+            info ? (
+              <div className="flex items-center gap-2 min-w-0 truncate">
+                {info.title && (
+                  <span className="font-medium text-foreground shrink-0 max-w-[180px] truncate">
+                    {info.title}
+                  </span>
+                )}
+                {info.meta && (
+                  <span className="font-mono text-[10px] text-muted-foreground shrink-0 hidden sm:inline">
+                    {info.meta}
+                  </span>
+                )}
+                <span className="text-muted-foreground truncate">{info.desc}</span>
+              </div>
+            ) : (
+              <span className="text-muted-foreground truncate">
+                Hover over any element in the canvas to inspect its role &amp; usage
+              </span>
+            )
+          ) : (
+            <span className="text-muted-foreground truncate">
+              Inspector paused — click resume to inspect elements on hover
+            </span>
+          )}
+        </div>
 
         <button
           type="button"
-          onClick={() => setEnabled(false)}
-          aria-label="Hide inspector helper"
-          title="Minimize inspector"
-          className="ml-1 h-5 w-5 rounded-full inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted shrink-0 cursor-pointer transition-colors"
+          onClick={() => setEnabled((v) => !v)}
+          aria-label={enabled ? "Pause inspector helper" : "Resume inspector helper"}
+          title={enabled ? "Pause inspector" : "Resume inspector"}
+          className="h-6 px-2 rounded-control inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted shrink-0 cursor-pointer transition-colors"
         >
-          <LiveIcon name="x" size={12} scaleWithSystem={false} />
+          <LiveIcon name={enabled ? "eye" : "play"} size={11} scaleWithSystem={false} />
+          <span>{enabled ? "Active" : "Resume"}</span>
         </button>
       </div>
     </div>
