@@ -1574,7 +1574,7 @@ export function QuickActions() {
                         <label className="font-medium text-foreground block">Email</label>
                         <input
                           type="email"
-                          placeholder="team@des.system"
+                          placeholder="hello@carlosdamian.com"
                           style={{ borderWidth: "var(--control-border-width)" }}
                           className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 bg-foreground/[0.04] dark:bg-white/[0.06] text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
                         />

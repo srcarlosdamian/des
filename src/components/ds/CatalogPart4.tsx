@@ -175,7 +175,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                         </label>
                         <input
                           id="sheet-handle"
-                          defaultValue="@carlosdamian"
+                          defaultValue="@descarlosdamian"
                           style={{
                             borderWidth: "var(--control-border-width)",
                             backgroundColor: "var(--input-bg)",
@@ -409,7 +409,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                           Carlos Damian
                         </div>
                         <div className="text-[10px] text-muted-foreground leading-tight truncate">
-                          team@des.system
+                          carlosdamian.com
                         </div>
                       </div>
                       <LiveIcon name="chevrons-up-down" size={12} className="text-muted-foreground shrink-0" />

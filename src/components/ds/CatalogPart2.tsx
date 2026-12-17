@@ -1536,7 +1536,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     type="email"
                     disabled={inputStatus === "disabled"}
                     aria-invalid={inputStatus === "invalid"}
-                    placeholder="team@des.system"
+                    placeholder="hello@carlosdamian.com"
                     style={{
                       borderWidth: "var(--control-border-width)",
                       backgroundColor: "var(--input-bg)",
