@@ -47,6 +47,7 @@ import {
   type IconCategoryKey,
 } from "@/components/ds/LiveIcon";
 import { Button } from "@/components/ui/button";
+import { normalizeSearchText, tr, trFormat } from "@/lib/i18n";
 import { cn, copyToClipboard, downloadTextFile } from "@/lib/utils";
 
 export type RightTabId =
@@ -311,9 +312,12 @@ const MinimalDropdown: React.FC<{
   options,
   onChange,
   searchable = false,
-  searchPlaceholder = "Search...",
+  searchPlaceholder,
   allowCustomFont = false,
 }) => {
+  const { config } = useDesignSystem();
+  const lang = config.language;
+  const resolvedPlaceholder = searchPlaceholder ?? tr(lang, "Search...");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [visibleLimit, setVisibleLimit] = useState(DROPDOWN_PAGE_SIZE);
@@ -434,7 +438,7 @@ const MinimalDropdown: React.FC<{
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={searchPlaceholder}
+                placeholder={resolvedPlaceholder}
                 className="w-full h-7 pr-2 bg-transparent text-xs outline-none placeholder:text-muted-foreground"
               />
             </div>
@@ -528,7 +532,10 @@ const MinimalDropdown: React.FC<{
 
             {filtered.length > visibleOptions.length && (
               <div className="px-2.5 py-1.5 text-[10px] font-mono text-muted-foreground text-center">
-                Showing {visibleOptions.length} of {filtered.length.toLocaleString("en-US")} — scroll or search
+                {trFormat(lang, "Showing {visible} of {total} — scroll or search", {
+                  visible: visibleOptions.length,
+                  total: filtered.length.toLocaleString("en-US"),
+                })}
               </div>
             )}
 
@@ -543,7 +550,7 @@ const MinimalDropdown: React.FC<{
                 }}
                 className="w-full px-2.5 py-2 rounded text-xs text-left bg-muted hover:bg-accent font-medium cursor-pointer"
               >
-                Load Google Font "{query.trim()}"
+                {trFormat(lang, 'Load Google Font "{font}"', { font: query.trim() })}
               </button>
             )}
           </div>
@@ -558,6 +565,8 @@ const ColorHexPicker: React.FC<{
   contrastRatio: number;
   onChange: (nextHex: string) => void;
 }> = ({ hex, contrastRatio, onChange }) => {
+  const { config } = useDesignSystem();
+  const lang = config.language;
   const safeColor = /^#[0-9A-Fa-f]{6}$/.test(hex) ? hex : "#3B82F6";
   const wcagGrade =
     contrastRatio >= 7 ? "AAA" : contrastRatio >= 4.5 ? "AA" : "AA+";
@@ -573,7 +582,7 @@ const ColorHexPicker: React.FC<{
       <label
         className="relative h-5 w-5 rounded-full shrink-0 cursor-pointer ring-1 ring-inset ring-black/15 dark:ring-white/20 overflow-hidden"
         style={{ backgroundColor: safeColor }}
-        title="Pick color"
+        title={tr(lang, "Pick color")}
       >
         <input
           type="color"
@@ -628,6 +637,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
     revolveColors,
     resetConfig,
   } = useDesignSystem();
+  const lang = config.language;
   const [isOpen, setIsOpen] = useState<boolean>(() => {
     try {
       if (typeof window !== "undefined" && window.innerWidth < 1024) {
@@ -858,8 +868,8 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
   const activeTitle =
     activeTab === "export"
-      ? "Export"
-      : RIGHT_TABS.find((t) => t.id === activeTab)?.label ?? "Settings";
+      ? tr(lang, "Export")
+      : tr(lang, RIGHT_TABS.find((t) => t.id === activeTab)?.label ?? "Settings");
 
   const exportArtifact = useMemo(() => {
     if (activeTab !== "export") return null;
@@ -878,7 +888,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
       const shareUrl = encodeShareConfigUrl(config, exportFormat);
       await copyToClipboard(shareUrl);
       setExportDone(true);
-      toast.success("Copied shareable preset link");
+      toast.success(tr(lang, "Copied shareable preset link"));
       setTimeout(() => setExportDone(false), 1400);
       return;
     }
@@ -899,13 +909,13 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
     if (exportDelivery === "copy") {
       await copyToClipboard(artifact.content);
       setExportDone(true);
-      toast.success(`Copied ${artifact.filename}`);
+      toast.success(trFormat(lang, "Copied {filename}", { filename: artifact.filename }));
       setTimeout(() => setExportDone(false), 1400);
       return;
     }
     downloadTextFile(artifact.filename, artifact.content, artifact.mimeType);
     setExportDone(true);
-    toast.success(`Downloaded ${artifact.filename}`);
+    toast.success(trFormat(lang, "Downloaded {filename}", { filename: artifact.filename }));
     setTimeout(() => setExportDone(false), 1400);
   };
 
@@ -916,7 +926,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
           type="button"
           onClick={() => setIsOpen(true)}
           className="lg:hidden fixed top-3.5 end-3.5 z-30 h-8 w-8 rounded-item bg-sidebar/90 backdrop-blur-sm shadow-control flex items-center justify-center text-foreground cursor-pointer"
-          aria-label="Open design settings"
+          aria-label={tr(lang, "Open design settings")}
         >
           <LiveIcon name="sliders" size={15} scaleWithSystem={false} />
         </button>
@@ -949,20 +959,20 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 type="button"
                 onClick={() => {
                   resetConfig();
-                  toast.success("Reset to default preset");
+                  toast.success(tr(lang, "Reset to default preset"));
                 }}
                 className="h-7 px-2 rounded-item hover:bg-muted flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
-                title="Reset to defaults"
+                title={tr(lang, "Reset to defaults")}
               >
                 <LiveIcon name="rotate-ccw" size={12} scaleWithSystem={false} />
-                <span>Reset</span>
+                <span>{tr(lang, "Reset")}</span>
               </button>
             )}
             <button
               type="button"
               onClick={() => setIsOpen(false)}
               className="h-7 w-7 rounded-item hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
-              title="Collapse"
+              title={tr(lang, "Collapse")}
             >
               <LiveIcon name="panel-right-close" size={14} scaleWithSystem={false} />
             </button>
@@ -974,14 +984,14 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
           {activeTab === "presets" && (
             <>
               <MinimalDropdown
-                label="Preset"
+                label={tr(lang, "Preset")}
                 value={config.presetId}
                 searchable
-                searchPlaceholder="Search system preset..."
+                searchPlaceholder={tr(lang, "Search system preset...")}
                 options={[
                   {
                     value: "custom",
-                    label: "Custom",
+                    label: tr(lang, "Custom"),
                     swatchHexes: [
                       scales.primaryActiveHex,
                       ...(config.colorCount >= 2 ? [scales.secondaryActiveHex] : []),
@@ -1012,12 +1022,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               />
 
               <MinimalDropdown
-                label="Mode"
+                label={tr(lang, "Mode")}
                 value={config.presetMode}
                 options={[
-                  { value: "light", label: "Light" },
-                  { value: "dark", label: "Dark" },
-                  { value: "system", label: "System (Auto)" },
+                  { value: "light", label: tr(lang, "Light") },
+                  { value: "dark", label: tr(lang, "Dark") },
+                  { value: "system", label: tr(lang, "System (Auto)") },
                 ]}
                 onChange={(v) =>
                   updateConfig({
@@ -1034,10 +1044,13 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               >
                 <div className="space-y-0.5">
                   <div className="text-xs font-semibold text-foreground">
-                    Create with AI
+                    {tr(lang, "Create with AI")}
                   </div>
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
-                    1. Copy prompt · 2. Paste in AI with image, Figma, URL or brief · 3. Import JSON.
+                    {tr(
+                      lang,
+                      "1. Copy prompt · 2. Paste in AI with image, Figma, URL or brief · 3. Import JSON."
+                    )}
                   </p>
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -1048,7 +1061,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     onClick={async () => {
                       await copyToClipboard(AI_PRESET_PROMPT);
                       setPromptCopied(true);
-                      toast.success("Copied AI preset prompt");
+                      toast.success(tr(lang, "Copied AI preset prompt"));
                       setTimeout(() => setPromptCopied(false), 1600);
                     }}
                   >
@@ -1057,7 +1070,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       size={12}
                       scaleWithSystem={false}
                     />
-                    <span>{promptCopied ? "Copied" : "Copy prompt"}</span>
+                    <span>{promptCopied ? tr(lang, "Copied") : tr(lang, "Copy prompt")}</span>
                   </Button>
                   <Button
                     type="button"
@@ -1069,7 +1082,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     }}
                   >
                     <LiveIcon name="upload" size={12} scaleWithSystem={false} />
-                    <span>Import .uid</span>
+                    <span>{tr(lang, "Import .uid")}</span>
                   </Button>
                 </div>
               </div>
@@ -1111,7 +1124,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           />
                         )}
                       </span>
-                      <span>Color roles ({config.colorCount})</span>
+                      <span>{trFormat(lang, "Color roles ({count})", { count: config.colorCount })}</span>
                     </span>
                     <LiveIcon
                       name="chevron-down"
@@ -1126,22 +1139,22 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   {openColorSection === "roles" && (
                     <div className="pb-3.5 pt-1 px-1 space-y-2.5">
                       <MinimalDropdown
-                        label="Active roles"
+                        label={tr(lang, "Active roles")}
                         value={String(config.colorCount)}
                         options={[
                           {
                             value: "1",
-                            label: "1 · Primary only",
+                            label: tr(lang, "1 · Primary only"),
                             swatchHexes: [scales.primaryActiveHex],
                           },
                           {
                             value: "2",
-                            label: "2 · Primary & Secondary",
+                            label: tr(lang, "2 · Primary & Secondary"),
                             swatchHexes: [scales.primaryActiveHex, config.secondaryHex],
                           },
                           {
                             value: "3",
-                            label: "3 · Primary, Secondary & Tertiary",
+                            label: tr(lang, "3 · Primary, Secondary & Tertiary"),
                             swatchHexes: [
                               scales.primaryActiveHex,
                               config.secondaryHex,
@@ -1157,12 +1170,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         }
                       />
                       <MinimalSlider
-                        label="Color usage"
+                        label={tr(lang, "Color usage")}
                         value={config.colorUsage ?? "balanced"}
                         options={[
-                          { value: "minimal", label: "Minimal · ~10%" },
-                          { value: "balanced", label: "Balanced · ~30%" },
-                          { value: "expressive", label: "Expressive · 60%+" },
+                          { value: "minimal", label: tr(lang, "Minimal · ~10%") },
+                          { value: "balanced", label: tr(lang, "Balanced · ~30%") },
+                          { value: "expressive", label: tr(lang, "Expressive · 60%+") },
                         ]}
                         onChange={(v) =>
                           updateConfig({
@@ -1190,7 +1203,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         className="w-3 h-3 rounded-full ring-1 ring-inset ring-black/15 dark:ring-white/20"
                         style={{ backgroundColor: scales.primaryActiveHex }}
                       />
-                      <span>Primary</span>
+                      <span>{tr(lang, "Primary")}</span>
                     </span>
                     <LiveIcon
                       name="chevron-down"
@@ -1217,11 +1230,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       />
 
                       <MinimalDropdown
-                        label="Shade"
+                        label={tr(lang, "Shade")}
                         value={config.primaryStepUsed}
                         options={scales.primary.map((s) => ({
                           value: s.step,
-                          label: `Step ${s.step}`,
+                          label: trFormat(lang, "Step {step}", { step: s.step }),
                           swatchHex: s.hex,
                           meta: s.hex,
                         }))}
@@ -1231,12 +1244,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       />
 
                       <MinimalDropdown
-                        label="Contrast"
+                        label={tr(lang, "Contrast")}
                         value={config.primaryInkMode}
                         options={[
-                          { value: "dark", label: "Dark ink (950)" },
-                          { value: "auto", label: "Automatic" },
-                          { value: "light", label: "White" },
+                          { value: "dark", label: tr(lang, "Dark ink (950)") },
+                          { value: "auto", label: tr(lang, "Automatic") },
+                          { value: "light", label: tr(lang, "White") },
                         ]}
                         onChange={(m) =>
                           updateConfig({ primaryInkMode: m as PrimaryInkMode })
@@ -1245,13 +1258,13 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
                       <div className="flex items-center justify-between gap-2 pt-0.5">
                         <span className="text-[11px] text-muted-foreground">
-                          Adapt step in Dark Mode
+                          {tr(lang, "Adapt step in Dark Mode")}
                         </span>
                         <button
                           type="button"
                           role="switch"
                           aria-checked={Boolean(config.adaptPrimaryStepInDark)}
-                          aria-label="Auto-brighten primary in Dark Mode"
+                          aria-label={tr(lang, "Auto-brighten primary in Dark Mode")}
                           onClick={() =>
                             updateConfig({
                               adaptPrimaryStepInDark: !config.adaptPrimaryStepInDark,
@@ -1292,7 +1305,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           className="w-3 h-3 rounded-full ring-1 ring-inset ring-black/15 dark:ring-white/20"
                           style={{ backgroundColor: scales.secondaryActiveHex }}
                         />
-                        <span>Secondary</span>
+                        <span>{tr(lang, "Secondary")}</span>
                       </span>
                       <LiveIcon
                         name="chevron-down"
@@ -1319,11 +1332,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         />
 
                         <MinimalDropdown
-                          label="Shade"
+                          label={tr(lang, "Shade")}
                           value={config.secondaryStepUsed}
                           options={scales.secondary.map((s) => ({
                             value: s.step,
-                            label: `Step ${s.step}`,
+                            label: trFormat(lang, "Step {step}", { step: s.step }),
                             swatchHex: s.hex,
                             meta: s.hex,
                           }))}
@@ -1333,12 +1346,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         />
 
                         <MinimalDropdown
-                          label="Contrast"
+                          label={tr(lang, "Contrast")}
                           value={config.secondaryInkMode}
                           options={[
-                            { value: "auto", label: "Automatic" },
-                            { value: "light", label: "White" },
-                            { value: "dark", label: "Dark ink (950)" },
+                            { value: "auto", label: tr(lang, "Automatic") },
+                            { value: "light", label: tr(lang, "White") },
+                            { value: "dark", label: tr(lang, "Dark ink (950)") },
                           ]}
                           onChange={(m) =>
                             updateConfig({ secondaryInkMode: m as PrimaryInkMode })
@@ -1366,7 +1379,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           className="w-3 h-3 rounded-full ring-1 ring-inset ring-black/15 dark:ring-white/20"
                           style={{ backgroundColor: scales.tertiaryActiveHex }}
                         />
-                        <span>Tertiary</span>
+                        <span>{tr(lang, "Tertiary")}</span>
                       </span>
                       <LiveIcon
                         name="chevron-down"
@@ -1393,11 +1406,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         />
 
                         <MinimalDropdown
-                          label="Shade"
+                          label={tr(lang, "Shade")}
                           value={config.tertiaryStepUsed}
                           options={scales.tertiary.map((s) => ({
                             value: s.step,
-                            label: `Step ${s.step}`,
+                            label: trFormat(lang, "Step {step}", { step: s.step }),
                             swatchHex: s.hex,
                             meta: s.hex,
                           }))}
@@ -1407,12 +1420,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         />
 
                         <MinimalDropdown
-                          label="Contrast"
+                          label={tr(lang, "Contrast")}
                           value={config.tertiaryInkMode}
                           options={[
-                            { value: "auto", label: "Automatic" },
-                            { value: "light", label: "White" },
-                            { value: "dark", label: "Dark ink (950)" },
+                            { value: "auto", label: tr(lang, "Automatic") },
+                            { value: "light", label: tr(lang, "White") },
+                            { value: "dark", label: tr(lang, "Dark ink (950)") },
                           ]}
                           onChange={(m) =>
                             updateConfig({ tertiaryInkMode: m as PrimaryInkMode })
@@ -1441,7 +1454,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           backgroundColor: scales.neutral[2]?.hex ?? "#E5E5E5",
                         }}
                       />
-                      <span>Neutrals</span>
+                      <span>{tr(lang, "Neutrals")}</span>
                     </span>
                     <LiveIcon
                       name="chevron-down"
@@ -1492,7 +1505,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           })`,
                         }}
                       />
-                      <span>Gradients</span>
+                      <span>{tr(lang, "Gradients")}</span>
                     </span>
                     <LiveIcon
                       name="chevron-down"
@@ -1507,13 +1520,13 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   {openColorSection === "gradients" && (
                     <div className="pb-3.5 pt-1 px-1 space-y-2.5">
                       <MinimalDropdown
-                        label="Gradient style"
+                        label={tr(lang, "Gradient style")}
                         value={config.buttonFillStyle}
                         options={[
-                          { value: "solid", label: "Off · Solid" },
-                          { value: "gradient-tonal", label: "Tonal Gradient" },
-                          { value: "gradient-blend", label: "Chromatic Blend" },
-                          { value: "gradient-soft", label: "Soft Shimmer" },
+                          { value: "solid", label: tr(lang, "Off · Solid") },
+                          { value: "gradient-tonal", label: tr(lang, "Tonal Gradient") },
+                          { value: "gradient-blend", label: tr(lang, "Chromatic Blend") },
+                          { value: "gradient-soft", label: tr(lang, "Soft Shimmer") },
                         ]}
                         onChange={(v) =>
                           updateConfig({ buttonFillStyle: v as ButtonFillStyle })
@@ -1521,13 +1534,13 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       />
 
                       <MinimalDropdown
-                        label="Direction"
+                        label={tr(lang, "Direction")}
                         value={config.gradientAngle}
                         options={[
-                          { value: "135deg", label: "135deg · Diagonal" },
-                          { value: "90deg", label: "90deg · Left → Right" },
-                          { value: "180deg", label: "180deg · Top → Bottom" },
-                          { value: "25deg", label: "25deg · Soft Tilt" },
+                          { value: "135deg", label: tr(lang, "135deg · Diagonal") },
+                          { value: "90deg", label: tr(lang, "90deg · Left → Right") },
+                          { value: "180deg", label: tr(lang, "180deg · Top → Bottom") },
+                          { value: "25deg", label: tr(lang, "25deg · Soft Tilt") },
                         ]}
                         onChange={(v) =>
                           updateConfig({ gradientAngle: v as GradientAngle })
@@ -1544,13 +1557,13 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                               ? `linear-gradient(${config.gradientAngle}, ${scales.primaryActiveHex}, ${scales.secondaryActiveHex})`
                               : `linear-gradient(${config.gradientAngle}, ${scales.primary[3]?.hex ?? scales.primaryActiveHex}, ${scales.primaryActiveHex})`,
                         }}
-                        title="Live gradient preview"
+                        title={tr(lang, "Live gradient preview")}
                       />
 
                       {config.buttonFillStyle !== "solid" && (
                         <details className="group pt-1 border-t border-foreground/[0.08] dark:border-white/[0.08]" open>
                           <summary className="list-none cursor-pointer flex items-center justify-between text-[11px] font-medium text-muted-foreground hover:text-foreground py-1">
-                            <span>Apply gradient to</span>
+                            <span>{tr(lang, "Apply gradient to")}</span>
                             <LiveIcon
                               name="chevron-down"
                               size={13}
@@ -1602,13 +1615,13 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                                 className="flex items-center justify-between gap-2"
                               >
                                 <span className="text-xs text-foreground">
-                                  {item.label}
+                                  {tr(lang, item.label)}
                                 </span>
                                 <button
                                   type="button"
                                   role="switch"
                                   aria-checked={item.checked}
-                                  aria-label={item.label}
+                                  aria-label={tr(lang, item.label)}
                                   onClick={item.toggle}
                                   className={cn(
                                     "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
@@ -1648,7 +1661,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   }
                   className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
                 >
-                  <span>Typefaces</span>
+                  <span>{tr(lang, "Typefaces")}</span>
                   <LiveIcon
                     name="chevron-down"
                     size={13}
@@ -1662,17 +1675,17 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 {openFontSection === "families" && (
                   <div className="pb-3.5 pt-1 px-1 space-y-2.5">
                     <MinimalDropdown
-                      label="Category"
+                      label={tr(lang, "Category")}
                       value={fontFilterGroup}
                       options={[
                         {
                           value: "all",
-                          label: "All Typefaces",
+                          label: tr(lang, "All Typefaces"),
                           meta: fontCounts.all.toLocaleString("en-US"),
                         },
                         {
                           value: "featured",
-                          label: "Curated UI & Code",
+                          label: tr(lang, "Curated UI & Code"),
                           meta: String(fontCounts.featured),
                         },
                         {
@@ -1682,7 +1695,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         },
                         {
                           value: "foundry",
-                          label: "Open Foundries",
+                          label: tr(lang, "Open Foundries"),
                           meta: String(fontCounts.foundry),
                         },
                         {
@@ -1697,37 +1710,37 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         },
                         {
                           value: "grotesk",
-                          label: "Grotesque",
+                          label: tr(lang, "Grotesque"),
                           meta: String(fontCounts.grotesk),
                         },
                         {
                           value: "serif",
-                          label: "Editorial Serif",
+                          label: tr(lang, "Editorial Serif"),
                           meta: String(fontCounts.serif),
                         },
                         {
                           value: "display",
-                          label: "Display & Expressive",
+                          label: tr(lang, "Display & Expressive"),
                           meta: String(fontCounts.display),
                         },
                         {
                           value: "humanist",
-                          label: "Humanist",
+                          label: tr(lang, "Humanist"),
                           meta: String(fontCounts.humanist),
                         },
                         {
                           value: "handwriting",
-                          label: "Handwriting & Script",
+                          label: tr(lang, "Handwriting & Script"),
                           meta: String(fontCounts.handwriting),
                         },
                         {
                           value: "mono",
-                          label: "Monospace & Code",
+                          label: tr(lang, "Monospace & Code"),
                           meta: String(fontCounts.mono),
                         },
                         {
                           value: "system",
-                          label: "System Native",
+                          label: tr(lang, "System Native"),
                           meta: String(fontCounts.system),
                         },
                       ]}
@@ -1735,32 +1748,32 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     />
 
                     <MinimalDropdown
-                      label="Headings"
+                      label={tr(lang, "Headings")}
                       value={config.displayFont}
                       options={fontOptions}
                       searchable
                       allowCustomFont
-                      searchPlaceholder="Search or type font..."
+                      searchPlaceholder={tr(lang, "Search or type font...")}
                       onChange={(font) => updateConfig({ displayFont: font })}
                     />
 
                     <MinimalDropdown
-                      label="Body"
+                      label={tr(lang, "Body")}
                       value={config.bodyFont}
                       options={fontOptions}
                       searchable
                       allowCustomFont
-                      searchPlaceholder="Search or type font..."
+                      searchPlaceholder={tr(lang, "Search or type font...")}
                       onChange={(font) => updateConfig({ bodyFont: font })}
                     />
 
                     <MinimalDropdown
-                      label="Monospace"
+                      label={tr(lang, "Monospace")}
                       value={config.monoFont}
                       options={monoFontOptions}
                       searchable
                       allowCustomFont
-                      searchPlaceholder="Search mono font..."
+                      searchPlaceholder={tr(lang, "Search mono font...")}
                       onChange={(font) => updateConfig({ monoFont: font })}
                     />
                   </div>
@@ -1778,7 +1791,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   }
                   className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
                 >
-                  <span>Scale & Weight</span>
+                  <span>{tr(lang, "Scale & Weight")}</span>
                   <LiveIcon
                     name="chevron-down"
                     size={13}
@@ -1812,7 +1825,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         : supported[0];
                       return (
                         <MinimalDropdown
-                          label="Heading weight"
+                          label={tr(lang, "Heading weight")}
                           value={activeWeight}
                           options={weightOptions}
                           onChange={(w) =>
@@ -1825,14 +1838,14 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     })()}
 
                     <MinimalSlider
-                      label="Heading tracking"
+                      label={tr(lang, "Heading tracking")}
                       value={config.headingTracking}
                       options={[
-                        { value: "-0.04em", label: "-0.04em · Tight" },
-                        { value: "-0.03em", label: "-0.03em · Crisp" },
-                        { value: "-0.02em", label: "-0.02em · Default" },
-                        { value: "-0.01em", label: "-0.01em · Soft" },
-                        { value: "0em", label: "0em · Normal" },
+                        { value: "-0.04em", label: tr(lang, "-0.04em · Tight") },
+                        { value: "-0.03em", label: tr(lang, "-0.03em · Crisp") },
+                        { value: "-0.02em", label: tr(lang, "-0.02em · Default") },
+                        { value: "-0.01em", label: tr(lang, "-0.01em · Soft") },
+                        { value: "0em", label: tr(lang, "0em · Normal") },
                       ]}
                       onChange={(t) =>
                         updateConfig({
@@ -1842,14 +1855,14 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     />
 
                     <MinimalSlider
-                      label="Base size"
+                      label={tr(lang, "Base size")}
                       value={String(config.baseFontSizePx)}
                       options={[
-                        { value: "14", label: "14px · Compact" },
-                        { value: "15", label: "15px · Dense" },
-                        { value: "16", label: "16px · Default" },
-                        { value: "17", label: "17px · Editorial" },
-                        { value: "18", label: "18px · Large" },
+                        { value: "14", label: tr(lang, "14px · Compact") },
+                        { value: "15", label: tr(lang, "15px · Dense") },
+                        { value: "16", label: tr(lang, "16px · Default") },
+                        { value: "17", label: tr(lang, "17px · Editorial") },
+                        { value: "18", label: tr(lang, "18px · Large") },
                       ]}
                       onChange={(px) =>
                         updateConfig({ baseFontSizePx: Number(px) })
@@ -1857,12 +1870,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     />
 
                     <MinimalSlider
-                      label="Density"
+                      label={tr(lang, "Density")}
                       value={config.density ?? "comfortable"}
                       options={[
-                        { value: "compact", label: "Compact · 32px" },
-                        { value: "comfortable", label: "Default · 36px" },
-                        { value: "spacious", label: "Spacious · 42px" },
+                        { value: "compact", label: tr(lang, "Compact · 32px") },
+                        { value: "comfortable", label: tr(lang, "Default · 36px") },
+                        { value: "spacious", label: tr(lang, "Spacious · 42px") },
                       ]}
                       onChange={(v) =>
                         updateConfig({
@@ -1873,12 +1886,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     />
 
                     <MinimalSlider
-                      label="Scrollbar"
+                      label={tr(lang, "Scrollbar")}
                       value={config.scrollbarStyle ?? "minimal"}
                       options={[
-                        { value: "minimal", label: "Minimal · 4px" },
-                        { value: "thin", label: "Thin · 6px" },
-                        { value: "classic", label: "Classic · 10px" },
+                        { value: "minimal", label: tr(lang, "Minimal · 4px") },
+                        { value: "thin", label: tr(lang, "Thin · 6px") },
+                        { value: "classic", label: tr(lang, "Classic · 10px") },
                       ]}
                       onChange={(v) =>
                         updateConfig({
@@ -1889,13 +1902,13 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     />
 
                     <MinimalDropdown
-                      label="Text case"
+                      label={tr(lang, "Text case")}
                       value={config.textCase ?? "natural"}
                       options={[
-                        { value: "natural", label: "Natural · Mixed case" },
-                        { value: "labels-upper", label: "Labels & badges · UPPER" },
-                        { value: "ui-upper", label: "UI & headings · UPPER" },
-                        { value: "lowercase", label: "Minimal · lowercase" },
+                        { value: "natural", label: tr(lang, "Natural · Mixed case") },
+                        { value: "labels-upper", label: tr(lang, "Labels & badges · UPPER") },
+                        { value: "ui-upper", label: tr(lang, "UI & headings · UPPER") },
+                        { value: "lowercase", label: tr(lang, "Minimal · lowercase") },
                       ]}
                       onChange={(v) =>
                         updateConfig({
@@ -1914,12 +1927,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
           {activeTab === "surfaces" && (
             <>
               <MinimalDropdown
-                label="Card fill"
+                label={tr(lang, "Card fill")}
                 value={config.surfaceStyle}
                 options={[
-                  { value: "flat", label: "Flat · Muted" },
-                  { value: "outline", label: "Clean · Canvas" },
-                  { value: "tonal", label: "Tonal · Primary tint" },
+                  { value: "flat", label: tr(lang, "Flat · Muted") },
+                  { value: "outline", label: tr(lang, "Clean · Canvas") },
+                  { value: "tonal", label: tr(lang, "Tonal · Primary tint") },
                 ]}
                 onChange={(v) =>
                   updateConfig({ surfaceStyle: v as SurfaceStyle })
@@ -1962,10 +1975,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   <div className="space-y-1.5 pt-1">
                     <div className="flex items-center justify-between text-[11px]">
                       <span className="text-muted-foreground">
-                        Surface tone
+                        {tr(lang, "Surface tone")}
                       </span>
                       <span className="font-mono text-foreground">
-                        {tones[idx]?.label ?? config.neutralTone}
+                        {tr(lang, tones[idx]?.label ?? config.neutralTone)}
                       </span>
                     </div>
                     <input
@@ -1974,7 +1987,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       max={tones.length - 1}
                       step={1}
                       value={idx}
-                      aria-label="Surface tone"
+                      aria-label={tr(lang, "Surface tone")}
                       onChange={(e) => {
                         const next = tones[Number(e.target.value)];
                         if (next) {
@@ -1994,7 +2007,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               <div className="space-y-1.5 pt-1">
                 <div className="flex items-center justify-between text-[11px]">
                   <span className="text-muted-foreground">
-                    Brightness
+                    {tr(lang, "Brightness")}
                   </span>
                   <span className="font-mono text-foreground">
                     {config.surfaceLightnessOffset > 0
@@ -2008,7 +2021,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   max={12}
                   step={1}
                   value={config.surfaceLightnessOffset ?? 0}
-                  aria-label="Brightness"
+                  aria-label={tr(lang, "Brightness")}
                   onChange={(e) =>
                     updateConfig({
                       surfaceLightnessOffset: Number(e.target.value),
@@ -2021,7 +2034,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
               <details className="group pt-1" open>
                 <summary className="flex items-center justify-between text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer list-none select-none py-1">
-                  <span>Apply fill to</span>
+                  <span>{tr(lang, "Apply fill to")}</span>
                   <LiveIcon
                     name="chevron-down"
                     size={13}
@@ -2080,13 +2093,13 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       className="flex items-center justify-between gap-2"
                     >
                       <span className="text-xs text-foreground">
-                        {item.label}
+                        {tr(lang, item.label)}
                       </span>
                       <button
                         type="button"
                         role="switch"
                         aria-checked={item.checked}
-                        aria-label={item.label}
+                        aria-label={tr(lang, item.label)}
                         onClick={item.toggle}
                         className={cn(
                           "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
@@ -2119,10 +2132,19 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         <LiveIcon name="alert-triangle" size={13} scaleWithSystem={false} className="shrink-0 mt-0.5" />
                         <span>
                           {cardsInvisible && inputsInvisible
-                            ? "Cards and inputs have no fill and no border — enable a border in Borders so surfaces stay visible."
+                            ? tr(
+                                lang,
+                                "Cards and inputs have no fill and no border — enable a border in Borders so surfaces stay visible."
+                              )
                             : cardsInvisible
-                            ? "Cards have no fill and no border — enable Card borders in Borders so surfaces stay visible."
-                            : "Inputs have no fill and no border — enable Control borders in Borders so fields stay visible."}
+                            ? tr(
+                                lang,
+                                "Cards have no fill and no border — enable Card borders in Borders so surfaces stay visible."
+                              )
+                            : tr(
+                                lang,
+                                "Inputs have no fill and no border — enable Control borders in Borders so fields stay visible."
+                              )}
                         </span>
                       </div>
                     );
@@ -2239,7 +2261,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             <>
               <details className="group pt-1" open>
                 <summary className="flex items-center justify-between text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer list-none select-none py-1">
-                  <span>Apply borders to</span>
+                  <span>{tr(lang, "Apply borders to")}</span>
                   <LiveIcon
                     name="chevron-down"
                     size={13}
@@ -2254,13 +2276,13 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       className="flex items-center justify-between gap-2"
                     >
                       <span className="text-xs text-foreground">
-                        {item.label}
+                        {tr(lang, item.label)}
                       </span>
                       <button
                         type="button"
                         role="switch"
                         aria-checked={item.checked}
-                        aria-label={item.label}
+                        aria-label={tr(lang, item.label)}
                         onClick={item.toggle}
                         className={cn(
                           "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
@@ -2282,24 +2304,24 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               {(cardsOn || inputsOn || buttonsOn || badgesOn || tablesOn) && (
                 <>
                   <MinimalSlider
-                    label="Border width"
+                    label={tr(lang, "Border width")}
                     value={String(config.borderWidthPx)}
                     options={[
-                      { value: "0", label: "0px · None" },
-                      { value: "0.5", label: "0.5px · Ultra-thin" },
-                      { value: "1", label: "1px · Hairline" },
-                      { value: "1.5", label: "1.5px · Medium" },
-                      { value: "2", label: "2px · Bold" },
+                      { value: "0", label: tr(lang, "0px · None") },
+                      { value: "0.5", label: tr(lang, "0.5px · Ultra-thin") },
+                      { value: "1", label: tr(lang, "1px · Hairline") },
+                      { value: "1.5", label: tr(lang, "1.5px · Medium") },
+                      { value: "2", label: tr(lang, "2px · Bold") },
                     ]}
                     onChange={(v) => updateConfig({ borderWidthPx: Number(v) })}
                   />
                   <MinimalSlider
-                    label="Border contrast"
+                    label={tr(lang, "Border contrast")}
                     value={config.borderContrast ?? "balanced"}
                     options={[
-                      { value: "hairline", label: "Hairline · ~5%" },
-                      { value: "balanced", label: "Balanced · Default" },
-                      { value: "high", label: "High · Crisp" },
+                      { value: "hairline", label: tr(lang, "Hairline · ~5%") },
+                      { value: "balanced", label: tr(lang, "Balanced · Default") },
+                      { value: "high", label: tr(lang, "High · Crisp") },
                     ]}
                     onChange={(v) =>
                       updateConfig({
@@ -2312,12 +2334,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               )}
 
               <MinimalDropdown
-                label="Input style"
+                label={tr(lang, "Input style")}
                 value={config.inputVariant ?? "outline-box"}
                 options={[
-                  { value: "outline-box", label: "Box · Full outline" },
-                  { value: "filled-underline", label: "Underline · Carbon / M3" },
-                  { value: "bevel", label: "Bevel · Retro 3D" },
+                  { value: "outline-box", label: tr(lang, "Box · Full outline") },
+                  { value: "filled-underline", label: tr(lang, "Underline · Carbon / M3") },
+                  { value: "bevel", label: tr(lang, "Bevel · Retro 3D") },
                 ]}
                 onChange={(v) =>
                   updateConfig({
@@ -2329,7 +2351,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
               <details className="group pt-1" open>
                 <summary className="flex items-center justify-between text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer list-none select-none py-1">
-                  <span>Radius</span>
+                  <span>{tr(lang, "Radius")}</span>
                   <LiveIcon
                     name="chevron-down"
                     size={13}
@@ -2339,39 +2361,47 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 </summary>
                 <div className="space-y-2.5 pt-1.5">
               <MinimalSlider
-                label="Input & control radius"
+                label={tr(lang, "Input & control radius")}
                 value={String(config.controlRadiusPx)}
                 options={[
-                  { value: "0", label: "0px · Sharp" },
-                  { value: "2", label: "2px · Micro" },
-                  { value: "4", label: "4px · Subtle" },
-                  { value: "6", label: "6px · Compact" },
-                  { value: "8", label: "8px · Default" },
-                  { value: "10", label: "10px · Medium" },
-                  { value: "12", label: "12px · Soft" },
-                  { value: "16", label: "16px · Rounded" },
-                  { value: "9999", label: "9999px · Pill" },
+                  { value: "0", label: tr(lang, "0px · Sharp") },
+                  { value: "2", label: tr(lang, "2px · Micro") },
+                  { value: "4", label: tr(lang, "4px · Subtle") },
+                  { value: "6", label: tr(lang, "6px · Compact") },
+                  { value: "8", label: tr(lang, "8px · Default") },
+                  { value: "10", label: tr(lang, "10px · Medium") },
+                  { value: "12", label: tr(lang, "12px · Soft") },
+                  { value: "16", label: tr(lang, "16px · Rounded") },
+                  { value: "9999", label: tr(lang, "9999px · Pill") },
                 ]}
                 onChange={(v) => updateConfig({ controlRadiusPx: Number(v) })}
               />
 
               <MinimalSlider
-                label="Button radius"
+                label={tr(lang, "Button radius")}
                 value={
                   config.buttonRadiusPx === undefined
                     ? "linked"
                     : String(config.buttonRadiusPx)
                 }
                 options={[
-                  { value: "linked", label: `Linked (${config.controlRadiusPx === 9999 ? "Pill" : `${config.controlRadiusPx}px`})` },
-                  { value: "0", label: "0px · Sharp" },
-                  { value: "4", label: "4px · Subtle" },
-                  { value: "6", label: "6px · Compact" },
-                  { value: "8", label: "8px · Default" },
-                  { value: "10", label: "10px · Medium" },
-                  { value: "12", label: "12px · Soft" },
-                  { value: "16", label: "16px · Rounded" },
-                  { value: "9999", label: "9999px · Pill" },
+                  {
+                    value: "linked",
+                    label: trFormat(lang, "Linked ({val})", {
+                      val:
+                        config.controlRadiusPx === 9999
+                          ? tr(lang, "Pill")
+                          : `${config.controlRadiusPx}px`,
+                    }),
+                  },
+                  { value: "0", label: tr(lang, "0px · Sharp") },
+                  { value: "4", label: tr(lang, "4px · Subtle") },
+                  { value: "6", label: tr(lang, "6px · Compact") },
+                  { value: "8", label: tr(lang, "8px · Default") },
+                  { value: "10", label: tr(lang, "10px · Medium") },
+                  { value: "12", label: tr(lang, "12px · Soft") },
+                  { value: "16", label: tr(lang, "16px · Rounded") },
+                  { value: "9999", label: tr(lang, "9999px · Pill") },
                 ]}
                 onChange={(v) =>
                   updateConfig({
@@ -2382,16 +2412,16 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               />
 
               <MinimalSlider
-                label="Card & modal radius"
+                label={tr(lang, "Card & modal radius")}
                 value={String(config.cardRadiusPx)}
                 options={[
-                  { value: "0", label: "0px · Sharp" },
-                  { value: "6", label: "6px · Compact" },
-                  { value: "8", label: "8px · Subtle" },
-                  { value: "12", label: "12px · Tile" },
-                  { value: "16", label: "16px · Default" },
-                  { value: "20", label: "20px · Large" },
-                  { value: "24", label: "24px · Editorial" },
+                  { value: "0", label: tr(lang, "0px · Sharp") },
+                  { value: "6", label: tr(lang, "6px · Compact") },
+                  { value: "8", label: tr(lang, "8px · Subtle") },
+                  { value: "12", label: tr(lang, "12px · Tile") },
+                  { value: "16", label: tr(lang, "16px · Default") },
+                  { value: "20", label: tr(lang, "20px · Large") },
+                  { value: "24", label: tr(lang, "24px · Editorial") },
                 ]}
                 onChange={(v) => updateConfig({ cardRadiusPx: Number(v) })}
               />
@@ -2405,11 +2435,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
           {activeTab === "shadows" && (
             <>
               <MinimalDropdown
-                label="Elevation"
+                label={tr(lang, "Elevation")}
                 value={config.hasShadow ? "yes" : "no"}
                 options={[
-                  { value: "no", label: "Off · Flat (0dp)" },
-                  { value: "yes", label: "On · Multi-level hierarchy" },
+                  { value: "no", label: tr(lang, "Off · Flat (0dp)") },
+                  { value: "yes", label: tr(lang, "On · Multi-level hierarchy") },
                 ]}
                 onChange={(v) => updateConfig({ hasShadow: v === "yes" })}
               />
@@ -2417,13 +2447,13 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               {config.hasShadow && (
                 <>
                   <MinimalSlider
-                    label="Intensity"
+                    label={tr(lang, "Intensity")}
                     value={config.shadowStrength}
                     options={[
-                      { value: "soft", label: "Subtle · Low contrast" },
-                      { value: "normal", label: "Balanced · Default" },
-                      { value: "medium", label: "Pronounced · Medium" },
-                      { value: "strong", label: "High Contrast · Deep" },
+                      { value: "soft", label: tr(lang, "Subtle · Low contrast") },
+                      { value: "normal", label: tr(lang, "Balanced · Default") },
+                      { value: "medium", label: tr(lang, "Pronounced · Medium") },
+                      { value: "strong", label: tr(lang, "High Contrast · Deep") },
                     ]}
                     onChange={(v) =>
                       updateConfig({
@@ -2434,16 +2464,16 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   />
 
                   <MinimalDropdown
-                    label="Elevation profile"
+                    label={tr(lang, "Elevation profile")}
                     value={config.shadowSize}
                     options={[
-                      { value: "xs", label: "Tight · Crisp SaaS" },
-                      { value: "sm", label: "Balanced · Ambient dual" },
-                      { value: "md", label: "Layered · Soft floating" },
-                      { value: "lg", label: "Deep · High altitude" },
-                      { value: "xl", label: "Spatial · Maximum spread" },
-                      { value: "inset", label: "Tactile · Bevel & inset" },
-                      { value: "hard", label: "Brutalist · Hard offset" },
+                      { value: "xs", label: tr(lang, "Tight · Crisp SaaS") },
+                      { value: "sm", label: tr(lang, "Balanced · Ambient dual") },
+                      { value: "md", label: tr(lang, "Layered · Soft floating") },
+                      { value: "lg", label: tr(lang, "Deep · High altitude") },
+                      { value: "xl", label: tr(lang, "Spatial · Maximum spread") },
+                      { value: "inset", label: tr(lang, "Tactile · Bevel & inset") },
+                      { value: "hard", label: tr(lang, "Brutalist · Hard offset") },
                     ]}
                     onChange={(v) =>
                       updateConfig({
@@ -2455,7 +2485,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
                   <details className="group pt-1">
                     <summary className="flex items-center justify-between text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer list-none select-none py-1">
-                      <span>Apply shadows to</span>
+                      <span>{tr(lang, "Apply shadows to")}</span>
                       <LiveIcon
                         name="chevron-down"
                         size={13}
@@ -2507,13 +2537,13 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           className="flex items-center justify-between gap-2"
                         >
                           <span className="text-xs text-foreground">
-                            {item.label}
+                            {tr(lang, item.label)}
                           </span>
                           <button
                             type="button"
                             role="switch"
                             aria-checked={item.checked}
-                            aria-label={item.label}
+                            aria-label={tr(lang, item.label)}
                             onClick={item.toggle}
                             className={cn(
                               "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
@@ -2534,7 +2564,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
                   <div className="pt-2 space-y-2">
                     <span className="block text-[11px] font-medium text-muted-foreground">
-                      Hierarchy preview
+                      {tr(lang, "Hierarchy preview")}
                     </span>
                     <div className="grid grid-cols-2 gap-2 p-2.5 rounded-box bg-background/60">
                       {[
@@ -2553,7 +2583,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                             tier.cls
                           )}
                         >
-                          {tier.label}
+                          {tr(lang, tier.label)}
                         </div>
                       ))}
                     </div>
@@ -2577,7 +2607,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   }
                   className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
                 >
-                  <span>Material &amp; Glass</span>
+                  <span>{tr(lang, "Material & Glass")}</span>
                   <LiveIcon
                     name="chevron-down"
                     size={13}
@@ -2605,8 +2635,8 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         return (
                           <div className="space-y-1.5 pt-1">
                             <div className="flex items-center justify-between text-[11px]">
-                              <span className="text-muted-foreground">Backdrop blur</span>
-                              <span className="font-mono text-foreground">{blurs[idx]?.label ?? `${config.glassBlurPx}px`}</span>
+                              <span className="text-muted-foreground">{tr(lang, "Backdrop blur")}</span>
+                              <span className="font-mono text-foreground">{tr(lang, blurs[idx]?.label ?? `${config.glassBlurPx}px`)}</span>
                             </div>
                             <input
                               type="range"
@@ -2614,7 +2644,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                               max={blurs.length - 1}
                               step={1}
                               value={idx}
-                              aria-label="Glass blur"
+                              aria-label={tr(lang, "Glass blur")}
                               onChange={(e) => {
                                 const next = blurs[Number(e.target.value)];
                                 if (!next) return;
@@ -2643,8 +2673,8 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       return (
                         <div className="space-y-1.5 pt-1">
                           <div className="flex items-center justify-between text-[11px]">
-                            <span className="text-muted-foreground">Translucency</span>
-                            <span className="font-mono text-foreground">{opacities[idx]?.label ?? config.glassOpacity}</span>
+                            <span className="text-muted-foreground">{tr(lang, "Translucency")}</span>
+                            <span className="font-mono text-foreground">{tr(lang, opacities[idx]?.label ?? config.glassOpacity)}</span>
                           </div>
                           <input
                             type="range"
@@ -2652,7 +2682,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                             max={opacities.length - 1}
                             step={1}
                             value={idx}
-                            aria-label="Glass opacity"
+                            aria-label={tr(lang, "Glass opacity")}
                             onChange={(e) => {
                               const next = opacities[Number(e.target.value)];
                               if (next) updateConfig({ glassOpacity: next.value });
@@ -2675,8 +2705,8 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           return (
                             <div className="space-y-1.5 pt-1">
                               <div className="flex items-center justify-between text-[11px]">
-                                <span className="text-muted-foreground">Specular rim</span>
-                                <span className="font-mono text-foreground">{rims[idx]?.label ?? config.specularRim}</span>
+                                <span className="text-muted-foreground">{tr(lang, "Specular rim")}</span>
+                                <span className="font-mono text-foreground">{tr(lang, rims[idx]?.label ?? config.specularRim)}</span>
                               </div>
                               <input
                                 type="range"
@@ -2684,7 +2714,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                                 max={rims.length - 1}
                                 step={1}
                                 value={idx}
-                                aria-label="Specular rim"
+                                aria-label={tr(lang, "Specular rim")}
                                 onChange={(e) => {
                                   const next = rims[Number(e.target.value)];
                                   if (next) {
@@ -2702,7 +2732,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
                         <details className="group pt-1" open>
                           <summary className="flex items-center justify-between text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer list-none select-none py-1">
-                            <span>Apply material to</span>
+                            <span>{tr(lang, "Apply material to")}</span>
                             <LiveIcon
                               name="chevron-down"
                               size={13}
@@ -2745,13 +2775,13 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                                 className="flex items-center justify-between gap-2"
                               >
                                 <span className="text-xs text-foreground">
-                                  {item.label}
+                                  {tr(lang, item.label)}
                                 </span>
                                 <button
                                   type="button"
                                   role="switch"
                                   aria-checked={item.checked}
-                                  aria-label={item.label}
+                                  aria-label={tr(lang, item.label)}
                                   onClick={item.toggle}
                                   className={cn(
                                     "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
@@ -2788,7 +2818,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   }
                   className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
                 >
-                  <span>Button Finish & Glow</span>
+                  <span>{tr(lang, "Button Finish & Glow")}</span>
                   <LiveIcon
                     name="chevron-down"
                     size={13}
@@ -2802,15 +2832,15 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 {openEffectSection === "buttons" && (
                   <div className="pb-3.5 pt-1 px-1 space-y-2.5">
                     <MinimalDropdown
-                      label="Button finish"
+                      label={tr(lang, "Button finish")}
                       value={config.buttonFillStyle}
                       options={[
-                        { value: "solid", label: "Flat · Solid" },
-                        { value: "glossy", label: "Glossy · Top Sheen" },
-                        { value: "gradient-tonal", label: "Tonal Gradient · Depth" },
-                        { value: "gradient-blend", label: "Chromatic Gradient · Blend" },
-                        { value: "gradient-soft", label: "Soft Shimmer · Tint" },
-                        { value: "glass", label: "Crystal · Translucent Glass" },
+                        { value: "solid", label: tr(lang, "Flat · Solid") },
+                        { value: "glossy", label: tr(lang, "Glossy · Top Sheen") },
+                        { value: "gradient-tonal", label: tr(lang, "Tonal Gradient · Depth") },
+                        { value: "gradient-blend", label: tr(lang, "Chromatic Gradient · Blend") },
+                        { value: "gradient-soft", label: tr(lang, "Soft Shimmer · Tint") },
+                        { value: "glass", label: tr(lang, "Crystal · Translucent Glass") },
                       ]}
                       onChange={(v) =>
                         updateConfig({ buttonFillStyle: v as ButtonFillStyle })
@@ -2818,12 +2848,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     />
 
                     <MinimalSlider
-                      label="Button glow"
+                      label={tr(lang, "Button glow")}
                       value={config.buttonGlow}
                       options={[
-                        { value: "none", label: "Off" },
-                        { value: "soft", label: "Soft · Chromatic Halo" },
-                        { value: "vivid", label: "Vivid · AI Bloom" },
+                        { value: "none", label: tr(lang, "Off") },
+                        { value: "soft", label: tr(lang, "Soft · Chromatic Halo") },
+                        { value: "vivid", label: tr(lang, "Vivid · AI Bloom") },
                       ]}
                       onChange={(v) =>
                         updateConfig({ buttonGlow: v as ButtonGlow })
@@ -2836,13 +2866,13 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       config.buttonFillStyle === "gradient-border" ||
                       config.buttonFillStyle === "gradient-soft") && (
                       <MinimalDropdown
-                        label="Gradient angle"
+                        label={tr(lang, "Gradient angle")}
                         value={config.gradientAngle}
                         options={[
-                          { value: "135deg", label: "135deg · Diagonal" },
-                          { value: "90deg", label: "90deg · Horizontal (L→R)" },
-                          { value: "180deg", label: "180deg · Vertical" },
-                          { value: "25deg", label: "25deg · Soft Tilt" },
+                          { value: "135deg", label: tr(lang, "135deg · Diagonal") },
+                          { value: "90deg", label: tr(lang, "90deg · Horizontal (L→R)") },
+                          { value: "180deg", label: tr(lang, "180deg · Vertical") },
+                          { value: "25deg", label: tr(lang, "25deg · Soft Tilt") },
                         ]}
                         onChange={(v) =>
                           updateConfig({ gradientAngle: v as GradientAngle })
@@ -2856,7 +2886,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               {/* Live Optical Refraction & Button Finish Preview */}
               <div className="pt-2 space-y-1.5">
                 <span className="block text-[11px] font-medium text-muted-foreground">
-                  Material preview
+                  {tr(lang, "Material preview")}
                 </span>
                 <div className="relative rounded-box overflow-hidden p-3.5 bg-background ring-1 ring-inset ring-foreground/[0.06] dark:ring-white/[0.08]">
                   {config.ambientGlow !== "none" && (
@@ -2880,10 +2910,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-medium text-foreground">
                         {config.materialMode === "liquid"
-                          ? "Liquid Crystal"
+                          ? tr(lang, "Liquid Crystal")
                           : config.materialMode === "glass"
-                          ? "Frosted Glass"
-                          : "Matte Surface"}
+                          ? tr(lang, "Frosted Glass")
+                          : tr(lang, "Matte Surface")}
                       </span>
                       <span className="font-mono text-[10px] text-muted-foreground">
                         {config.materialMode === "matte"
@@ -2893,11 +2923,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Button size="xs" variant="default" className="flex-1">
-                        Primary
+                        {tr(lang, "Primary")}
                       </Button>
                       {config.colorCount >= 2 && (
                         <Button size="xs" variant="secondary" className="flex-1">
-                          Secondary
+                          {tr(lang, "Secondary")}
                         </Button>
                       )}
                     </div>
@@ -2911,10 +2941,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
           {activeTab === "icons" && (
             <>
               <MinimalDropdown
-                label="Library (12)"
+                label={tr(lang, "Library (12)")}
                 value={config.iconLibrary}
                 searchable
-                searchPlaceholder="Search icon library..."
+                searchPlaceholder={tr(lang, "Search icon library...")}
                 options={[
                   { value: "phosphor", label: "Phosphor Icons", meta: "Multi-weight" },
                   { value: "lucide", label: "Lucide Icons", meta: "Rounded" },
@@ -2936,15 +2966,15 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
               {config.iconLibrary === "phosphor" && (
                 <MinimalDropdown
-                  label="Weight"
+                  label={tr(lang, "Weight")}
                   value={config.phosphorWeight}
                   options={[
-                    { value: "thin", label: "Thin" },
-                    { value: "light", label: "Light" },
-                    { value: "regular", label: "Regular" },
-                    { value: "bold", label: "Bold" },
-                    { value: "fill", label: "Fill" },
-                    { value: "duotone", label: "Duotone" },
+                    { value: "thin", label: tr(lang, "Thin") },
+                    { value: "light", label: tr(lang, "Light") },
+                    { value: "regular", label: tr(lang, "Regular") },
+                    { value: "bold", label: tr(lang, "Bold") },
+                    { value: "fill", label: tr(lang, "Fill") },
+                    { value: "duotone", label: tr(lang, "Duotone") },
                   ]}
                   onChange={(v) =>
                     updateConfig({
@@ -2960,11 +2990,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 config.iconLibrary === "ionicons" ||
                 config.iconLibrary === "bootstrap") && (
                 <MinimalDropdown
-                  label="Style"
+                  label={tr(lang, "Style")}
                   value={config.iconStyle}
                   options={[
-                    { value: "outline", label: "Outline / Line" },
-                    { value: "solid", label: "Solid / Filled" },
+                    { value: "outline", label: tr(lang, "Outline / Line") },
+                    { value: "solid", label: tr(lang, "Solid / Filled") },
                   ]}
                   onChange={(v) =>
                     updateConfig({ iconStyle: v as IconVariantStyle })
@@ -2978,15 +3008,15 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 (config.iconLibrary === "heroicons" &&
                   config.iconStyle === "outline")) && (
                 <MinimalSlider
-                  label="Stroke width"
+                  label={tr(lang, "Stroke width")}
                   value={String(config.iconStrokeWidth)}
                   options={[
-                    { value: "1.25", label: "1.25px · Thin" },
-                    { value: "1.5", label: "1.5px · Light" },
-                    { value: "1.75", label: "1.75px · Balanced" },
-                    { value: "2", label: "2px · Regular" },
-                    { value: "2.25", label: "2.25px · Medium" },
-                    { value: "2.5", label: "2.5px · Bold" },
+                    { value: "1.25", label: tr(lang, "1.25px · Thin") },
+                    { value: "1.5", label: tr(lang, "1.5px · Light") },
+                    { value: "1.75", label: tr(lang, "1.75px · Balanced") },
+                    { value: "2", label: tr(lang, "2px · Regular") },
+                    { value: "2.25", label: tr(lang, "2.25px · Medium") },
+                    { value: "2.5", label: tr(lang, "2.5px · Bold") },
                   ]}
                   onChange={(v) =>
                     updateConfig({ iconStrokeWidth: Number(v) })
@@ -2995,27 +3025,27 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               )}
 
               <MinimalSlider
-                label="Size"
+                label={tr(lang, "Size")}
                 value={String(config.iconSizePx)}
                 options={[
-                  { value: "14", label: "14px · Compact" },
-                  { value: "16", label: "16px · Default" },
-                  { value: "18", label: "18px · Medium" },
-                  { value: "20", label: "20px · Large" },
-                  { value: "24", label: "24px · XL" },
+                  { value: "14", label: tr(lang, "14px · Compact") },
+                  { value: "16", label: tr(lang, "16px · Default") },
+                  { value: "18", label: tr(lang, "18px · Medium") },
+                  { value: "20", label: tr(lang, "20px · Large") },
+                  { value: "24", label: tr(lang, "24px · XL") },
                 ]}
                 onChange={(v) => updateConfig({ iconSizePx: Number(v) })}
               />
 
               <MinimalDropdown
-                label="Container"
+                label={tr(lang, "Container")}
                 value={config.iconContainerStyle}
                 options={[
-                  { value: "none", label: "None" },
-                  { value: "soft", label: "Soft (Muted)" },
-                  { value: "tonal", label: "Tonal (Primary)" },
-                  { value: "circle", label: "Circle" },
-                  { value: "outline", label: "Outline" },
+                  { value: "none", label: tr(lang, "None") },
+                  { value: "soft", label: tr(lang, "Soft (Muted)") },
+                  { value: "tonal", label: tr(lang, "Tonal (Primary)") },
+                  { value: "circle", label: tr(lang, "Circle") },
+                  { value: "outline", label: tr(lang, "Outline") },
                 ]}
                 onChange={(v) =>
                   updateConfig({
@@ -3025,11 +3055,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               />
 
               <MinimalDropdown
-                label="Category"
+                label={tr(lang, "Category")}
                 value={config.iconCategory}
                 options={ICON_CATEGORIES.map((c) => ({
                   value: c.id,
-                  label: c.label,
+                  label: tr(lang, c.label),
                 }))}
                 onChange={(v) =>
                   updateConfig({ iconCategory: v as IconCategoryKey })
@@ -3055,7 +3085,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             <>
               <div className="space-y-1">
                 <label className="block text-[11px] font-medium text-muted-foreground">
-                  System name
+                  {tr(lang, "System name")}
                 </label>
                 <input
                   type="text"
@@ -3073,14 +3103,14 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               </div>
 
               <MinimalDropdown
-                label="Use case"
+                label={tr(lang, "Use case")}
                 value={exportUseCase}
                 options={[
-                  { value: "code-agent", label: "Codex / Cursor / Agent" },
-                  { value: "chat-ai", label: "Claude / ChatGPT (No-code)" },
-                  { value: "developer", label: "Developer (HTML + CSS)" },
-                  { value: "designer", label: "Designer (Styleguide / Figma)" },
-                  { value: "custom", label: "Custom" },
+                  { value: "code-agent", label: tr(lang, "Codex / Cursor / Agent") },
+                  { value: "chat-ai", label: tr(lang, "Claude / ChatGPT (No-code)") },
+                  { value: "developer", label: tr(lang, "Developer (HTML + CSS)") },
+                  { value: "designer", label: tr(lang, "Designer (Styleguide / Figma)") },
+                  { value: "custom", label: tr(lang, "Custom") },
                 ]}
                 onChange={(v) => {
                   const next = v as ExportUseCase;
@@ -3110,16 +3140,16 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               />
 
               <MinimalDropdown
-                label="Format"
+                label={tr(lang, "Format")}
                 value={exportFormat}
                 options={[
-                  { value: "md", label: "DESIGN.md (Agents)", meta: ".md" },
-                  { value: "prompt", label: "Chat AI Prompt", meta: ".txt" },
-                  { value: "html", label: "HTML Design System", meta: ".html" },
-                  { value: "css", label: "CSS Variables", meta: ".css" },
-                  { value: "json", label: "JSON Tokens", meta: ".json" },
-                  { value: "figma", label: "Figma (Tokens JSON)", meta: ".json" },
-                  { value: "uid", label: "Des Preset (.uid)", meta: ".uid" },
+                  { value: "md", label: tr(lang, "DESIGN.md (Agents)"), meta: ".md" },
+                  { value: "prompt", label: tr(lang, "Chat AI Prompt"), meta: ".txt" },
+                  { value: "html", label: tr(lang, "HTML Design System"), meta: ".html" },
+                  { value: "css", label: tr(lang, "CSS Variables"), meta: ".css" },
+                  { value: "json", label: tr(lang, "JSON Tokens"), meta: ".json" },
+                  { value: "figma", label: tr(lang, "Figma (Tokens JSON)"), meta: ".json" },
+                  { value: "uid", label: tr(lang, "Des Preset (.uid)"), meta: ".uid" },
                 ]}
                 onChange={(v) => {
                   setExportFormat(v as ExportFormat);
@@ -3129,7 +3159,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
               <div ref={includeRef} className={cn("space-y-1 relative", includeOpen ? "z-50" : "z-auto")}>
                 <label className="block text-[11px] font-medium text-muted-foreground">
-                  Include
+                  {tr(lang, "Include")}
                 </label>
                 <div
                   style={{
@@ -3145,19 +3175,22 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   >
                     {exportFormat === "css"
                       ? exportScope === "compact"
-                        ? "Active tokens only"
-                        : "Full 50–950 scales"
+                        ? tr(lang, "Active tokens only")
+                        : tr(lang, "Full 50–950 scales")
                       : exportScope === "tokens"
-                      ? "Foundations & tokens"
+                      ? tr(lang, "Foundations & tokens")
                       : exportScope === "compact"
-                      ? "Compact spec"
-                      : `Full (${includedComponentIds.length}/${ALL_CATALOG_ITEMS.length} comp.)`}
+                      ? tr(lang, "Compact spec")
+                      : trFormat(lang, "Full ({selected}/{total} comp.)", {
+                          selected: includedComponentIds.length,
+                          total: ALL_CATALOG_ITEMS.length,
+                        })}
                   </button>
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon-xs"
-                    aria-label="Configure included content"
+                    aria-label={tr(lang, "Configure included content")}
                     aria-expanded={includeOpen}
                     onClick={() => setIncludeOpen((o) => !o)}
                   >
@@ -3201,24 +3234,24 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     className="absolute left-0 right-0 top-[58px] z-50 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground shadow-elevated p-3 space-y-3"
                   >
                     <MinimalDropdown
-                      label="Preset"
+                      label={tr(lang, "Preset")}
                       value={presetKey}
                       options={
                         exportFormat === "css"
                           ? [
-                              { value: "all", label: "Full 50–950 scales" },
-                              { value: "compact", label: "Active tokens only" },
+                              { value: "all", label: tr(lang, "Full 50–950 scales") },
+                              { value: "compact", label: tr(lang, "Active tokens only") },
                             ]
                           : [
-                              { value: "all", label: `All components (${allCount})` },
-                              { value: "core", label: "Core essentials (8)" },
-                              { value: "forms", label: "Forms & Data (13)" },
-                              { value: "nav", label: "Navigation & Overlays (12)" },
-                              { value: "tokens", label: "Foundations & Tokens only" },
-                              { value: "compact", label: "Compact spec" },
-                              { value: "none", label: "No components (0)" },
+                              { value: "all", label: trFormat(lang, "All components ({count})", { count: allCount }) },
+                              { value: "core", label: tr(lang, "Core essentials (8)") },
+                              { value: "forms", label: tr(lang, "Forms & Data (13)") },
+                              { value: "nav", label: tr(lang, "Navigation & Overlays (12)") },
+                              { value: "tokens", label: tr(lang, "Foundations & Tokens only") },
+                              { value: "compact", label: tr(lang, "Compact spec") },
+                              { value: "none", label: tr(lang, "No components (0)") },
                               ...(presetKey === "custom"
-                                ? [{ value: "custom", label: `Custom (${includedComponentIds.length})` }]
+                                ? [{ value: "custom", label: trFormat(lang, "Custom ({count})", { count: includedComponentIds.length }) }]
                                 : []),
                             ]
                       }
@@ -3252,7 +3285,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         <div className="space-y-2 border-t border-border/60 pt-2.5">
                           <div className="flex items-center justify-between">
                             <span className="text-[11px] font-medium text-muted-foreground">
-                              Components ({includedComponentIds.length}/{allCount})
+                              {trFormat(lang, "Components ({selected}/{total})", {
+                                selected: includedComponentIds.length,
+                                total: allCount,
+                              })}
                             </span>
                           </div>
 
@@ -3260,7 +3296,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                             type="search"
                             value={includeQuery}
                             onChange={(e) => setIncludeQuery(e.target.value)}
-                            placeholder="Filter components..."
+                            placeholder={tr(lang, "Filter components...")}
                             style={{
                               borderWidth: "var(--control-border-width)",
                               backgroundColor: "var(--input-bg)",
@@ -3269,11 +3305,17 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           />
 
                           <div className="max-h-44 overflow-y-auto space-y-0.5 pr-1">
-                            {ALL_CATALOG_ITEMS.filter((c) =>
-                              c.name
-                                .toLowerCase()
-                                .includes(includeQuery.trim().toLowerCase())
-                            ).map((comp) => {
+                            {ALL_CATALOG_ITEMS.filter((c) => {
+                              const q = normalizeSearchText(includeQuery);
+                              if (!q) return true;
+                              return (
+                                normalizeSearchText(c.name).includes(q) ||
+                                normalizeSearchText(c.id).includes(q) ||
+                                normalizeSearchText(c.atomic).includes(q) ||
+                                normalizeSearchText(tr("es", c.name)).includes(q) ||
+                                normalizeSearchText(tr("es", c.atomic)).includes(q)
+                              );
+                            }).map((comp) => {
                               const checked = includedComponentIds.includes(comp.id);
                               return (
                                 <button
@@ -3306,11 +3348,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                                       )}
                                     </span>
                                     <span className="truncate text-foreground">
-                                      {comp.name}
+                                      {tr(lang, comp.name)}
                                     </span>
                                   </span>
                                   <span className="font-mono text-[9px] text-muted-foreground shrink-0">
-                                    {comp.atomic}
+                                    {tr(lang, comp.atomic)}
                                   </span>
                                 </button>
                               );
@@ -3324,13 +3366,13 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               </div>
 
               <MinimalDropdown
-                label="Method"
+                label={tr(lang, "Method")}
                 value={exportDelivery}
                 options={[
-                  { value: "copy", label: "Copy to clipboard" },
-                  { value: "download", label: "Download file" },
-                  { value: "preview", label: "Preview code" },
-                  { value: "share", label: "Share link (URL)" },
+                  { value: "copy", label: tr(lang, "Copy to clipboard") },
+                  { value: "download", label: tr(lang, "Download file") },
+                  { value: "preview", label: tr(lang, "Preview code") },
+                  { value: "share", label: tr(lang, "Share link (URL)") },
                 ]}
                 onChange={(v) => setExportDelivery(v as ExportDelivery)}
               />
@@ -3340,8 +3382,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   {exportArtifact.filename}
                 </span>
                 <span className="font-mono text-muted-foreground shrink-0 ml-2">
-                  {exportArtifact.content.split("\n").length} lines ·{" "}
-                  {(new Blob([exportArtifact.content]).size / 1024).toFixed(1)} KB
+                  {trFormat(lang, "{lines} lines · {kb} KB", {
+                    lines: exportArtifact.content.split("\n").length,
+                    kb: (new Blob([exportArtifact.content]).size / 1024).toFixed(1),
+                  })}
                 </span>
               </div>
 
@@ -3370,15 +3414,15 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   <span>
                     {exportDone
                       ? exportDelivery === "copy" || exportDelivery === "share"
-                        ? "Copied"
-                        : "Downloaded"
+                        ? tr(lang, "Copied")
+                        : tr(lang, "Downloaded")
                       : exportDelivery === "copy"
-                      ? `Copy ${exportArtifact.formatLabel}`
+                      ? trFormat(lang, "Copy {label}", { label: exportArtifact.formatLabel })
                       : exportDelivery === "share"
-                      ? "Copy shareable link"
+                      ? tr(lang, "Copy shareable link")
                       : exportDelivery === "preview"
-                      ? `Preview ${exportArtifact.formatLabel}`
-                      : `Download ${exportArtifact.formatLabel}`}
+                      ? trFormat(lang, "Preview {label}", { label: exportArtifact.formatLabel })
+                      : trFormat(lang, "Download {label}", { label: exportArtifact.formatLabel })}
                   </span>
                 </Button>
 
@@ -3395,7 +3439,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     className="w-full py-1 text-[11px] text-muted-foreground hover:text-foreground flex items-center justify-center gap-1 transition-colors cursor-pointer"
                   >
                     <LiveIcon name="eye" size={12} scaleWithSystem={false} />
-                    <span>Inspect generated code</span>
+                    <span>{tr(lang, "Inspect generated code")}</span>
                   </button>
                 )}
               </div>
@@ -3411,13 +3455,14 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             ? "flex fixed end-0 top-0 bottom-0 lg:relative lg:end-auto"
             : "hidden lg:flex"
         )}
-        aria-label="Settings"
+        aria-label={tr(lang, "Settings")}
       >
         <div className="w-full flex flex-col items-center gap-1.5">
           {RIGHT_TABS.map((tab) => {
             const active = isOpen && activeTab === tab.id;
             const showDividerBefore =
               tab.id === "surfaces" || tab.id === "effects";
+            const tabLabel = tr(lang, tab.label);
             return (
               <React.Fragment key={tab.id}>
                 {showDividerBefore && (
@@ -3434,11 +3479,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                         : "bg-primary-soft text-foreground font-medium"
                       : "text-muted-foreground hover:text-foreground hover:bg-accent/70"
                   )}
-                  title={tab.label}
+                  title={tabLabel}
                 >
                   <LiveIcon name={tab.iconName} size={14} scaleWithSystem={false} />
                   <span className="text-[10px] leading-none tracking-tight truncate max-w-full">
-                    {tab.label}
+                    {tabLabel}
                   </span>
                 </button>
               </React.Fragment>
@@ -3456,11 +3501,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 ? "bg-primary-soft text-foreground font-medium"
                 : "text-muted-foreground hover:text-foreground hover:bg-accent/70"
             )}
-            title="Export"
+            title={tr(lang, "Export")}
           >
             <LiveIcon name="download" size={14} scaleWithSystem={false} />
             <span className="text-[10px] leading-none tracking-tight truncate max-w-full">
-              Export
+              {tr(lang, "Export")}
             </span>
           </button>
         </div>
@@ -3481,10 +3526,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="ds-heading text-base font-semibold">
-                  Import Preset (.uid / JSON)
+                  {tr(lang, "Import Preset (.uid / JSON)")}
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Paste the JSON generated by your AI or upload a <code className="font-mono">.uid</code> file.
+                  {tr(lang, "Paste the JSON generated by your AI or upload a")} <code className="font-mono">.uid</code> {tr(lang, "file.")}
                 </p>
               </div>
               <Button
@@ -3492,7 +3537,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 variant="ghost"
                 size="icon-xs"
                 onClick={() => setImportModalOpen(false)}
-                aria-label="Close"
+                aria-label={tr(lang, "Close")}
               >
                 <LiveIcon name="x" size={14} scaleWithSystem={false} />
               </Button>
@@ -3501,7 +3546,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             <div className="flex items-center justify-between gap-2">
               <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-primary hover:underline cursor-pointer">
                 <LiveIcon name="file" size={12} scaleWithSystem={false} />
-                <span>Load .uid / .json file</span>
+                <span>{tr(lang, "Load .uid / .json file")}</span>
                 <input
                   type="file"
                   accept=".uid,.json,application/json"
@@ -3528,7 +3573,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 }}
                 className="text-[11px] text-muted-foreground hover:text-foreground cursor-pointer"
               >
-                Clear
+                {tr(lang, "Clear")}
               </button>
             </div>
 
@@ -3560,7 +3605,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 size="sm"
                 onClick={() => setImportModalOpen(false)}
               >
-                Cancel
+                {tr(lang, "Cancel")}
               </Button>
               <Button
                 type="button"
@@ -3569,16 +3614,18 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 onClick={() => {
                   const res = importPresetJson(importText);
                   if (!res.ok) {
-                    setImportError(res.error ?? "Invalid JSON");
+                    setImportError(res.error ?? tr(lang, "Invalid JSON"));
                     return;
                   }
                   setImportModalOpen(false);
                   toast.success(
-                    res.name ? `Applied preset "${res.name}"` : "Applied imported preset"
+                    res.name
+                      ? trFormat(lang, 'Applied preset "{name}"', { name: res.name })
+                      : tr(lang, "Applied imported preset")
                   );
                 }}
               >
-                Apply Preset
+                {tr(lang, "Apply Preset")}
               </Button>
             </div>
           </div>
