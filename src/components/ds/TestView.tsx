@@ -8,7 +8,7 @@ import { Badge, Card, Input, RangeSlider, Select } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 
 type ViewportMode = "desktop" | "mobile";
-type TestSection = "all" | "website" | "branding" | "dashboard" | "components";
+type TestSection = "all" | "cards" | "website" | "branding" | "dashboard" | "components";
 
 const ORDERS_DATA = [
   { id: "#29788", date: "Today at 5:13 p.m.", status: "Shipped" as const, customer: "Lucas Johnson", total: "$226.16" },
@@ -128,6 +128,7 @@ export const TestView: React.FC = () => {
           {(
             [
               { id: "all", label: "All" },
+              { id: "cards", label: "Cards" },
               { id: "website", label: "Website & FAQ" },
               { id: "branding", label: "Branding & Logos" },
               { id: "dashboard", label: "Dashboard & Table" },
@@ -156,6 +157,290 @@ export const TestView: React.FC = () => {
         )}
       >
         <div className="space-y-10">
+          {/* 0. EDITORIAL & METRIC BENTO CARDS */}
+          {show("cards") && (
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="ds-heading text-lg text-foreground">Cards</h2>
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  Editorial media · Metrics · Sparklines · Product
+                </span>
+              </div>
+
+              <div
+                className={cn(
+                  "grid gap-4",
+                  isMobile ? "grid-cols-1" : "sm:grid-cols-2 lg:grid-cols-4"
+                )}
+              >
+                {/* 1. Photo + Tonal Card: Track your expenses */}
+                <div
+                  style={{ borderWidth: "var(--border-width)" }}
+                  className="relative overflow-hidden rounded-card bg-primary/15 border-solid border-border p-3.5 shadow-card flex flex-col justify-between gap-4 min-h-[268px]"
+                >
+                  <div className="relative z-10 aspect-[4/3] w-full overflow-hidden rounded-control bg-muted">
+                    <img
+                      src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=640&q=80"
+                      alt="Tracking expenses on mobile"
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <h3 className="relative z-10 ds-heading text-xl text-foreground leading-tight px-0.5 pb-1">
+                    Track your expenses
+                  </h3>
+                </div>
+
+                {/* 2. Segmented Bar Chart Card */}
+                <Card className="p-4 flex flex-col justify-between gap-4 min-h-[268px]">
+                  <div className="space-y-1">
+                    <div className="text-[11px] font-medium text-muted-foreground">Expenses</div>
+                    <div className="ds-heading text-xl text-foreground font-mono tabular-nums">
+                      $12,543
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-6 gap-2 items-end h-36 pt-2">
+                    {[
+                      { m: "Jan", segs: [42, 22, 18] },
+                      { m: "Feb", segs: [36, 16, 20] },
+                      { m: "Mar", segs: [18, 14, 12] },
+                      { m: "Apr", segs: [44, 20, 14] },
+                      { m: "May", segs: [48, 24, 18] },
+                      { m: "Jun", segs: [28, 18, 12] },
+                    ].map((col) => (
+                      <div key={col.m} className="flex flex-col items-center gap-1.5 h-full justify-end">
+                        <div className="w-full max-w-[14px] flex flex-col-reverse gap-1">
+                          {col.segs.map((h, i) => (
+                            <span
+                              key={i}
+                              style={{ height: `${h}px` }}
+                              className={cn(
+                                "w-full rounded-full",
+                                i === 0
+                                  ? "bg-primary"
+                                  : i === 1
+                                    ? "bg-primary/75"
+                                    : "bg-primary/45"
+                              )}
+                            />
+                          ))}
+                        </div>
+                        <span className="font-mono text-[10px] text-muted-foreground">
+                          {col.m}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+
+                {/* 3. Photo + Rich Tonal Card: Gain control */}
+                <div
+                  style={{ borderWidth: "var(--border-width)" }}
+                  className="relative overflow-hidden rounded-card bg-primary/25 border-solid border-border p-3.5 shadow-card flex flex-col justify-between gap-4 min-h-[268px]"
+                >
+                  <div className="relative z-10 aspect-[4/3] w-full overflow-hidden rounded-control bg-muted">
+                    <img
+                      src="https://images.unsplash.com/photo-1617802690992-15d93263d3a9?auto=format&fit=crop&w=640&q=80"
+                      alt="Spatial computing headset"
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <h3 className="relative z-10 ds-heading text-xl text-foreground leading-tight px-0.5 pb-1">
+                    Gain control
+                  </h3>
+                </div>
+
+                {/* 4. Donut Chart Card */}
+                <Card className="p-4 flex flex-col justify-between gap-3 min-h-[268px]">
+                  <div className="text-[11px] font-medium text-muted-foreground">Expenses</div>
+                  <div className="relative mx-auto w-28 h-28 flex items-center justify-center">
+                    <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="38"
+                        fill="none"
+                        stroke="hsl(var(--primary))"
+                        strokeWidth="12"
+                        strokeDasharray="82 157"
+                        strokeLinecap="round"
+                      />
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="38"
+                        fill="none"
+                        stroke="hsl(var(--primary) / 0.6)"
+                        strokeWidth="12"
+                        strokeDasharray="74 165"
+                        strokeDashoffset="-88"
+                        strokeLinecap="round"
+                      />
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="38"
+                        fill="none"
+                        stroke="hsl(var(--primary) / 0.3)"
+                        strokeWidth="12"
+                        strokeDasharray="62 177"
+                        strokeDashoffset="-168"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    <span className="absolute font-mono text-xs font-semibold text-foreground tabular-nums">
+                      $ 14,919
+                    </span>
+                  </div>
+                  <div className="space-y-1.5 text-[11px]">
+                    {[
+                      { label: "Groceries", val: "$ 4,973", cls: "bg-primary" },
+                      { label: "Household", val: "$ 4,973", cls: "bg-primary/60" },
+                      { label: "Travel", val: "$ 4,973", cls: "bg-primary/30" },
+                    ].map((row) => (
+                      <div key={row.label} className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                          <span className={cn("h-2 w-2 rounded-full", row.cls)} />
+                          <span>{row.label}</span>
+                        </span>
+                        <span className="font-mono text-foreground tabular-nums">{row.val}</span>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+
+                {/* 5. Blog List Card with Thumbnails */}
+                <Card className="p-4 flex flex-col justify-between gap-3 min-h-[268px]">
+                  <div className="text-[11px] font-medium text-muted-foreground">Blog</div>
+                  <div className="space-y-3">
+                    {[
+                      {
+                        title: "Productivity Hacks for Life on the Road",
+                        tag: "Work",
+                        img: "https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?auto=format&fit=crop&w=200&q=80",
+                      },
+                      {
+                        title: "The Ultimate Digital Nomad Toolkit",
+                        tag: "Travel",
+                        img: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=200&q=80",
+                      },
+                      {
+                        title: "Design in Cross-Functional Teams",
+                        tag: "Design",
+                        img: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=200&q=80",
+                      },
+                    ].map((post) => (
+                      <div key={post.title} className="flex items-start gap-2.5">
+                        <img
+                          src={post.img}
+                          alt={post.title}
+                          loading="lazy"
+                          className="h-11 w-11 rounded-control object-cover bg-muted shrink-0"
+                        />
+                        <div className="min-w-0 space-y-1">
+                          <div className="text-[11px] font-medium text-foreground leading-snug line-clamp-2">
+                            {post.title}
+                          </div>
+                          <Badge variant="soft" className="text-[10px] px-1.5 py-0">
+                            {post.tag}
+                          </Badge>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+
+                {/* 6. Photo + Tonal Card: Create budgets */}
+                <div
+                  style={{ borderWidth: "var(--border-width)" }}
+                  className="relative overflow-hidden rounded-card bg-primary/20 border-solid border-border p-3.5 shadow-card flex flex-col justify-between gap-4 min-h-[268px]"
+                >
+                  <div className="relative z-10 aspect-[4/3] w-full overflow-hidden rounded-control bg-muted">
+                    <img
+                      src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=640&q=80"
+                      alt="Team planning budgets together"
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <h3 className="relative z-10 ds-heading text-xl text-foreground leading-tight px-0.5 pb-1">
+                    Create budgets
+                  </h3>
+                </div>
+
+                {/* 7. Stacked Sparkline Metric Cards */}
+                <div className="flex flex-col justify-between gap-2.5 min-h-[268px]">
+                  {[
+                    {
+                      label: "Income",
+                      val: "$15,989",
+                      sub: "$18,871 last period",
+                      pts: "0,18 22,12 45,16 68,8 90,14 110,6",
+                    },
+                    {
+                      label: "Expenses",
+                      val: "$12,543",
+                      sub: "$10,221 last period",
+                      pts: "0,14 22,18 45,11 68,15 90,9 110,12",
+                    },
+                    {
+                      label: "Savings",
+                      val: "$5,210",
+                      sub: "$10,221 last period",
+                      pts: "0,8 22,15 45,19 68,14 90,10 110,7",
+                    },
+                  ].map((m) => (
+                    <Card key={m.label} className="p-3 flex items-center justify-between gap-3 flex-1">
+                      <div className="space-y-0.5 min-w-0">
+                        <div className="text-[11px] font-medium text-muted-foreground">
+                          {m.label}
+                        </div>
+                        <div className="font-mono text-sm font-semibold text-foreground tabular-nums">
+                          {m.val}
+                        </div>
+                        <div className="text-[10px] text-muted-foreground truncate">{m.sub}</div>
+                      </div>
+                      <svg viewBox="0 0 110 24" className="w-20 h-8 shrink-0 overflow-visible">
+                        <polyline
+                          fill="none"
+                          stroke="hsl(var(--primary))"
+                          strokeWidth="1.75"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          points={m.pts}
+                        />
+                      </svg>
+                    </Card>
+                  ))}
+                </div>
+
+                {/* 8. Product Showcase Card */}
+                <div
+                  style={{ borderWidth: "var(--border-width)" }}
+                  className="relative overflow-hidden rounded-card bg-primary/15 border-solid border-border p-4 shadow-card flex flex-col items-center justify-between text-center gap-3 min-h-[268px]"
+                >
+                  <div className="w-full aspect-[4/3] overflow-hidden rounded-control bg-muted">
+                    <img
+                      src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=640&q=80"
+                      alt="MacBook Pro 14 inch"
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="space-y-2.5 pb-1">
+                    <h3 className="ds-heading text-lg text-foreground leading-tight">
+                      MacBook Pro 14 inch
+                    </h3>
+                    <Button size="sm" onClick={() => toast.success("Added to bag")}>
+                      Shop now
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
           {/* 1. WEBSITE & BENTO + STRONG BANNERS + FAQ */}
           {show("website") && (
             <section className="space-y-6">
