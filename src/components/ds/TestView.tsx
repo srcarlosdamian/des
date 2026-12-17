@@ -859,6 +859,210 @@ export const TestView: React.FC = () => {
                   </div>
                 </div>
               </div>
+
+              {/* Brand in Use: Live Logo Variations (Card, Apparel, Mobile UI, Poster, Pattern) */}
+              <div
+                className={cn(
+                  "grid gap-4",
+                  isMobile ? "grid-cols-1" : "sm:grid-cols-2 lg:grid-cols-3"
+                )}
+              >
+                {/* 1. Poster / Campaign Lockup (Tonal + Photo + Wordmark) */}
+                <div
+                  style={{ borderWidth: "var(--border-width)" }}
+                  className="relative overflow-hidden rounded-card bg-primary/15 border-solid border-border p-4 shadow-card flex flex-col justify-between gap-3 min-h-[240px]"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                      <LiveIcon name="layers" size={14} className="text-primary" scaleWithSystem={false} />
+                      <span>{config.systemName}</span>
+                    </span>
+                    <Badge variant="default" className="font-mono text-[10px]">
+                      Primary
+                    </Badge>
+                  </div>
+                  <div className="relative rounded-control overflow-hidden aspect-[16/10] bg-muted">
+                    <img
+                      src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=640&q=80"
+                      alt="Architectural brand backdrop"
+                      loading="lazy"
+                      className="h-full w-full object-cover brightness-75"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex flex-col justify-end p-3.5 text-white">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-white/75">
+                        Brand System
+                      </span>
+                      <div className="ds-heading text-xl font-bold leading-tight">
+                        {config.systemName} Studio
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2. Person / Apparel Live Logo Overlay */}
+                <div
+                  style={{ borderWidth: "var(--border-width)" }}
+                  className="relative overflow-hidden rounded-card border-solid border-border shadow-card min-h-[240px] bg-neutral-950"
+                >
+                  <img
+                    src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=640&q=80"
+                    alt="Dark apparel brand application"
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover object-top brightness-[0.55] contrast-110"
+                  />
+                  {/* Live-colored logo mark on dark tee / chest area */}
+                  <div className="relative z-10 h-full p-4 flex flex-col justify-between">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-black/50 text-white/80 backdrop-blur-sm">
+                        DARK APPAREL
+                      </span>
+                      <span className="font-mono text-[10px] text-white/70">Primary Ink</span>
+                    </div>
+                    <div className="self-center my-auto flex items-center gap-1.5 px-2.5 py-1 rounded-control bg-black/35 backdrop-blur-[2px]">
+                      <span className="h-5 w-5 rounded-[4px] bg-primary text-primary-foreground flex items-center justify-center">
+                        <LiveIcon name="layers" size={11} scaleWithSystem={false} />
+                      </span>
+                      <span className="ds-heading text-sm font-semibold tracking-tight text-white">
+                        {config.systemName.toLowerCase()}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-white/75">
+                      Live primary mark over dark surface
+                    </div>
+                  </div>
+                </div>
+
+                {/* 3. Centered Mobile UI Rectangle over Background */}
+                <div
+                  style={{ borderWidth: "var(--border-width)" }}
+                  className="relative overflow-hidden rounded-card border-solid border-border shadow-card min-h-[240px] p-4 flex items-center justify-center bg-muted"
+                >
+                  <img
+                    src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=640&q=80"
+                    alt="Lifestyle background"
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover brightness-90"
+                  />
+                  <div className="relative z-10 w-[164px] rounded-[20px] border-[3px] border-neutral-900 bg-background text-foreground shadow-elevated overflow-hidden">
+                    <div className="h-3.5 bg-neutral-900 flex items-center justify-center">
+                      <span className="w-8 h-1 rounded-full bg-neutral-700" />
+                    </div>
+                    <div className="p-2.5 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold">
+                          <span className="h-3.5 w-3.5 rounded-[3px] bg-primary text-primary-foreground flex items-center justify-center">
+                            <LiveIcon name="layers" size={8} scaleWithSystem={false} />
+                          </span>
+                          <span>{config.systemName}</span>
+                        </span>
+                        <span className="h-2 w-2 rounded-full bg-secondary" />
+                      </div>
+                      <div className="rounded-control bg-primary/15 p-2 space-y-1">
+                        <div className="text-[9px] text-muted-foreground">Balance</div>
+                        <div className="font-mono text-xs font-semibold tabular-nums">$14,919</div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <div className="rounded-item bg-muted p-1.5 text-[9px] font-medium">Tokens</div>
+                        <div className="rounded-item bg-primary text-primary-foreground p-1.5 text-[9px] font-medium text-center">
+                          Export
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 4. Simulated Membership / Access Card over Surface */}
+                <div
+                  style={{ borderWidth: "var(--border-width)" }}
+                  className="relative overflow-hidden rounded-card border-solid border-border shadow-card p-4 min-h-[180px] flex items-center justify-center bg-muted"
+                >
+                  <img
+                    src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=640&q=80"
+                    alt="Workspace surface"
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover brightness-75 blur-[1px] scale-105"
+                  />
+                  <div
+                    style={{
+                      background:
+                        config.colorCount >= 2
+                          ? "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))"
+                          : "hsl(var(--primary))",
+                    }}
+                    className="relative z-10 w-full max-w-[230px] aspect-[1.6/1] rounded-card p-3.5 text-primary-foreground shadow-elevated flex flex-col justify-between"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
+                        <LiveIcon name="layers" size={14} scaleWithSystem={false} />
+                        <span>{config.systemName}</span>
+                      </span>
+                      <span className="font-mono text-[9px] opacity-80">MEMBER</span>
+                    </div>
+                    <div className="flex items-end justify-between">
+                      <span className="font-mono text-[10px] tracking-widest opacity-90">
+                        •••• 4208
+                      </span>
+                      <span className="text-[10px] font-medium opacity-85">Carlos Damian</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 5. Secondary & Tertiary Brand Variations */}
+                <div
+                  style={{ borderWidth: "var(--border-width)" }}
+                  className="rounded-card border-solid border-border bg-card p-4 shadow-card min-h-[180px] flex flex-col justify-between gap-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                      ROLE VARIATIONS
+                    </span>
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                      {config.colorCount} {config.colorCount === 1 ? "role" : "roles"}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 flex-1">
+                    <div className="rounded-control bg-primary text-primary-foreground p-3 flex items-center justify-center gap-1.5 text-xs font-semibold">
+                      <LiveIcon name="layers" size={13} scaleWithSystem={false} />
+                      <span>{config.systemName}</span>
+                    </div>
+                    <div className="rounded-control bg-secondary text-secondary-foreground p-3 flex items-center justify-center gap-1.5 text-xs font-semibold">
+                      <LiveIcon name="layers" size={13} scaleWithSystem={false} />
+                      <span>{config.systemName}</span>
+                    </div>
+                    <div className="rounded-control bg-muted text-foreground p-3 flex items-center justify-center gap-1.5 text-xs font-semibold">
+                      <LiveIcon name="layers" size={13} className="text-primary" scaleWithSystem={false} />
+                      <span>{config.systemName}</span>
+                    </div>
+                    <div className="rounded-control bg-neutral-950 text-white p-3 flex items-center justify-center gap-1.5 text-xs font-semibold">
+                      <LiveIcon name="layers" size={13} className="text-primary" scaleWithSystem={false} />
+                      <span>{config.systemName}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 6. Brand Pattern Tile */}
+                <div
+                  style={{ borderWidth: "var(--border-width)" }}
+                  className="rounded-card border-solid border-border bg-primary-soft p-4 shadow-card min-h-[180px] flex flex-col justify-between overflow-hidden"
+                >
+                  <span className="font-mono text-[10px] text-foreground/70">BRAND PATTERN</span>
+                  <div className="grid grid-cols-4 gap-2 my-auto">
+                    {Array.from({ length: 8 }).map((_, idx) => (
+                      <div
+                        key={idx}
+                        className={cn(
+                          "h-10 rounded-control flex items-center justify-center",
+                          idx % 2 === 0
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-primary/25 text-primary"
+                        )}
+                      >
+                        <LiveIcon name="layers" size={16} scaleWithSystem={false} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </section>
           )}
 
