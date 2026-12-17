@@ -959,6 +959,19 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             {activeTitle}
           </span>
           <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={async () => {
+                const url = encodeShareConfigUrl(config, exportFormat);
+                await copyToClipboard(url);
+                toast.success("Copied shareable preset link");
+              }}
+              className="h-7 px-2 rounded-item hover:bg-muted flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+              title="Copy shareable preset URL"
+            >
+              <LiveIcon name="share" size={12} scaleWithSystem={false} />
+              <span>Share</span>
+            </button>
             {activeTab === "presets" && (
               <button
                 type="button"
