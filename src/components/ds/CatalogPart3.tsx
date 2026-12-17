@@ -1786,7 +1786,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                             className={cn(
                               "w-full text-left px-3 py-2 rounded-control border-solid transition-colors cursor-pointer flex items-center justify-between gap-2",
                               active
-                                ? "border-primary bg-primary/5 font-medium ring-1 ring-inset ring-primary/40"
+                                ? "border-foreground/60 bg-muted/40 font-medium ring-1 ring-inset ring-foreground/20"
                                 : "border-foreground/15 hover:bg-muted/60"
                             )}
                           >
@@ -1834,7 +1834,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                             className={cn(
                               "w-full text-left px-3 py-2 rounded-control border-solid transition-colors cursor-pointer flex items-center justify-between gap-2",
                               checked
-                                ? "border-primary bg-primary/5 font-medium ring-1 ring-inset ring-primary/40"
+                                ? "border-foreground/60 bg-muted/40 font-medium ring-1 ring-inset ring-foreground/20"
                                 : "border-foreground/15 hover:bg-muted/60"
                             )}
                           >
@@ -1982,7 +1982,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                             radioInvalid
                               ? "border-red-500/70 ring-1 ring-inset ring-red-500/60"
                               : active
-                                ? "border-primary bg-primary/5 ring-1 ring-inset ring-primary/50"
+                                ? "border-foreground/60 bg-muted/40 ring-1 ring-inset ring-foreground/20"
                                 : "border-foreground/15 bg-card hover:bg-muted/50"
                           )}
                         >
