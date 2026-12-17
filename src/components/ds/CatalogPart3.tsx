@@ -70,10 +70,13 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [radioPlan, setRadioPlan] = useState("studio");
   const [radioVariant, setRadioVariant] = useState<"cards" | "list" | "horizontal">("cards");
   const [radioInvalid, setRadioInvalid] = useState(false);
-  const [splitPct, setSplitPct] = useState(55);
-  const [resizableDir, setResizableDir] = useState<"horizontal" | "vertical">("horizontal");
+  const [splitPct, setSplitPct] = useState(50);
+  const [nestedSplitPct, setNestedSplitPct] = useState(35);
+  const [resizableDir, setResizableDir] = useState<"nested" | "horizontal" | "vertical">("nested");
+  const [resizableHandle, setResizableHandle] = useState(true);
   const [resizableDisabled, setResizableDisabled] = useState(false);
   const resizableRef = useRef<HTMLDivElement>(null);
+  const resizableNestedRef = useRef<HTMLDivElement>(null);
   const [scrollOrient, setScrollOrient] = useState<"vertical" | "horizontal">("vertical");
   const [selectOpen, setSelectOpen] = useState(false);
   const [selectValue, setSelectValue] = useState("America/New_York (EST)");
@@ -1867,88 +1870,131 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           toolbar={
             <>
               <PlaygroundSelect
-                label="Direction"
+                label="Layout"
                 value={resizableDir}
                 options={[
+                  { value: "nested", label: "Nested" },
                   { value: "horizontal", label: "Horizontal" },
                   { value: "vertical", label: "Vertical" },
                 ]}
                 onChange={(v) => setResizableDir(v as typeof resizableDir)}
               />
-              <PlaygroundCheck label="Disabled" checked={resizableDisabled} onChange={setResizableDisabled} className="ml-auto" />
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+                <PlaygroundCheck label="Handle" checked={resizableHandle} onChange={setResizableHandle} />
+                <PlaygroundCheck label="Disabled" checked={resizableDisabled} onChange={setResizableDisabled} />
+              </div>
             </>
           }
         >
-          <div className={cn("space-y-2 w-full max-w-md", resizableDisabled && "opacity-45 pointer-events-none")}>
-            <div
-              ref={resizableRef}
-              style={{ borderWidth: "var(--border-width)" }}
-              className={cn(
-                "ds-surface rounded-box border-solid border-foreground/15 bg-card overflow-hidden flex text-xs select-none",
-                resizableDir === "horizontal" ? "h-28 flex-row" : "h-40 flex-col"
-              )}
-            >
-              <div
-                style={resizableDir === "horizontal" ? { width: `${splitPct}%` } : { height: `${splitPct}%` }}
-                className="bg-muted/60 flex items-center justify-center font-mono text-[11px] shrink-0"
-              >
-                Canvas ({splitPct}%)
-              </div>
+          {(() => {
+            const isVertical = resizableDir === "vertical";
+            const startResize = (
+              containerEl: HTMLDivElement | null,
+              axis: "horizontal" | "vertical",
+              setter: React.Dispatch<React.SetStateAction<number>>,
+              e: React.PointerEvent
+            ) => {
+              if (resizableDisabled || !containerEl) return;
+              e.preventDefault();
+              const onMove = (ev: PointerEvent) => {
+                const rect = containerEl.getBoundingClientRect();
+                const pct =
+                  axis === "horizontal"
+                    ? ((ev.clientX - rect.left) / rect.width) * 100
+                    : ((ev.clientY - rect.top) / rect.height) * 100;
+                setter(Math.round(Math.min(80, Math.max(20, pct))));
+              };
+              const onUp = () => {
+                window.removeEventListener("pointermove", onMove);
+                window.removeEventListener("pointerup", onUp);
+              };
+              window.addEventListener("pointermove", onMove);
+              window.addEventListener("pointerup", onUp);
+            };
+
+            const renderDivider = (
+              axis: "horizontal" | "vertical",
+              val: number,
+              setter: React.Dispatch<React.SetStateAction<number>>,
+              containerRef: React.RefObject<HTMLDivElement | null>
+            ) => (
               <div
                 role="separator"
-                aria-orientation={resizableDir}
-                aria-valuenow={splitPct}
-                aria-valuemin={25}
-                aria-valuemax={75}
-                tabIndex={0}
-                onPointerDown={(e) => {
-                  e.preventDefault();
-                  const container = resizableRef.current;
-                  if (!container) return;
-                  const onMove = (ev: PointerEvent) => {
-                    const rect = container.getBoundingClientRect();
-                    const pct =
-                      resizableDir === "horizontal"
-                        ? ((ev.clientX - rect.left) / rect.width) * 100
-                        : ((ev.clientY - rect.top) / rect.height) * 100;
-                    setSplitPct(Math.round(Math.min(75, Math.max(25, pct))));
-                  };
-                  const onUp = () => {
-                    window.removeEventListener("pointermove", onMove);
-                    window.removeEventListener("pointerup", onUp);
-                  };
-                  window.addEventListener("pointermove", onMove);
-                  window.addEventListener("pointerup", onUp);
-                }}
+                aria-orientation={axis}
+                aria-valuenow={val}
+                aria-valuemin={20}
+                aria-valuemax={80}
+                tabIndex={resizableDisabled ? -1 : 0}
+                onPointerDown={(e) => startResize(containerRef.current, axis, setter, e)}
                 onKeyDown={(e) => {
-                  if (e.key === "ArrowLeft" || e.key === "ArrowUp") setSplitPct((p) => Math.max(25, p - 5));
-                  if (e.key === "ArrowRight" || e.key === "ArrowDown") setSplitPct((p) => Math.min(75, p + 5));
+                  if (resizableDisabled) return;
+                  if (e.key === "ArrowLeft" || e.key === "ArrowUp") setter((p) => Math.max(20, p - 5));
+                  if (e.key === "ArrowRight" || e.key === "ArrowDown") setter((p) => Math.min(80, p + 5));
                 }}
                 className={cn(
-                  "bg-border/60 hover:bg-primary/20 flex items-center justify-center transition-colors shrink-0",
-                  resizableDir === "horizontal" ? "w-3 cursor-col-resize" : "h-3 cursor-row-resize"
+                  "relative bg-border flex items-center justify-center shrink-0 transition-colors hover:bg-primary/40 focus:outline-none focus-visible:bg-primary",
+                  axis === "horizontal" ? "w-px cursor-col-resize" : "h-px cursor-row-resize"
                 )}
               >
-                <LiveIcon
-                  name="grip-vertical"
-                  size={14}
-                  className={cn("text-muted-foreground", resizableDir === "vertical" && "rotate-90")}
-                />
+                {resizableHandle && (
+                  <div
+                    className={cn(
+                      "z-10 flex items-center justify-center rounded-sm border border-border bg-muted text-muted-foreground",
+                      axis === "horizontal" ? "h-4 w-3" : "h-3 w-4"
+                    )}
+                  >
+                    <LiveIcon
+                      name="grip-vertical"
+                      size={10}
+                      scaleWithSystem={false}
+                      className={axis === "vertical" ? "rotate-90" : undefined}
+                    />
+                  </div>
+                )}
               </div>
-              <div className="flex-1 bg-background flex items-center justify-center font-mono text-[11px]">
-                Inspector ({100 - splitPct}%)
+            );
+
+            return (
+              <div className={cn("w-full max-w-md", resizableDisabled && "opacity-45 pointer-events-none")}>
+                <div
+                  ref={resizableRef}
+                  style={{ borderWidth: "var(--border-width)" }}
+                  className={cn(
+                    "ds-surface h-48 rounded-card border-solid border-foreground/15 bg-background overflow-hidden flex text-xs select-none",
+                    isVertical ? "flex-col" : "flex-row"
+                  )}
+                >
+                  <div
+                    style={isVertical ? { height: `${splitPct}%` } : { width: `${splitPct}%` }}
+                    className="flex items-center justify-center p-4 font-semibold text-foreground shrink-0"
+                  >
+                    One
+                  </div>
+
+                  {renderDivider(isVertical ? "vertical" : "horizontal", splitPct, setSplitPct, resizableRef)}
+
+                  {resizableDir === "nested" ? (
+                    <div ref={resizableNestedRef} className="flex-1 flex flex-col min-w-0 min-h-0">
+                      <div
+                        style={{ height: `${nestedSplitPct}%` }}
+                        className="flex items-center justify-center p-4 font-semibold text-foreground shrink-0"
+                      >
+                        Two
+                      </div>
+                      {renderDivider("vertical", nestedSplitPct, setNestedSplitPct, resizableNestedRef)}
+                      <div className="flex-1 flex items-center justify-center p-4 font-semibold text-foreground">
+                        Three
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex-1 flex items-center justify-center p-4 font-semibold text-foreground">
+                      Two
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-            <input
-              type="range"
-              min={25}
-              max={75}
-              value={splitPct}
-              onChange={(e) => setSplitPct(Number(e.target.value))}
-              aria-label="Resize panels"
-              className="w-full h-1 accent-primary cursor-pointer"
-            />
-          </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
