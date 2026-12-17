@@ -28,9 +28,9 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const sliderTrackRef = useRef<HTMLDivElement>(null);
   const [spinnerSize, setSpinnerSize] = useState<"sm" | "md" | "lg">("md");
   const [spinnerBusy, setSpinnerBusy] = useState(true);
-  const [switchStates, setSwitchStates] = useState({ zeroShadow: true, autoDark: false });
+  const [switchStates, setSwitchStates] = useState({ airplane: false, zeroShadow: true, autoDark: false });
   const [switchSize, setSwitchSize] = useState<"default" | "sm">("default");
-  const [switchVariant, setSwitchVariant] = useState<"list" | "card">("list");
+  const [switchVariant, setSwitchVariant] = useState<"default" | "list" | "card">("default");
   const [tabVal, setTabVal] = useState<"preview" | "tokens" | "usage">("preview");
   const [tabsVariant, setTabsVariant] = useState<"pill" | "line">("pill");
   const [tabsOrient, setTabsOrient] = useState<"horizontal" | "vertical">("horizontal");
@@ -841,6 +841,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 label="Variant"
                 value={switchVariant}
                 options={[
+                  { value: "default", label: "Default" },
                   { value: "list", label: "List" },
                   { value: "card", label: "Card" },
                 ]}
@@ -859,65 +860,103 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             </>
           }
         >
-          <div
-            className={cn(
-              "space-y-2.5 text-xs w-full max-w-sm",
-              switchDisabled && "opacity-45 pointer-events-none"
-            )}
-          >
-            {[
-              {
-                key: "zeroShadow" as const,
-                label: "Flat Zero-Shadow Mode",
-                desc: "Disable elevation across cards and controls.",
-              },
-              {
-                key: "autoDark" as const,
-                label: "Sync theme with OS",
-                desc: "Automatically follow system light/dark mode.",
-              },
-            ].map((sw) => {
-              const on = switchStates[sw.key];
-              const isSm = switchSize === "sm";
-              return (
-                <div
-                  key={sw.key}
-                  style={switchVariant === "card" ? { borderWidth: "var(--border-width)" } : undefined}
+          {switchVariant === "default" ? (
+            <div
+              className={cn(
+                "flex items-center justify-center gap-2.5 text-xs",
+                switchDisabled && "opacity-45 pointer-events-none"
+              )}
+            >
+              <button
+                id="airplane-mode"
+                type="button"
+                role="switch"
+                aria-checked={switchStates.airplane}
+                disabled={switchDisabled}
+                onClick={() => setSwitchStates((p) => ({ ...p, airplane: !p.airplane }))}
+                className={cn(
+                  "rounded-full p-0.5 transition-colors cursor-pointer shrink-0",
+                  switchSize === "sm" ? "w-7 h-4" : "w-9 h-5",
+                  switchStates.airplane ? "bg-primary" : "bg-accent"
+                )}
+              >
+                <span
                   className={cn(
-                    "flex items-center justify-between gap-3",
-                    switchVariant === "card" && "p-3 rounded-box border-solid border-foreground/15 bg-card"
+                    "block rounded-full bg-background shadow-control transition-transform",
+                    switchSize === "sm" ? "h-3 w-3" : "h-4 w-4",
+                    switchStates.airplane
+                      ? switchSize === "sm"
+                        ? "translate-x-3"
+                        : "translate-x-4"
+                      : "translate-x-0"
                   )}
-                >
-                  <div>
-                    <div className="font-medium text-foreground">{sw.label}</div>
-                    {switchVariant === "card" && (
-                      <div className="text-[11px] text-muted-foreground mt-0.5">{sw.desc}</div>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={on}
-                    disabled={switchDisabled}
-                    onClick={() => setSwitchStates((p) => ({ ...p, [sw.key]: !p[sw.key] }))}
+                />
+              </button>
+              <label htmlFor="airplane-mode" className="font-medium text-foreground cursor-pointer select-none">
+                Airplane Mode
+              </label>
+            </div>
+          ) : (
+            <div
+              className={cn(
+                "space-y-2.5 text-xs w-full max-w-sm",
+                switchDisabled && "opacity-45 pointer-events-none"
+              )}
+            >
+              {[
+                {
+                  key: "zeroShadow" as const,
+                  label: "Flat Zero-Shadow Mode",
+                  desc: "Disable elevation across cards and controls.",
+                },
+                {
+                  key: "autoDark" as const,
+                  label: "Sync theme with OS",
+                  desc: "Automatically follow system light/dark mode.",
+                },
+              ].map((sw) => {
+                const on = switchStates[sw.key];
+                const isSm = switchSize === "sm";
+                return (
+                  <div
+                    key={sw.key}
+                    style={switchVariant === "card" ? { borderWidth: "var(--border-width)" } : undefined}
                     className={cn(
-                      "rounded-full p-0.5 transition-colors cursor-pointer shrink-0",
-                      isSm ? "w-7 h-4" : "w-9 h-5",
-                      on ? "bg-primary" : "bg-accent"
+                      "flex items-center justify-between gap-3",
+                      switchVariant === "card" && "p-3 rounded-box border-solid border-foreground/15 bg-card"
                     )}
                   >
-                    <span
-                      className={cn(
-                        "block rounded-full bg-background shadow-control transition-transform",
-                        isSm ? "h-3 w-3" : "h-4 w-4",
-                        on ? (isSm ? "translate-x-3" : "translate-x-4") : "translate-x-0"
+                    <div>
+                      <div className="font-medium text-foreground">{sw.label}</div>
+                      {switchVariant === "card" && (
+                        <div className="text-[11px] text-muted-foreground mt-0.5">{sw.desc}</div>
                       )}
-                    />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={on}
+                      disabled={switchDisabled}
+                      onClick={() => setSwitchStates((p) => ({ ...p, [sw.key]: !p[sw.key] }))}
+                      className={cn(
+                        "rounded-full p-0.5 transition-colors cursor-pointer shrink-0",
+                        isSm ? "w-7 h-4" : "w-9 h-5",
+                        on ? "bg-primary" : "bg-accent"
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "block rounded-full bg-background shadow-control transition-transform",
+                          isSm ? "h-3 w-3" : "h-4 w-4",
+                          on ? (isSm ? "translate-x-3" : "translate-x-4") : "translate-x-0"
+                        )}
+                      />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </ComponentDocCard>
       )}
 
