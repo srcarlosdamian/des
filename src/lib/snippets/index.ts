@@ -9,7 +9,38 @@ export type SnippetDomain =
   | "layout-feedback"
   | "data-ai";
 
+export type SnippetFormat = "tsx" | "html";
+
 export type SnippetBuilder = (config: DesignSystemConfig) => string;
+
+/**
+ * Formats a generated React TSX snippet for the requested output tab.
+ * For "html", extracts the returned markup and converts standard JSX attribute names to HTML.
+ */
+export function formatSnippet(
+  tsxCode: string,
+  format: SnippetFormat,
+  meta?: { name?: string; systemName?: string }
+): string {
+  if (format === "tsx") {
+    return tsxCode;
+  }
+
+  const returnMatch = tsxCode.match(/return \(\n([\s\S]*)\n  \);\n\}$/);
+  const rawBody = returnMatch ? returnMatch[1] : tsxCode;
+  const htmlBody = rawBody
+    .replace(/^ {4}/gm, "")
+    .replace(/\bclassName=/g, "class=")
+    .replace(/\bhtmlFor=/g, "for=")
+    .replace(/\breadOnly\b/g, "readonly")
+    .replace(/\bdefaultValue=/g, "value=")
+    .replace(/\bdefaultChecked\b/g, "checked")
+    .replace(/\btabIndex=\{(-?\d+)\}/g, 'tabindex="$1"');
+
+  const headerParts = [meta?.name, meta?.systemName].filter(Boolean);
+  const header = headerParts.length > 0 ? `<!-- ${headerParts.join(" · ")} -->\n` : "";
+  return `${header}${htmlBody}`;
+}
 
 type DomainBuilderMap = Partial<Record<SnippetId, SnippetBuilder>>;
 

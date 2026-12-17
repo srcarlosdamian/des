@@ -8,9 +8,11 @@ import { useDesignSystem } from "@/context/DesignSystemContext";
 import { RouteLink } from "@/lib/router";
 import { copyToClipboard } from "@/lib/utils";
 import {
+  formatSnippet,
   getCachedSnippetBuilder,
   loadSnippetBuilder,
   type SnippetBuilder,
+  type SnippetFormat,
 } from "@/lib/snippets";
 import { CatalogPart1 } from "./CatalogPart1";
 import { CatalogPart2 } from "./CatalogPart2";
@@ -22,6 +24,7 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
   const [copied, setCopied] = useState(false);
   const [copying, setCopying] = useState(false);
   const [snippetOpen, setSnippetOpen] = useState(false);
+  const [snippetFormat, setSnippetFormat] = useState<SnippetFormat>("tsx");
   const [examplesOpen, setExamplesOpen] = useState(false);
   const index = ALL_CATALOG_ITEMS.findIndex((c) => c.id === slug);
   const current = index >= 0 ? ALL_CATALOG_ITEMS[index] : null;
@@ -100,9 +103,12 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
   }, [current, loadedBuilder]);
 
   const snippet = useMemo(() => {
-    if (!activeBuilder) return null;
-    return activeBuilder(config);
-  }, [activeBuilder, config]);
+    if (!activeBuilder || !current) return null;
+    return formatSnippet(activeBuilder(config), snippetFormat, {
+      name: current.name,
+      systemName: config.systemName,
+    });
+  }, [activeBuilder, config, current, snippetFormat]);
 
   const handleCopySnippet = useCallback(async () => {
     if (!current || copying) return;
@@ -111,10 +117,13 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
       const builder = activeBuilder ?? (await loadSnippetBuilder(current.id));
       setLoadedBuilder({ id: current.id, builder });
       setSnippetError(null);
-      const code = builder(config);
+      const code = formatSnippet(builder(config), snippetFormat, {
+        name: current.name,
+        systemName: config.systemName,
+      });
       await copyToClipboard(code);
       setCopied(true);
-      toast.success(`Copied ${current.name} snippet`);
+      toast.success(`Copied ${current.name} (${snippetFormat.toUpperCase()})`);
       setTimeout(() => setCopied(false), 1400);
     } catch {
       const message = `Failed to load ${current.name} snippet. Check your connection and try again.`;
@@ -130,7 +139,7 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
     } finally {
       setCopying(false);
     }
-  }, [activeBuilder, config, copying, current]);
+  }, [activeBuilder, config, copying, current, snippetFormat]);
 
   if (!current) {
     return (
@@ -235,7 +244,9 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
               scaleWithSystem={false}
               className={`transition-transform duration-150 ${snippetOpen ? "rotate-180" : ""}`}
             />
-            <span>Usage · {current.id}.tsx</span>
+            <span>
+              Usage · {current.id}.{snippetFormat}
+            </span>
           </span>
           <Button
             size="xs"
@@ -251,7 +262,34 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
           </Button>
         </div>
         {snippetOpen && (
-          <>
+          <div>
+            <div className="px-4 py-2 border-b border-border/50 flex items-center justify-between gap-2 bg-muted/20">
+              <div className="inline-flex items-center p-0.5 rounded-control bg-muted gap-0.5">
+                {(
+                  [
+                    { id: "tsx", label: "React TSX" },
+                    { id: "html", label: "HTML + Tailwind" },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setSnippetFormat(tab.id)}
+                    className={
+                      "px-2.5 py-1 rounded-item text-[11px] font-medium transition-colors cursor-pointer " +
+                      (snippetFormat === tab.id
+                        ? "bg-background text-foreground shadow-control"
+                        : "text-muted-foreground hover:text-foreground")
+                    }
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+              <span className="font-mono text-[10px] text-muted-foreground hidden sm:inline">
+                Tokens applied · No CLI required
+              </span>
+            </div>
             {loadingSnippet && !snippet ? (
               <div className="p-4 text-xs font-mono text-muted-foreground">
                 Loading {current.name} snippet...
@@ -272,7 +310,7 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
                 <code>{snippet}</code>
               </pre>
             ) : null}
-          </>
+          </div>
         )}
       </div>
 
