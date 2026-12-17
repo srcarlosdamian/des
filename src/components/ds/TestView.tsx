@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
+import { Monitor, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useDesignSystem } from "@/context/DesignSystemContext";
@@ -104,7 +105,7 @@ export const TestView: React.FC = () => {
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <LiveIcon name="monitor" size={13} scaleWithSystem={false} />
+              <Monitor size={13} strokeWidth={1.75} />
               <span>Desktop</span>
             </button>
             <button
@@ -119,7 +120,7 @@ export const TestView: React.FC = () => {
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <LiveIcon name="smartphone" size={13} scaleWithSystem={false} />
+              <Smartphone size={13} strokeWidth={1.75} />
               <span>Mobile</span>
             </button>
             <button
