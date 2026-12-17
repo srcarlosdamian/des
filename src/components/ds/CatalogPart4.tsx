@@ -32,14 +32,13 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [textareaText, setTextareaText] = useState(
     "Build a clean project overview screen using flat bg-muted cards and compact primary actions."
   );
-  const [boldOn, setBoldOn] = useState(true);
+  const [bookmarkOn, setBookmarkOn] = useState(true);
+  const [boldOn, setBoldOn] = useState(false);
+  const [toggleMode, setToggleMode] = useState<"all" | "single" | "group-single" | "group-multiple">("all");
   const [toggleVariant, setToggleVariant] = useState<"default" | "outline">("outline");
   const [toggleSize, setToggleSize] = useState<"sm" | "default" | "lg">("default");
   const [alignVal, setAlignVal] = useState<"left" | "center" | "right">("left");
-  const [tgType, setTgType] = useState<"single" | "multiple">("single");
   const [tgMulti, setTgMulti] = useState<string[]>(["bold"]);
-  const [tgVariant, setTgVariant] = useState<"default" | "outline">("default");
-  const [tgSize, setTgSize] = useState<"sm" | "default" | "lg">("default");
   const [tipVisible, setTipVisible] = useState(false);
   const [tipSide, setTipSide] = useState<"top" | "right" | "bottom" | "left">("top");
   const [tipShortcut, setTipShortcut] = useState(true);
@@ -52,7 +51,6 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [tabsDisabled, setTabsDisabled] = useState(false);
   const [textareaStatus, setTextareaStatus] = useState<"default" | "focus" | "invalid" | "disabled">("default");
   const [toggleDisabled, setToggleDisabled] = useState(false);
-  const [toggleGroupDisabled, setToggleGroupDisabled] = useState(false);
 
   return (
     <>
@@ -768,7 +766,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
         </ComponentDocCard>
       )}
 
-      {/* #62 TOGGLE */}
+      {/* #62 TOGGLE (Single + Group) */}
       {show("toggle") && (
         <ComponentDocCard
           id="toggle"
@@ -776,11 +774,22 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           toolbar={
             <>
               <PlaygroundSelect
+                label="Mode"
+                value={toggleMode}
+                options={[
+                  { value: "all", label: "All" },
+                  { value: "single", label: "Single Toggle" },
+                  { value: "group-single", label: "Group · Single" },
+                  { value: "group-multiple", label: "Group · Multiple" },
+                ]}
+                onChange={(v) => setToggleMode(v as typeof toggleMode)}
+              />
+              <PlaygroundSelect
                 label="Variant"
                 value={toggleVariant}
                 options={[
-                  { value: "default", label: "Default" },
                   { value: "outline", label: "Outline" },
+                  { value: "default", label: "Default" },
                 ]}
                 onChange={(v) => setToggleVariant(v as typeof toggleVariant)}
               />
@@ -798,128 +807,165 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             </>
           }
         >
-          <div className={cn("flex items-center gap-2", toggleDisabled && "opacity-45 pointer-events-none")}>
-            <button
-              type="button"
-              disabled={toggleDisabled}
-              aria-pressed={boldOn}
-              onClick={() => setBoldOn((b) => !b)}
-              style={toggleVariant === "outline" ? { borderWidth: "var(--control-border-width)" } : undefined}
-              className={cn(
-                "rounded-control text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors",
-                toggleSize === "sm" ? "h-8 px-2.5" : toggleSize === "lg" ? "h-10 px-4" : "h-9 px-3",
-                toggleVariant === "outline" ? "border-solid border-foreground/15" : "border-0",
-                boldOn
-                  ? "bg-primary-soft text-foreground border-primary/40"
-                  : "bg-transparent text-muted-foreground hover:bg-muted"
-              )}
-            >
-              <LiveIcon name="bold" size={14} />
-              <span>Bold ({boldOn ? "On" : "Off"})</span>
-            </button>
-          </div>
-        </ComponentDocCard>
-      )}
-
-      {/* #63 TOGGLE GROUP */}
-      {show("toggle-group") && (
-        <ComponentDocCard
-          id="toggle-group"
-          name="Toggle Group"
-          toolbar={
-            <>
-              <PlaygroundSelect
-                label="Type"
-                value={tgType}
-                options={[
-                  { value: "single", label: "Single" },
-                  { value: "multiple", label: "Multiple" },
-                ]}
-                onChange={(v) => setTgType(v as typeof tgType)}
-              />
-              <PlaygroundSelect
-                label="Variant"
-                value={tgVariant}
-                options={[
-                  { value: "default", label: "Default" },
-                  { value: "outline", label: "Outline" },
-                ]}
-                onChange={(v) => setTgVariant(v as typeof tgVariant)}
-              />
-              <PlaygroundSelect
-                label="Size"
-                value={tgSize}
-                options={[
-                  { value: "sm", label: "Small · sm" },
-                  { value: "default", label: "Default" },
-                  { value: "lg", label: "Large · lg" },
-                ]}
-                onChange={(v) => setTgSize(v as typeof tgSize)}
-              />
-              <PlaygroundCheck
-                label="Disabled"
-                checked={toggleGroupDisabled}
-                onChange={setToggleGroupDisabled}
-              />
-            </>
-          }
-        >
           {(() => {
-            const btnSize = tgSize === "sm" ? "h-7 w-7" : tgSize === "lg" ? "h-9 w-10" : "h-8 w-8";
-            const items =
-              tgType === "single"
-                ? [
-                    { id: "left", icon: "align-left", label: "Align left" },
-                    { id: "center", icon: "align-center", label: "Align center" },
-                    { id: "right", icon: "align-right", label: "Align right" },
-                  ]
-                : [
-                    { id: "bold", icon: "bold", label: "Toggle bold" },
-                    { id: "code", icon: "code", label: "Toggle code" },
-                    { id: "link", icon: "link", label: "Toggle link" },
-                  ];
+            const hCls = toggleSize === "sm" ? "h-8" : toggleSize === "lg" ? "h-10" : "h-9";
+            const pxTextCls = toggleSize === "sm" ? "px-2.5" : toggleSize === "lg" ? "px-3.5" : "px-3";
+            const wIconCls = toggleSize === "sm" ? "w-8" : toggleSize === "lg" ? "w-10" : "w-9";
+            const outlineBorder =
+              toggleVariant === "outline" ? { borderWidth: "var(--control-border-width)" } : undefined;
+            const singleBase = cn(
+              "inline-flex items-center justify-center gap-1.5 rounded-control text-xs font-medium cursor-pointer transition-colors",
+              hCls,
+              toggleVariant === "outline" ? "border-solid border-foreground/15" : "border-0"
+            );
 
             return (
               <div
-                style={{ borderWidth: tgVariant === "outline" ? "var(--border-width)" : "var(--border-width)" }}
                 className={cn(
-                  "inline-flex p-1 rounded-item border-solid border-foreground/15 bg-muted/50 gap-1",
-                  toggleGroupDisabled && "opacity-45 pointer-events-none"
+                  "flex flex-wrap items-center gap-4",
+                  toggleDisabled && "opacity-45 pointer-events-none"
                 )}
               >
-                {items.map((item) => {
-                  const active =
-                    tgType === "single" ? alignVal === item.id : tgMulti.includes(item.id);
-                  return (
+                {(toggleMode === "all" || toggleMode === "single") && (
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
-                      key={item.id}
                       type="button"
-                      disabled={toggleGroupDisabled}
-                      aria-label={item.label}
-                      aria-pressed={active}
-                      onClick={() => {
-                        if (tgType === "single") {
-                          setAlignVal(item.id as typeof alignVal);
-                        } else {
-                          setTgMulti((prev) =>
-                            prev.includes(item.id)
-                              ? prev.filter((x) => x !== item.id)
-                              : [...prev, item.id]
-                          );
-                        }
-                      }}
+                      disabled={toggleDisabled}
+                      aria-label="Toggle star"
+                      aria-pressed={bookmarkOn}
+                      onClick={() => setBookmarkOn((v) => !v)}
+                      style={outlineBorder}
                       className={cn(
-                        btnSize,
-                        "rounded flex items-center justify-center cursor-pointer transition-all",
-                        active
-                          ? "bg-background text-foreground shadow-control"
-                          : "text-muted-foreground hover:text-foreground"
+                        singleBase,
+                        pxTextCls,
+                        bookmarkOn
+                          ? "bg-accent text-accent-foreground"
+                          : "bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
                       )}
                     >
-                      <LiveIcon name={item.icon} size={14} />
+                      <LiveIcon
+                        name="star"
+                        size={14}
+                        className={bookmarkOn ? "text-primary" : undefined}
+                      />
+                      <span>Star</span>
                     </button>
-                  );
-                })}
+
+                    <button
+                      type="button"
+                      disabled={toggleDisabled}
+                      aria-label="Toggle bold"
+                      aria-pressed={boldOn}
+                      onClick={() => setBoldOn((v) => !v)}
+                      style={outlineBorder}
+                      className={cn(
+                        singleBase,
+                        wIconCls,
+                        boldOn
+                          ? "bg-accent text-accent-foreground"
+                          : "bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
+                      )}
+                    >
+                      <LiveIcon name="bold" size={14} />
+                    </button>
+                  </div>
+                )}
+
+                {(toggleMode === "all" || toggleMode === "group-single") && (
+                  <div
+                    role="group"
+                    aria-label="Text alignment"
+                    className={cn(
+                      "inline-flex items-center",
+                      toggleVariant === "default" && "gap-1"
+                    )}
+                  >
+                    {(
+                      [
+                        { id: "left", icon: "align-left", label: "Align left" },
+                        { id: "center", icon: "align-center", label: "Align center" },
+                        { id: "right", icon: "align-right", label: "Align right" },
+                      ] as const
+                    ).map((item) => {
+                      const active = alignVal === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          disabled={toggleDisabled}
+                          aria-label={item.label}
+                          aria-pressed={active}
+                          onClick={() => setAlignVal(item.id)}
+                          style={outlineBorder}
+                          className={cn(
+                            "inline-flex items-center justify-center text-xs font-medium cursor-pointer transition-colors",
+                            hCls,
+                            wIconCls,
+                            toggleVariant === "outline"
+                              ? "border-solid border-foreground/15 rounded-none first:rounded-l-control last:rounded-r-control -ml-px first:ml-0"
+                              : "rounded-control border-0",
+                            active
+                              ? "bg-accent text-accent-foreground z-10"
+                              : "bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
+                          )}
+                        >
+                          <LiveIcon name={item.icon} size={14} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {(toggleMode === "all" || toggleMode === "group-multiple") && (
+                  <div
+                    role="group"
+                    aria-label="Formatting"
+                    className={cn(
+                      "inline-flex items-center",
+                      toggleVariant === "default" && "gap-1"
+                    )}
+                  >
+                    {(
+                      [
+                        { id: "bold", icon: "bold", label: "Toggle bold" },
+                        { id: "code", icon: "code", label: "Toggle code" },
+                        { id: "link", icon: "link", label: "Toggle link" },
+                      ] as const
+                    ).map((item) => {
+                      const active = tgMulti.includes(item.id);
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          disabled={toggleDisabled}
+                          aria-label={item.label}
+                          aria-pressed={active}
+                          onClick={() =>
+                            setTgMulti((prev) =>
+                              prev.includes(item.id)
+                                ? prev.filter((x) => x !== item.id)
+                                : [...prev, item.id]
+                            )
+                          }
+                          style={outlineBorder}
+                          className={cn(
+                            "inline-flex items-center justify-center text-xs font-medium cursor-pointer transition-colors",
+                            hCls,
+                            wIconCls,
+                            toggleVariant === "outline"
+                              ? "border-solid border-foreground/15 rounded-none first:rounded-l-control last:rounded-r-control -ml-px first:ml-0"
+                              : "rounded-control border-0",
+                            active
+                              ? "bg-accent text-accent-foreground z-10"
+                              : "bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
+                          )}
+                        >
+                          <LiveIcon name={item.icon} size={14} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             );
           })()}

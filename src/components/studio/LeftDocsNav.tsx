@@ -48,7 +48,6 @@ const COMPONENT_GROUPS: NavGroupDef[] = [
       "switch",
       "textarea",
       "toggle",
-      "toggle-group",
     ],
   },
   {
