@@ -136,8 +136,31 @@ const StudioWorkspace: React.FC = () => {
     return { open: false, format: "md", scope: "full" };
   });
 
+  const [scrollFade, setScrollFade] = useState({ top: false, bottom: false });
+
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0 });
+  }, [pathname]);
+
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el) return;
+    const syncFade = () => {
+      const top = el.scrollTop > 8;
+      const bottom = el.scrollTop + el.clientHeight < el.scrollHeight - 8;
+      setScrollFade((prev) =>
+        prev.top === top && prev.bottom === bottom ? prev : { top, bottom }
+      );
+    };
+    syncFade();
+    el.addEventListener("scroll", syncFade, { passive: true });
+    const ro = new ResizeObserver(syncFade);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return () => {
+      el.removeEventListener("scroll", syncFade);
+      ro.disconnect();
+    };
   }, [pathname]);
 
   useEffect(() => {
@@ -226,7 +249,13 @@ const StudioWorkspace: React.FC = () => {
       )}
 
       {/* Full-Height Center Canvas + Fixed Bottom Inspector */}
-      <div className="flex-1 min-w-0 h-full flex flex-col">
+      <div className="flex-1 min-w-0 h-full flex flex-col relative">
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-background to-transparent z-20 transition-opacity duration-200 ${
+            scrollFade.top ? "opacity-100" : "opacity-0"
+          }`}
+        />
         <main ref={mainRef} className="flex-1 overflow-y-auto relative min-w-0">
         <div className="max-w-4xl mx-auto px-5 sm:px-12 pt-16 pb-10 lg:py-14">
           <ViewErrorBoundary resetKey={cleanPath}>
@@ -278,6 +307,12 @@ const StudioWorkspace: React.FC = () => {
           </ViewErrorBoundary>
         </div>
         </main>
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute bottom-9 left-0 right-0 h-10 bg-gradient-to-t from-background to-transparent z-20 transition-opacity duration-200 ${
+            scrollFade.bottom ? "opacity-100" : "opacity-0"
+          }`}
+        />
         <BodyInspectorHelper mainRef={mainRef} />
       </div>
 
