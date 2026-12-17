@@ -587,22 +587,11 @@ export const ALL_CATALOG_ITEMS = [
     id: "toggle",
     name: "Toggle",
     atomic: "Atom",
-    shortDesc: "Pressable on/off button for toolbar states like Bold or Pin.",
+    shortDesc: "Two-state pressable buttons and toggle groups for toolbars and view switchers.",
     whenToUse: [
-      "Rich-text editor toolbars (Bold, Italic, Underline, Code).",
-      "Favorite, Bookmark, or Pin buttons that stay visibly pressed.",
-      "Compact toolbar switches where a Switch feels too wide.",
-    ],
-  },
-  {
-    id: "toggle-group",
-    name: "Toggle Group",
-    atomic: "Molecule",
-    shortDesc: "Segmented button group to pick view modes or alignments.",
-    whenToUse: [
-      "Grid vs List view switchers, or text alignment (Left / Center / Right).",
-      "Timeframe filters like 7d / 30d / 90d.",
-      "Compact mutually-exclusive options in a toolbar.",
+      "Rich-text editor toolbars (Bold, Code, Link) as single or multi-select groups.",
+      "Bookmark, Favorite, or Pin buttons that stay visibly pressed.",
+      "Compact alignment or view-mode switchers (Left / Center / Right).",
     ],
   },
   {

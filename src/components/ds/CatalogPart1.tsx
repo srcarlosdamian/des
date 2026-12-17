@@ -25,6 +25,7 @@ export const CatalogPart1: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const { config, scales, updateConfig } = useDesignSystem();
 
   const [openAcc, setOpenAcc] = useState<string | null>("item-1");
+  const [accDisabled, setAccDisabled] = useState(false);
   const [alertDialogOpen, setAlertDialogOpen] = useState(false);
   const [alertDialogStatus, setAlertDialogStatus] = useState<"default" | "destructive">("destructive");
   const [alertDialogIcon, setAlertDialogIcon] = useState(true);
@@ -116,8 +117,19 @@ export function QuickActions() {
     <>
       {/* #01 ACCORDION */}
       {show("accordion") && (
-        <ComponentDocCard id="accordion" name="Accordion">
-          <div className="divide-y divide-border w-full max-w-md">
+        <ComponentDocCard
+          id="accordion"
+          name="Accordion"
+          toolbar={
+            <PlaygroundCheck label="Disabled" checked={accDisabled} onChange={setAccDisabled} />
+          }
+        >
+          <div
+            className={cn(
+              "divide-y divide-border w-full max-w-md",
+              accDisabled && "opacity-45 pointer-events-none"
+            )}
+          >
             {[
               {
                 id: "item-1",
@@ -1052,7 +1064,7 @@ export function QuickActions() {
                   onChange={(v) => setBtnSize(v as typeof btnSize)}
                 />
               </div>
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck
                   label="Leading icon"
                   checked={btnLeadingIcon}
@@ -1562,7 +1574,7 @@ export function QuickActions() {
                         <label className="font-medium text-foreground block">Email</label>
                         <input
                           type="email"
-                          placeholder="team@des.system"
+                          placeholder="hello@carlosdamian.com"
                           style={{ borderWidth: "var(--control-border-width)" }}
                           className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 bg-foreground/[0.04] dark:bg-white/[0.06] text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
                         />

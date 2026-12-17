@@ -14,8 +14,7 @@ export type FormControlId =
   | "slider"
   | "switch"
   | "textarea"
-  | "toggle"
-  | "toggle-group";
+  | "toggle";
 
 export const formControlSnippets = createDomainBuilders<FormControlId>({
   button: (t) =>
@@ -200,7 +199,7 @@ export const formControlSnippets = createDomainBuilders<FormControlId>({
       <input
         id="work-email"
         type="email"
-        placeholder="alex@company.com"
+        placeholder="hello@carlosdamian.com"
         className="${t.input}"
       />
     </div>`
@@ -427,35 +426,6 @@ export const formControlSnippets = createDomainBuilders<FormControlId>({
       {
         useState: true,
         prelude: `const [pressed, setPressed] = useState(true);`,
-      }
-    ),
-
-  "toggle-group": (t) =>
-    wrapSnippet(
-      "ExampleToggleGroup",
-      `<div role="group" aria-label="Timeframe" className="${cx("inline-flex p-1 bg-muted border border-border", t.controlRadius, "gap-1")}">
-      {["7d", "30d", "90d"].map((range) => {
-        const active = timeframe === range;
-        return (
-          <button
-            key={range}
-            type="button"
-            aria-pressed={active}
-            onClick={() => setTimeframe(range)}
-            className={\`px-3 py-1 text-xs font-medium transition-colors ${cx(t.buttonRadius, t.uiCase, t.focusRing)} \${
-              active
-                ? "${cx("bg-background text-foreground", t.shadow || "shadow-sm")}"
-                : "text-muted-foreground hover:text-foreground"
-            }\`}
-          >
-            {range}
-          </button>
-        );
-      })}
-    </div>`,
-      {
-        useState: true,
-        prelude: `const [timeframe, setTimeframe] = useState("30d");`,
       }
     ),
 });

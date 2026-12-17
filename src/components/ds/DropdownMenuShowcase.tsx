@@ -21,6 +21,7 @@ export const DropdownMenuShowcase: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [subOpen, setSubOpen] = useState(false);
   const [showIcons, setShowIcons] = useState(true);
+  const [menuDisabled, setMenuDisabled] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(true);
 
   const [checks, setChecks] = useState({
@@ -141,7 +142,7 @@ export const DropdownMenuShowcase: React.FC = () => {
               setSubOpen(false);
             }}
           />
-          <div className="flex flex-wrap items-center gap-3.5">
+          <div className="flex flex-wrap items-center gap-3.5 ml-auto">
             <PlaygroundCheck
               label="Icons"
               checked={effectiveIcons}
@@ -152,11 +153,22 @@ export const DropdownMenuShowcase: React.FC = () => {
               checked={effectiveShortcuts}
               onChange={setShowShortcuts}
             />
+            <PlaygroundCheck
+              label="Disabled"
+              checked={menuDisabled}
+              onChange={(next) => {
+                setMenuDisabled(next);
+                if (next) {
+                  setOpen(false);
+                  setSubOpen(false);
+                }
+              }}
+            />
           </div>
         </>
       }
     >
-      <div ref={wrapRef} className="relative inline-block">
+      <div ref={wrapRef} className={cn("relative inline-block", menuDisabled && "opacity-45 pointer-events-none")}>
         {variant === "avatar" ? (
           <button
             type="button"
@@ -172,7 +184,7 @@ export const DropdownMenuShowcase: React.FC = () => {
                 Carlos D.
               </span>
               <span className="block text-[10px] text-muted-foreground">
-                team@des.system
+                carlosdamian.com
               </span>
             </span>
             <LiveIcon name="chevrons-up-down" size={13} className="text-muted-foreground" />

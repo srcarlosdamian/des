@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -12,12 +12,19 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetSide, setSheetSide] = useState<"right" | "left" | "top" | "bottom">("right");
-  const [sidebarActive, setSidebarActive] = useState<"overview" | "tokens" | "settings">("overview");
+  const [sidebarActive, setSidebarActive] = useState<string>("home");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarVariant, setSidebarVariant] = useState<"sidebar" | "floating" | "inset">("inset");
+  const [sidebarSide, setSidebarSide] = useState<"left" | "right">("left");
+  const [sidebarSubOpen, setSidebarSubOpen] = useState(true);
   const [skeletonVariant, setSkeletonVariant] = useState<"all" | "avatar" | "card" | "table">("all");
-  const [sliderVal, setSliderVal] = useState(72);
+  const [sliderVal, setSliderVal] = useState(64);
+  const [sliderRange, setSliderRange] = useState<[number, number]>([20, 75]);
+  const [sliderMode, setSliderMode] = useState<"continuous" | "centered" | "range">("continuous");
   const [sliderStep, setSliderStep] = useState<1 | 10>(1);
   const [sliderShowVal, setSliderShowVal] = useState(true);
+  const [sliderDragging, setSliderDragging] = useState<"single" | "min" | "max" | null>(null);
+  const sliderTrackRef = useRef<HTMLDivElement>(null);
   const [spinnerSize, setSpinnerSize] = useState<"sm" | "md" | "lg">("md");
   const [spinnerBusy, setSpinnerBusy] = useState(true);
   const [switchStates, setSwitchStates] = useState({ zeroShadow: true, autoDark: false });
@@ -32,26 +39,25 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [textareaText, setTextareaText] = useState(
     "Build a clean project overview screen using flat bg-muted cards and compact primary actions."
   );
-  const [boldOn, setBoldOn] = useState(true);
+  const [bookmarkOn, setBookmarkOn] = useState(true);
+  const [boldOn, setBoldOn] = useState(false);
+  const [toggleMode, setToggleMode] = useState<"all" | "single" | "group-single" | "group-multiple">("all");
   const [toggleVariant, setToggleVariant] = useState<"default" | "outline">("outline");
   const [toggleSize, setToggleSize] = useState<"sm" | "default" | "lg">("default");
   const [alignVal, setAlignVal] = useState<"left" | "center" | "right">("left");
-  const [tgType, setTgType] = useState<"single" | "multiple">("single");
   const [tgMulti, setTgMulti] = useState<string[]>(["bold"]);
-  const [tgVariant, setTgVariant] = useState<"default" | "outline">("default");
-  const [tgSize, setTgSize] = useState<"sm" | "default" | "lg">("default");
   const [tipVisible, setTipVisible] = useState(false);
   const [tipSide, setTipSide] = useState<"top" | "right" | "bottom" | "left">("top");
   const [tipShortcut, setTipShortcut] = useState(true);
+  const [tipDisabled, setTipDisabled] = useState(false);
   const [traceExpanded, setTraceExpanded] = useState(true);
-  const [typoVariant, setTypoVariant] = useState<"prose" | "scale">("prose");
+  const [traceVariant, setTraceVariant] = useState<"collapsible" | "basic" | "status">("collapsible");
   const [sliderDisabled, setSliderDisabled] = useState(false);
   const [switchDisabled, setSwitchDisabled] = useState(false);
   const [tabsWithIcons, setTabsWithIcons] = useState(true);
   const [tabsDisabled, setTabsDisabled] = useState(false);
   const [textareaStatus, setTextareaStatus] = useState<"default" | "focus" | "invalid" | "disabled">("default");
   const [toggleDisabled, setToggleDisabled] = useState(false);
-  const [toggleGroupDisabled, setToggleGroupDisabled] = useState(false);
 
   return (
     <>
@@ -169,7 +175,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                         </label>
                         <input
                           id="sheet-handle"
-                          defaultValue="@carlosdamian"
+                          defaultValue="@descarlosdamian"
                           style={{
                             borderWidth: "var(--control-border-width)",
                             backgroundColor: "var(--input-bg)",
@@ -206,53 +212,253 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="sidebar"
           name="Sidebar"
           toolbar={
-            <PlaygroundCheck label="Collapsed" checked={sidebarCollapsed} onChange={setSidebarCollapsed} />
+            <>
+              <PlaygroundSelect
+                label="Variant"
+                value={sidebarVariant}
+                options={[
+                  { value: "inset", label: "Inset" },
+                  { value: "sidebar", label: "Sidebar" },
+                  { value: "floating", label: "Floating" },
+                ]}
+                onChange={(v) => setSidebarVariant(v as typeof sidebarVariant)}
+              />
+              <PlaygroundSelect
+                label="Side"
+                value={sidebarSide}
+                options={[
+                  { value: "left", label: "Left" },
+                  { value: "right", label: "Right" },
+                ]}
+                onChange={(v) => setSidebarSide(v as typeof sidebarSide)}
+              />
+              <PlaygroundCheck
+                label="Collapsed"
+                checked={sidebarCollapsed}
+                onChange={setSidebarCollapsed}
+                className="ml-auto"
+              />
+            </>
           }
         >
           <div
             style={{ borderWidth: "var(--border-width)" }}
             className={cn(
-              "rounded-box border-solid border-foreground/10 bg-sidebar p-2.5 space-y-1 text-xs transition-all",
-              sidebarCollapsed ? "w-14" : "w-full max-w-[240px]"
+              "w-full max-w-xl h-80 rounded-card border-solid border-foreground/15 overflow-hidden flex text-xs",
+              sidebarVariant === "inset" ? "bg-sidebar p-2 gap-2" : "bg-background",
+              sidebarVariant === "floating" && "p-2 gap-2 bg-muted/30",
+              sidebarSide === "right" && "flex-row-reverse"
             )}
           >
-            {!sidebarCollapsed && (
-              <div className="flex items-center justify-between px-2 pb-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Workspace
-                </span>
-                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
-                  v2
-                </span>
-              </div>
-            )}
-            {(
-              [
-                { id: "overview", icon: "grid", label: "Overview" },
-                { id: "tokens", icon: "layers", label: "Des Tokens" },
-                { id: "settings", icon: "settings", label: "Settings" },
-              ] as const
-            ).map((item) => {
-              const active = sidebarActive === item.id;
-              return (
+            {/* Sidebar */}
+            <aside
+              style={
+                sidebarVariant === "floating"
+                  ? { borderWidth: "var(--border-width)" }
+                  : undefined
+              }
+              className={cn(
+                "bg-sidebar flex flex-col justify-between transition-all duration-200 shrink-0",
+                sidebarCollapsed ? "w-12" : "w-52",
+                sidebarVariant === "sidebar" &&
+                  (sidebarSide === "left" ? "border-r border-border/70" : "border-l border-border/70"),
+                sidebarVariant === "floating" &&
+                  "rounded-box border-solid border-foreground/15 shadow-raised"
+              )}
+            >
+              {/* SidebarHeader */}
+              <div className="p-2 border-b border-border/50">
                 <button
-                  key={item.id}
                   type="button"
-                  title={item.label}
-                  onClick={() => setSidebarActive(item.id)}
+                  onClick={() => toast.info("Switch workspace")}
                   className={cn(
-                    "w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-control cursor-pointer transition-colors",
-                    sidebarCollapsed && "justify-center px-0",
-                    active
-                      ? "bg-primary-soft text-foreground font-medium"
-                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                    "w-full flex items-center gap-2 p-1.5 rounded-control hover:bg-muted/70 cursor-pointer transition-colors",
+                    sidebarCollapsed && "justify-center px-0"
                   )}
                 >
-                  <LiveIcon name={item.icon} size={14} className="shrink-0" />
-                  {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                  <span className="h-6 w-6 rounded-control bg-primary text-primary-foreground font-mono text-[10px] font-bold flex items-center justify-center shrink-0">
+                    D
+                  </span>
+                  {!sidebarCollapsed && (
+                    <>
+                      <div className="text-left min-w-0 flex-1">
+                        <div className="font-semibold text-foreground leading-tight truncate">
+                          Des Studio
+                        </div>
+                        <div className="text-[10px] text-muted-foreground leading-tight">
+                          Enterprise
+                        </div>
+                      </div>
+                      <LiveIcon name="chevrons-up-down" size={12} className="text-muted-foreground shrink-0" />
+                    </>
+                  )}
                 </button>
-              );
-            })}
+              </div>
+
+              {/* SidebarContent */}
+              <div className="flex-1 overflow-y-auto p-2 space-y-3">
+                {/* Group 1: Application */}
+                <div className="space-y-0.5">
+                  {!sidebarCollapsed && (
+                    <div className="px-2 pb-1 text-[10px] font-medium text-muted-foreground">
+                      Application
+                    </div>
+                  )}
+                  {(
+                    [
+                      { id: "home", icon: "home", label: "Home" },
+                      { id: "inbox", icon: "mail", label: "Inbox", badge: "12" },
+                      { id: "calendar", icon: "calendar", label: "Calendar" },
+                      { id: "search", icon: "search", label: "Search" },
+                    ] as const
+                  ).map((item) => {
+                    const active = sidebarActive === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        title={item.label}
+                        onClick={() => setSidebarActive(item.id)}
+                        className={cn(
+                          "w-full flex items-center gap-2 px-2 py-1.5 rounded-control cursor-pointer transition-colors",
+                          sidebarCollapsed && "justify-center px-0",
+                          active
+                            ? "bg-accent text-accent-foreground font-medium"
+                            : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                        )}
+                      >
+                        <LiveIcon name={item.icon} size={14} className="shrink-0" />
+                        {!sidebarCollapsed && (
+                          <>
+                            <span className="truncate flex-1 text-left">{item.label}</span>
+                            {"badge" in item && item.badge && (
+                              <span className="font-mono text-[10px] px-1.5 py-0.2 rounded-full bg-muted text-muted-foreground">
+                                {item.badge}
+                              </span>
+                            )}
+                          </>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Group 2: Submenu */}
+                {!sidebarCollapsed && (
+                  <div className="space-y-0.5">
+                    <div className="px-2 pb-1 text-[10px] font-medium text-muted-foreground">
+                      Projects
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSidebarSubOpen((o) => !o)}
+                      className="w-full flex items-center gap-2 px-2 py-1.5 rounded-control text-muted-foreground hover:bg-muted/60 hover:text-foreground cursor-pointer transition-colors"
+                    >
+                      <LiveIcon name="layers" size={14} className="shrink-0" />
+                      <span className="flex-1 text-left truncate">Design Tokens</span>
+                      <LiveIcon
+                        name="chevron-down"
+                        size={12}
+                        className={cn("transition-transform", sidebarSubOpen && "rotate-180")}
+                      />
+                    </button>
+                    {sidebarSubOpen && (
+                      <div className="ml-4 pl-2.5 border-l border-border/70 space-y-0.5">
+                        {["Colors", "Typography"].map((sub) => {
+                          const id = `sub-${sub.toLowerCase()}`;
+                          const active = sidebarActive === id;
+                          return (
+                            <button
+                              key={sub}
+                              type="button"
+                              onClick={() => setSidebarActive(id)}
+                              className={cn(
+                                "w-full text-left px-2 py-1 rounded-control text-[11px] cursor-pointer transition-colors",
+                                active
+                                  ? "bg-accent text-accent-foreground font-medium"
+                                  : "text-muted-foreground hover:text-foreground"
+                              )}
+                            >
+                              {sub}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* SidebarFooter */}
+              <div className="p-2 border-t border-border/50">
+                <button
+                  type="button"
+                  onClick={() => toast.info("Account settings")}
+                  className={cn(
+                    "w-full flex items-center gap-2 p-1.5 rounded-control hover:bg-muted/70 cursor-pointer transition-colors",
+                    sidebarCollapsed && "justify-center px-0"
+                  )}
+                >
+                  <span className="h-6 w-6 rounded-full bg-muted text-foreground font-mono text-[10px] font-semibold flex items-center justify-center shrink-0">
+                    CD
+                  </span>
+                  {!sidebarCollapsed && (
+                    <>
+                      <div className="text-left min-w-0 flex-1">
+                        <div className="font-medium text-foreground leading-tight truncate">
+                          Carlos Damian
+                        </div>
+                        <div className="text-[10px] text-muted-foreground leading-tight truncate">
+                          carlosdamian.com
+                        </div>
+                      </div>
+                      <LiveIcon name="chevrons-up-down" size={12} className="text-muted-foreground shrink-0" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </aside>
+
+            {/* SidebarInset (Main App Canvas) */}
+            <div
+              style={
+                sidebarVariant === "inset"
+                  ? { borderWidth: "var(--border-width)" }
+                  : undefined
+              }
+              className={cn(
+                "flex-1 min-w-0 flex flex-col bg-background",
+                sidebarVariant === "inset" && "rounded-box border-solid border-foreground/10 shadow-card"
+              )}
+            >
+              <header className="h-10 px-3 border-b border-border/60 flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  aria-label="Toggle sidebar"
+                  onClick={() => setSidebarCollapsed((c) => !c)}
+                  className="h-7 w-7 rounded-control hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+                >
+                  <LiveIcon name="panel-right" size={14} />
+                </button>
+                <span className="h-3.5 w-px bg-border" />
+                <span className="font-medium text-foreground capitalize">
+                  {sidebarActive.replace(/^sub-/, "")}
+                </span>
+              </header>
+              <div className="flex-1 p-3 grid grid-cols-2 gap-2">
+                <div className="rounded-control bg-muted/50 p-2.5 flex flex-col justify-between">
+                  <span className="text-[10px] font-mono text-muted-foreground">TOKENS</span>
+                  <span className="text-sm font-semibold tabular-nums">124</span>
+                </div>
+                <div className="rounded-control bg-muted/50 p-2.5 flex flex-col justify-between">
+                  <span className="text-[10px] font-mono text-muted-foreground">COMPONENTS</span>
+                  <span className="text-sm font-semibold tabular-nums">65</span>
+                </div>
+                <div className="col-span-2 rounded-control bg-muted/35 p-2.5 text-[11px] text-muted-foreground">
+                  Click the trigger icon or items to test <code className="font-mono">SidebarProvider</code> collapse &amp; inset layout.
+                </div>
+              </div>
+            </div>
           </div>
         </ComponentDocCard>
       )}
@@ -311,7 +517,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
         </ComponentDocCard>
       )}
 
-      {/* #55 SLIDER */}
+      {/* #55 SLIDER (Material 3 Specs) */}
       {show("slider") && (
         <ComponentDocCard
           id="slider"
@@ -319,56 +525,261 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           toolbar={
             <>
               <PlaygroundSelect
+                label="Variant"
+                value={sliderMode}
+                options={[
+                  { value: "continuous", label: "Standard" },
+                  { value: "centered", label: "Centered" },
+                  { value: "range", label: "Range" },
+                ]}
+                onChange={(v) => setSliderMode(v as typeof sliderMode)}
+              />
+              <PlaygroundSelect
                 label="Step"
                 value={String(sliderStep)}
                 options={[
-                  { value: "1", label: "Step 1" },
-                  { value: "10", label: "Step 10" },
+                  { value: "1", label: "Continuous · 1" },
+                  { value: "10", label: "Discrete · 10" },
                 ]}
                 onChange={(v) => setSliderStep(Number(v) as 1 | 10)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Show value" checked={sliderShowVal} onChange={setSliderShowVal} />
                 <PlaygroundCheck label="Disabled" checked={sliderDisabled} onChange={setSliderDisabled} />
               </div>
             </>
           }
         >
-          <div
-            className={cn(
-              "space-y-2 text-xs w-full max-w-sm",
-              sliderDisabled && "opacity-45 pointer-events-none"
-            )}
-          >
-            {sliderShowVal && (
-              <div className="flex justify-between">
-                <span className="font-medium">Output level</span>
-                <span className="font-mono tabular-nums text-muted-foreground">
-                  {sliderVal}%
-                </span>
+          {(() => {
+            const snap = (raw: number) => {
+              const clamped = Math.min(100, Math.max(0, raw));
+              return sliderStep === 10 ? Math.round(clamped / 10) * 10 : Math.round(clamped);
+            };
+            const getPctFromEvent = (clientX: number) => {
+              const el = sliderTrackRef.current;
+              if (!el) return 0;
+              const rect = el.getBoundingClientRect();
+              return snap(((clientX - rect.left) / rect.width) * 100);
+            };
+            const startDrag = (which: "single" | "min" | "max", e: React.PointerEvent) => {
+              if (sliderDisabled) return;
+              e.preventDefault();
+              e.stopPropagation();
+              setSliderDragging(which);
+              const update = (clientX: number) => {
+                const next = getPctFromEvent(clientX);
+                if (which === "single") {
+                  setSliderVal(next);
+                } else if (which === "min") {
+                  setSliderRange(([, max]) => [Math.min(next, max - 10), max]);
+                } else {
+                  setSliderRange(([min]) => [min, Math.max(next, min + 10)]);
+                }
+              };
+              update(e.clientX);
+              const onMove = (ev: PointerEvent) => update(ev.clientX);
+              const onUp = () => {
+                setSliderDragging(null);
+                window.removeEventListener("pointermove", onMove);
+                window.removeEventListener("pointerup", onUp);
+              };
+              window.addEventListener("pointermove", onMove);
+              window.addEventListener("pointerup", onUp);
+            };
+
+            const isRange = sliderMode === "range";
+            const isCentered = sliderMode === "centered";
+            const minVal = isRange ? sliderRange[0] : isCentered ? Math.min(50, sliderVal) : 0;
+            const maxVal = isRange ? sliderRange[1] : isCentered ? Math.max(50, sliderVal) : sliderVal;
+            const gapPx = 8; // M3 6dp gap + half of 4dp handle
+            const stops = sliderStep === 10 ? [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100] : [];
+
+            const renderHandle = (which: "single" | "min" | "max", pct: number) => (
+              <div
+                key={which}
+                role="slider"
+                tabIndex={sliderDisabled ? -1 : 0}
+                aria-label={
+                  which === "min"
+                    ? "Range minimum"
+                    : which === "max"
+                    ? "Range maximum"
+                    : "Slider value"
+                }
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={pct}
+                onPointerDown={(e) => startDrag(which, e)}
+                onKeyDown={(e) => {
+                  if (sliderDisabled) return;
+                  const delta =
+                    e.key === "ArrowRight" || e.key === "ArrowUp"
+                      ? sliderStep
+                      : e.key === "ArrowLeft" || e.key === "ArrowDown"
+                      ? -sliderStep
+                      : 0;
+                  if (!delta) return;
+                  e.preventDefault();
+                  const next = snap(pct + delta);
+                  if (which === "single") setSliderVal(next);
+                  else if (which === "min") setSliderRange(([, max]) => [Math.min(next, max - 10), max]);
+                  else setSliderRange(([min]) => [min, Math.max(next, min + 10)]);
+                }}
+                style={{ left: `${pct}%` }}
+                className="group/thumb absolute top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center px-2 py-1 cursor-grab active:cursor-grabbing focus:outline-none"
+              >
+                {/* M3 Value Indicator */}
+                <div
+                  className={cn(
+                    "absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full bg-foreground text-background font-mono text-[11px] font-medium tabular-nums shadow-raised pointer-events-none transition-all duration-150",
+                    sliderDragging === which
+                      ? "opacity-100 scale-100"
+                      : "opacity-0 scale-90 group-hover/thumb:opacity-100 group-hover/thumb:scale-100"
+                  )}
+                >
+                  {pct}
+                </div>
+                {/* M3 4dp x 40dp Handle */}
+                <span
+                  className={cn(
+                    "block h-10 rounded-full bg-primary transition-all duration-100",
+                    sliderDragging === which ? "w-0.5" : "w-1 group-hover/thumb:w-1.5"
+                  )}
+                />
               </div>
-            )}
-            <input
-              type="range"
-              disabled={sliderDisabled}
-              min={0}
-              max={100}
-              step={sliderStep}
-              value={sliderVal}
-              onChange={(e) => setSliderVal(Number(e.target.value))}
-              aria-label="Output level"
-              className="w-full accent-primary cursor-pointer"
-            />
-            {sliderStep === 10 && (
-              <div className="flex justify-between text-[10px] font-mono text-muted-foreground px-0.5">
-                <span>0</span>
-                <span>25</span>
-                <span>50</span>
-                <span>75</span>
-                <span>100</span>
+            );
+
+            return (
+              <div
+                className={cn(
+                  "space-y-3 text-xs w-full max-w-sm pt-5 pb-1",
+                  sliderDisabled && "opacity-45 pointer-events-none"
+                )}
+              >
+                {sliderShowVal && (
+                  <div className="flex items-center justify-between">
+                    <span className="font-medium text-foreground">
+                      {isRange ? "Range selection" : isCentered ? "Centered balance" : "Output level"}
+                    </span>
+                    <span className="font-mono tabular-nums text-muted-foreground">
+                      {isRange
+                        ? `${sliderRange[0]} – ${sliderRange[1]}`
+                        : isCentered
+                        ? `${sliderVal - 50 > 0 ? `+${sliderVal - 50}` : sliderVal - 50}`
+                        : `${sliderVal}%`}
+                    </span>
+                  </div>
+                )}
+
+                <div
+                  ref={sliderTrackRef}
+                  onPointerDown={(e) => {
+                    if (!isRange) {
+                      startDrag("single", e);
+                    } else {
+                      const clickPct = getPctFromEvent(e.clientX);
+                      const dMin = Math.abs(clickPct - sliderRange[0]);
+                      const dMax = Math.abs(clickPct - sliderRange[1]);
+                      startDrag(dMin <= dMax ? "min" : "max", e);
+                    }
+                  }}
+                  className="relative h-10 flex items-center cursor-pointer select-none touch-none"
+                >
+                  {/* Left Inactive Segment (only when Range or Centered < 50) */}
+                  {(isRange || isCentered) && minVal > 1 && (
+                    <div
+                      style={{
+                        left: "0%",
+                        width: `calc(${minVal}% - ${
+                          isRange || sliderVal < 50 ? gapPx : 0
+                        }px)`,
+                      }}
+                      className={cn(
+                        "absolute top-1/2 -translate-y-1/2 h-4 bg-muted rounded-l-full",
+                        isRange || sliderVal < 50 ? "rounded-r-[2px]" : "rounded-r-full"
+                      )}
+                    />
+                  )}
+
+                  {/* Active Track Segment */}
+                  {maxVal - minVal > 0 && (
+                    <div
+                      style={{
+                        left:
+                          isRange || (isCentered && sliderVal < 50)
+                            ? `calc(${minVal}% + ${isRange || sliderVal < 50 ? gapPx : 0}px)`
+                            : isCentered
+                            ? "50%"
+                            : "0%",
+                        width: `calc(${maxVal - minVal}% - ${
+                          (isRange ? gapPx * 2 : isCentered ? gapPx : gapPx)
+                        }px)`,
+                      }}
+                      className={cn(
+                        "absolute top-1/2 -translate-y-1/2 h-4 bg-primary",
+                        isRange
+                          ? "rounded-[2px]"
+                          : isCentered
+                          ? sliderVal >= 50
+                            ? "rounded-l-full rounded-r-[2px]"
+                            : "rounded-l-[2px] rounded-r-full"
+                          : "rounded-l-full rounded-r-[2px]"
+                      )}
+                    />
+                  )}
+
+                  {/* Right Inactive Segment */}
+                  {maxVal < 99 && (
+                    <div
+                      style={{
+                        left: `calc(${maxVal}% + ${
+                          isRange || !isCentered || sliderVal >= 50 ? gapPx : 0
+                        }px)`,
+                        right: "0%",
+                      }}
+                      className={cn(
+                        "absolute top-1/2 -translate-y-1/2 h-4 bg-muted rounded-r-full",
+                        isRange || !isCentered || sliderVal >= 50
+                          ? "rounded-l-[2px]"
+                          : "rounded-l-full"
+                      )}
+                    >
+                      {/* M3 End Stop Dot */}
+                      <span className="absolute right-1.5 top-1/2 -translate-y-1/2 h-1 w-1 rounded-full bg-primary" />
+                    </div>
+                  )}
+
+                  {/* Discrete Step Stop Dots */}
+                  {stops.map((s) => {
+                    const nearHandle = isRange
+                      ? Math.abs(s - sliderRange[0]) < 3 || Math.abs(s - sliderRange[1]) < 3
+                      : Math.abs(s - sliderVal) < 3;
+                    if (nearHandle) return null;
+                    const inActive = s >= minVal && s <= maxVal;
+                    return (
+                      <span
+                        key={s}
+                        style={{ left: `${s}%` }}
+                        className={cn(
+                          "absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-1 w-1 rounded-full pointer-events-none z-10",
+                          inActive ? "bg-primary-foreground/80" : "bg-foreground/35"
+                        )}
+                      />
+                    );
+                  })}
+
+                  {!isRange ? (
+                    renderHandle("single", sliderVal)
+                  ) : (
+                    <>
+                      {renderHandle("min", sliderRange[0])}
+                      {renderHandle("max", sliderRange[1])}
+                    </>
+                  )}
+                </div>
               </div>
-            )}
-          </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
@@ -389,7 +800,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setSpinnerSize(v as typeof spinnerSize)}
               />
-              <PlaygroundCheck label="Loading" checked={spinnerBusy} onChange={setSpinnerBusy} />
+              <PlaygroundCheck label="Loading" checked={spinnerBusy} onChange={setSpinnerBusy} className="ml-auto" />
             </>
           }
         >
@@ -446,7 +857,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setSwitchSize(v as typeof switchSize)}
               />
-              <PlaygroundCheck label="Disabled" checked={switchDisabled} onChange={setSwitchDisabled} />
+              <PlaygroundCheck label="Disabled" checked={switchDisabled} onChange={setSwitchDisabled} className="ml-auto" />
             </>
           }
         >
@@ -540,7 +951,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setTabsOrient(v as typeof tabsOrient)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Icons" checked={tabsWithIcons} onChange={setTabsWithIcons} />
                 <PlaygroundCheck label="Disabled" checked={tabsDisabled} onChange={setTabsDisabled} />
               </div>
@@ -639,7 +1050,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setTextareaStatus(v as typeof textareaStatus)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Label" checked={textareaLabel} onChange={setTextareaLabel} />
                 <PlaygroundCheck label="Counter" checked={textareaHelper} onChange={setTextareaHelper} />
                 <PlaygroundCheck label="Button" checked={textareaBtn} onChange={setTextareaBtn} />
@@ -767,7 +1178,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
         </ComponentDocCard>
       )}
 
-      {/* #62 TOGGLE */}
+      {/* #62 TOGGLE (Single + Group) */}
       {show("toggle") && (
         <ComponentDocCard
           id="toggle"
@@ -775,11 +1186,22 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           toolbar={
             <>
               <PlaygroundSelect
+                label="Mode"
+                value={toggleMode}
+                options={[
+                  { value: "all", label: "All" },
+                  { value: "single", label: "Single Toggle" },
+                  { value: "group-single", label: "Group · Single" },
+                  { value: "group-multiple", label: "Group · Multiple" },
+                ]}
+                onChange={(v) => setToggleMode(v as typeof toggleMode)}
+              />
+              <PlaygroundSelect
                 label="Variant"
                 value={toggleVariant}
                 options={[
-                  { value: "default", label: "Default" },
                   { value: "outline", label: "Outline" },
+                  { value: "default", label: "Default" },
                 ]}
                 onChange={(v) => setToggleVariant(v as typeof toggleVariant)}
               />
@@ -793,132 +1215,169 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setToggleSize(v as typeof toggleSize)}
               />
-              <PlaygroundCheck label="Disabled" checked={toggleDisabled} onChange={setToggleDisabled} />
-            </>
-          }
-        >
-          <div className={cn("flex items-center gap-2", toggleDisabled && "opacity-45 pointer-events-none")}>
-            <button
-              type="button"
-              disabled={toggleDisabled}
-              aria-pressed={boldOn}
-              onClick={() => setBoldOn((b) => !b)}
-              style={toggleVariant === "outline" ? { borderWidth: "var(--control-border-width)" } : undefined}
-              className={cn(
-                "rounded-control text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors",
-                toggleSize === "sm" ? "h-8 px-2.5" : toggleSize === "lg" ? "h-10 px-4" : "h-9 px-3",
-                toggleVariant === "outline" ? "border-solid border-foreground/15" : "border-0",
-                boldOn
-                  ? "bg-primary-soft text-foreground border-primary/40"
-                  : "bg-transparent text-muted-foreground hover:bg-muted"
-              )}
-            >
-              <LiveIcon name="bold" size={14} />
-              <span>Bold ({boldOn ? "On" : "Off"})</span>
-            </button>
-          </div>
-        </ComponentDocCard>
-      )}
-
-      {/* #63 TOGGLE GROUP */}
-      {show("toggle-group") && (
-        <ComponentDocCard
-          id="toggle-group"
-          name="Toggle Group"
-          toolbar={
-            <>
-              <PlaygroundSelect
-                label="Type"
-                value={tgType}
-                options={[
-                  { value: "single", label: "Single" },
-                  { value: "multiple", label: "Multiple" },
-                ]}
-                onChange={(v) => setTgType(v as typeof tgType)}
-              />
-              <PlaygroundSelect
-                label="Variant"
-                value={tgVariant}
-                options={[
-                  { value: "default", label: "Default" },
-                  { value: "outline", label: "Outline" },
-                ]}
-                onChange={(v) => setTgVariant(v as typeof tgVariant)}
-              />
-              <PlaygroundSelect
-                label="Size"
-                value={tgSize}
-                options={[
-                  { value: "sm", label: "Small · sm" },
-                  { value: "default", label: "Default" },
-                  { value: "lg", label: "Large · lg" },
-                ]}
-                onChange={(v) => setTgSize(v as typeof tgSize)}
-              />
-              <PlaygroundCheck
-                label="Disabled"
-                checked={toggleGroupDisabled}
-                onChange={setToggleGroupDisabled}
-              />
+              <PlaygroundCheck label="Disabled" checked={toggleDisabled} onChange={setToggleDisabled} className="ml-auto" />
             </>
           }
         >
           {(() => {
-            const btnSize = tgSize === "sm" ? "h-7 w-7" : tgSize === "lg" ? "h-9 w-10" : "h-8 w-8";
-            const items =
-              tgType === "single"
-                ? [
-                    { id: "left", icon: "align-left", label: "Align left" },
-                    { id: "center", icon: "align-center", label: "Align center" },
-                    { id: "right", icon: "align-right", label: "Align right" },
-                  ]
-                : [
-                    { id: "bold", icon: "bold", label: "Toggle bold" },
-                    { id: "code", icon: "code", label: "Toggle code" },
-                    { id: "link", icon: "link", label: "Toggle link" },
-                  ];
+            const hCls = toggleSize === "sm" ? "h-8" : toggleSize === "lg" ? "h-10" : "h-9";
+            const pxTextCls = toggleSize === "sm" ? "px-2.5" : toggleSize === "lg" ? "px-3.5" : "px-3";
+            const wIconCls = toggleSize === "sm" ? "w-8" : toggleSize === "lg" ? "w-10" : "w-9";
+            const outlineBorder =
+              toggleVariant === "outline" ? { borderWidth: "var(--control-border-width)" } : undefined;
+            const singleBase = cn(
+              "inline-flex items-center justify-center gap-1.5 rounded-control text-xs font-medium cursor-pointer transition-colors",
+              hCls,
+              toggleVariant === "outline" ? "border-solid border-foreground/15" : "border-0"
+            );
 
             return (
               <div
-                style={{ borderWidth: tgVariant === "outline" ? "var(--border-width)" : "var(--border-width)" }}
                 className={cn(
-                  "inline-flex p-1 rounded-item border-solid border-foreground/15 bg-muted/50 gap-1",
-                  toggleGroupDisabled && "opacity-45 pointer-events-none"
+                  "flex flex-wrap items-center gap-4",
+                  toggleDisabled && "opacity-45 pointer-events-none"
                 )}
               >
-                {items.map((item) => {
-                  const active =
-                    tgType === "single" ? alignVal === item.id : tgMulti.includes(item.id);
-                  return (
+                {(toggleMode === "all" || toggleMode === "single") && (
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
-                      key={item.id}
                       type="button"
-                      disabled={toggleGroupDisabled}
-                      aria-label={item.label}
-                      aria-pressed={active}
-                      onClick={() => {
-                        if (tgType === "single") {
-                          setAlignVal(item.id as typeof alignVal);
-                        } else {
-                          setTgMulti((prev) =>
-                            prev.includes(item.id)
-                              ? prev.filter((x) => x !== item.id)
-                              : [...prev, item.id]
-                          );
-                        }
-                      }}
+                      disabled={toggleDisabled}
+                      aria-label="Toggle star"
+                      aria-pressed={bookmarkOn}
+                      onClick={() => setBookmarkOn((v) => !v)}
+                      style={outlineBorder}
                       className={cn(
-                        btnSize,
-                        "rounded flex items-center justify-center cursor-pointer transition-all",
-                        active
-                          ? "bg-background text-foreground shadow-control"
-                          : "text-muted-foreground hover:text-foreground"
+                        singleBase,
+                        pxTextCls,
+                        bookmarkOn
+                          ? "bg-accent text-accent-foreground"
+                          : "bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
                       )}
                     >
-                      <LiveIcon name={item.icon} size={14} />
+                      <LiveIcon
+                        name="star"
+                        size={14}
+                        className={bookmarkOn ? "text-primary" : undefined}
+                      />
+                      <span>Star</span>
                     </button>
-                  );
-                })}
+
+                    <button
+                      type="button"
+                      disabled={toggleDisabled}
+                      aria-label="Toggle bold"
+                      aria-pressed={boldOn}
+                      onClick={() => setBoldOn((v) => !v)}
+                      style={outlineBorder}
+                      className={cn(
+                        singleBase,
+                        wIconCls,
+                        boldOn
+                          ? "bg-accent text-accent-foreground"
+                          : "bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
+                      )}
+                    >
+                      <LiveIcon name="bold" size={14} />
+                    </button>
+                  </div>
+                )}
+
+                {(toggleMode === "all" || toggleMode === "group-single") && (
+                  <div
+                    role="group"
+                    aria-label="Text alignment"
+                    className={cn(
+                      "inline-flex items-center",
+                      toggleVariant === "default" && "gap-1"
+                    )}
+                  >
+                    {(
+                      [
+                        { id: "left", icon: "align-left", label: "Align left" },
+                        { id: "center", icon: "align-center", label: "Align center" },
+                        { id: "right", icon: "align-right", label: "Align right" },
+                      ] as const
+                    ).map((item) => {
+                      const active = alignVal === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          disabled={toggleDisabled}
+                          aria-label={item.label}
+                          aria-pressed={active}
+                          onClick={() => setAlignVal(item.id)}
+                          style={outlineBorder}
+                          className={cn(
+                            "inline-flex items-center justify-center text-xs font-medium cursor-pointer transition-colors",
+                            hCls,
+                            wIconCls,
+                            toggleVariant === "outline"
+                              ? "border-solid border-foreground/15 rounded-none first:rounded-l-control last:rounded-r-control -ml-px first:ml-0"
+                              : "rounded-control border-0",
+                            active
+                              ? "bg-accent text-accent-foreground z-10"
+                              : "bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
+                          )}
+                        >
+                          <LiveIcon name={item.icon} size={14} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {(toggleMode === "all" || toggleMode === "group-multiple") && (
+                  <div
+                    role="group"
+                    aria-label="Formatting"
+                    className={cn(
+                      "inline-flex items-center",
+                      toggleVariant === "default" && "gap-1"
+                    )}
+                  >
+                    {(
+                      [
+                        { id: "bold", icon: "bold", label: "Toggle bold" },
+                        { id: "code", icon: "code", label: "Toggle code" },
+                        { id: "link", icon: "link", label: "Toggle link" },
+                      ] as const
+                    ).map((item) => {
+                      const active = tgMulti.includes(item.id);
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          disabled={toggleDisabled}
+                          aria-label={item.label}
+                          aria-pressed={active}
+                          onClick={() =>
+                            setTgMulti((prev) =>
+                              prev.includes(item.id)
+                                ? prev.filter((x) => x !== item.id)
+                                : [...prev, item.id]
+                            )
+                          }
+                          style={outlineBorder}
+                          className={cn(
+                            "inline-flex items-center justify-center text-xs font-medium cursor-pointer transition-colors",
+                            hCls,
+                            wIconCls,
+                            toggleVariant === "outline"
+                              ? "border-solid border-foreground/15 rounded-none first:rounded-l-control last:rounded-r-control -ml-px first:ml-0"
+                              : "rounded-control border-0",
+                            active
+                              ? "bg-accent text-accent-foreground z-10"
+                              : "bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
+                          )}
+                        >
+                          <LiveIcon name={item.icon} size={14} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             );
           })()}
@@ -943,7 +1402,17 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setTipSide(v as typeof tipSide)}
               />
-              <PlaygroundCheck label="Shortcut" checked={tipShortcut} onChange={setTipShortcut} />
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+                <PlaygroundCheck label="Shortcut" checked={tipShortcut} onChange={setTipShortcut} />
+                <PlaygroundCheck
+                  label="Disabled"
+                  checked={tipDisabled}
+                  onChange={(next) => {
+                    setTipDisabled(next);
+                    if (next) setTipVisible(false);
+                  }}
+                />
+              </div>
             </>
           }
         >
@@ -951,14 +1420,15 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             <Button
               variant="outline"
               size="sm"
-              onMouseEnter={() => setTipVisible(true)}
+              disabled={tipDisabled}
+              onMouseEnter={() => !tipDisabled && setTipVisible(true)}
               onMouseLeave={() => setTipVisible(false)}
-              onFocus={() => setTipVisible(true)}
+              onFocus={() => !tipDisabled && setTipVisible(true)}
               onBlur={() => setTipVisible(false)}
             >
               Hover to preview tooltip
             </Button>
-            {tipVisible && (
+            {tipVisible && !tipDisabled && (
               <div
                 role="tooltip"
                 className={cn(
@@ -983,48 +1453,144 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #65 TRACE */}
       {show("trace") && (
-        <ComponentDocCard id="trace" name="Trace">
-          <div
-            style={{ borderWidth: "var(--border-width)" }}
-            className="ds-surface w-full max-w-md rounded-box border-solid border-foreground/15 bg-card p-3 space-y-2 text-xs"
-          >
-            <button
-              type="button"
-              onClick={() => setTraceExpanded((e) => !e)}
-              className="w-full flex items-center justify-between font-medium cursor-pointer"
-            >
-              <span className="inline-flex items-center gap-2">
-                <LiveIcon name="cpu" size={14} className="text-primary-600" />
-                <span>Agent Execution · 3 steps completed</span>
-              </span>
-              <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                820ms
-              </span>
-            </button>
+        <ComponentDocCard
+          id="trace"
+          name="Trace"
+          toolbar={
+            <PlaygroundSelect
+              label="Variant"
+              value={traceVariant}
+              options={[
+                { value: "collapsible", label: "Collapsible" },
+                { value: "basic", label: "Basic" },
+                { value: "status", label: "Status" },
+              ]}
+              onChange={(v) => setTraceVariant(v as typeof traceVariant)}
+            />
+          }
+        >
+          <div className="w-full max-w-md space-y-1 text-xs">
+            {traceVariant === "basic" && (
+              <div className="space-y-2">
+                {[
+                  { icon: "search", title: "Searched for design tokens", meta: "12 files" },
+                  { icon: "file", title: "Read DESIGN.md specification", meta: "45ms" },
+                  { icon: "terminal", title: "Ran npm run build", meta: "1.2s" },
+                ].map((line) => (
+                  <div key={line.title} className="flex items-center justify-between gap-3 py-1">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="text-muted-foreground shrink-0 flex items-center">
+                        <LiveIcon name={line.icon} size={14} />
+                      </span>
+                      <span className="text-foreground truncate">{line.title}</span>
+                    </div>
+                    <span className="font-mono text-[11px] text-muted-foreground shrink-0 tabular-nums">
+                      {line.meta}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
 
-            {traceExpanded && (
-              <div className="pl-4 border-l border-border space-y-1.5 pt-1 font-mono text-[11px]">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-foreground">
-                    <LiveIcon name="check-circle" size={12} className="text-emerald-600" />
-                    read_file("DESIGN.md")
-                  </span>
-                  <span className="text-muted-foreground">45ms</span>
+            {traceVariant === "collapsible" && (
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-3 py-1">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-muted-foreground shrink-0 flex items-center">
+                      <LiveIcon name="search" size={14} />
+                    </span>
+                    <span className="text-foreground truncate">Searched for minimumReleaseAge</span>
+                  </div>
+                  <span className="font-mono text-[11px] text-muted-foreground shrink-0">3 results</span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-foreground">
-                    <LiveIcon name="check-circle" size={12} className="text-emerald-600" />
-                    apply_tokens("primary-50..950")
-                  </span>
-                  <span className="text-muted-foreground">210ms</span>
+
+                <div>
+                  <button
+                    type="button"
+                    aria-expanded={traceExpanded}
+                    onClick={() => setTraceExpanded((e) => !e)}
+                    className="w-full flex items-center justify-between gap-3 py-1 text-left cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="text-muted-foreground shrink-0 flex items-center">
+                        <LiveIcon name="terminal" size={14} />
+                      </span>
+                      <span className="text-foreground font-medium truncate group-hover:underline">
+                        Ran node command
+                      </span>
+                      <LiveIcon
+                        name="chevron-down"
+                        size={12}
+                        className={cn(
+                          "text-muted-foreground transition-transform shrink-0",
+                          traceExpanded && "rotate-180"
+                        )}
+                      />
+                    </div>
+                    <span className="font-mono text-[11px] text-muted-foreground shrink-0 tabular-nums">
+                      820ms
+                    </span>
+                  </button>
+
+                  {traceExpanded && (
+                    <div className="ml-[7px] pl-4 border-l border-border/80 mt-1 space-y-1.5 pb-1">
+                      <div className="flex items-center justify-between gap-2 py-0.5 text-[11px]">
+                        <span className="inline-flex items-center gap-2 text-muted-foreground">
+                          <LiveIcon name="file-code" size={12} />
+                          <span>Validated src/lib/exporters.ts</span>
+                        </span>
+                        <span className="font-mono text-muted-foreground tabular-nums">210ms</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 py-0.5 text-[11px]">
+                        <span className="inline-flex items-center gap-2 text-muted-foreground">
+                          <LiveIcon name="check-circle" size={12} className="text-emerald-500" />
+                          <span>Generated dist/index.html bundle</span>
+                        </span>
+                        <span className="font-mono text-muted-foreground tabular-nums">610ms</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-foreground">
-                    <LiveIcon name="terminal" size={12} className="text-primary-600" />
-                    vite build --mode production
-                  </span>
-                  <span className="text-muted-foreground">565ms</span>
-                </div>
+              </div>
+            )}
+
+            {traceVariant === "status" && (
+              <div className="space-y-2">
+                {[
+                  {
+                    icon: "check-circle",
+                    iconClass: "text-emerald-500",
+                    title: "Loaded preset tokens",
+                    status: "Done",
+                    statusClass: "text-emerald-600 dark:text-emerald-400",
+                  },
+                  {
+                    icon: "loader",
+                    iconClass: "text-primary animate-spin",
+                    title: "Verifying contrast ratios",
+                    status: "Running",
+                    statusClass: "text-primary",
+                  },
+                  {
+                    icon: "alert-triangle",
+                    iconClass: "text-red-500",
+                    title: "Check third-party font fallback",
+                    status: "Failed",
+                    statusClass: "text-red-600 dark:text-red-400",
+                  },
+                ].map((line) => (
+                  <div key={line.title} className="flex items-center justify-between gap-3 py-1">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className={cn("shrink-0 flex items-center", line.iconClass)}>
+                        <LiveIcon name={line.icon} size={14} />
+                      </span>
+                      <span className="text-foreground truncate">{line.title}</span>
+                    </div>
+                    <span className={cn("font-mono text-[11px] shrink-0", line.statusClass)}>
+                      {line.status}
+                    </span>
+                  </div>
+                ))}
               </div>
             )}
           </div>
@@ -1033,56 +1599,22 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #66 TYPOGRAPHY */}
       {show("typography") && (
-        <ComponentDocCard
-          id="typography"
-          name="Typography"
-          toolbar={
-            <PlaygroundSelect
-              label="View"
-              value={typoVariant}
-              options={[
-                { value: "prose", label: "Prose" },
-                { value: "scale", label: "Type Scale" },
-              ]}
-              onChange={(v) => setTypoVariant(v as typeof typoVariant)}
-            />
-          }
-        >
-          {typoVariant === "prose" ? (
-            <article className="space-y-2.5 text-xs leading-relaxed w-full max-w-lg">
-              <h4 className="ds-heading text-base font-medium text-foreground">
-                Intentional Product Aesthetics
-              </h4>
-              <p className="text-muted-foreground">
-                A strong design system pairs the composability of{" "}
-                <code className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-muted text-foreground">
-                  shadcn/ui
-                </code>{" "}
-                with clear, machine-readable visual tokens.
-              </p>
-              <blockquote className="pl-3 border-l-2 border-primary italic text-foreground">
-                “Visual consistency is never an accident—it comes from explicit design tokens.”
-              </blockquote>
-            </article>
-          ) : (
-            <div className="space-y-2.5 w-full max-w-lg">
-              <div className="ds-heading text-2xl font-semibold tracking-tight text-foreground">
-                H1 · Display Heading
-              </div>
-              <div className="ds-heading text-lg font-medium text-foreground">
-                H2 · Section Title
-              </div>
-              <div className="text-sm text-foreground">
-                Body · Regular paragraph copy using your active body font.
-              </div>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span>Muted · Supporting metadata</span>
-                <code className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-muted text-foreground">
-                  --font-mono
-                </code>
-              </div>
-            </div>
-          )}
+        <ComponentDocCard id="typography" name="Typography">
+          <article className="space-y-2.5 text-xs leading-relaxed w-full max-w-lg">
+            <h4 className="ds-heading text-base font-medium text-foreground">
+              Intentional Product Aesthetics
+            </h4>
+            <p className="text-muted-foreground">
+              A strong design system pairs the composability of{" "}
+              <code className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-muted text-foreground">
+                shadcn/ui
+              </code>{" "}
+              with clear, machine-readable visual tokens.
+            </p>
+            <blockquote className="pl-3 border-l-2 border-primary italic text-foreground">
+              “Visual consistency is never an accident—it comes from explicit design tokens.”
+            </blockquote>
+          </article>
         </ComponentDocCard>
       )}
     </>

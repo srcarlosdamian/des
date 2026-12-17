@@ -34,7 +34,7 @@ export class SnippetLoadError extends Error {
  * will fail TypeScript compilation.
  */
 export const SNIPPET_MANIFEST: Record<SnippetId, SnippetDomain> = {
-  // Form Controls (15)
+  // Form Controls (14)
   button: "form-controls",
   calendar: "form-controls",
   checkbox: "form-controls",
@@ -49,7 +49,6 @@ export const SNIPPET_MANIFEST: Record<SnippetId, SnippetDomain> = {
   switch: "form-controls",
   textarea: "form-controls",
   toggle: "form-controls",
-  "toggle-group": "form-controls",
 
   // Overlays & Menus (13)
   "alert-dialog": "overlays-menus",

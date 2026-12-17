@@ -1219,7 +1219,7 @@ export const TestView: React.FC = () => {
               <label htmlFor="test-invite-email" className="text-xs font-medium text-foreground block">
                 Email address
               </label>
-              <Input id="test-invite-email" defaultValue="team@des.system" leadingIcon="mail" />
+              <Input id="test-invite-email" defaultValue="hello@carlosdamian.com" leadingIcon="mail" />
             </div>
             <div className="flex justify-end gap-2 pt-2 border-t border-border/60">
               <Button variant="outline" size="sm" onClick={() => setDialogOpen(false)}>
