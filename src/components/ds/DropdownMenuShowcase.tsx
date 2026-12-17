@@ -184,7 +184,7 @@ export const DropdownMenuShowcase: React.FC = () => {
                 Carlos D.
               </span>
               <span className="block text-[10px] text-muted-foreground">
-                team@des.system
+                carlosdamian.com
               </span>
             </span>
             <LiveIcon name="chevrons-up-down" size={13} className="text-muted-foreground" />

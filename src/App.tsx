@@ -49,15 +49,12 @@ class ViewErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    captureException(error, {
-      extra: { componentStack: errorInfo.componentStack },
-    });
     const msg = error?.message || "";
-    if (
+    const isChunkError =
       /Failed to fetch dynamically imported module|Importing a module script failed|Unable to preload CSS|Loading chunk/i.test(
         msg
-      )
-    ) {
+      );
+    if (isChunkError) {
       try {
         const last = Number(sessionStorage.getItem("des_chunk_reload_at") || "0");
         const now = Date.now();
@@ -66,11 +63,15 @@ class ViewErrorBoundary extends React.Component<
           const url = new URL(window.location.href);
           url.searchParams.set("_v", String(now));
           window.location.replace(url.toString());
+          return;
         }
       } catch {
-        // ignore
+        // fall through to Sentry if sessionStorage/reload fails
       }
     }
+    captureException(error, {
+      extra: { componentStack: errorInfo.componentStack },
+    });
   }
 
   componentDidUpdate(prevProps: { resetKey: string }) {
@@ -155,8 +156,31 @@ const StudioWorkspace: React.FC = () => {
     return { open: false, format: "md", scope: "full" };
   });
 
+  const [scrollFade, setScrollFade] = useState({ top: false, bottom: false });
+
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0 });
+  }, [pathname]);
+
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el) return;
+    const syncFade = () => {
+      const top = el.scrollTop > 8;
+      const bottom = el.scrollTop + el.clientHeight < el.scrollHeight - 8;
+      setScrollFade((prev) =>
+        prev.top === top && prev.bottom === bottom ? prev : { top, bottom }
+      );
+    };
+    syncFade();
+    el.addEventListener("scroll", syncFade, { passive: true });
+    const ro = new ResizeObserver(syncFade);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return () => {
+      el.removeEventListener("scroll", syncFade);
+      ro.disconnect();
+    };
   }, [pathname]);
 
   useEffect(() => {
@@ -244,8 +268,15 @@ const StudioWorkspace: React.FC = () => {
         </div>
       )}
 
-      {/* Full-Height Center Canvas */}
-      <main ref={mainRef} className="flex-1 overflow-y-auto relative min-w-0">
+      {/* Full-Height Center Canvas + Fixed Bottom Inspector */}
+      <div className="flex-1 min-w-0 h-full flex flex-col relative">
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-background to-transparent z-20 transition-opacity duration-200 ${
+            scrollFade.top ? "opacity-100" : "opacity-0"
+          }`}
+        />
+        <main ref={mainRef} className="flex-1 overflow-y-auto relative min-w-0">
         <div className="max-w-4xl mx-auto px-5 sm:px-12 pt-16 pb-10 lg:py-14">
           <ViewErrorBoundary resetKey={cleanPath}>
             <Suspense
@@ -295,8 +326,15 @@ const StudioWorkspace: React.FC = () => {
             </Suspense>
           </ViewErrorBoundary>
         </div>
+        </main>
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute bottom-9 left-0 right-0 h-10 bg-gradient-to-t from-background to-transparent z-20 transition-opacity duration-200 ${
+            scrollFade.bottom ? "opacity-100" : "opacity-0"
+          }`}
+        />
         <BodyInspectorHelper mainRef={mainRef} />
-      </main>
+      </div>
 
       {/* Right Collapsible Configurator Rail & Bottom Export Tab */}
       <RightSettingsDock

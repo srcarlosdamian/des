@@ -81,7 +81,7 @@ export const CatalogPart1: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [cardHeader, setCardHeader] = useState(true);
   const [cardFooter, setCardFooter] = useState(true);
   const [checkboxDisabled, setCheckboxDisabled] = useState(false);
-  const [checkboxStatus, setCheckboxStatus] = useState<"default" | "invalid">("default");
+  const [checkboxStatus, setCheckboxStatus] = useState<"default" | "indeterminate" | "invalid">("default");
   const [checkboxGroup, setCheckboxGroup] = useState(true);
   const [checkboxDesc, setCheckboxDesc] = useState(false);
   const [checkboxRadius, setCheckboxRadius] = useState<"system" | "0px" | "4px" | "9999px">("system");
@@ -1574,7 +1574,7 @@ export function QuickActions() {
                         <label className="font-medium text-foreground block">Email</label>
                         <input
                           type="email"
-                          placeholder="team@des.system"
+                          placeholder="hello@carlosdamian.com"
                           style={{ borderWidth: "var(--control-border-width)" }}
                           className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 bg-foreground/[0.04] dark:bg-white/[0.06] text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
                         />
@@ -1830,6 +1830,7 @@ export function QuickActions() {
                 value={checkboxStatus}
                 options={[
                   { value: "default", label: "Default" },
+                  { value: "indeterminate", label: "Indeterminate" },
                   { value: "invalid", label: "Invalid · Error" },
                 ]}
                 onChange={(v) => setCheckboxStatus(v as typeof checkboxStatus)}
@@ -1874,6 +1875,7 @@ export function QuickActions() {
             ];
             const visible = checkboxGroup ? items : [items[0]];
             const isInvalid = checkboxStatus === "invalid";
+            const isIndeterminate = checkboxStatus === "indeterminate";
 
             return (
               <div
@@ -1882,14 +1884,15 @@ export function QuickActions() {
                   checkboxDisabled && "opacity-45 pointer-events-none"
                 )}
               >
-                {visible.map((item) => {
-                  const checked = checks[item.key];
+                {visible.map((item, idx) => {
+                  const mixed = isIndeterminate && idx === 0;
+                  const checked = mixed || checks[item.key];
                   return (
                     <button
                       key={item.key}
                       type="button"
                       role="checkbox"
-                      aria-checked={checked}
+                      aria-checked={mixed ? "mixed" : checked}
                       aria-invalid={isInvalid}
                       disabled={checkboxDisabled}
                       onClick={() =>
@@ -1914,7 +1917,11 @@ export function QuickActions() {
                             : "bg-background ring-1 ring-inset ring-foreground/25 dark:ring-white/25"
                         )}
                       >
-                        {checked && <LiveIcon name="check" size={12} scaleWithSystem={false} />}
+                        {mixed ? (
+                          <span className="h-0.5 w-2.5 rounded-full bg-current" />
+                        ) : (
+                          checked && <LiveIcon name="check" size={12} scaleWithSystem={false} />
+                        )}
                       </span>
                       <span className="space-y-0.5">
                         <span

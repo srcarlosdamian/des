@@ -4,6 +4,7 @@ import { cn, copyToClipboard } from "@/lib/utils";
 import { useDesignSystem } from "@/context/DesignSystemContext";
 import { ALL_CATALOG_ITEMS } from "./CatalogRegistry";
 import { LiveIcon } from "./LiveIcon";
+import { TAILWIND_SCALES, SHADE_STEPS } from "@/lib/colorEngine";
 
 export const Badge: React.FC<{
   variant?:
@@ -340,6 +341,173 @@ export const ComponentDocCard: React.FC<{
           <span className="font-mono text-[11px]">/components/{id}</span>
         </div>
       )}
+    </div>
+  );
+};
+
+const BASIC_TAILWIND_KEYS = [
+  "red",
+  "orange",
+  "amber",
+  "green",
+  "teal",
+  "cyan",
+  "blue",
+  "indigo",
+  "purple",
+  "pink",
+] as const;
+
+export const SystemColorsGrid: React.FC = () => {
+  const scales = BASIC_TAILWIND_KEYS.map((k) =>
+    TAILWIND_SCALES.find((s) => s.key === k)
+  ).filter((s): s is NonNullable<typeof s> => Boolean(s));
+
+  return (
+    <div className="space-y-5 pt-4 border-t border-border/60">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold text-foreground">Tailwind Utility Scales</span>
+          <span className="font-mono text-[10px] text-muted-foreground">
+            50–950 · Semantic &amp; status tokens
+          </span>
+        </div>
+        <span className="font-mono text-[11px] text-muted-foreground">
+          Click any swatch to copy hex
+        </span>
+      </div>
+      <div className="space-y-4">
+        {scales.map((scale) => (
+          <div key={scale.key} className="space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-foreground">{scale.name}</span>
+              <span className="font-mono text-[11px] text-muted-foreground">
+                {scale.key}-50..950
+              </span>
+            </div>
+            <div className="grid grid-cols-6 sm:grid-cols-11 gap-1.5">
+              {SHADE_STEPS.map((step) => {
+                const hex = scale.shades[step];
+                const isLight = Number(step) <= 400;
+                return (
+                  <div key={step} className="space-y-1">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await copyToClipboard(hex);
+                        toast.success(`Copied ${scale.key}-${step} (${hex})`);
+                      }}
+                      title={`${scale.key}-${step}: ${hex}`}
+                      aria-label={`Copy ${scale.name} ${step} (${hex})`}
+                      style={{
+                        backgroundColor: hex,
+                        color: isLight ? "#171717" : "#FFFFFF",
+                      }}
+                      className="w-full h-10 rounded-item border border-foreground/15 flex items-center justify-center font-mono text-[10px] cursor-pointer transition-transform hover:scale-[1.03]"
+                    >
+                      <span className="opacity-0 hover:opacity-100 transition-opacity">
+                        {hex}
+                      </span>
+                    </button>
+                    <div className="text-center font-mono text-[10px] text-muted-foreground">
+                      {step}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export const RangeSlider: React.FC<{
+  min?: number;
+  max?: number;
+  step?: number;
+  value: number;
+  onChange: (value: number) => void;
+  ariaLabel?: string;
+  centered?: boolean;
+}> = ({ min = 0, max = 100, step = 1, value, onChange, ariaLabel, centered = false }) => {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [dragging, setDragging] = useState(false);
+
+  const clampStep = (raw: number) => {
+    const stepped = Math.round((raw - min) / step) * step + min;
+    return Math.max(min, Math.min(max, Number(stepped.toFixed(6))));
+  };
+
+  const updateFromClientX = (clientX: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+    onChange(clampStep(min + ratio * (max - min)));
+  };
+
+  const span = Math.max(1e-6, max - min);
+  const pct = Math.max(0, Math.min(100, ((value - min) / span) * 100));
+  const midPct = centered ? Math.max(0, Math.min(100, ((0 - min) / span) * 100)) : 0;
+  const fillLeft = centered ? Math.min(pct, midPct) : 0;
+  const fillWidth = centered ? Math.abs(pct - midPct) : pct;
+
+  return (
+    <div
+      ref={trackRef}
+      role="slider"
+      tabIndex={0}
+      aria-label={ariaLabel}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={value}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        setDragging(true);
+        updateFromClientX(e.clientX);
+      }}
+      onPointerMove={(e) => {
+        if (!dragging) return;
+        updateFromClientX(e.clientX);
+      }}
+      onPointerUp={(e) => {
+        if (dragging) {
+          setDragging(false);
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          }
+        }
+      }}
+      onPointerCancel={() => setDragging(false)}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+          e.preventDefault();
+          onChange(clampStep(value + step));
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+          e.preventDefault();
+          onChange(clampStep(value - step));
+        }
+      }}
+      className="relative h-5 w-full flex items-center select-none touch-none cursor-pointer focus:outline-none group"
+    >
+      <div className="relative h-1.5 w-full rounded-full bg-muted overflow-hidden">
+        <div
+          className={cn(
+            "absolute top-0 h-full rounded-full bg-primary",
+            !dragging && "transition-all duration-150"
+          )}
+          style={{ left: `${fillLeft}%`, width: `${fillWidth}%` }}
+        />
+      </div>
+      <div
+        className={cn(
+          "absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-4 w-4 rounded-full bg-primary shadow-sm ring-2 ring-background group-focus-visible:ring-ring transition-transform",
+          dragging ? "scale-110 transition-none" : "group-hover:scale-105"
+        )}
+        style={{ left: `${pct}%` }}
+      />
     </div>
   );
 };

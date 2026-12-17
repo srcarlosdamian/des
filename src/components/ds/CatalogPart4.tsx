@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -10,19 +10,28 @@ import { TableShowcase } from "./TableShowcase";
 export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds }) => {
   const show = (id: string) => visibleIds.has(id);
 
+  const [sepVariant, setSepVariant] = useState<"basic" | "vertical" | "menu" | "list" | "all">("basic");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetSide, setSheetSide] = useState<"right" | "left" | "top" | "bottom">("right");
-  const [sidebarActive, setSidebarActive] = useState<"overview" | "tokens" | "settings">("overview");
+  const [sidebarActive, setSidebarActive] = useState<string>("home");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [skeletonVariant, setSkeletonVariant] = useState<"all" | "avatar" | "card" | "table">("all");
-  const [sliderVal, setSliderVal] = useState(72);
+  const [sidebarVariant, setSidebarVariant] = useState<"sidebar" | "floating" | "inset">("sidebar");
+  const [sidebarSide, setSidebarSide] = useState<"left" | "right">("left");
+  const [skeletonVariant, setSkeletonVariant] = useState<"all" | "avatar" | "card" | "table">("avatar");
+  const [sliderVal, setSliderVal] = useState(64);
+  const [sliderRange, setSliderRange] = useState<[number, number]>([20, 75]);
+  const [sliderMode, setSliderMode] = useState<"continuous" | "centered" | "range">("continuous");
+  const [sliderSize, setSliderSize] = useState<"sm" | "md" | "lg">("md");
   const [sliderStep, setSliderStep] = useState<1 | 10>(1);
   const [sliderShowVal, setSliderShowVal] = useState(true);
+  const [sliderDragging, setSliderDragging] = useState<"single" | "min" | "max" | null>(null);
+  const sliderTrackRef = useRef<HTMLDivElement>(null);
+  const [spinnerVariant, setSpinnerVariant] = useState<"default" | "primary" | "badge" | "button">("default");
   const [spinnerSize, setSpinnerSize] = useState<"sm" | "md" | "lg">("md");
   const [spinnerBusy, setSpinnerBusy] = useState(true);
-  const [switchStates, setSwitchStates] = useState({ zeroShadow: true, autoDark: false });
+  const [switchStates, setSwitchStates] = useState({ airplane: false, zeroShadow: true, autoDark: false });
   const [switchSize, setSwitchSize] = useState<"default" | "sm">("default");
-  const [switchVariant, setSwitchVariant] = useState<"list" | "card">("list");
+  const [switchVariant, setSwitchVariant] = useState<"default" | "list" | "card">("default");
   const [tabVal, setTabVal] = useState<"preview" | "tokens" | "usage">("preview");
   const [tabsVariant, setTabsVariant] = useState<"pill" | "line">("pill");
   const [tabsOrient, setTabsOrient] = useState<"horizontal" | "vertical">("horizontal");
@@ -56,20 +65,100 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
     <>
       {/* #51 SEPARATOR */}
       {show("separator") && (
-        <ComponentDocCard id="separator" name="Separator">
-          <div className="space-y-3 text-xs w-full max-w-sm">
-            <div>
-              <div className="font-semibold text-foreground">Des System Primitives</div>
-              <div className="text-muted-foreground">Clean token architecture for AI workflows.</div>
-            </div>
-            <div className="h-px w-full bg-border" />
-            <div className="flex items-center gap-3 h-4 text-[11px] font-mono text-muted-foreground">
-              <span>Tokens</span>
-              <span className="h-full w-px bg-border" />
-              <span>Components</span>
-              <span className="h-full w-px bg-border" />
-              <span>DESIGN.md</span>
-            </div>
+        <ComponentDocCard
+          id="separator"
+          name="Separator"
+          toolbar={
+            <PlaygroundSelect
+              label="Example"
+              value={sepVariant}
+              options={[
+                { value: "basic", label: "Horizontal & Vertical" },
+                { value: "vertical", label: "Vertical" },
+                { value: "menu", label: "Menu" },
+                { value: "list", label: "List" },
+                { value: "all", label: "All" },
+              ]}
+              onChange={(v) => setSepVariant(v as typeof sepVariant)}
+            />
+          }
+        >
+          <div className="space-y-6 text-xs w-full max-w-sm">
+            {(sepVariant === "all" || sepVariant === "basic") && (
+              <div className="space-y-3">
+                <div>
+                  <div className="font-semibold text-foreground">Des System Primitives</div>
+                  <div className="text-muted-foreground">Clean token architecture for AI workflows.</div>
+                </div>
+                <div role="separator" aria-orientation="horizontal" className="h-px w-full bg-border" />
+                <div className="flex items-center gap-3 h-4 text-[11px] font-mono text-muted-foreground">
+                  <span>Tokens</span>
+                  <span role="separator" aria-orientation="vertical" className="h-full w-px bg-border" />
+                  <span>Components</span>
+                  <span role="separator" aria-orientation="vertical" className="h-full w-px bg-border" />
+                  <span>DESIGN.md</span>
+                </div>
+              </div>
+            )}
+
+            {sepVariant === "vertical" && (
+              <div className="flex items-center justify-center gap-4 h-5 text-xs text-foreground">
+                <span>Blog</span>
+                <span role="separator" aria-orientation="vertical" className="h-full w-px bg-border" />
+                <span>Docs</span>
+                <span role="separator" aria-orientation="vertical" className="h-full w-px bg-border" />
+                <span>Source</span>
+              </div>
+            )}
+
+            {(sepVariant === "all" || sepVariant === "menu") && (
+              <div className="space-y-1">
+                {sepVariant === "all" && (
+                  <div className="text-[11px] font-medium text-muted-foreground pb-1">
+                    Menu Sections
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="font-medium text-foreground">Settings</span>
+                    <span className="text-[11px] text-muted-foreground">Manage preferences</span>
+                  </div>
+                  <span role="separator" aria-orientation="vertical" className="h-8 w-px bg-border" />
+                  <div className="flex flex-col gap-0.5">
+                    <span className="font-medium text-foreground">Account</span>
+                    <span className="text-[11px] text-muted-foreground">Profile &amp; security</span>
+                  </div>
+                  <span role="separator" aria-orientation="vertical" className="h-8 w-px bg-border" />
+                  <div className="flex flex-col gap-0.5">
+                    <span className="font-medium text-foreground">Help</span>
+                    <span className="text-[11px] text-muted-foreground">Docs &amp; support</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {(sepVariant === "all" || sepVariant === "list") && (
+              <div className="space-y-2">
+                {sepVariant === "all" && (
+                  <div className="text-[11px] font-medium text-muted-foreground">List Rows</div>
+                )}
+                {[
+                  { label: "Item 1", value: "Value 1" },
+                  { label: "Item 2", value: "Value 2" },
+                  { label: "Item 3", value: "Value 3" },
+                ].map((row, idx, arr) => (
+                  <React.Fragment key={row.label}>
+                    <div className="flex items-center justify-between py-0.5">
+                      <span className="font-medium text-foreground">{row.label}</span>
+                      <span className="font-mono text-[11px] text-muted-foreground">{row.value}</span>
+                    </div>
+                    {idx < arr.length - 1 && (
+                      <div role="separator" aria-orientation="horizontal" className="h-px w-full bg-border" />
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
+            )}
           </div>
         </ComponentDocCard>
       )}
@@ -168,7 +257,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                         </label>
                         <input
                           id="sheet-handle"
-                          defaultValue="@carlosdamian"
+                          defaultValue="@descarlosdamian"
                           style={{
                             borderWidth: "var(--control-border-width)",
                             backgroundColor: "var(--input-bg)",
@@ -205,53 +294,199 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="sidebar"
           name="Sidebar"
           toolbar={
-            <PlaygroundCheck label="Collapsed" checked={sidebarCollapsed} onChange={setSidebarCollapsed} />
+            <>
+              <PlaygroundSelect
+                label="Variant"
+                value={sidebarVariant}
+                options={[
+                  { value: "inset", label: "Inset" },
+                  { value: "sidebar", label: "Sidebar" },
+                  { value: "floating", label: "Floating" },
+                ]}
+                onChange={(v) => setSidebarVariant(v as typeof sidebarVariant)}
+              />
+              <PlaygroundSelect
+                label="Side"
+                value={sidebarSide}
+                options={[
+                  { value: "left", label: "Left" },
+                  { value: "right", label: "Right" },
+                ]}
+                onChange={(v) => setSidebarSide(v as typeof sidebarSide)}
+              />
+              <PlaygroundCheck
+                label="Collapsed"
+                checked={sidebarCollapsed}
+                onChange={setSidebarCollapsed}
+                className="ml-auto"
+              />
+            </>
           }
         >
           <div
             style={{ borderWidth: "var(--border-width)" }}
             className={cn(
-              "rounded-box border-solid border-foreground/10 bg-sidebar p-2.5 space-y-1 text-xs transition-all",
-              sidebarCollapsed ? "w-14" : "w-full max-w-[240px]"
+              "w-full max-w-xl h-80 rounded-card border-solid border-foreground/15 overflow-hidden flex text-xs",
+              sidebarVariant === "inset" ? "bg-sidebar p-2 gap-2" : "bg-background",
+              sidebarVariant === "floating" && "p-2 gap-2 bg-muted/30",
+              sidebarSide === "right" && "flex-row-reverse"
             )}
           >
-            {!sidebarCollapsed && (
-              <div className="flex items-center justify-between px-2 pb-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Workspace
-                </span>
-                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
-                  v2
-                </span>
-              </div>
-            )}
-            {(
-              [
-                { id: "overview", icon: "grid", label: "Overview" },
-                { id: "tokens", icon: "layers", label: "Des Tokens" },
-                { id: "settings", icon: "settings", label: "Settings" },
-              ] as const
-            ).map((item) => {
-              const active = sidebarActive === item.id;
-              return (
+            {/* Sidebar */}
+            <aside
+              style={
+                sidebarVariant === "floating"
+                  ? { borderWidth: "var(--border-width)" }
+                  : undefined
+              }
+              className={cn(
+                "bg-sidebar flex flex-col justify-between transition-all duration-200 shrink-0",
+                sidebarCollapsed ? "w-12" : "w-52",
+                sidebarVariant === "sidebar" &&
+                  (sidebarSide === "left" ? "border-r border-border/70" : "border-l border-border/70"),
+                sidebarVariant === "floating" &&
+                  "rounded-box border-solid border-foreground/15 shadow-raised"
+              )}
+            >
+              {/* SidebarHeader */}
+              <div className="p-2 border-b border-border/50">
                 <button
-                  key={item.id}
                   type="button"
-                  title={item.label}
-                  onClick={() => setSidebarActive(item.id)}
+                  onClick={() => toast.info("Switch workspace")}
                   className={cn(
-                    "w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-control cursor-pointer transition-colors",
-                    sidebarCollapsed && "justify-center px-0",
-                    active
-                      ? "bg-primary-soft text-foreground font-medium"
-                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                    "w-full flex items-center gap-2 p-1.5 rounded-lg hover:bg-muted/70 cursor-pointer transition-colors",
+                    sidebarCollapsed && "justify-center px-0"
                   )}
                 >
-                  <LiveIcon name={item.icon} size={14} className="shrink-0" />
-                  {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                  <span className="h-6 w-6 rounded-md bg-primary text-primary-foreground font-mono text-[10px] font-bold flex items-center justify-center shrink-0">
+                    D
+                  </span>
+                  {!sidebarCollapsed && (
+                    <>
+                      <div className="text-left min-w-0 flex-1">
+                        <div className="font-semibold text-foreground leading-tight truncate">
+                          Des Studio
+                        </div>
+                        <div className="text-[10px] text-muted-foreground leading-tight">
+                          Design System
+                        </div>
+                      </div>
+                      <LiveIcon name="chevrons-up-down" size={12} className="text-muted-foreground shrink-0" />
+                    </>
+                  )}
                 </button>
-              );
-            })}
+              </div>
+
+              {/* SidebarContent */}
+              <div className="flex-1 overflow-y-auto p-2 space-y-0.5">
+                {!sidebarCollapsed && (
+                  <div className="px-2 pb-1 text-[10px] font-medium text-muted-foreground">
+                    Application
+                  </div>
+                )}
+                {(
+                  [
+                    { id: "home", icon: "home", label: "Home" },
+                    { id: "inbox", icon: "mail", label: "Inbox", badge: "12" },
+                    { id: "calendar", icon: "calendar", label: "Calendar" },
+                    { id: "search", icon: "search", label: "Search" },
+                    { id: "settings", icon: "settings", label: "Settings" },
+                  ] as const
+                ).map((item) => {
+                  const active = sidebarActive === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      title={item.label}
+                      onClick={() => setSidebarActive(item.id)}
+                      className={cn(
+                        "w-full flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer transition-colors",
+                        sidebarCollapsed && "justify-center px-0",
+                        active
+                          ? "bg-accent text-accent-foreground font-medium"
+                          : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                      )}
+                    >
+                      <LiveIcon name={item.icon} size={14} className="shrink-0" />
+                      {!sidebarCollapsed && (
+                        <>
+                          <span className="truncate flex-1 text-left">{item.label}</span>
+                          {"badge" in item && item.badge && (
+                            <span className="font-mono text-[10px] px-1.5 rounded-full bg-muted text-muted-foreground">
+                              {item.badge}
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* SidebarFooter */}
+              <div className="p-2 border-t border-border/50">
+                <button
+                  type="button"
+                  onClick={() => toast.info("Account settings")}
+                  className={cn(
+                    "w-full flex items-center gap-2 p-1.5 rounded-lg hover:bg-muted/70 cursor-pointer transition-colors",
+                    sidebarCollapsed && "justify-center px-0"
+                  )}
+                >
+                  <span className="h-6 w-6 rounded-full bg-muted text-foreground font-mono text-[10px] font-semibold flex items-center justify-center shrink-0">
+                    CD
+                  </span>
+                  {!sidebarCollapsed && (
+                    <>
+                      <div className="text-left min-w-0 flex-1">
+                        <div className="font-medium text-foreground leading-tight truncate">
+                          Carlos Damian
+                        </div>
+                        <div className="text-[10px] text-muted-foreground leading-tight truncate">
+                          carlosdamian.com
+                        </div>
+                      </div>
+                      <LiveIcon name="chevrons-up-down" size={12} className="text-muted-foreground shrink-0" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </aside>
+
+            {/* SidebarInset (Main App Canvas) */}
+            <div
+              style={
+                sidebarVariant === "inset"
+                  ? { borderWidth: "var(--border-width)" }
+                  : undefined
+              }
+              className={cn(
+                "flex-1 min-w-0 flex flex-col bg-background",
+                sidebarVariant === "inset" && "rounded-box border-solid border-foreground/10 shadow-card"
+              )}
+            >
+              <header className="h-10 px-3 border-b border-border/60 flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  aria-label="Toggle sidebar"
+                  onClick={() => setSidebarCollapsed((c) => !c)}
+                  className="h-7 w-7 rounded-md hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+                >
+                  <LiveIcon name="panel-right" size={14} />
+                </button>
+                <span className="h-3.5 w-px bg-border" />
+                <span className="font-medium text-foreground capitalize">
+                  {sidebarActive}
+                </span>
+              </header>
+              <div className="flex-1 p-3 grid grid-cols-3 gap-2">
+                <div className="h-16 rounded-lg bg-muted/50" />
+                <div className="h-16 rounded-lg bg-muted/50" />
+                <div className="h-16 rounded-lg bg-muted/50" />
+                <div className="col-span-3 flex-1 rounded-lg bg-muted/35" />
+              </div>
+            </div>
           </div>
         </ComponentDocCard>
       )}
@@ -310,7 +545,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
         </ComponentDocCard>
       )}
 
-      {/* #55 SLIDER */}
+      {/* #55 SLIDER (Material 3 Specs) */}
       {show("slider") && (
         <ComponentDocCard
           id="slider"
@@ -318,11 +553,31 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           toolbar={
             <>
               <PlaygroundSelect
+                label="Variant"
+                value={sliderMode}
+                options={[
+                  { value: "continuous", label: "Standard" },
+                  { value: "centered", label: "Centered" },
+                  { value: "range", label: "Range" },
+                ]}
+                onChange={(v) => setSliderMode(v as typeof sliderMode)}
+              />
+              <PlaygroundSelect
+                label="Size"
+                value={sliderSize}
+                options={[
+                  { value: "sm", label: "Small · sm" },
+                  { value: "md", label: "Default · md" },
+                  { value: "lg", label: "Large · lg" },
+                ]}
+                onChange={(v) => setSliderSize(v as typeof sliderSize)}
+              />
+              <PlaygroundSelect
                 label="Step"
                 value={String(sliderStep)}
                 options={[
-                  { value: "1", label: "Step 1" },
-                  { value: "10", label: "Step 10" },
+                  { value: "1", label: "Continuous · 1" },
+                  { value: "10", label: "Discrete · 10" },
                 ]}
                 onChange={(v) => setSliderStep(Number(v) as 1 | 10)}
               />
@@ -333,41 +588,197 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             </>
           }
         >
-          <div
-            className={cn(
-              "space-y-2 text-xs w-full max-w-sm",
-              sliderDisabled && "opacity-45 pointer-events-none"
-            )}
-          >
-            {sliderShowVal && (
-              <div className="flex justify-between">
-                <span className="font-medium">Output level</span>
-                <span className="font-mono tabular-nums text-muted-foreground">
-                  {sliderVal}%
-                </span>
+          {(() => {
+            const snap = (raw: number) => {
+              const clamped = Math.min(100, Math.max(0, raw));
+              return sliderStep === 10 ? Math.round(clamped / 10) * 10 : Math.round(clamped);
+            };
+            const getPctFromEvent = (clientX: number) => {
+              const el = sliderTrackRef.current;
+              if (!el) return 0;
+              const rect = el.getBoundingClientRect();
+              return snap(((clientX - rect.left) / rect.width) * 100);
+            };
+            const startDrag = (which: "single" | "min" | "max", e: React.PointerEvent) => {
+              if (sliderDisabled) return;
+              e.preventDefault();
+              e.stopPropagation();
+              setSliderDragging(which);
+              const update = (clientX: number) => {
+                const next = getPctFromEvent(clientX);
+                if (which === "single") {
+                  setSliderVal(next);
+                } else if (which === "min") {
+                  setSliderRange(([, max]) => [Math.min(next, max - 10), max]);
+                } else {
+                  setSliderRange(([min]) => [min, Math.max(next, min + 10)]);
+                }
+              };
+              update(e.clientX);
+              const onMove = (ev: PointerEvent) => update(ev.clientX);
+              const onUp = () => {
+                setSliderDragging(null);
+                window.removeEventListener("pointermove", onMove);
+                window.removeEventListener("pointerup", onUp);
+              };
+              window.addEventListener("pointermove", onMove);
+              window.addEventListener("pointerup", onUp);
+            };
+
+            const isRange = sliderMode === "range";
+            const isCentered = sliderMode === "centered";
+            const minVal = isRange ? sliderRange[0] : isCentered ? Math.min(50, sliderVal) : 0;
+            const maxVal = isRange ? sliderRange[1] : isCentered ? Math.max(50, sliderVal) : sliderVal;
+            const stops = sliderStep === 10 ? [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100] : [];
+
+            const renderHandle = (which: "single" | "min" | "max", pct: number) => (
+              <div
+                key={which}
+                role="slider"
+                tabIndex={sliderDisabled ? -1 : 0}
+                aria-label={
+                  which === "min"
+                    ? "Range minimum"
+                    : which === "max"
+                    ? "Range maximum"
+                    : "Slider value"
+                }
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={pct}
+                onPointerDown={(e) => startDrag(which, e)}
+                onKeyDown={(e) => {
+                  if (sliderDisabled) return;
+                  const delta =
+                    e.key === "ArrowRight" || e.key === "ArrowUp"
+                      ? sliderStep
+                      : e.key === "ArrowLeft" || e.key === "ArrowDown"
+                      ? -sliderStep
+                      : 0;
+                  if (!delta) return;
+                  e.preventDefault();
+                  const next = snap(pct + delta);
+                  if (which === "single") setSliderVal(next);
+                  else if (which === "min") setSliderRange(([, max]) => [Math.min(next, max - 10), max]);
+                  else setSliderRange(([min]) => [min, Math.max(next, min + 10)]);
+                }}
+                style={{ left: `${pct}%` }}
+                className="group/thumb absolute top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center p-1.5 cursor-grab active:cursor-grabbing focus:outline-none"
+              >
+                {/* Value Indicator */}
+                <div
+                  className={cn(
+                    "absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-foreground text-background font-mono text-[10px] font-medium tabular-nums shadow-raised pointer-events-none transition-all duration-150",
+                    sliderDragging === which
+                      ? "opacity-100 scale-100"
+                      : "opacity-0 scale-90 group-hover/thumb:opacity-100 group-hover/thumb:scale-100"
+                  )}
+                >
+                  {pct}
+                </div>
+                {/* Primary Circular Thumb with Background Border (Material-style with shadcn sizes) */}
+                <span
+                  className={cn(
+                    "block rounded-full bg-primary border-2 border-background shadow-control transition-transform duration-100",
+                    sliderSize === "sm"
+                      ? "h-3.5 w-3.5"
+                      : sliderSize === "lg"
+                      ? "h-5 w-5"
+                      : "h-4 w-4",
+                    sliderDragging === which
+                      ? "ring-4 ring-primary/25 scale-110"
+                      : "group-hover/thumb:ring-4 group-hover/thumb:ring-primary/20 group-focus-visible/thumb:ring-4 group-focus-visible/thumb:ring-ring"
+                  )}
+                />
               </div>
-            )}
-            <input
-              type="range"
-              disabled={sliderDisabled}
-              min={0}
-              max={100}
-              step={sliderStep}
-              value={sliderVal}
-              onChange={(e) => setSliderVal(Number(e.target.value))}
-              aria-label="Output level"
-              className="w-full accent-primary cursor-pointer"
-            />
-            {sliderStep === 10 && (
-              <div className="flex justify-between text-[10px] font-mono text-muted-foreground px-0.5">
-                <span>0</span>
-                <span>25</span>
-                <span>50</span>
-                <span>75</span>
-                <span>100</span>
+            );
+
+            return (
+              <div
+                className={cn(
+                  "space-y-3 text-xs w-full max-w-sm pt-4 pb-1",
+                  sliderDisabled && "opacity-45 pointer-events-none"
+                )}
+              >
+                {sliderShowVal && (
+                  <div className="flex items-center justify-between">
+                    <span className="font-medium text-foreground">
+                      {isRange ? "Range selection" : isCentered ? "Centered balance" : "Output level"}
+                    </span>
+                    <span className="font-mono tabular-nums text-muted-foreground">
+                      {isRange
+                        ? `${sliderRange[0]} – ${sliderRange[1]}`
+                        : isCentered
+                        ? `${sliderVal - 50 > 0 ? `+${sliderVal - 50}` : sliderVal - 50}`
+                        : `${sliderVal}%`}
+                    </span>
+                  </div>
+                )}
+
+                <div
+                  ref={sliderTrackRef}
+                  onPointerDown={(e) => {
+                    if (!isRange) {
+                      startDrag("single", e);
+                    } else {
+                      const clickPct = getPctFromEvent(e.clientX);
+                      const dMin = Math.abs(clickPct - sliderRange[0]);
+                      const dMax = Math.abs(clickPct - sliderRange[1]);
+                      startDrag(dMin <= dMax ? "min" : "max", e);
+                    }
+                  }}
+                  className="relative h-6 flex items-center cursor-pointer select-none touch-none"
+                >
+                  {/* shadcn Track (3 sizes: sm h-1, md h-1.5, lg h-2) */}
+                  <div
+                    className={cn(
+                      "relative w-full rounded-full bg-muted overflow-hidden",
+                      sliderSize === "sm" ? "h-1" : sliderSize === "lg" ? "h-2" : "h-1.5"
+                    )}
+                  >
+                    {/* Active Range Fill */}
+                    <div
+                      className={cn(
+                        "absolute top-0 bottom-0 rounded-full bg-primary",
+                        !sliderDragging && "transition-[left,width] duration-75"
+                      )}
+                      style={{
+                        left: `${minVal}%`,
+                        width: `${Math.max(0, maxVal - minVal)}%`,
+                      }}
+                    />
+                    {/* Discrete Stop Dots */}
+                    {stops.map((s) => {
+                      const nearHandle = isRange
+                        ? Math.abs(s - sliderRange[0]) < 3 || Math.abs(s - sliderRange[1]) < 3
+                        : Math.abs(s - sliderVal) < 3;
+                      if (nearHandle) return null;
+                      const inActive = s >= minVal && s <= maxVal;
+                      return (
+                        <span
+                          key={s}
+                          style={{ left: `${s}%` }}
+                          className={cn(
+                            "absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-1 w-1 rounded-full pointer-events-none",
+                            inActive ? "bg-primary-foreground/80" : "bg-foreground/35"
+                          )}
+                        />
+                      );
+                    })}
+                  </div>
+
+                  {!isRange ? (
+                    renderHandle("single", sliderVal)
+                  ) : (
+                    <>
+                      {renderHandle("min", sliderRange[0])}
+                      {renderHandle("max", sliderRange[1])}
+                    </>
+                  )}
+                </div>
               </div>
-            )}
-          </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
@@ -378,6 +789,17 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           name="Spinner"
           toolbar={
             <>
+              <PlaygroundSelect
+                label="Variant"
+                value={spinnerVariant}
+                options={[
+                  { value: "default", label: "Default" },
+                  { value: "primary", label: "Primary" },
+                  { value: "badge", label: "Badge" },
+                  { value: "button", label: "Button" },
+                ]}
+                onChange={(v) => setSpinnerVariant(v as typeof spinnerVariant)}
+              />
               <PlaygroundSelect
                 label="Size"
                 value={spinnerSize}
@@ -395,25 +817,33 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           {(() => {
             const px = spinnerSize === "sm" ? 14 : spinnerSize === "lg" ? 24 : 18;
             return (
-              <div className="flex flex-wrap items-center gap-4 text-xs">
-                <LiveIcon
-                  name="loader"
-                  size={px}
-                  className={cn("text-muted-foreground", spinnerBusy && "animate-spin")}
-                />
-                <LiveIcon
-                  name="loader"
-                  size={px}
-                  className={cn("text-primary", spinnerBusy && "animate-spin")}
-                />
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted text-foreground font-medium text-[11px]">
-                  <LiveIcon name="loader" size={12} className={spinnerBusy ? "animate-spin" : ""} />
-                  {spinnerBusy ? "Syncing" : "Idle"}
-                </span>
-                <Button size="sm" disabled={spinnerBusy} onClick={() => toast.info("Triggered action")}>
-                  {spinnerBusy && <LiveIcon name="loader" size={14} className="animate-spin" />}
-                  {spinnerBusy ? "Compiling…" : "Compile"}
-                </Button>
+              <div className="flex items-center justify-center text-xs">
+                {spinnerVariant === "default" && (
+                  <LiveIcon
+                    name="loader"
+                    size={px}
+                    className={cn("text-muted-foreground", spinnerBusy && "animate-spin")}
+                  />
+                )}
+                {spinnerVariant === "primary" && (
+                  <LiveIcon
+                    name="loader"
+                    size={px}
+                    className={cn("text-primary", spinnerBusy && "animate-spin")}
+                  />
+                )}
+                {spinnerVariant === "badge" && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted text-foreground font-medium text-[11px]">
+                    <LiveIcon name="loader" size={px === 24 ? 14 : 12} className={spinnerBusy ? "animate-spin" : ""} />
+                    {spinnerBusy ? "Syncing" : "Idle"}
+                  </span>
+                )}
+                {spinnerVariant === "button" && (
+                  <Button size="sm" disabled={spinnerBusy} onClick={() => toast.info("Triggered action")}>
+                    {spinnerBusy && <LiveIcon name="loader" size={px === 24 ? 16 : 14} className="animate-spin" />}
+                    {spinnerBusy ? "Compiling…" : "Compile"}
+                  </Button>
+                )}
               </div>
             );
           })()}
@@ -431,6 +861,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 label="Variant"
                 value={switchVariant}
                 options={[
+                  { value: "default", label: "Default" },
                   { value: "list", label: "List" },
                   { value: "card", label: "Card" },
                 ]}
@@ -449,65 +880,103 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
             </>
           }
         >
-          <div
-            className={cn(
-              "space-y-2.5 text-xs w-full max-w-sm",
-              switchDisabled && "opacity-45 pointer-events-none"
-            )}
-          >
-            {[
-              {
-                key: "zeroShadow" as const,
-                label: "Flat Zero-Shadow Mode",
-                desc: "Disable elevation across cards and controls.",
-              },
-              {
-                key: "autoDark" as const,
-                label: "Sync theme with OS",
-                desc: "Automatically follow system light/dark mode.",
-              },
-            ].map((sw) => {
-              const on = switchStates[sw.key];
-              const isSm = switchSize === "sm";
-              return (
-                <div
-                  key={sw.key}
-                  style={switchVariant === "card" ? { borderWidth: "var(--border-width)" } : undefined}
+          {switchVariant === "default" ? (
+            <div
+              className={cn(
+                "flex items-center justify-center gap-2.5 text-xs",
+                switchDisabled && "opacity-45 pointer-events-none"
+              )}
+            >
+              <button
+                id="airplane-mode"
+                type="button"
+                role="switch"
+                aria-checked={switchStates.airplane}
+                disabled={switchDisabled}
+                onClick={() => setSwitchStates((p) => ({ ...p, airplane: !p.airplane }))}
+                className={cn(
+                  "rounded-full p-0.5 transition-colors cursor-pointer shrink-0",
+                  switchSize === "sm" ? "w-7 h-4" : "w-9 h-5",
+                  switchStates.airplane ? "bg-primary" : "bg-accent"
+                )}
+              >
+                <span
                   className={cn(
-                    "flex items-center justify-between gap-3",
-                    switchVariant === "card" && "p-3 rounded-box border-solid border-foreground/15 bg-card"
+                    "block rounded-full bg-background shadow-control transition-transform",
+                    switchSize === "sm" ? "h-3 w-3" : "h-4 w-4",
+                    switchStates.airplane
+                      ? switchSize === "sm"
+                        ? "translate-x-3"
+                        : "translate-x-4"
+                      : "translate-x-0"
                   )}
-                >
-                  <div>
-                    <div className="font-medium text-foreground">{sw.label}</div>
-                    {switchVariant === "card" && (
-                      <div className="text-[11px] text-muted-foreground mt-0.5">{sw.desc}</div>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={on}
-                    disabled={switchDisabled}
-                    onClick={() => setSwitchStates((p) => ({ ...p, [sw.key]: !p[sw.key] }))}
+                />
+              </button>
+              <label htmlFor="airplane-mode" className="font-medium text-foreground cursor-pointer select-none">
+                Airplane Mode
+              </label>
+            </div>
+          ) : (
+            <div
+              className={cn(
+                "space-y-2.5 text-xs w-full max-w-sm",
+                switchDisabled && "opacity-45 pointer-events-none"
+              )}
+            >
+              {[
+                {
+                  key: "zeroShadow" as const,
+                  label: "Flat Zero-Shadow Mode",
+                  desc: "Disable elevation across cards and controls.",
+                },
+                {
+                  key: "autoDark" as const,
+                  label: "Sync theme with OS",
+                  desc: "Automatically follow system light/dark mode.",
+                },
+              ].map((sw) => {
+                const on = switchStates[sw.key];
+                const isSm = switchSize === "sm";
+                return (
+                  <div
+                    key={sw.key}
+                    style={switchVariant === "card" ? { borderWidth: "var(--border-width)" } : undefined}
                     className={cn(
-                      "rounded-full p-0.5 transition-colors cursor-pointer shrink-0",
-                      isSm ? "w-7 h-4" : "w-9 h-5",
-                      on ? "bg-primary" : "bg-accent"
+                      "flex items-center justify-between gap-3",
+                      switchVariant === "card" && "p-3 rounded-box border-solid border-foreground/15 bg-card"
                     )}
                   >
-                    <span
-                      className={cn(
-                        "block rounded-full bg-background shadow-control transition-transform",
-                        isSm ? "h-3 w-3" : "h-4 w-4",
-                        on ? (isSm ? "translate-x-3" : "translate-x-4") : "translate-x-0"
+                    <div>
+                      <div className="font-medium text-foreground">{sw.label}</div>
+                      {switchVariant === "card" && (
+                        <div className="text-[11px] text-muted-foreground mt-0.5">{sw.desc}</div>
                       )}
-                    />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={on}
+                      disabled={switchDisabled}
+                      onClick={() => setSwitchStates((p) => ({ ...p, [sw.key]: !p[sw.key] }))}
+                      className={cn(
+                        "rounded-full p-0.5 transition-colors cursor-pointer shrink-0",
+                        isSm ? "w-7 h-4" : "w-9 h-5",
+                        on ? "bg-primary" : "bg-accent"
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "block rounded-full bg-background shadow-control transition-transform",
+                          isSm ? "h-3 w-3" : "h-4 w-4",
+                          on ? (isSm ? "translate-x-3" : "translate-x-4") : "translate-x-0"
+                        )}
+                      />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </ComponentDocCard>
       )}
 
@@ -558,7 +1027,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               aria-orientation={tabsOrient}
               className={cn(
                 "shrink-0",
-                tabsVariant === "pill" && "inline-flex p-1 rounded-item bg-muted gap-1",
+                tabsVariant === "pill" && "inline-flex p-1 rounded-control bg-muted gap-1",
                 tabsVariant === "line" &&
                   (tabsOrient === "vertical"
                     ? "flex flex-col border-l border-border"
@@ -584,7 +1053,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     onClick={() => setTabVal(t.id)}
                     className={cn(
                       "font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer",
-                      tabsVariant === "pill" && "px-3 py-1 rounded-sm",
+                      tabsVariant === "pill" && "px-3 py-1.5 rounded-item",
                       tabsVariant === "pill" &&
                         (active
                           ? "bg-background text-foreground shadow-control"
@@ -1020,7 +1489,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               <div
                 role="tooltip"
                 className={cn(
-                  "absolute whitespace-nowrap rounded-md bg-foreground text-background px-2.5 py-1 text-[11px] font-medium shadow-raised inline-flex items-center gap-1.5 z-30",
+                  "ds-pop-in absolute whitespace-nowrap rounded-md bg-foreground text-background px-2.5 py-1 text-[11px] font-medium shadow-raised inline-flex items-center gap-1.5 z-30",
                   tipSide === "top" && "bottom-full mb-1 left-1/2 -translate-x-1/2",
                   tipSide === "bottom" && "top-full mt-1 left-1/2 -translate-x-1/2",
                   tipSide === "right" && "left-full ml-2 top-1/2 -translate-y-1/2",
