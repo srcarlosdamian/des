@@ -938,10 +938,10 @@ export const TestView: React.FC = () => {
                   className="relative overflow-hidden rounded-card border-solid border-border shadow-card min-h-[240px] p-4 flex items-center justify-center bg-muted"
                 >
                   <img
-                    src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=640&q=80"
-                    alt="Lifestyle background"
+                    src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=640&q=80"
+                    alt="Neutral architectural studio background"
                     loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover brightness-90"
+                    className="absolute inset-0 h-full w-full object-cover grayscale-[45%] brightness-90"
                   />
                   <div className="relative z-10 w-[164px] rounded-[20px] border-[3px] border-neutral-900 bg-background text-foreground shadow-elevated overflow-hidden">
                     <div className="h-3.5 bg-neutral-900 flex items-center justify-center">
