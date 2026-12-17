@@ -63,7 +63,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
     };
   }, [popOpen]);
   const [progressVal, setProgressVal] = useState(68);
-  const [progressVariant, setProgressVariant] = useState<"all" | "default" | "segmented" | "quota" | "indeterminate">("all");
+  const [progressVariant, setProgressVariant] = useState<"default" | "segmented" | "quota" | "indeterminate" | "all">("default");
   const [progressSize, setProgressSize] = useState<"sm" | "md" | "lg">("md");
   const [progressLabel, setProgressLabel] = useState(true);
   const [qStep, setQStep] = useState(0);
@@ -1511,11 +1511,11 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 label="Variant"
                 value={progressVariant}
                 options={[
-                  { value: "all", label: "All" },
-                  { value: "default", label: "Linear" },
+                  { value: "default", label: "Simple" },
                   { value: "segmented", label: "Segmented" },
                   { value: "quota", label: "Quota / Usage" },
                   { value: "indeterminate", label: "Indeterminate" },
+                  { value: "all", label: "All" },
                 ]}
                 onChange={(v) => setProgressVariant(v as typeof progressVariant)}
               />
@@ -1524,7 +1524,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 value={progressSize}
                 options={[
                   { value: "sm", label: "Small · sm" },
-                  { value: "md", label: "Medium · md" },
+                  { value: "md", label: "Default · md" },
                   { value: "lg", label: "Large · lg" },
                 ]}
                 onChange={(v) => setProgressSize(v as typeof progressSize)}
@@ -1534,19 +1534,19 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           }
         >
           {(() => {
-            const trackH = progressSize === "sm" ? "h-1" : progressSize === "lg" ? "h-3" : "h-2";
+            const trackH = progressSize === "sm" ? "h-1" : progressSize === "lg" ? "h-2" : "h-1.5";
             const steps = ["Setup", "Tokens", "Components", "Export"];
             const activeStepIdx = Math.min(3, Math.floor((progressVal / 100) * 4));
             const quotaPct = 84;
 
             return (
-              <div className="space-y-5 text-xs w-full max-w-md">
+              <div className="space-y-5 text-xs w-full max-w-sm">
                 {(progressVariant === "all" || progressVariant === "default") && (
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     {progressLabel && (
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-medium text-foreground">
-                          {progressVal === 100 ? "Tokens synced" : "Syncing design tokens"}
+                          Upload progress
                         </span>
                         <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
                           {progressVal}%
@@ -1558,47 +1558,20 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                       aria-valuenow={progressVal}
                       aria-valuemin={0}
                       aria-valuemax={100}
-                      className={cn("w-full rounded-full bg-accent overflow-hidden", trackH)}
+                      title="Click anywhere on track to adjust progress"
+                      onClick={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const next = Math.round(
+                          Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100))
+                        );
+                        setProgressVal(next);
+                      }}
+                      className={cn("w-full rounded-full bg-muted overflow-hidden cursor-pointer", trackH)}
                     >
                       <div
-                        className={cn(
-                          "h-full rounded-full transition-all duration-300",
-                          progressVal === 100 ? "bg-emerald-500" : "bg-primary"
-                        )}
+                        className="h-full rounded-full bg-primary transition-all duration-200"
                         style={{ width: `${progressVal}%` }}
                       />
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                      <div className="flex flex-wrap gap-1.5">
-                        {[0, 25, 68, 100].map((v) => (
-                          <Button
-                            key={v}
-                            size="xs"
-                            variant={progressVal === v ? "default" : "subtle"}
-                            onClick={() => setProgressVal(v)}
-                          >
-                            {v}%
-                          </Button>
-                        ))}
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Button
-                          size="xs"
-                          variant="outline"
-                          disabled={progressVal <= 0}
-                          onClick={() => setProgressVal((v) => Math.max(0, v - 10))}
-                        >
-                          -10%
-                        </Button>
-                        <Button
-                          size="xs"
-                          variant="outline"
-                          disabled={progressVal >= 100}
-                          onClick={() => setProgressVal((v) => Math.min(100, v + 10))}
-                        >
-                          +10%
-                        </Button>
-                      </div>
                     </div>
                   </div>
                 )}
