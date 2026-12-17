@@ -44,6 +44,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [tipSide, setTipSide] = useState<"top" | "right" | "bottom" | "left">("top");
   const [tipShortcut, setTipShortcut] = useState(true);
   const [traceExpanded, setTraceExpanded] = useState(true);
+  const [traceVariant, setTraceVariant] = useState<"collapsible" | "basic" | "status">("collapsible");
   const [sliderDisabled, setSliderDisabled] = useState(false);
   const [switchDisabled, setSwitchDisabled] = useState(false);
   const [tabsWithIcons, setTabsWithIcons] = useState(true);
@@ -982,48 +983,144 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
       {/* #65 TRACE */}
       {show("trace") && (
-        <ComponentDocCard id="trace" name="Trace">
-          <div
-            style={{ borderWidth: "var(--border-width)" }}
-            className="ds-surface w-full max-w-md rounded-box border-solid border-foreground/15 bg-card p-3 space-y-2 text-xs"
-          >
-            <button
-              type="button"
-              onClick={() => setTraceExpanded((e) => !e)}
-              className="w-full flex items-center justify-between font-medium cursor-pointer"
-            >
-              <span className="inline-flex items-center gap-2">
-                <LiveIcon name="cpu" size={14} className="text-primary-600" />
-                <span>Agent Execution · 3 steps completed</span>
-              </span>
-              <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                820ms
-              </span>
-            </button>
+        <ComponentDocCard
+          id="trace"
+          name="Trace"
+          toolbar={
+            <PlaygroundSelect
+              label="Variant"
+              value={traceVariant}
+              options={[
+                { value: "collapsible", label: "Collapsible" },
+                { value: "basic", label: "Basic" },
+                { value: "status", label: "Status" },
+              ]}
+              onChange={(v) => setTraceVariant(v as typeof traceVariant)}
+            />
+          }
+        >
+          <div className="w-full max-w-md space-y-1 text-xs">
+            {traceVariant === "basic" && (
+              <div className="space-y-2">
+                {[
+                  { icon: "search", title: "Searched for design tokens", meta: "12 files" },
+                  { icon: "file", title: "Read DESIGN.md specification", meta: "45ms" },
+                  { icon: "terminal", title: "Ran npm run build", meta: "1.2s" },
+                ].map((line) => (
+                  <div key={line.title} className="flex items-center justify-between gap-3 py-1">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="text-muted-foreground shrink-0 flex items-center">
+                        <LiveIcon name={line.icon} size={14} />
+                      </span>
+                      <span className="text-foreground truncate">{line.title}</span>
+                    </div>
+                    <span className="font-mono text-[11px] text-muted-foreground shrink-0 tabular-nums">
+                      {line.meta}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
 
-            {traceExpanded && (
-              <div className="pl-4 border-l border-border space-y-1.5 pt-1 font-mono text-[11px]">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-foreground">
-                    <LiveIcon name="check-circle" size={12} className="text-emerald-600" />
-                    read_file("DESIGN.md")
-                  </span>
-                  <span className="text-muted-foreground">45ms</span>
+            {traceVariant === "collapsible" && (
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-3 py-1">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-muted-foreground shrink-0 flex items-center">
+                      <LiveIcon name="search" size={14} />
+                    </span>
+                    <span className="text-foreground truncate">Searched for minimumReleaseAge</span>
+                  </div>
+                  <span className="font-mono text-[11px] text-muted-foreground shrink-0">3 results</span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-foreground">
-                    <LiveIcon name="check-circle" size={12} className="text-emerald-600" />
-                    apply_tokens("primary-50..950")
-                  </span>
-                  <span className="text-muted-foreground">210ms</span>
+
+                <div>
+                  <button
+                    type="button"
+                    aria-expanded={traceExpanded}
+                    onClick={() => setTraceExpanded((e) => !e)}
+                    className="w-full flex items-center justify-between gap-3 py-1 text-left cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="text-muted-foreground shrink-0 flex items-center">
+                        <LiveIcon name="terminal" size={14} />
+                      </span>
+                      <span className="text-foreground font-medium truncate group-hover:underline">
+                        Ran node command
+                      </span>
+                      <LiveIcon
+                        name="chevron-down"
+                        size={12}
+                        className={cn(
+                          "text-muted-foreground transition-transform shrink-0",
+                          traceExpanded && "rotate-180"
+                        )}
+                      />
+                    </div>
+                    <span className="font-mono text-[11px] text-muted-foreground shrink-0 tabular-nums">
+                      820ms
+                    </span>
+                  </button>
+
+                  {traceExpanded && (
+                    <div className="ml-[7px] pl-4 border-l border-border/80 mt-1 space-y-1.5 pb-1">
+                      <div className="flex items-center justify-between gap-2 py-0.5 text-[11px]">
+                        <span className="inline-flex items-center gap-2 text-muted-foreground">
+                          <LiveIcon name="file-code" size={12} />
+                          <span>Validated src/lib/exporters.ts</span>
+                        </span>
+                        <span className="font-mono text-muted-foreground tabular-nums">210ms</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 py-0.5 text-[11px]">
+                        <span className="inline-flex items-center gap-2 text-muted-foreground">
+                          <LiveIcon name="check-circle" size={12} className="text-emerald-500" />
+                          <span>Generated dist/index.html bundle</span>
+                        </span>
+                        <span className="font-mono text-muted-foreground tabular-nums">610ms</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-foreground">
-                    <LiveIcon name="terminal" size={12} className="text-primary-600" />
-                    vite build --mode production
-                  </span>
-                  <span className="text-muted-foreground">565ms</span>
-                </div>
+              </div>
+            )}
+
+            {traceVariant === "status" && (
+              <div className="space-y-2">
+                {[
+                  {
+                    icon: "check-circle",
+                    iconClass: "text-emerald-500",
+                    title: "Loaded preset tokens",
+                    status: "Done",
+                    statusClass: "text-emerald-600 dark:text-emerald-400",
+                  },
+                  {
+                    icon: "loader",
+                    iconClass: "text-primary animate-spin",
+                    title: "Verifying contrast ratios",
+                    status: "Running",
+                    statusClass: "text-primary",
+                  },
+                  {
+                    icon: "alert-triangle",
+                    iconClass: "text-red-500",
+                    title: "Check third-party font fallback",
+                    status: "Failed",
+                    statusClass: "text-red-600 dark:text-red-400",
+                  },
+                ].map((line) => (
+                  <div key={line.title} className="flex items-center justify-between gap-3 py-1">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className={cn("shrink-0 flex items-center", line.iconClass)}>
+                        <LiveIcon name={line.icon} size={14} />
+                      </span>
+                      <span className="text-foreground truncate">{line.title}</span>
+                    </div>
+                    <span className={cn("font-mono text-[11px] shrink-0", line.statusClass)}>
+                      {line.status}
+                    </span>
+                  </div>
+                ))}
               </div>
             )}
           </div>
