@@ -10,7 +10,7 @@ import { TableShowcase } from "./TableShowcase";
 export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds }) => {
   const show = (id: string) => visibleIds.has(id);
 
-  const [sepVariant, setSepVariant] = useState<"all" | "basic" | "vertical" | "menu" | "list">("all");
+  const [sepVariant, setSepVariant] = useState<"basic" | "vertical" | "menu" | "list" | "all">("basic");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetSide, setSheetSide] = useState<"right" | "left" | "top" | "bottom">("right");
   const [sidebarActive, setSidebarActive] = useState<string>("home");
@@ -72,11 +72,11 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               label="Example"
               value={sepVariant}
               options={[
-                { value: "all", label: "All" },
                 { value: "basic", label: "Horizontal & Vertical" },
                 { value: "vertical", label: "Vertical" },
                 { value: "menu", label: "Menu" },
                 { value: "list", label: "List" },
+                { value: "all", label: "All" },
               ]}
               onChange={(v) => setSepVariant(v as typeof sepVariant)}
             />
