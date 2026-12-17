@@ -21,6 +21,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [sliderVal, setSliderVal] = useState(64);
   const [sliderRange, setSliderRange] = useState<[number, number]>([20, 75]);
   const [sliderMode, setSliderMode] = useState<"continuous" | "centered" | "range">("continuous");
+  const [sliderSize, setSliderSize] = useState<"sm" | "md" | "lg">("md");
   const [sliderStep, setSliderStep] = useState<1 | 10>(1);
   const [sliderShowVal, setSliderShowVal] = useState(true);
   const [sliderDragging, setSliderDragging] = useState<"single" | "min" | "max" | null>(null);
@@ -561,6 +562,16 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 onChange={(v) => setSliderMode(v as typeof sliderMode)}
               />
               <PlaygroundSelect
+                label="Size"
+                value={sliderSize}
+                options={[
+                  { value: "sm", label: "Small · sm" },
+                  { value: "md", label: "Default · md" },
+                  { value: "lg", label: "Large · lg" },
+                ]}
+                onChange={(v) => setSliderSize(v as typeof sliderSize)}
+              />
+              <PlaygroundSelect
                 label="Step"
                 value={String(sliderStep)}
                 options={[
@@ -664,10 +675,15 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 >
                   {pct}
                 </div>
-                {/* shadcn Circular 16px Thumb */}
+                {/* Primary Circular Thumb with Background Border (Material-style with shadcn sizes) */}
                 <span
                   className={cn(
-                    "block h-4 w-4 rounded-full border-2 border-primary bg-background shadow-control transition-all duration-100",
+                    "block rounded-full bg-primary border-2 border-background shadow-control transition-transform duration-100",
+                    sliderSize === "sm"
+                      ? "h-3.5 w-3.5"
+                      : sliderSize === "lg"
+                      ? "h-5 w-5"
+                      : "h-4 w-4",
                     sliderDragging === which
                       ? "ring-4 ring-primary/25 scale-110"
                       : "group-hover/thumb:ring-4 group-hover/thumb:ring-primary/20 group-focus-visible/thumb:ring-4 group-focus-visible/thumb:ring-ring"
@@ -712,8 +728,13 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   }}
                   className="relative h-6 flex items-center cursor-pointer select-none touch-none"
                 >
-                  {/* shadcn Track (h-1.5 = 6px rounded-full) */}
-                  <div className="relative w-full h-1.5 rounded-full bg-muted overflow-hidden">
+                  {/* shadcn Track (3 sizes: sm h-1, md h-1.5, lg h-2) */}
+                  <div
+                    className={cn(
+                      "relative w-full rounded-full bg-muted overflow-hidden",
+                      sliderSize === "sm" ? "h-1" : sliderSize === "lg" ? "h-2" : "h-1.5"
+                    )}
+                  >
                     {/* Active Range Fill */}
                     <div
                       className={cn(
