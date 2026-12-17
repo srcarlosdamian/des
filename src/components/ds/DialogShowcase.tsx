@@ -48,6 +48,7 @@ export const DialogShowcase: React.FC = () => {
             label="Close button"
             checked={showCloseButton}
             onChange={setShowCloseButton}
+            className="ml-auto"
           />
         </>
       }
