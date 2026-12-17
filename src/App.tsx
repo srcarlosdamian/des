@@ -6,6 +6,7 @@ import { RouterProvider, RouteLink, useRouter } from "@/lib/router";
 import { LeftDocsNav } from "@/components/studio/LeftDocsNav";
 import { RightSettingsDock } from "@/components/studio/RightSettingsDock";
 import { ExportModal } from "@/components/studio/ExportModal";
+import { BodyInspectorHelper } from "@/components/studio/BodyInspectorHelper";
 import { ALL_CATALOG_ITEMS } from "@/components/ds/CatalogRegistry";
 import { LiveIcon } from "@/components/ds/LiveIcon";
 import { IntroView } from "@/components/ds/IntroView";
@@ -275,6 +276,7 @@ const StudioWorkspace: React.FC = () => {
             </Suspense>
           </ViewErrorBoundary>
         </div>
+        <BodyInspectorHelper mainRef={mainRef} />
       </main>
 
       {/* Right Collapsible Configurator Rail & Bottom Export Tab */}
