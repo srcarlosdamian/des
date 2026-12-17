@@ -190,7 +190,7 @@ function describeElement(target: HTMLElement): InspectInfo | null {
     return {
       badge: "Spinner",
       title: compName,
-      desc: "Indicates an active background loading, syncing, or compiling state.",
+      desc: "Shows something is working in the background. Best for short waits under 3 seconds.",
     };
   }
 
@@ -201,13 +201,13 @@ function describeElement(target: HTMLElement): InspectInfo | null {
     return {
       badge: "Tab",
       title: label ? `"${label}"` : undefined,
-      desc: "Switches the active view panel in place without leaving the page.",
+      desc: "Switches views on the same page without reloading. Keep tab labels short (1–2 words).",
     };
   }
   if (target.closest("[role='tablist']")) {
     return {
       badge: "Tabs Bar",
-      desc: "Groups related tab triggers to organize views cleanly.",
+      desc: "Groups related views at the same level so users can flip between them quickly.",
     };
   }
 
@@ -218,7 +218,7 @@ function describeElement(target: HTMLElement): InspectInfo | null {
     return {
       badge: "Progress",
       title: val ? `${val}%` : "Indeterminate",
-      desc: "Visualizes task completion percentage or ongoing background progress.",
+      desc: "Shows exact completion % for uploads, installs, or multi-step tasks.",
     };
   }
 
@@ -229,7 +229,7 @@ function describeElement(target: HTMLElement): InspectInfo | null {
     return {
       badge: "Switch",
       title: on ? "On" : "Off",
-      desc: "Instant binary on/off toggle for preferences and feature flags.",
+      desc: "Instant on/off toggle that saves immediately. Use Checkbox instead if there's a Submit button.",
     };
   }
 
@@ -240,7 +240,7 @@ function describeElement(target: HTMLElement): InspectInfo | null {
     return {
       badge: "Checkbox",
       title: getCleanText(checkEl),
-      desc: "Lets users select one or multiple independent options.",
+      desc: "Lets users pick multiple options or confirm terms before submitting a form.",
     };
   }
 
@@ -251,7 +251,7 @@ function describeElement(target: HTMLElement): InspectInfo | null {
     return {
       badge: "Radio",
       title: getCleanText(radioEl),
-      desc: "Selects a single mutually-exclusive option from a group.",
+      desc: "Lets users pick only one option from a small list (2–5 items). Use Select for longer lists.",
     };
   }
 
@@ -261,7 +261,7 @@ function describeElement(target: HTMLElement): InspectInfo | null {
     return {
       badge: "Slider",
       title: val ?? undefined,
-      desc: "Drags along a track to select a numeric value within a range.",
+      desc: "Drag to pick an approximate value (volume, opacity, price). Avoid for exact numbers.",
     };
   }
 
@@ -270,7 +270,7 @@ function describeElement(target: HTMLElement): InspectInfo | null {
     return {
       badge: "Label",
       title: getCleanText(labelEl),
-      desc: "Accessible caption bound to a form input; clicking focuses the control.",
+      desc: "Tells users what an input is for. Clicking it focuses the input automatically for accessibility.",
     };
   }
 
@@ -280,13 +280,13 @@ function describeElement(target: HTMLElement): InspectInfo | null {
       return {
         badge: "Slider",
         title: `${inputEl.value}`,
-        desc: "Drags along a track to select a numeric value within a range.",
+        desc: "Drag to pick an approximate value (volume, opacity, price). Avoid for exact numbers.",
       };
     }
     return {
       badge: `Input · ${inputEl.type || "text"}`,
       title: inputEl.placeholder || undefined,
-      desc: "Single-line entry field styled with your control border and radius.",
+      desc: "Single-line box for short answers like names, emails, or search queries.",
     };
   }
 
@@ -294,7 +294,7 @@ function describeElement(target: HTMLElement): InspectInfo | null {
   if (textareaEl) {
     return {
       badge: "Textarea",
-      desc: "Multi-line text field for longer descriptions, comments, or prompts.",
+      desc: "Multi-line box for longer text like comments, bios, or AI prompts.",
     };
   }
 
@@ -302,7 +302,7 @@ function describeElement(target: HTMLElement): InspectInfo | null {
   if (selectEl) {
     return {
       badge: "Native Select",
-      desc: "OS-native dropdown picker ideal for fast mobile and desktop selection.",
+      desc: "Uses the device's built-in picker. Fast on mobile; use custom Select if you need search or icons.",
     };
   }
 
@@ -313,16 +313,16 @@ function describeElement(target: HTMLElement): InspectInfo | null {
     const cs = window.getComputedStyle(headingEl);
     const font = cs.fontFamily.split(",")[0].replace(/['"]/g, "");
     const roleDesc: Record<string, string> = {
-      H1: "Primary page title establishing top-level visual hierarchy.",
-      H2: "Major section heading separating primary content groups.",
-      H3: "Subsection or card group heading.",
-      H4: "Compact card or dialog title.",
+      H1: "Main page title — use only one H1 per page so users and screen readers know the main topic.",
+      H2: "Section heading — breaks the page into clear, scannable chapters.",
+      H3: "Subsection or card title — groups related items inside a section.",
+      H4: "Small panel heading — used for tight sidebars, cards, or dialog headers.",
     };
     return {
       badge: tag,
       title: getCleanText(headingEl, 28),
       meta: `${cs.fontSize} · ${font}`,
-      desc: roleDesc[tag] || "Heading text using your active display font tokens.",
+      desc: roleDesc[tag] || "Heading text establishing visual hierarchy.",
     };
   }
 
@@ -331,19 +331,19 @@ function describeElement(target: HTMLElement): InspectInfo | null {
     return {
       badge: "Kbd",
       title: getCleanText(target.closest("kbd")!),
-      desc: "Keyboard shortcut indicator using your monospace font.",
+      desc: "Keyboard shortcut badge — shows a key combo (like ⌘K) so power users act faster.",
     };
   }
   if (target.closest("pre, code")) {
     return {
       badge: "Code",
-      desc: "Monospace token, variable, or snippet styled with your mono font.",
+      desc: "Monospace code or token name — makes technical values, CSS vars, and snippets easy to spot.",
     };
   }
   if (target.closest("blockquote")) {
     return {
       badge: "Blockquote",
-      desc: "Highlighted quotation or editorial callout block.",
+      desc: "Quote block — highlights a testimonial, note, or key takeaway from surrounding prose.",
     };
   }
 
@@ -352,19 +352,19 @@ function describeElement(target: HTMLElement): InspectInfo | null {
     return {
       badge: "Table Header",
       title: getCleanText(target.closest("th")!),
-      desc: "Column header label (often sortable) in a structured data table.",
+      desc: "Column header — labels what each column shows and often lets users sort rows.",
     };
   }
   if (target.closest("tfoot")) {
     return {
       badge: "Table Footer",
-      desc: "Summary or totals row anchored at the bottom of a table.",
+      desc: "Table footer — summarizes totals, counts, or pagination at the bottom of a dataset.",
     };
   }
   if (target.closest("td")) {
     return {
       badge: "Table Cell",
-      desc: "Data cell aligned with your table density and border tokens.",
+      desc: "Table data cell — aligns numbers with tabular figures so columns stay easy to scan.",
     };
   }
 
@@ -381,10 +381,17 @@ function describeElement(target: HTMLElement): InspectInfo | null {
       : cls.includes("ds-btn-destructive")
       ? "Destructive Button"
       : "Button";
+    const btnDesc: Record<string, string> = {
+      "Primary Button": "Main CTA — limit to 1 per screen/section so users immediately know the next step.",
+      "Secondary Button": "Supporting action — pairs with Primary without competing for attention.",
+      "Outline Button": "Low-emphasis action — good for Cancel, Back, or secondary toolbar actions.",
+      "Destructive Button": "Danger action (delete/remove) — always pair with a confirmation dialog if irreversible.",
+      Button: "Action button — triggers an action on the page. Use a Link for navigating to another URL.",
+    };
     return {
       badge: variant,
       title: getCleanText(btnEl),
-      desc: "Interactive trigger styled by your button radius, fill, and border rules.",
+      desc: btnDesc[variant] || btnDesc.Button,
     };
   }
 
@@ -393,7 +400,7 @@ function describeElement(target: HTMLElement): InspectInfo | null {
     return {
       badge: "Link",
       title: getCleanText(linkEl),
-      desc: "Navigational anchor leading to another view or external URL.",
+      desc: "Link — navigates to another page or URL. Avoid using links for actions like Save or Delete.",
     };
   }
 
@@ -405,7 +412,7 @@ function describeElement(target: HTMLElement): InspectInfo | null {
     return {
       badge: "Body Text",
       meta: `${cs.fontSize} · ${font}`,
-      desc: "Paragraph copy using your body font and muted/foreground ink contrast.",
+      desc: "Body paragraph — keep line length around 60–75 characters and high contrast for easy reading.",
     };
   }
 
@@ -415,7 +422,7 @@ function describeElement(target: HTMLElement): InspectInfo | null {
     return {
       badge: "Surface / Card",
       title: compName,
-      desc: "Container inheriting your active surface fill, card radius, shadow, and border width.",
+      desc: "Card surface — groups related info into one clean block. Avoid nesting cards too deeply.",
     };
   }
 
@@ -423,7 +430,7 @@ function describeElement(target: HTMLElement): InspectInfo | null {
     return {
       badge: "Component",
       title: compName,
-      desc: "Live preview powered by your active design system tokens.",
+      desc: "Live component preview — updates automatically whenever you change tokens in the right dock.",
     };
   }
 
