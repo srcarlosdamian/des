@@ -954,7 +954,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       fillCards: true,
       fillInputs: true,
       fillBadges: true,
-      fillTables: false,
+      fillTables: true,
       hasShadow: true,
       shadowCards: false,
       shadowControls: false,
@@ -1043,7 +1043,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       neutralScaleKey: "custom",
       neutralHex: "#737373",
       neutralTone: "oled",
-      canvasPureWhite: true,
+      canvasPureWhite: false,
       surfaceLightnessOffset: 0,
       colorUsage: "minimal",
       displayFont: "Plus Jakarta Sans",
@@ -1157,7 +1157,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       neutralScaleKey: "custom",
       neutralHex: "#737373",
       neutralTone: "oled",
-      canvasPureWhite: true,
+      canvasPureWhite: false,
       surfaceLightnessOffset: 0,
       colorUsage: "minimal",
       displayFont: "DotGothic16",
@@ -1272,8 +1272,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       fillInputs: false,
       fillBadges: true,
       fillTables: false,
-      borderMode: "none",
-      borderCards: false,
+      borderMode: "all",
+      borderCards: true,
       borderControls: true,
       borderButtons: true,
       borderBadges: true,
@@ -1908,13 +1908,13 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       fillInputs: true,
       fillBadges: true,
       fillTables: true,
-      borderMode: "none",
+      borderMode: "controls",
       borderCards: false,
       borderControls: true,
       borderButtons: false,
       borderBadges: false,
       borderTables: false,
-      borderWidthPx: 0,
+      borderWidthPx: 1,
       borderContrast: "hairline",
       inputVariant: "outline-box",
       density: "spacious",
@@ -2181,13 +2181,13 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       fillInputs: true,
       fillBadges: true,
       fillTables: true,
-      borderMode: "none",
+      borderMode: "controls",
       borderCards: false,
       borderControls: true,
       borderButtons: false,
       borderBadges: false,
       borderTables: false,
-      borderWidthPx: 0,
+      borderWidthPx: 1,
       borderContrast: "hairline",
       inputVariant: "outline-box",
       density: "spacious",
@@ -2642,7 +2642,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderButtons: false,
       borderBadges: false,
       borderTables: false,
-      borderWidthPx: 0,
+      borderWidthPx: 0.5,
       borderContrast: "hairline",
       inputVariant: "outline-box",
       density: "spacious",
@@ -3842,19 +3842,23 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       root.style.setProperty("--popover", shiftedCard);
       root.style.setProperty("--popover-foreground", n("950"));
       const lightMuted =
-        config.neutralTone === "elevated"
-          ? n("100")
-          : config.neutralTone === "soft"
+        config.neutralTone === "soft"
           ? n("200")
           : config.neutralTone === "mist"
           ? n("300")
-          : n("50");
+          : n("100");
+      const lightAccent =
+        config.neutralTone === "soft"
+          ? n("300")
+          : config.neutralTone === "mist"
+          ? n("400")
+          : n("200");
       root.style.setProperty("--muted", shiftL(lightMuted));
       root.style.setProperty(
         "--muted-foreground",
         pickAccessibleMuted([shiftedBg, shiftedCard], ["600", "700", "800", "900", "950"])
       );
-      root.style.setProperty("--accent", n("100"));
+      root.style.setProperty("--accent", shiftL(lightAccent));
       root.style.setProperty("--accent-foreground", n("950"));
       const borderContrast = config.borderContrast ?? "balanced";
       const lightBorder =
@@ -3960,12 +3964,21 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       root.style.setProperty("--card-foreground", n("50"));
       root.style.setProperty("--popover", shiftedDarkCard);
       root.style.setProperty("--popover-foreground", n("50"));
+      const shiftDarkHover = (hslCss: string) => {
+        const base = shiftL(hslCss);
+        const parts = base.trim().split(/\s+/);
+        if (parts.length < 3) return base;
+        const l = parseFloat(parts[2]);
+        if (Number.isNaN(l)) return base;
+        const nextL = Math.min(100, Math.round(l + 6));
+        return `${parts[0]} ${parts[1]} ${nextL}%`;
+      };
       root.style.setProperty("--muted", shiftL(darkInteractive));
       root.style.setProperty(
         "--muted-foreground",
         pickAccessibleMuted([shiftedDarkBg, shiftedDarkCard], ["300", "200", "100", "50"])
       );
-      root.style.setProperty("--accent", darkInteractive);
+      root.style.setProperty("--accent", shiftDarkHover(darkInteractive));
       root.style.setProperty("--accent-foreground", n("50"));
       const borderContrast = config.borderContrast ?? "balanced";
       const darkBorder =
