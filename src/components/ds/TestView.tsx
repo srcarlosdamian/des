@@ -178,7 +178,7 @@ export const TestView: React.FC = () => {
                   style={{ borderWidth: "var(--border-width)" }}
                   className="relative overflow-hidden rounded-card bg-primary/15 border-solid border-border p-3.5 shadow-card flex flex-col justify-between gap-4 min-h-[268px]"
                 >
-                  <div className="relative z-10 aspect-[4/3] w-full overflow-hidden rounded-control bg-muted">
+                  <div className="relative z-10 aspect-[4/3] w-full overflow-hidden rounded-[calc(var(--radius-card)*0.75)] bg-muted">
                     <img
                       src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=640&q=80"
                       alt="Tracking expenses on mobile"
@@ -238,7 +238,7 @@ export const TestView: React.FC = () => {
                   style={{ borderWidth: "var(--border-width)" }}
                   className="relative overflow-hidden rounded-card bg-primary/25 border-solid border-border p-3.5 shadow-card flex flex-col justify-between gap-4 min-h-[268px]"
                 >
-                  <div className="relative z-10 aspect-[4/3] w-full overflow-hidden rounded-control bg-muted">
+                  <div className="relative z-10 aspect-[4/3] w-full overflow-hidden rounded-[calc(var(--radius-card)*0.75)] bg-muted">
                     <img
                       src="https://images.unsplash.com/photo-1617802690992-15d93263d3a9?auto=format&fit=crop&w=640&q=80"
                       alt="Spatial computing headset"
@@ -336,7 +336,7 @@ export const TestView: React.FC = () => {
                           src={post.img}
                           alt={post.title}
                           loading="lazy"
-                          className="h-11 w-11 rounded-control object-cover bg-muted shrink-0"
+                          className="h-11 w-11 rounded-[calc(var(--radius-card)*0.55)] object-cover bg-muted shrink-0"
                         />
                         <div className="min-w-0 space-y-1">
                           <div className="text-[11px] font-medium text-foreground leading-snug line-clamp-2">
@@ -356,7 +356,7 @@ export const TestView: React.FC = () => {
                   style={{ borderWidth: "var(--border-width)" }}
                   className="relative overflow-hidden rounded-card bg-primary/20 border-solid border-border p-3.5 shadow-card flex flex-col justify-between gap-4 min-h-[268px]"
                 >
-                  <div className="relative z-10 aspect-[4/3] w-full overflow-hidden rounded-control bg-muted">
+                  <div className="relative z-10 aspect-[4/3] w-full overflow-hidden rounded-[calc(var(--radius-card)*0.75)] bg-muted">
                     <img
                       src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=640&q=80"
                       alt="Team planning budgets together"
@@ -420,7 +420,7 @@ export const TestView: React.FC = () => {
                   style={{ borderWidth: "var(--border-width)" }}
                   className="relative overflow-hidden rounded-card bg-primary/15 border-solid border-border p-4 shadow-card flex flex-col items-center justify-between text-center gap-3 min-h-[268px]"
                 >
-                  <div className="w-full aspect-[4/3] overflow-hidden rounded-control bg-muted">
+                  <div className="w-full aspect-[4/3] overflow-hidden rounded-[calc(var(--radius-card)*0.75)] bg-muted">
                     <img
                       src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=640&q=80"
                       alt="MacBook Pro 14 inch"
@@ -881,7 +881,7 @@ export const TestView: React.FC = () => {
                       Primary
                     </Badge>
                   </div>
-                  <div className="relative rounded-control overflow-hidden aspect-[16/10] bg-muted">
+                  <div className="relative rounded-[calc(var(--radius-card)*0.75)] overflow-hidden aspect-[16/10] bg-muted">
                     <img
                       src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=640&q=80"
                       alt="Architectural brand backdrop"
