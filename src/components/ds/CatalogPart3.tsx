@@ -66,14 +66,17 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [progressVariant, setProgressVariant] = useState<"default" | "segmented" | "quota" | "indeterminate" | "all">("default");
   const [progressSize, setProgressSize] = useState<"sm" | "md" | "lg">("md");
   const [progressLabel, setProgressLabel] = useState(true);
+  const [qVariant, setQVariant] = useState<"multi-step" | "single" | "multiple" | "freeform">("multi-step");
   const [qStep, setQStep] = useState(0);
   const [qChoice, setQChoice] = useState<string>("lucide");
   const [qMulti, setQMulti] = useState<string[]>(["cards", "controls"]);
+  const [qOther, setQOther] = useState("");
   const [qNotes, setQNotes] = useState("");
   const [qSubmitted, setQSubmitted] = useState(false);
   const [qShowProgress, setQShowProgress] = useState(true);
+  const [qShowShortcuts, setQShowShortcuts] = useState(true);
   const [radioPlan, setRadioPlan] = useState("studio");
-  const [radioVariant, setRadioVariant] = useState<"cards" | "list" | "horizontal">("cards");
+  const [radioVariant, setRadioVariant] = useState<"cards" | "list" | "horizontal">("list");
   const [radioInvalid, setRadioInvalid] = useState(false);
   const [splitPct, setSplitPct] = useState(50);
   const [nestedSplitPct, setNestedSplitPct] = useState(35);
@@ -106,7 +109,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [menuFullUrls, setMenuFullUrls] = useState(true);
   const [menuProfile, setMenuProfile] = useState<"andy" | "benoit" | "luis">("benoit");
   const [menuShareOpen, setMenuShareOpen] = useState(false);
-  const [msgView, setMsgView] = useState<"scroller" | "single">("scroller");
+  const [msgView, setMsgView] = useState<"scroller" | "ai-prose" | "single">("scroller");
   const [msgAlign, setMsgAlign] = useState<"both" | "start" | "end">("both");
   const [msgStatus, setMsgStatus] = useState<"sent" | "streaming" | "error">("sent");
   const [msgAvatar, setMsgAvatar] = useState(true);
@@ -708,11 +711,12 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 value={msgView}
                 options={[
                   { value: "scroller", label: "Thread · Scroller" },
+                  { value: "ai-prose", label: "AI · Plain Prose" },
                   { value: "single", label: "Single Turn" },
                 ]}
                 onChange={(v) => setMsgView(v as typeof msgView)}
               />
-              {msgView === "single" && (
+              {(msgView === "single" || msgView === "ai-prose") && (
                 <PlaygroundSelect
                   label="Align"
                   value={msgAlign}
@@ -743,12 +747,16 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           }
         >
           {(() => {
+            const isAiProse = msgView === "ai-prose";
             const assistantSurface =
               msgStatus === "error"
                 ? "bg-red-500/10 border-solid border-red-500/35 text-foreground"
-                : "bg-muted/70 border-solid border-border text-foreground";
-            const userSurface =
-              "bg-primary text-primary-foreground border-transparent";
+                : isAiProse
+                  ? "bg-transparent border-transparent px-0 py-0.5 text-foreground"
+                  : "bg-muted/70 border-solid border-border text-foreground";
+            const userSurface = isAiProse
+              ? "bg-muted text-foreground border-transparent"
+              : "bg-primary text-primary-foreground border-transparent";
 
             const renderFooter = (isUser: boolean) => {
               if (!msgFooter && !msgReactions && msgStatus === "sent") return null;
@@ -789,7 +797,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                         aria-label="Helpful"
                         title="Helpful"
                       >
-                        <LiveIcon name="check" size={12} scaleWithSystem={false} />
+                        <LiveIcon name="thumbs-up" size={12} scaleWithSystem={false} />
                       </button>
                     </div>
                   )}
@@ -832,7 +840,8 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               role: "user" | "ai",
               text: string,
               time: string,
-              idx: number
+              idx: number,
+              isLastAi = false
             ) => {
               const isUser = role === "user";
               return (
@@ -852,13 +861,13 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                           : "bg-muted text-foreground"
                       )}
                     >
-                      {isUser ? "CD" : "DS"}
+                      {isUser ? "CD" : <LiveIcon name="sparkles" size={12} scaleWithSystem={false} />}
                     </span>
                   )}
                   <div className={cn("space-y-1 max-w-[82%] min-w-0", isUser && "items-end flex flex-col")}>
                     <div className={cn("flex items-baseline gap-2", isUser && "flex-row-reverse")}>
                       <span className="text-[11px] font-medium text-foreground">
-                        {isUser ? "You" : "Des Assistant"}
+                        {isUser ? "Carlos Damian" : "Des Assistant"}
                       </span>
                       <span className="font-mono text-[10px] text-muted-foreground">
                         {time}
@@ -866,17 +875,22 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     </div>
                     <div
                       style={{
-                        borderWidth: isUser ? "0px" : "var(--border-width)",
+                        borderWidth: isUser || isAiProse ? "0px" : "var(--border-width)",
                         ...(isUser
                           ? { borderBottomRightRadius: "calc(var(--radius-card) * 0.3)" }
-                          : { borderBottomLeftRadius: "calc(var(--radius-card) * 0.3)" }),
+                          : isAiProse
+                            ? {}
+                            : { borderBottomLeftRadius: "calc(var(--radius-card) * 0.3)" }),
                       }}
                       className={cn(
                         "rounded-card px-3.5 py-2.5 leading-relaxed",
                         isUser ? userSurface : assistantSurface
                       )}
                     >
-                      {text}
+                      <span>{text}</span>
+                      {isLastAi && msgStatus === "streaming" && (
+                        <span className="inline-block w-1.5 h-3.5 ml-1 align-middle bg-primary animate-pulse rounded-[1px]" />
+                      )}
                     </div>
                     {renderFooter(isUser)}
                   </div>
@@ -884,7 +898,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               );
             };
 
-            if (msgView === "single") {
+            if (msgView === "single" || msgView === "ai-prose") {
               return (
                 <div className="w-full max-w-md space-y-3">
                   {(msgAlign === "both" || msgAlign === "end") &&
@@ -892,9 +906,12 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   {(msgAlign === "both" || msgAlign === "start") &&
                     renderTurn(
                       "ai",
-                      "Applied your active tokens across surfaces, typography, and footer actions.",
+                      isAiProse
+                        ? "Done — updated Card to flat matte surfaces, bound Button to --radius-button, and kept minimal color restraint."
+                        : "Applied your active tokens across surfaces, typography, and footer actions.",
                       "16:32",
-                      1
+                      1,
+                      true
                     )}
                 </div>
               );
@@ -904,14 +921,20 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               <div className="relative w-full max-w-md">
                 <div
                   ref={scrollerRef}
-                  className="h-52 overflow-y-auto space-y-3 pr-2"
+                  className="h-56 overflow-y-auto space-y-3 pr-2"
                 >
+                  <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground">
+                    <span className="h-px flex-1 bg-border/60" />
+                    <span>Today</span>
+                    <span className="h-px flex-1 bg-border/60" />
+                  </div>
                   {chatItems.map((m, idx) =>
                     renderTurn(
                       m.from as "user" | "ai",
                       m.text,
                       `16:${30 + idx}`,
-                      idx
+                      idx,
+                      idx === chatItems.length - 1 && m.from === "ai"
                     )
                   )}
                 </div>
@@ -934,20 +957,20 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   >
                     + Stream reply
                   </Button>
-                  <button
-                    type="button"
+                  <Button
+                    size="xs"
+                    variant="outline"
                     onClick={() =>
                       scrollerRef.current?.scrollTo({
                         top: scrollerRef.current.scrollHeight,
                         behavior: "smooth",
                       })
                     }
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-muted hover:bg-accent text-[11px] text-foreground transition-colors cursor-pointer"
                     title="Jump to bottom"
                   >
                     <LiveIcon name="arrow-down" size={11} scaleWithSystem={false} />
                     <span>Latest</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
             );
@@ -1677,14 +1700,46 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="questionnaire"
           name="Questionnaire"
           toolbar={
-            <div className="flex flex-wrap items-center gap-3.5 ml-auto">
-              <PlaygroundCheck label="Progress" checked={qShowProgress} onChange={setQShowProgress} />
-              <PlaygroundCheck label="Disabled" checked={qDisabled} onChange={setQDisabled} />
-            </div>
+            <>
+              <PlaygroundSelect
+                label="Variant"
+                value={qVariant}
+                options={[
+                  { value: "multi-step", label: "Multi-step" },
+                  { value: "single", label: "Single Selection" },
+                  { value: "multiple", label: "Multiple Selection" },
+                  { value: "freeform", label: "Freeform" },
+                ]}
+                onChange={(v) => {
+                  const next = v as typeof qVariant;
+                  setQVariant(next);
+                  setQSubmitted(false);
+                  if (next === "single") setQStep(0);
+                  else if (next === "multiple") setQStep(1);
+                  else if (next === "freeform") setQStep(2);
+                  else setQStep(0);
+                }}
+              />
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+                <PlaygroundCheck label="Progress" checked={qShowProgress} onChange={setQShowProgress} />
+                <PlaygroundCheck label="Shortcuts" checked={qShowShortcuts} onChange={setQShowShortcuts} />
+                <PlaygroundCheck label="Disabled" checked={qDisabled} onChange={setQDisabled} />
+              </div>
+            </>
           }
         >
           {(() => {
-            const totalSteps = 3;
+            const totalSteps = qVariant === "multi-step" ? 3 : 1;
+            const activeStep =
+              qVariant === "single"
+                ? 0
+                : qVariant === "multiple"
+                  ? 1
+                  : qVariant === "freeform"
+                    ? 2
+                    : qStep;
+            const displayIndex = qVariant === "multi-step" ? qStep + 1 : 1;
+
             if (qSubmitted) {
               return (
                 <div
@@ -1704,6 +1759,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     <span className="font-mono text-foreground">
                       {qMulti.length ? qMulti.join(", ") : "none"}
                     </span>
+                    {qMulti.includes("other") && qOther.trim() ? ` (${qOther.trim()})` : ""}
                     {qNotes.trim() ? ` · Notes: "${qNotes.trim()}"` : ""}
                   </p>
                   <Button
@@ -1734,28 +1790,33 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                       <span>Setup wizard</span>
                       <span className="font-mono tabular-nums">
-                        {qStep + 1} / {totalSteps}
+                        {displayIndex} / {totalSteps}
                       </span>
                     </div>
                     <div className="h-1 w-full rounded-full bg-muted overflow-hidden">
                       <div
                         className="h-full rounded-full bg-primary transition-all duration-200"
-                        style={{ width: `${((qStep + 1) / totalSteps) * 100}%` }}
+                        style={{ width: `${(displayIndex / totalSteps) * 100}%` }}
                       />
                     </div>
                   </div>
                 )}
 
-                {qStep === 0 && (
-                  <div className="space-y-2">
-                    <div className="font-semibold text-foreground">
-                      Which icon library should this project use?
+                {activeStep === 0 && (
+                  <div className="space-y-2.5">
+                    <div className="space-y-0.5">
+                      <div className="font-semibold text-foreground">
+                        Which icon library should this project use?
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">
+                        Choose one default icon set for all generated primitives.
+                      </p>
                     </div>
                     <div className="space-y-1.5">
                       {[
-                        { id: "lucide", label: "Lucide React — Native shadcn default" },
-                        { id: "phosphor", label: "Phosphor Icons — 6 multi-style weights" },
-                        { id: "tabler", label: "Tabler Icons — Technical SaaS icons" },
+                        { id: "lucide", key: "1", label: "Lucide React — Native shadcn default" },
+                        { id: "phosphor", key: "2", label: "Phosphor Icons — 6 multi-style weights" },
+                        { id: "tabler", key: "3", label: "Tabler Icons — Technical SaaS icons" },
                       ].map((opt) => {
                         const active = qChoice === opt.id;
                         return (
@@ -1772,7 +1833,14 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                                 : "border-foreground/15 hover:bg-muted/60"
                             )}
                           >
-                            <span>{opt.label}</span>
+                            <span className="flex items-center gap-2 min-w-0">
+                              {qShowShortcuts && (
+                                <kbd className="inline-flex h-4 min-w-[16px] items-center justify-center rounded bg-muted px-1 font-mono text-[10px] text-muted-foreground shrink-0">
+                                  {opt.key}
+                                </kbd>
+                              )}
+                              <span className="truncate">{opt.label}</span>
+                            </span>
                             <span
                               className={cn(
                                 "h-4 w-4 rounded-full ring-1 ring-inset flex items-center justify-center shrink-0",
@@ -1788,63 +1856,96 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                   </div>
                 )}
 
-                {qStep === 1 && (
-                  <div className="space-y-2">
-                    <div className="font-semibold text-foreground">
-                      Which surfaces should display borders?
+                {activeStep === 1 && (
+                  <div className="space-y-2.5">
+                    <div className="space-y-0.5">
+                      <div className="font-semibold text-foreground">
+                        Which surfaces should display borders?
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">
+                        Select all that apply. You can combine multiple surfaces.
+                      </p>
                     </div>
                     <div className="space-y-1.5">
                       {[
-                        { id: "cards", label: "Cards & panels" },
-                        { id: "controls", label: "Inputs & selects" },
-                        { id: "tables", label: "Tables & dividers" },
+                        { id: "cards", key: "1", label: "Cards & panels" },
+                        { id: "controls", key: "2", label: "Inputs & selects" },
+                        { id: "tables", key: "3", label: "Tables & dividers" },
+                        { id: "other", key: "4", label: "Other (specify)" },
                       ].map((opt) => {
                         const checked = qMulti.includes(opt.id);
                         return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            disabled={qDisabled}
-                            onClick={() =>
-                              setQMulti((prev) =>
-                                prev.includes(opt.id)
-                                  ? prev.filter((x) => x !== opt.id)
-                                  : [...prev, opt.id]
-                              )
-                            }
-                            style={{ borderWidth: "var(--control-border-width)" }}
-                            className={cn(
-                              "w-full text-left px-3 py-2 rounded-control border-solid transition-colors cursor-pointer flex items-center justify-between gap-2",
-                              checked
-                                ? "border-foreground/60 bg-muted/40 font-medium ring-1 ring-inset ring-foreground/20"
-                                : "border-foreground/15 hover:bg-muted/60"
-                            )}
-                          >
-                            <span>{opt.label}</span>
-                            <span
+                          <div key={opt.id} className="space-y-1.5">
+                            <button
+                              type="button"
+                              disabled={qDisabled}
+                              onClick={() =>
+                                setQMulti((prev) =>
+                                  prev.includes(opt.id)
+                                    ? prev.filter((x) => x !== opt.id)
+                                    : [...prev, opt.id]
+                                )
+                              }
+                              style={{ borderWidth: "var(--control-border-width)" }}
                               className={cn(
-                                "h-4 w-4 rounded ring-1 ring-inset flex items-center justify-center shrink-0",
+                                "w-full text-left px-3 py-2 rounded-control border-solid transition-colors cursor-pointer flex items-center justify-between gap-2",
                                 checked
-                                  ? "bg-primary text-primary-foreground ring-primary"
-                                  : "ring-foreground/35"
+                                  ? "border-foreground/60 bg-muted/40 font-medium ring-1 ring-inset ring-foreground/20"
+                                  : "border-foreground/15 hover:bg-muted/60"
                               )}
                             >
-                              {checked && <LiveIcon name="check" size={11} scaleWithSystem={false} />}
-                            </span>
-                          </button>
+                              <span className="flex items-center gap-2 min-w-0">
+                                {qShowShortcuts && (
+                                  <kbd className="inline-flex h-4 min-w-[16px] items-center justify-center rounded bg-muted px-1 font-mono text-[10px] text-muted-foreground shrink-0">
+                                    {opt.key}
+                                  </kbd>
+                                )}
+                                <span className="truncate">{opt.label}</span>
+                              </span>
+                              <span
+                                className={cn(
+                                  "h-4 w-4 rounded ring-1 ring-inset flex items-center justify-center shrink-0",
+                                  checked
+                                    ? "bg-primary text-primary-foreground ring-primary"
+                                    : "ring-foreground/35"
+                                )}
+                              >
+                                {checked && <LiveIcon name="check" size={11} scaleWithSystem={false} />}
+                              </span>
+                            </button>
+                            {opt.id === "other" && checked && (
+                              <input
+                                type="text"
+                                disabled={qDisabled}
+                                value={qOther}
+                                onChange={(e) => setQOther(e.target.value)}
+                                placeholder="e.g. Popovers, tooltips, or modals…"
+                                style={{
+                                  borderWidth: "var(--control-border-width)",
+                                  backgroundColor: "var(--input-bg)",
+                                }}
+                                className="w-full h-8 px-3 rounded-control border-solid border-foreground/15 text-xs focus:outline-none focus:border-primary"
+                              />
+                            )}
+                          </div>
                         );
                       })}
                     </div>
                   </div>
                 )}
 
-                {qStep === 2 && (
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <label htmlFor="q-notes" className="font-semibold text-foreground">
-                        Any extra token notes?
-                      </label>
-                      <span className="text-[10px] text-muted-foreground">Optional</span>
+                {activeStep === 2 && (
+                  <div className="space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="space-y-0.5">
+                        <label htmlFor="q-notes" className="font-semibold text-foreground block">
+                          Any extra token notes?
+                        </label>
+                        <p className="text-[11px] text-muted-foreground">
+                          Share any layout or token requirements in your own words.
+                        </p>
+                      </div>
+                      <span className="text-[10px] text-muted-foreground shrink-0 pt-0.5">Optional</span>
                     </div>
                     <textarea
                       id="q-notes"
@@ -1864,7 +1965,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 {/* QuestionnaireActions */}
                 <div className="flex items-center justify-between pt-1">
                   <div>
-                    {qStep > 0 && (
+                    {qVariant === "multi-step" && qStep > 0 && (
                       <Button
                         size="xs"
                         variant="ghost"
@@ -1876,20 +1977,20 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     )}
                   </div>
                   <div className="flex items-center gap-1.5">
-                    {qStep === 2 && (
+                    {(activeStep === 2 || qVariant === "multiple") && (
                       <Button
                         size="xs"
                         variant="ghost"
                         disabled={qDisabled}
                         onClick={() => {
-                          setQNotes("");
+                          if (activeStep === 2) setQNotes("");
                           setQSubmitted(true);
                         }}
                       >
                         Skip
                       </Button>
                     )}
-                    {qStep < totalSteps - 1 ? (
+                    {qVariant === "multi-step" && qStep < totalSteps - 1 ? (
                       <Button
                         size="xs"
                         disabled={qDisabled}

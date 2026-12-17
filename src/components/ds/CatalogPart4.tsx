@@ -15,9 +15,9 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [sheetSide, setSheetSide] = useState<"right" | "left" | "top" | "bottom">("right");
   const [sidebarActive, setSidebarActive] = useState<string>("home");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [sidebarVariant, setSidebarVariant] = useState<"sidebar" | "floating" | "inset">("inset");
+  const [sidebarVariant, setSidebarVariant] = useState<"sidebar" | "floating" | "inset">("sidebar");
   const [sidebarSide, setSidebarSide] = useState<"left" | "right">("left");
-  const [skeletonVariant, setSkeletonVariant] = useState<"all" | "avatar" | "card" | "table">("all");
+  const [skeletonVariant, setSkeletonVariant] = useState<"all" | "avatar" | "card" | "table">("avatar");
   const [sliderVal, setSliderVal] = useState(64);
   const [sliderRange, setSliderRange] = useState<[number, number]>([20, 75]);
   const [sliderMode, setSliderMode] = useState<"continuous" | "centered" | "range">("continuous");
@@ -26,6 +26,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [sliderShowVal, setSliderShowVal] = useState(true);
   const [sliderDragging, setSliderDragging] = useState<"single" | "min" | "max" | null>(null);
   const sliderTrackRef = useRef<HTMLDivElement>(null);
+  const [spinnerVariant, setSpinnerVariant] = useState<"default" | "primary" | "badge" | "button">("default");
   const [spinnerSize, setSpinnerSize] = useState<"sm" | "md" | "lg">("md");
   const [spinnerBusy, setSpinnerBusy] = useState(true);
   const [switchStates, setSwitchStates] = useState({ airplane: false, zeroShadow: true, autoDark: false });
@@ -789,6 +790,17 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           toolbar={
             <>
               <PlaygroundSelect
+                label="Variant"
+                value={spinnerVariant}
+                options={[
+                  { value: "default", label: "Default" },
+                  { value: "primary", label: "Primary" },
+                  { value: "badge", label: "Badge" },
+                  { value: "button", label: "Button" },
+                ]}
+                onChange={(v) => setSpinnerVariant(v as typeof spinnerVariant)}
+              />
+              <PlaygroundSelect
                 label="Size"
                 value={spinnerSize}
                 options={[
@@ -805,25 +817,33 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           {(() => {
             const px = spinnerSize === "sm" ? 14 : spinnerSize === "lg" ? 24 : 18;
             return (
-              <div className="flex flex-wrap items-center gap-4 text-xs">
-                <LiveIcon
-                  name="loader"
-                  size={px}
-                  className={cn("text-muted-foreground", spinnerBusy && "animate-spin")}
-                />
-                <LiveIcon
-                  name="loader"
-                  size={px}
-                  className={cn("text-primary", spinnerBusy && "animate-spin")}
-                />
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted text-foreground font-medium text-[11px]">
-                  <LiveIcon name="loader" size={12} className={spinnerBusy ? "animate-spin" : ""} />
-                  {spinnerBusy ? "Syncing" : "Idle"}
-                </span>
-                <Button size="sm" disabled={spinnerBusy} onClick={() => toast.info("Triggered action")}>
-                  {spinnerBusy && <LiveIcon name="loader" size={14} className="animate-spin" />}
-                  {spinnerBusy ? "Compiling…" : "Compile"}
-                </Button>
+              <div className="flex items-center justify-center text-xs">
+                {spinnerVariant === "default" && (
+                  <LiveIcon
+                    name="loader"
+                    size={px}
+                    className={cn("text-muted-foreground", spinnerBusy && "animate-spin")}
+                  />
+                )}
+                {spinnerVariant === "primary" && (
+                  <LiveIcon
+                    name="loader"
+                    size={px}
+                    className={cn("text-primary", spinnerBusy && "animate-spin")}
+                  />
+                )}
+                {spinnerVariant === "badge" && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted text-foreground font-medium text-[11px]">
+                    <LiveIcon name="loader" size={px === 24 ? 14 : 12} className={spinnerBusy ? "animate-spin" : ""} />
+                    {spinnerBusy ? "Syncing" : "Idle"}
+                  </span>
+                )}
+                {spinnerVariant === "button" && (
+                  <Button size="sm" disabled={spinnerBusy} onClick={() => toast.info("Triggered action")}>
+                    {spinnerBusy && <LiveIcon name="loader" size={px === 24 ? 16 : 14} className="animate-spin" />}
+                    {spinnerBusy ? "Compiling…" : "Compile"}
+                  </Button>
+                )}
               </div>
             );
           })()}
@@ -1011,7 +1031,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               aria-orientation={tabsOrient}
               className={cn(
                 "shrink-0",
-                tabsVariant === "pill" && "inline-flex p-1 rounded-item bg-muted gap-1",
+                tabsVariant === "pill" && "inline-flex p-1 rounded-control bg-muted gap-1",
                 tabsVariant === "line" &&
                   (tabsOrient === "vertical"
                     ? "flex flex-col border-l border-border"
@@ -1037,7 +1057,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     onClick={() => setTabVal(t.id)}
                     className={cn(
                       "font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer",
-                      tabsVariant === "pill" && "px-3 py-1 rounded-sm",
+                      tabsVariant === "pill" && "px-3 py-1.5 rounded-item",
                       tabsVariant === "pill" &&
                         (active
                           ? "bg-background text-foreground shadow-control"

@@ -24,7 +24,10 @@ export const CatalogPart1: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const show = (id: string) => visibleIds.has(id);
   const { config, scales, updateConfig } = useDesignSystem();
 
+  const [accVariant, setAccVariant] = useState<"basic" | "borders" | "card">("basic");
+  const [accType, setAccType] = useState<"single" | "multiple">("single");
   const [openAcc, setOpenAcc] = useState<string | null>("item-1");
+  const [openAccMulti, setOpenAccMulti] = useState<string[]>(["item-1", "item-2"]);
   const [accDisabled, setAccDisabled] = useState(false);
   const [alertDialogOpen, setAlertDialogOpen] = useState(false);
   const [alertDialogStatus, setAlertDialogStatus] = useState<"default" | "destructive">("destructive");
@@ -121,12 +124,37 @@ export function QuickActions() {
           id="accordion"
           name="Accordion"
           toolbar={
-            <PlaygroundCheck label="Disabled" checked={accDisabled} onChange={setAccDisabled} />
+            <>
+              <PlaygroundSelect
+                label="Variant"
+                value={accVariant}
+                options={[
+                  { value: "basic", label: "Basic" },
+                  { value: "borders", label: "Borders" },
+                  { value: "card", label: "Card" },
+                ]}
+                onChange={(v) => setAccVariant(v as typeof accVariant)}
+              />
+              <PlaygroundSelect
+                label="Type"
+                value={accType}
+                options={[
+                  { value: "single", label: "Single · Collapsible" },
+                  { value: "multiple", label: "Multiple" },
+                ]}
+                onChange={(v) => setAccType(v as typeof accType)}
+              />
+              <PlaygroundCheck label="Disabled" checked={accDisabled} onChange={setAccDisabled} className="ml-auto" />
+            </>
           }
         >
           <div
+            style={accVariant === "borders" ? { borderWidth: "var(--border-width)" } : undefined}
             className={cn(
-              "divide-y divide-border w-full max-w-md",
+              "w-full max-w-md",
+              accVariant === "basic" && "divide-y divide-border",
+              accVariant === "borders" && "rounded-card border-solid border-border divide-y divide-border overflow-hidden",
+              accVariant === "card" && "space-y-2",
               accDisabled && "opacity-45 pointer-events-none"
             )}
           >
@@ -134,7 +162,7 @@ export function QuickActions() {
               {
                 id: "item-1",
                 q: "Is it accessible?",
-                a: "Yes. It adheres to the WAI-ARIA disclosure design pattern with clean hairline dividers.",
+                a: "Yes. It adheres to the WAI-ARIA disclosure design pattern with clean keyboard navigation.",
               },
               {
                 id: "item-2",
@@ -147,25 +175,45 @@ export function QuickActions() {
                 a: "Yes. Open the bottom-right Export tab to download or copy DESIGN.md, HTML, CSS, or JSON tokens.",
               },
             ].map((it) => {
-              const isOpen = openAcc === it.id;
+              const isOpen =
+                accType === "multiple" ? openAccMulti.includes(it.id) : openAcc === it.id;
+              const toggleItem = () => {
+                if (accType === "multiple") {
+                  setOpenAccMulti((prev) =>
+                    prev.includes(it.id) ? prev.filter((x) => x !== it.id) : [...prev, it.id]
+                  );
+                } else {
+                  setOpenAcc(isOpen ? null : it.id);
+                }
+              };
               return (
-                <div key={it.id} className="py-2.5 first:pt-0 last:pb-0">
+                <div
+                  key={it.id}
+                  style={accVariant === "card" ? { borderWidth: "var(--border-width)" } : undefined}
+                  className={cn(
+                    accVariant === "basic" && "py-2.5 first:pt-0 last:pb-0",
+                    accVariant === "borders" && "px-4 py-3",
+                    accVariant === "card" && "ds-surface rounded-card border-solid border-foreground/15 bg-card px-4 py-3"
+                  )}
+                >
                   <button
                     type="button"
-                    onClick={() => setOpenAcc(isOpen ? null : it.id)}
-                    className="w-full flex items-center justify-between text-left text-sm font-medium text-foreground hover:opacity-80 cursor-pointer py-1"
+                    aria-expanded={isOpen}
+                    disabled={accDisabled}
+                    onClick={toggleItem}
+                    className="w-full flex items-center justify-between gap-2 text-left text-sm font-medium text-foreground hover:opacity-80 cursor-pointer py-0.5"
                   >
                     <span>{it.q}</span>
                     <LiveIcon
                       name="chevron-down"
                       size={16}
-                      className={`text-muted-foreground transition-transform duration-200 ${
+                      className={`text-muted-foreground shrink-0 transition-transform duration-200 ${
                         isOpen ? "rotate-180" : ""
                       }`}
                     />
                   </button>
                   {isOpen && (
-                    <p className="text-xs text-muted-foreground pt-1.5 pb-1 leading-relaxed">
+                    <p className="text-xs text-muted-foreground pt-1.5 pb-0.5 leading-relaxed">
                       {it.a}
                     </p>
                   )}
@@ -1533,8 +1581,13 @@ export function QuickActions() {
                 )}
               >
                 {cardType === "media" && (
-                  <div className="h-32 w-full bg-muted flex items-center justify-center">
-                    <LiveIcon name="image" size={24} className="text-muted-foreground/60" />
+                  <div className="h-36 w-full bg-muted overflow-hidden">
+                    <img
+                      src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=720&q=80"
+                      alt="Minimalist collaborative workspace"
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
                   </div>
                 )}
 
