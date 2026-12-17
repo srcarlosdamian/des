@@ -37,7 +37,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
     };
   }, [navTab]);
   const [page, setPage] = useState(2);
-  const [pageVariant, setPageVariant] = useState<"all" | "default" | "simple" | "icons" | "table">("all");
+  const [pageVariant, setPageVariant] = useState<"default" | "simple" | "icons" | "table" | "all">("default");
   const [pageEllipsis, setPageEllipsis] = useState(true);
   const [pageRowsPerPage, setPageRowsPerPage] = useState("25");
   const [popOpen, setPopOpen] = useState(false);
@@ -1195,11 +1195,11 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 label="Variant"
                 value={pageVariant}
                 options={[
-                  { value: "all", label: "All" },
                   { value: "default", label: "Default" },
                   { value: "simple", label: "Simple" },
                   { value: "icons", label: "Icons Only" },
                   { value: "table", label: "Data Table" },
+                  { value: "all", label: "All" },
                 ]}
                 onChange={(v) => setPageVariant(v as typeof pageVariant)}
               />
@@ -1256,7 +1256,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                           <Button
                             key={item}
                             size="icon-sm"
-                            variant={currentPage === item ? "default" : "ghost"}
+                            variant={currentPage === item ? "outline" : "ghost"}
                             aria-current={currentPage === item ? "page" : undefined}
                             disabled={pageDisabled}
                             onClick={() => setPage(item)}
@@ -1290,7 +1290,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                         <Button
                           key={n}
                           size="icon-sm"
-                          variant={currentPage === n ? "default" : "ghost"}
+                          variant={currentPage === n ? "outline" : "ghost"}
                           aria-current={currentPage === n ? "page" : undefined}
                           disabled={pageDisabled}
                           onClick={() => setPage(n)}
