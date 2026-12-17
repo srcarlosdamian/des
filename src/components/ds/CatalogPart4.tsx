@@ -12,8 +12,11 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetSide, setSheetSide] = useState<"right" | "left" | "top" | "bottom">("right");
-  const [sidebarActive, setSidebarActive] = useState<"overview" | "tokens" | "settings">("overview");
+  const [sidebarActive, setSidebarActive] = useState<string>("home");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarVariant, setSidebarVariant] = useState<"sidebar" | "floating" | "inset">("inset");
+  const [sidebarSide, setSidebarSide] = useState<"left" | "right">("left");
+  const [sidebarSubOpen, setSidebarSubOpen] = useState(true);
   const [skeletonVariant, setSkeletonVariant] = useState<"all" | "avatar" | "card" | "table">("all");
   const [sliderVal, setSliderVal] = useState(64);
   const [sliderRange, setSliderRange] = useState<[number, number]>([20, 75]);
@@ -209,53 +212,253 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="sidebar"
           name="Sidebar"
           toolbar={
-            <PlaygroundCheck label="Collapsed" checked={sidebarCollapsed} onChange={setSidebarCollapsed} />
+            <>
+              <PlaygroundSelect
+                label="Variant"
+                value={sidebarVariant}
+                options={[
+                  { value: "inset", label: "Inset" },
+                  { value: "sidebar", label: "Sidebar" },
+                  { value: "floating", label: "Floating" },
+                ]}
+                onChange={(v) => setSidebarVariant(v as typeof sidebarVariant)}
+              />
+              <PlaygroundSelect
+                label="Side"
+                value={sidebarSide}
+                options={[
+                  { value: "left", label: "Left" },
+                  { value: "right", label: "Right" },
+                ]}
+                onChange={(v) => setSidebarSide(v as typeof sidebarSide)}
+              />
+              <PlaygroundCheck
+                label="Collapsed"
+                checked={sidebarCollapsed}
+                onChange={setSidebarCollapsed}
+                className="ml-auto"
+              />
+            </>
           }
         >
           <div
             style={{ borderWidth: "var(--border-width)" }}
             className={cn(
-              "rounded-box border-solid border-foreground/10 bg-sidebar p-2.5 space-y-1 text-xs transition-all",
-              sidebarCollapsed ? "w-14" : "w-full max-w-[240px]"
+              "w-full max-w-xl h-80 rounded-card border-solid border-foreground/15 overflow-hidden flex text-xs",
+              sidebarVariant === "inset" ? "bg-sidebar p-2 gap-2" : "bg-background",
+              sidebarVariant === "floating" && "p-2 gap-2 bg-muted/30",
+              sidebarSide === "right" && "flex-row-reverse"
             )}
           >
-            {!sidebarCollapsed && (
-              <div className="flex items-center justify-between px-2 pb-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Workspace
-                </span>
-                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
-                  v2
-                </span>
-              </div>
-            )}
-            {(
-              [
-                { id: "overview", icon: "grid", label: "Overview" },
-                { id: "tokens", icon: "layers", label: "Des Tokens" },
-                { id: "settings", icon: "settings", label: "Settings" },
-              ] as const
-            ).map((item) => {
-              const active = sidebarActive === item.id;
-              return (
+            {/* Sidebar */}
+            <aside
+              style={
+                sidebarVariant === "floating"
+                  ? { borderWidth: "var(--border-width)" }
+                  : undefined
+              }
+              className={cn(
+                "bg-sidebar flex flex-col justify-between transition-all duration-200 shrink-0",
+                sidebarCollapsed ? "w-12" : "w-52",
+                sidebarVariant === "sidebar" &&
+                  (sidebarSide === "left" ? "border-r border-border/70" : "border-l border-border/70"),
+                sidebarVariant === "floating" &&
+                  "rounded-box border-solid border-foreground/15 shadow-raised"
+              )}
+            >
+              {/* SidebarHeader */}
+              <div className="p-2 border-b border-border/50">
                 <button
-                  key={item.id}
                   type="button"
-                  title={item.label}
-                  onClick={() => setSidebarActive(item.id)}
+                  onClick={() => toast.info("Switch workspace")}
                   className={cn(
-                    "w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-control cursor-pointer transition-colors",
-                    sidebarCollapsed && "justify-center px-0",
-                    active
-                      ? "bg-primary-soft text-foreground font-medium"
-                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                    "w-full flex items-center gap-2 p-1.5 rounded-control hover:bg-muted/70 cursor-pointer transition-colors",
+                    sidebarCollapsed && "justify-center px-0"
                   )}
                 >
-                  <LiveIcon name={item.icon} size={14} className="shrink-0" />
-                  {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                  <span className="h-6 w-6 rounded-control bg-primary text-primary-foreground font-mono text-[10px] font-bold flex items-center justify-center shrink-0">
+                    D
+                  </span>
+                  {!sidebarCollapsed && (
+                    <>
+                      <div className="text-left min-w-0 flex-1">
+                        <div className="font-semibold text-foreground leading-tight truncate">
+                          Des Studio
+                        </div>
+                        <div className="text-[10px] text-muted-foreground leading-tight">
+                          Enterprise
+                        </div>
+                      </div>
+                      <LiveIcon name="chevrons-up-down" size={12} className="text-muted-foreground shrink-0" />
+                    </>
+                  )}
                 </button>
-              );
-            })}
+              </div>
+
+              {/* SidebarContent */}
+              <div className="flex-1 overflow-y-auto p-2 space-y-3">
+                {/* Group 1: Application */}
+                <div className="space-y-0.5">
+                  {!sidebarCollapsed && (
+                    <div className="px-2 pb-1 text-[10px] font-medium text-muted-foreground">
+                      Application
+                    </div>
+                  )}
+                  {(
+                    [
+                      { id: "home", icon: "home", label: "Home" },
+                      { id: "inbox", icon: "mail", label: "Inbox", badge: "12" },
+                      { id: "calendar", icon: "calendar", label: "Calendar" },
+                      { id: "search", icon: "search", label: "Search" },
+                    ] as const
+                  ).map((item) => {
+                    const active = sidebarActive === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        title={item.label}
+                        onClick={() => setSidebarActive(item.id)}
+                        className={cn(
+                          "w-full flex items-center gap-2 px-2 py-1.5 rounded-control cursor-pointer transition-colors",
+                          sidebarCollapsed && "justify-center px-0",
+                          active
+                            ? "bg-accent text-accent-foreground font-medium"
+                            : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                        )}
+                      >
+                        <LiveIcon name={item.icon} size={14} className="shrink-0" />
+                        {!sidebarCollapsed && (
+                          <>
+                            <span className="truncate flex-1 text-left">{item.label}</span>
+                            {"badge" in item && item.badge && (
+                              <span className="font-mono text-[10px] px-1.5 py-0.2 rounded-full bg-muted text-muted-foreground">
+                                {item.badge}
+                              </span>
+                            )}
+                          </>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Group 2: Submenu */}
+                {!sidebarCollapsed && (
+                  <div className="space-y-0.5">
+                    <div className="px-2 pb-1 text-[10px] font-medium text-muted-foreground">
+                      Projects
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSidebarSubOpen((o) => !o)}
+                      className="w-full flex items-center gap-2 px-2 py-1.5 rounded-control text-muted-foreground hover:bg-muted/60 hover:text-foreground cursor-pointer transition-colors"
+                    >
+                      <LiveIcon name="layers" size={14} className="shrink-0" />
+                      <span className="flex-1 text-left truncate">Design Tokens</span>
+                      <LiveIcon
+                        name="chevron-down"
+                        size={12}
+                        className={cn("transition-transform", sidebarSubOpen && "rotate-180")}
+                      />
+                    </button>
+                    {sidebarSubOpen && (
+                      <div className="ml-4 pl-2.5 border-l border-border/70 space-y-0.5">
+                        {["Colors", "Typography"].map((sub) => {
+                          const id = `sub-${sub.toLowerCase()}`;
+                          const active = sidebarActive === id;
+                          return (
+                            <button
+                              key={sub}
+                              type="button"
+                              onClick={() => setSidebarActive(id)}
+                              className={cn(
+                                "w-full text-left px-2 py-1 rounded-control text-[11px] cursor-pointer transition-colors",
+                                active
+                                  ? "bg-accent text-accent-foreground font-medium"
+                                  : "text-muted-foreground hover:text-foreground"
+                              )}
+                            >
+                              {sub}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* SidebarFooter */}
+              <div className="p-2 border-t border-border/50">
+                <button
+                  type="button"
+                  onClick={() => toast.info("Account settings")}
+                  className={cn(
+                    "w-full flex items-center gap-2 p-1.5 rounded-control hover:bg-muted/70 cursor-pointer transition-colors",
+                    sidebarCollapsed && "justify-center px-0"
+                  )}
+                >
+                  <span className="h-6 w-6 rounded-full bg-muted text-foreground font-mono text-[10px] font-semibold flex items-center justify-center shrink-0">
+                    CD
+                  </span>
+                  {!sidebarCollapsed && (
+                    <>
+                      <div className="text-left min-w-0 flex-1">
+                        <div className="font-medium text-foreground leading-tight truncate">
+                          Carlos Damian
+                        </div>
+                        <div className="text-[10px] text-muted-foreground leading-tight truncate">
+                          team@des.system
+                        </div>
+                      </div>
+                      <LiveIcon name="chevrons-up-down" size={12} className="text-muted-foreground shrink-0" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </aside>
+
+            {/* SidebarInset (Main App Canvas) */}
+            <div
+              style={
+                sidebarVariant === "inset"
+                  ? { borderWidth: "var(--border-width)" }
+                  : undefined
+              }
+              className={cn(
+                "flex-1 min-w-0 flex flex-col bg-background",
+                sidebarVariant === "inset" && "rounded-box border-solid border-foreground/10 shadow-card"
+              )}
+            >
+              <header className="h-10 px-3 border-b border-border/60 flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  aria-label="Toggle sidebar"
+                  onClick={() => setSidebarCollapsed((c) => !c)}
+                  className="h-7 w-7 rounded-control hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+                >
+                  <LiveIcon name="panel-right" size={14} />
+                </button>
+                <span className="h-3.5 w-px bg-border" />
+                <span className="font-medium text-foreground capitalize">
+                  {sidebarActive.replace(/^sub-/, "")}
+                </span>
+              </header>
+              <div className="flex-1 p-3 grid grid-cols-2 gap-2">
+                <div className="rounded-control bg-muted/50 p-2.5 flex flex-col justify-between">
+                  <span className="text-[10px] font-mono text-muted-foreground">TOKENS</span>
+                  <span className="text-sm font-semibold tabular-nums">124</span>
+                </div>
+                <div className="rounded-control bg-muted/50 p-2.5 flex flex-col justify-between">
+                  <span className="text-[10px] font-mono text-muted-foreground">COMPONENTS</span>
+                  <span className="text-sm font-semibold tabular-nums">65</span>
+                </div>
+                <div className="col-span-2 rounded-control bg-muted/35 p-2.5 text-[11px] text-muted-foreground">
+                  Click the trigger icon or items to test <code className="font-mono">SidebarProvider</code> collapse &amp; inset layout.
+                </div>
+              </div>
+            </div>
           </div>
         </ComponentDocCard>
       )}
