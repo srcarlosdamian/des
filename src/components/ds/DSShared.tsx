@@ -4,7 +4,7 @@ import { cn, copyToClipboard } from "@/lib/utils";
 import { useDesignSystem } from "@/context/DesignSystemContext";
 import { ALL_CATALOG_ITEMS } from "./CatalogRegistry";
 import { LiveIcon } from "./LiveIcon";
-import { SYSTEM_COLORS } from "@/lib/colorEngine";
+import { TAILWIND_SCALES, SHADE_STEPS } from "@/lib/colorEngine";
 
 export const Badge: React.FC<{
   variant?:
@@ -345,55 +345,79 @@ export const ComponentDocCard: React.FC<{
   );
 };
 
+const BASIC_TAILWIND_KEYS = [
+  "red",
+  "orange",
+  "amber",
+  "green",
+  "teal",
+  "cyan",
+  "blue",
+  "indigo",
+  "purple",
+  "pink",
+] as const;
+
 export const SystemColorsGrid: React.FC = () => {
-  const { resolvedMode } = useDesignSystem();
+  const scales = BASIC_TAILWIND_KEYS.map((k) =>
+    TAILWIND_SCALES.find((s) => s.key === k)
+  ).filter((s): s is NonNullable<typeof s> => Boolean(s));
+
   return (
-    <div className="space-y-2">
+    <div className="space-y-5 pt-4 border-t border-border/60">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-foreground">System Colors</span>
+          <span className="text-xs font-semibold text-foreground">Tailwind Utility Scales</span>
           <span className="font-mono text-[10px] text-muted-foreground">
-            iOS &amp; Tailwind semantic · {resolvedMode === "dark" ? "Dark" : "Light"} calibrated
+            50–950 · Semantic &amp; status tokens
           </span>
         </div>
-        <span className="font-mono text-[11px] text-muted-foreground">Alerts · Badges · Charts</span>
+        <span className="font-mono text-[11px] text-muted-foreground">
+          Click any swatch to copy hex
+        </span>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-1.5">
-        {SYSTEM_COLORS.map((item) => {
-          const hex = resolvedMode === "dark" ? item.darkHex : item.lightHex;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={async () => {
-                await copyToClipboard(hex);
-                toast.success(`Copied ${item.name} (${hex})`);
-              }}
-              title={`${item.name} · ${item.tailwind} · ${item.role} · ${hex}`}
-              className="group text-left rounded-lg overflow-hidden bg-muted transition-all hover:opacity-90 cursor-pointer"
-            >
-              <div
-                className="h-11 w-full p-1.5 flex items-end justify-between"
-                style={{ backgroundColor: hex }}
-              >
-                <span
-                  className={cn(
-                    "font-mono text-[10px] font-medium",
-                    item.isLight ? "text-neutral-900" : "text-white"
-                  )}
-                >
-                  {item.name}
-                </span>
-              </div>
-              <div className="px-1.5 py-1 space-y-0.5">
-                <div className="font-mono text-[9px] text-foreground/80 truncate">{hex}</div>
-                <div className="font-mono text-[9px] text-muted-foreground truncate">
-                  {item.tailwind}
-                </div>
-              </div>
-            </button>
-          );
-        })}
+      <div className="space-y-4">
+        {scales.map((scale) => (
+          <div key={scale.key} className="space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-foreground">{scale.name}</span>
+              <span className="font-mono text-[11px] text-muted-foreground">
+                {scale.key}-50..950
+              </span>
+            </div>
+            <div className="grid grid-cols-6 sm:grid-cols-11 gap-1.5">
+              {SHADE_STEPS.map((step) => {
+                const hex = scale.shades[step];
+                const isLight = Number(step) <= 400;
+                return (
+                  <div key={step} className="space-y-1">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await copyToClipboard(hex);
+                        toast.success(`Copied ${scale.key}-${step} (${hex})`);
+                      }}
+                      title={`${scale.key}-${step}: ${hex}`}
+                      aria-label={`Copy ${scale.name} ${step} (${hex})`}
+                      style={{
+                        backgroundColor: hex,
+                        color: isLight ? "#171717" : "#FFFFFF",
+                      }}
+                      className="w-full h-10 rounded-item border border-foreground/15 flex items-center justify-center font-mono text-[10px] cursor-pointer transition-transform hover:scale-[1.03]"
+                    >
+                      <span className="opacity-0 hover:opacity-100 transition-opacity">
+                        {hex}
+                      </span>
+                    </button>
+                    <div className="text-center font-mono text-[10px] text-muted-foreground">
+                      {step}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
