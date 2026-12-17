@@ -867,36 +867,39 @@ export const TestView: React.FC = () => {
                   isMobile ? "grid-cols-1" : "sm:grid-cols-2 lg:grid-cols-3"
                 )}
               >
-                {/* 1. Poster / Campaign Lockup (Tonal + Photo + Wordmark) */}
+                {/* 1. Graphic Brand Poster (CSS vars + rings + oversized symbol) */}
                 <div
                   style={{ borderWidth: "var(--border-width)" }}
-                  className="relative overflow-hidden rounded-card bg-primary/15 border-solid border-border p-4 shadow-card flex flex-col justify-between gap-3 min-h-[240px]"
+                  className="relative overflow-hidden rounded-card bg-primary/20 border-solid border-border p-5 shadow-card flex flex-col items-center justify-between text-center min-h-[240px]"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                      <LiveIcon name="layers" size={14} className="text-primary" scaleWithSystem={false} />
-                      <span>{config.systemName}</span>
-                    </span>
-                    <Badge variant="default" className="font-mono text-[10px]">
-                      Primary
-                    </Badge>
+                  {/* Decorative CSS-var rings & oversized brand symbol */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -left-20 -top-20 h-56 w-56 rounded-full border-[26px] border-secondary/25"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-16 -bottom-20 h-64 w-64 rounded-full border-[28px] border-secondary/25"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 text-primary/15"
+                  >
+                    <LiveIcon name="layers" size={112} scaleWithSystem={false} />
+                  </span>
+
+                  <div className="relative z-10 inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                    <LiveIcon name="layers" size={14} className="text-primary" scaleWithSystem={false} />
+                    <span>{config.systemName}</span>
                   </div>
-                  <div className="relative rounded-[calc(var(--radius-card)*0.75)] overflow-hidden aspect-[16/10] bg-muted">
-                    <img
-                      src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=640&q=80"
-                      alt="Architectural brand backdrop"
-                      loading="lazy"
-                      className="h-full w-full object-cover brightness-75"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex flex-col justify-end p-3.5 text-white">
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-white/75">
-                        Brand System
-                      </span>
-                      <div className="ds-heading text-xl font-bold leading-tight">
-                        {config.systemName} Studio
-                      </div>
-                    </div>
-                  </div>
+
+                  <h3 className="relative z-10 ds-heading text-2xl font-bold leading-[1.1] tracking-tight text-foreground max-w-[210px] my-auto">
+                    Launch Your Design System in Minutes
+                  </h3>
+
+                  <span className="relative z-10 font-mono text-[10px] text-foreground/65">
+                    --primary · --secondary
+                  </span>
                 </div>
 
                 {/* 2. Person / Apparel Live Logo Overlay */}
