@@ -28,6 +28,7 @@ export const TableShowcase: React.FC = () => {
   const [withSearch, setWithSearch] = useState(true);
   const [withColumns, setWithColumns] = useState(true);
   const [withPagination, setWithPagination] = useState(true);
+  const [withFooter, setWithFooter] = useState(true);
 
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState<"workspace" | "tokens">("tokens");
@@ -152,7 +153,7 @@ export const TableShowcase: React.FC = () => {
               setWithPagination(isData);
             }}
           />
-          <div className="flex flex-wrap items-center gap-3.5">
+          <div className="flex flex-wrap items-center gap-3.5 ml-auto">
             <PlaygroundCheck
               label="Selection"
               checked={withSelection}
@@ -170,6 +171,11 @@ export const TableShowcase: React.FC = () => {
               label="Columns"
               checked={withColumns}
               onChange={setWithColumns}
+            />
+            <PlaygroundCheck
+              label="Footer"
+              checked={withFooter}
+              onChange={setWithFooter}
             />
             <PlaygroundCheck
               label="Pagination"
@@ -472,7 +478,7 @@ export const TableShowcase: React.FC = () => {
                 })
               )}
             </tbody>
-            {variant === "basic" && visibleCols.tokens && (
+            {withFooter && visibleCols.tokens && (
               <tfoot>
                 <tr className="ds-table-header font-medium border-t border-border/70">
                   <td
