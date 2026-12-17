@@ -302,7 +302,7 @@ export const BodyInspectorHelper: React.FC<{
   return (
     <div
       data-inspector-helper="true"
-      className="sticky bottom-0 z-30 w-full border-t border-border/70 bg-background/95 backdrop-blur-md"
+      className="shrink-0 z-30 w-full border-t border-border/70 bg-background/95 backdrop-blur-md"
     >
       <div className="max-w-4xl mx-auto px-5 sm:px-12 h-9 flex items-center justify-between gap-3 text-[11px]">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">

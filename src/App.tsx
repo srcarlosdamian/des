@@ -225,8 +225,9 @@ const StudioWorkspace: React.FC = () => {
         </div>
       )}
 
-      {/* Full-Height Center Canvas */}
-      <main ref={mainRef} className="flex-1 overflow-y-auto relative min-w-0">
+      {/* Full-Height Center Canvas + Fixed Bottom Inspector */}
+      <div className="flex-1 min-w-0 h-full flex flex-col">
+        <main ref={mainRef} className="flex-1 overflow-y-auto relative min-w-0">
         <div className="max-w-4xl mx-auto px-5 sm:px-12 pt-16 pb-10 lg:py-14">
           <ViewErrorBoundary resetKey={cleanPath}>
             <Suspense
@@ -276,8 +277,9 @@ const StudioWorkspace: React.FC = () => {
             </Suspense>
           </ViewErrorBoundary>
         </div>
+        </main>
         <BodyInspectorHelper mainRef={mainRef} />
-      </main>
+      </div>
 
       {/* Right Collapsible Configurator Rail & Bottom Export Tab */}
       <RightSettingsDock
