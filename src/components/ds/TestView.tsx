@@ -212,6 +212,10 @@ export const TestView: React.FC = () => {
                           ["--muted-foreground" as string]: mutedFg,
                           ["--accent" as string]: s.accentHsl,
                           ["--accent-foreground" as string]: fg,
+                          ["--secondary" as string]: s.mutedHsl,
+                          ["--secondary-foreground" as string]: fg,
+                          ["--primary-soft" as string]: s.mutedHsl,
+                          ["--primary-soft-fg" as string]: fg,
                           ["--border" as string]: s.borderHsl,
                           ["--input" as string]: s.borderHsl,
                           ["--input-bg" as string]:
