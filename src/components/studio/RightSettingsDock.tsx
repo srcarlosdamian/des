@@ -29,6 +29,7 @@ import {
 } from "@/context/DesignSystemContext";
 import {
   ALL_COLOR_SCALES,
+  getContrastRatio,
   type ColorHarmonyMode,
   type ShadeStep,
 } from "@/lib/colorEngine";
@@ -568,7 +569,9 @@ const ColorHexPicker: React.FC<{
   const lang = config.language;
   const safeColor = /^#[0-9A-Fa-f]{6}$/.test(hex) ? hex : "#3B82F6";
   const wcagGrade =
-    contrastRatio >= 7 ? "AAA" : contrastRatio >= 4.5 ? "AA" : "AA+";
+    contrastRatio >= 7 ? "AAA" : contrastRatio >= 4.5 ? "AA" : tr(lang, "Low");
+  const isLow = contrastRatio < 4.5;
+  const isCritical = contrastRatio < 3;
 
   return (
     <div
@@ -606,10 +609,26 @@ const ColorHexPicker: React.FC<{
       />
 
       <span
-        className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-muted text-muted-foreground shrink-0"
-        title={`WCAG 2.1 contrast ratio: ${contrastRatio}:1`}
+        className={cn(
+          "px-1.5 py-0.5 rounded text-[10px] font-mono font-medium shrink-0",
+          isCritical
+            ? "bg-red-500/15 text-red-600 dark:text-red-400"
+            : isLow
+              ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+              : "bg-muted text-muted-foreground"
+        )}
+        title={
+          isLow
+            ? trFormat(lang, "Low WCAG contrast ({ratio}:1, below 4.5:1 AA)", {
+                ratio: contrastRatio,
+              })
+            : trFormat(lang, "WCAG 2.1 contrast ratio: {ratio}:1 ({grade})", {
+                ratio: contrastRatio,
+                grade: wcagGrade,
+              })
+        }
       >
-        {wcagGrade} {contrastRatio}:1
+        {wcagGrade} · {contrastRatio}:1
       </span>
     </div>
   );
@@ -1184,6 +1203,49 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           })
                         }
                       />
+                      {(() => {
+                        const lightBg = config.canvasPureWhite
+                          ? "#FFFFFF"
+                          : scales.neutral[0]?.hex ?? "#FAFAFA";
+                        const darkBg = scales.neutral[10]?.hex ?? "#09090B";
+                        const lightRatio = getContrastRatio(scales.primaryActiveHex, lightBg);
+                        const darkRatio = getContrastRatio(scales.primaryActiveHex, darkBg);
+                        const renderPill = (modeLabel: string, ratio: number) => {
+                          const low = ratio < 4.5;
+                          const badge = ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : tr(lang, "Low");
+                          return (
+                            <span
+                              title={trFormat(
+                                lang,
+                                "{mode} surface vs Primary: {ratio}:1 (WCAG AA requires 4.5:1)",
+                                { mode: modeLabel, ratio }
+                              )}
+                              className={cn(
+                                "inline-flex items-center justify-between gap-1 px-2 py-1 rounded-control text-[10px] font-mono",
+                                low
+                                  ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                                  : "bg-muted text-muted-foreground"
+                              )}
+                            >
+                              <span>{modeLabel}</span>
+                              <span className="font-semibold">
+                                {badge} · {ratio}:1
+                              </span>
+                            </span>
+                          );
+                        };
+                        return (
+                          <div className="pt-1 space-y-1">
+                            <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+                              <span>{tr(lang, "WCAG contrast (Primary vs Canvas)")}</span>
+                            </div>
+                            <div className="grid grid-cols-2 gap-1.5">
+                              {renderPill(tr(lang, "Light"), lightRatio)}
+                              {renderPill(tr(lang, "Dark"), darkRatio)}
+                            </div>
+                          </div>
+                        );
+                      })()}
                     </div>
                   )}
                 </div>
@@ -1470,7 +1532,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     <div className="pb-3.5 pt-1 px-1 space-y-2.5">
                       <ColorHexPicker
                         hex={config.neutralHex}
-                        contrastRatio={21}
+                        contrastRatio={getContrastRatio(
+                          scales.neutral[0]?.hex ?? "#FAFAFA",
+                          scales.neutral[10]?.hex ?? "#09090B"
+                        )}
                         onChange={(hex) =>
                           updateConfig({
                             neutralScaleKey: "custom",

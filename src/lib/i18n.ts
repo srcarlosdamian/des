@@ -686,6 +686,27 @@ const ES_DICT: Record<string, string> = {
   "Components ({selected}/{total})": "Componentes ({selected}/{total})",
   "{lines} lines · {kb} KB": "{lines} líneas · {kb} KB",
   "file.": ".",
+
+  // Upstream dev additions (Brand in Use & WCAG contrast)
+  Low: "Bajo",
+  "Low WCAG contrast ({ratio}:1, below 4.5:1 AA)":
+    "Contraste WCAG bajo ({ratio}:1, por debajo de 4.5:1 AA)",
+  "WCAG 2.1 contrast ratio: {ratio}:1 ({grade})":
+    "Relación de contraste WCAG 2.1: {ratio}:1 ({grade})",
+  "{mode} surface vs Primary: {ratio}:1 (WCAG AA requires 4.5:1)":
+    "Superficie {mode} vs Primario: {ratio}:1 (WCAG AA requiere 4.5:1)",
+  "WCAG contrast (Primary vs Canvas)": "Contraste WCAG (Primario vs Lienzo)",
+  "Launch Your Design System in Minutes": "Lanza tu sistema de diseño en minutos",
+  "DARK APPAREL": "INDUMENTARIA OSCURA",
+  "Primary Ink": "Tinta primaria",
+  "Live primary mark over dark surface": "Marca primaria en vivo sobre superficie oscura",
+  Balance: "Saldo",
+  Tokens: "Tokens",
+  MEMBER: "MIEMBRO",
+  "ROLE VARIATIONS": "VARIACIONES DE ROL",
+  role: "rol",
+  roles: "roles",
+  "BRAND PATTERN": "PATRÓN DE MARCA",
 };
 
 export function tr(lang: AppLanguage, en: string): string {
