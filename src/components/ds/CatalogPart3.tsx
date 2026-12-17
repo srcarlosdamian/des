@@ -66,7 +66,12 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [progressVariant, setProgressVariant] = useState<"all" | "default" | "segmented" | "quota" | "indeterminate">("all");
   const [progressSize, setProgressSize] = useState<"sm" | "md" | "lg">("md");
   const [progressLabel, setProgressLabel] = useState(true);
-  const [qChoice, setQChoice] = useState<string>("phosphor");
+  const [qStep, setQStep] = useState(0);
+  const [qChoice, setQChoice] = useState<string>("lucide");
+  const [qMulti, setQMulti] = useState<string[]>(["cards", "controls"]);
+  const [qNotes, setQNotes] = useState("");
+  const [qSubmitted, setQSubmitted] = useState(false);
+  const [qShowProgress, setQShowProgress] = useState(true);
   const [radioPlan, setRadioPlan] = useState("studio");
   const [radioVariant, setRadioVariant] = useState<"cards" | "list" | "horizontal">("cards");
   const [radioInvalid, setRadioInvalid] = useState(false);
@@ -1690,51 +1695,240 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="questionnaire"
           name="Questionnaire"
           toolbar={
-            <PlaygroundCheck label="Disabled" checked={qDisabled} onChange={setQDisabled} />
+            <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+              <PlaygroundCheck label="Progress" checked={qShowProgress} onChange={setQShowProgress} />
+              <PlaygroundCheck label="Disabled" checked={qDisabled} onChange={setQDisabled} />
+            </div>
           }
         >
-          <div
-            className={cn(
-              "space-y-2.5 text-xs w-full max-w-md",
-              qDisabled && "opacity-45 pointer-events-none"
-            )}
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-foreground">
-                Which icon library should this project use?
-              </span>
-              <span className="font-mono text-[10px] text-muted-foreground">1 / 1</span>
-            </div>
-            <div className="space-y-1.5">
-              {[
-                { id: "phosphor", label: "(Recommended) Phosphor Icons — 6 multi-style weights" },
-                { id: "tabler", label: "Tabler Icons — 5,900+ technical SaaS icons" },
-                { id: "lucide", label: "Lucide React — Native shadcn default" },
-              ].map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setQChoice(opt.id)}
-                  className={`w-full text-left px-3 py-2 rounded-box border transition-colors cursor-pointer flex items-center justify-between ${
-                    qChoice === opt.id
-                      ? "border-primary bg-primary-soft/60 font-medium"
-                      : "border-border/70 hover:bg-muted"
-                  }`}
+          {(() => {
+            const totalSteps = 3;
+            if (qSubmitted) {
+              return (
+                <div
+                  style={{ borderWidth: "var(--border-width)" }}
+                  className={cn(
+                    "ds-surface w-full max-w-md rounded-card border-solid border-foreground/15 bg-card p-5 text-xs space-y-3",
+                    qDisabled && "opacity-45 pointer-events-none"
+                  )}
                 >
-                  <span>{opt.label}</span>
-                  <span
-                    className={`h-3.5 w-3.5 rounded-full border-px flex items-center justify-center ${
-                      qChoice === opt.id ? "border-foreground" : "border-muted-foreground"
-                    }`}
+                  <div className="flex items-center gap-2 font-semibold text-foreground">
+                    <LiveIcon name="check-circle" size={16} className="text-emerald-500" />
+                    <span>Preferences saved</span>
+                  </div>
+                  <p className="text-muted-foreground">
+                    Icon library: <span className="font-mono text-foreground">{qChoice}</span> ·
+                    Borders:{" "}
+                    <span className="font-mono text-foreground">
+                      {qMulti.length ? qMulti.join(", ") : "none"}
+                    </span>
+                    {qNotes.trim() ? ` · Notes: "${qNotes.trim()}"` : ""}
+                  </p>
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    disabled={qDisabled}
+                    onClick={() => {
+                      setQSubmitted(false);
+                      setQStep(0);
+                    }}
                   >
-                    {qChoice === opt.id && (
-                      <span className="h-2 w-2 rounded-full bg-foreground" />
+                    Start over
+                  </Button>
+                </div>
+              );
+            }
+
+            return (
+              <div
+                style={{ borderWidth: "var(--border-width)" }}
+                className={cn(
+                  "ds-surface w-full max-w-md rounded-card border-solid border-foreground/15 bg-card p-4 space-y-3.5 text-xs",
+                  qDisabled && "opacity-45 pointer-events-none"
+                )}
+              >
+                {qShowProgress && (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                      <span>Setup wizard</span>
+                      <span className="font-mono tabular-nums">
+                        {qStep + 1} / {totalSteps}
+                      </span>
+                    </div>
+                    <div className="h-1 w-full rounded-full bg-muted overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-primary transition-all duration-200"
+                        style={{ width: `${((qStep + 1) / totalSteps) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {qStep === 0 && (
+                  <div className="space-y-2">
+                    <div className="font-semibold text-foreground">
+                      Which icon library should this project use?
+                    </div>
+                    <div className="space-y-1.5">
+                      {[
+                        { id: "lucide", label: "Lucide React — Native shadcn default" },
+                        { id: "phosphor", label: "Phosphor Icons — 6 multi-style weights" },
+                        { id: "tabler", label: "Tabler Icons — Technical SaaS icons" },
+                      ].map((opt) => {
+                        const active = qChoice === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            disabled={qDisabled}
+                            onClick={() => setQChoice(opt.id)}
+                            style={{ borderWidth: "var(--control-border-width)" }}
+                            className={cn(
+                              "w-full text-left px-3 py-2 rounded-control border-solid transition-colors cursor-pointer flex items-center justify-between gap-2",
+                              active
+                                ? "border-primary bg-primary/5 font-medium ring-1 ring-inset ring-primary/40"
+                                : "border-foreground/15 hover:bg-muted/60"
+                            )}
+                          >
+                            <span>{opt.label}</span>
+                            <span
+                              className={cn(
+                                "h-4 w-4 rounded-full ring-1 ring-inset flex items-center justify-center shrink-0",
+                                active ? "ring-primary" : "ring-foreground/35"
+                              )}
+                            >
+                              {active && <span className="h-2 w-2 rounded-full bg-primary" />}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {qStep === 1 && (
+                  <div className="space-y-2">
+                    <div className="font-semibold text-foreground">
+                      Which surfaces should display borders?
+                    </div>
+                    <div className="space-y-1.5">
+                      {[
+                        { id: "cards", label: "Cards & panels" },
+                        { id: "controls", label: "Inputs & selects" },
+                        { id: "tables", label: "Tables & dividers" },
+                      ].map((opt) => {
+                        const checked = qMulti.includes(opt.id);
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            disabled={qDisabled}
+                            onClick={() =>
+                              setQMulti((prev) =>
+                                prev.includes(opt.id)
+                                  ? prev.filter((x) => x !== opt.id)
+                                  : [...prev, opt.id]
+                              )
+                            }
+                            style={{ borderWidth: "var(--control-border-width)" }}
+                            className={cn(
+                              "w-full text-left px-3 py-2 rounded-control border-solid transition-colors cursor-pointer flex items-center justify-between gap-2",
+                              checked
+                                ? "border-primary bg-primary/5 font-medium ring-1 ring-inset ring-primary/40"
+                                : "border-foreground/15 hover:bg-muted/60"
+                            )}
+                          >
+                            <span>{opt.label}</span>
+                            <span
+                              className={cn(
+                                "h-4 w-4 rounded ring-1 ring-inset flex items-center justify-center shrink-0",
+                                checked
+                                  ? "bg-primary text-primary-foreground ring-primary"
+                                  : "ring-foreground/35"
+                              )}
+                            >
+                              {checked && <LiveIcon name="check" size={11} scaleWithSystem={false} />}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {qStep === 2 && (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="q-notes" className="font-semibold text-foreground">
+                        Any extra token notes?
+                      </label>
+                      <span className="text-[10px] text-muted-foreground">Optional</span>
+                    </div>
+                    <textarea
+                      id="q-notes"
+                      disabled={qDisabled}
+                      value={qNotes}
+                      onChange={(e) => setQNotes(e.target.value)}
+                      placeholder="e.g. Keep buttons flat with hairline borders…"
+                      style={{
+                        borderWidth: "var(--control-border-width)",
+                        backgroundColor: "var(--input-bg)",
+                      }}
+                      className="w-full min-h-[72px] px-3 py-2 rounded-control border-solid border-foreground/15 text-xs focus:outline-none focus:border-primary"
+                    />
+                  </div>
+                )}
+
+                {/* QuestionnaireActions */}
+                <div className="flex items-center justify-between pt-1">
+                  <div>
+                    {qStep > 0 && (
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        disabled={qDisabled}
+                        onClick={() => setQStep((s) => Math.max(0, s - 1))}
+                      >
+                        Previous
+                      </Button>
                     )}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {qStep === 2 && (
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        disabled={qDisabled}
+                        onClick={() => {
+                          setQNotes("");
+                          setQSubmitted(true);
+                        }}
+                      >
+                        Skip
+                      </Button>
+                    )}
+                    {qStep < totalSteps - 1 ? (
+                      <Button
+                        size="xs"
+                        disabled={qDisabled}
+                        onClick={() => setQStep((s) => Math.min(totalSteps - 1, s + 1))}
+                      >
+                        Next
+                      </Button>
+                    ) : (
+                      <Button
+                        size="xs"
+                        disabled={qDisabled}
+                        onClick={() => setQSubmitted(true)}
+                      >
+                        Submit
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
