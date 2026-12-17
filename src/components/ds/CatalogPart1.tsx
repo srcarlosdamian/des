@@ -21,6 +21,7 @@ export const CatalogPart1: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const { config, scales } = useDesignSystem();
 
   const [openAcc, setOpenAcc] = useState<string | null>("item-1");
+  const [accDisabled, setAccDisabled] = useState(false);
   const [alertDialogOpen, setAlertDialogOpen] = useState(false);
   const [alertDialogStatus, setAlertDialogStatus] = useState<"default" | "destructive">("destructive");
   const [alertDialogIcon, setAlertDialogIcon] = useState(true);
@@ -104,8 +105,19 @@ export function QuickActions() {
     <>
       {/* #01 ACCORDION */}
       {show("accordion") && (
-        <ComponentDocCard id="accordion" name="Accordion">
-          <div className="divide-y divide-border w-full max-w-md">
+        <ComponentDocCard
+          id="accordion"
+          name="Accordion"
+          toolbar={
+            <PlaygroundCheck label="Disabled" checked={accDisabled} onChange={setAccDisabled} />
+          }
+        >
+          <div
+            className={cn(
+              "divide-y divide-border w-full max-w-md",
+              accDisabled && "opacity-45 pointer-events-none"
+            )}
+          >
             {[
               {
                 id: "item-1",
