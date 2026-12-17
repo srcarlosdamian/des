@@ -707,6 +707,33 @@ const ES_DICT: Record<string, string> = {
   role: "rol",
   roles: "roles",
   "BRAND PATTERN": "PATRÓN DE MARCA",
+
+  // Upstream dev additions (CSS/DESIGN.md importer, Share button, HTML+Tailwind tab, Dual L/D)
+  "Copied {name} ({format})": "{name} copiado ({format})",
+  "Usage · {id}.{format}": "Uso · {id}.{format}",
+  "Tokens applied · No CLI required": "Tokens aplicados · Sin CLI requerido",
+  "Dual L/D": "Dual C/O",
+  "Light Mode (:root)": "Modo claro (:root)",
+  "Dark Mode (.dark)": "Modo oscuro (.dark)",
+  "Dual Light + Dark Validation": "Validación dual Claro + Oscuro",
+  "Both :root and .dark blocks are included in DESIGN.md & CSS export":
+    "Los bloques :root y .dark se incluyen en la exportación de DESIGN.md y CSS",
+  "{name} Preview": "Vista previa de {name}",
+  Active: "Activo",
+  "Body ink, card contrast, input border, and primary CTA rendered with your {mode} tokens.":
+    "Tinta de texto, contraste de tarjeta, borde de entrada y CTA principal renderizados con tus tokens de modo {mode}.",
+  light: "claro",
+  dark: "oscuro",
+  "Copy shareable preset URL": "Copiar URL compartible del preset",
+  Share: "Compartir",
+  "Import Design (CSS / DESIGN.md / JSON)": "Importar diseño (CSS / DESIGN.md / JSON)",
+  Paste: "Pega",
+  "or a": "o un",
+  "Load .css / .md / .uid / .json": "Cargar .css / .md / .uid / .json",
+  "Detected:": "Detectado:",
+  "Auto-completed:": "Autocompletado:",
+  "Ignored {count} external CSS vars safely":
+    "Se ignoraron {count} variables CSS externas de forma segura",
 };
 
 export function tr(lang: AppLanguage, en: string): string {

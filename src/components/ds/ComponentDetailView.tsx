@@ -16,7 +16,8 @@ import { CatalogPart4 } from "./CatalogPart4";
 function buildComponentSnippet(
   id: string,
   name: string,
-  config: DesignSystemConfig
+  config: DesignSystemConfig,
+  format: "tsx" | "html" = "tsx"
 ): string {
   const tag = name.replace(/[^a-zA-Z0-9]/g, "") || "Component";
   const btnRadius = config.buttonRadiusPx ?? config.controlRadiusPx;
@@ -99,6 +100,14 @@ function buildComponentSnippet(
       </button>
     </div>`;
 
+  if (format === "html") {
+    const htmlBody = body
+      .replace(/\bclassName=/g, "class=")
+      .replace(/\bhtmlFor=/g, "for=")
+      .replace(/^\s{4}/gm, "");
+    return `<!-- ${name} · ${config.systemName} (${config.density ?? "comfortable"}, ${config.surfaceStyle}) -->\n${htmlBody}`;
+  }
+
   return `// ${name} · ${config.systemName} (${config.density ?? "comfortable"}, ${config.surfaceStyle}, ${config.iconLibrary})
 export function Example${tag}() {
   return (
@@ -112,6 +121,7 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
   const lang = config.language;
   const [copied, setCopied] = useState(false);
   const [snippetOpen, setSnippetOpen] = useState(false);
+  const [snippetFormat, setSnippetFormat] = useState<"tsx" | "html">("tsx");
   const [examplesOpen, setExamplesOpen] = useState(false);
   const index = ALL_CATALOG_ITEMS.findIndex((c) => c.id === slug);
   const current = index >= 0 ? ALL_CATALOG_ITEMS[index] : null;
@@ -152,13 +162,18 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
     );
   }
 
-  const snippet = buildComponentSnippet(current.id, current.name, config);
+  const snippet = buildComponentSnippet(current.id, current.name, config, snippetFormat);
   const currentName = tr(lang, current.name);
 
   const handleCopySnippet = async () => {
     await copyToClipboard(snippet);
     setCopied(true);
-    toast.success(trFormat(lang, "Copied {name} snippet", { name: currentName }));
+    toast.success(
+      trFormat(lang, "Copied {name} ({format})", {
+        name: currentName,
+        format: snippetFormat.toUpperCase(),
+      })
+    );
     setTimeout(() => setCopied(false), 1400);
   };
 
@@ -243,7 +258,12 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
               scaleWithSystem={false}
               className={`transition-transform duration-150 ${snippetOpen ? "rotate-180" : ""}`}
             />
-            <span>{trFormat(lang, "Usage · {id}.tsx", { id: current.id })}</span>
+            <span>
+              {trFormat(lang, "Usage · {id}.{format}", {
+                id: current.id,
+                format: snippetFormat,
+              })}
+            </span>
           </span>
           <Button
             size="xs"
@@ -258,9 +278,38 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
           </Button>
         </div>
         {snippetOpen && (
-          <pre className="p-4 text-xs font-mono text-foreground overflow-x-auto leading-relaxed">
-            <code>{snippet}</code>
-          </pre>
+          <div>
+            <div className="px-4 py-2 border-b border-border/50 flex items-center justify-between gap-2 bg-muted/20">
+              <div className="inline-flex items-center p-0.5 rounded-control bg-muted gap-0.5">
+                {(
+                  [
+                    { id: "tsx", label: "React TSX" },
+                    { id: "html", label: "HTML + Tailwind" },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setSnippetFormat(tab.id)}
+                    className={
+                      "px-2.5 py-1 rounded-item text-[11px] font-medium transition-colors cursor-pointer " +
+                      (snippetFormat === tab.id
+                        ? "bg-background text-foreground shadow-control"
+                        : "text-muted-foreground hover:text-foreground")
+                    }
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+              <span className="font-mono text-[10px] text-muted-foreground hidden sm:inline">
+                {tr(lang, "Tokens applied · No CLI required")}
+              </span>
+            </div>
+            <pre className="p-4 text-xs font-mono text-foreground overflow-x-auto leading-relaxed">
+              <code>{snippet}</code>
+            </pre>
+          </div>
         )}
       </div>
 

@@ -144,7 +144,7 @@ interface ModeSurfaces {
   borderHex: string;
 }
 
-function resolveExportSurfaces(
+export function resolveExportSurfaces(
   config: DesignSystemConfig,
   scales: ComputedScales
 ): { light: ModeSurfaces; dark: ModeSurfaces } {
