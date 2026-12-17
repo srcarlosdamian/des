@@ -123,7 +123,8 @@ export const PlaygroundCheck: React.FC<{
   label: string;
   checked: boolean;
   onChange: (next: boolean) => void;
-}> = ({ label, checked, onChange }) => {
+  className?: string;
+}> = ({ label, checked, onChange, className }) => {
   const { config } = useDesignSystem();
   const boxRadius = `${Math.min(config.controlRadiusPx, 5)}px`;
   return (
@@ -132,7 +133,10 @@ export const PlaygroundCheck: React.FC<{
       role="checkbox"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground transition-colors select-none cursor-pointer py-0.5"
+      className={cn(
+        "inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground transition-colors select-none cursor-pointer py-0.5",
+        className
+      )}
     >
       <span
         style={

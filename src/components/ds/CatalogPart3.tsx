@@ -66,14 +66,22 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [progressVariant, setProgressVariant] = useState<"all" | "default" | "segmented" | "quota" | "indeterminate">("all");
   const [progressSize, setProgressSize] = useState<"sm" | "md" | "lg">("md");
   const [progressLabel, setProgressLabel] = useState(true);
-  const [qChoice, setQChoice] = useState<string>("phosphor");
+  const [qStep, setQStep] = useState(0);
+  const [qChoice, setQChoice] = useState<string>("lucide");
+  const [qMulti, setQMulti] = useState<string[]>(["cards", "controls"]);
+  const [qNotes, setQNotes] = useState("");
+  const [qSubmitted, setQSubmitted] = useState(false);
+  const [qShowProgress, setQShowProgress] = useState(true);
   const [radioPlan, setRadioPlan] = useState("studio");
   const [radioVariant, setRadioVariant] = useState<"cards" | "list" | "horizontal">("cards");
   const [radioInvalid, setRadioInvalid] = useState(false);
-  const [splitPct, setSplitPct] = useState(55);
-  const [resizableDir, setResizableDir] = useState<"horizontal" | "vertical">("horizontal");
+  const [splitPct, setSplitPct] = useState(50);
+  const [nestedSplitPct, setNestedSplitPct] = useState(35);
+  const [resizableDir, setResizableDir] = useState<"nested" | "horizontal" | "vertical">("nested");
+  const [resizableHandle, setResizableHandle] = useState(true);
   const [resizableDisabled, setResizableDisabled] = useState(false);
   const resizableRef = useRef<HTMLDivElement>(null);
+  const resizableNestedRef = useRef<HTMLDivElement>(null);
   const [scrollOrient, setScrollOrient] = useState<"vertical" | "horizontal">("vertical");
   const [selectOpen, setSelectOpen] = useState(false);
   const [selectValue, setSelectValue] = useState("America/New_York (EST)");
@@ -352,7 +360,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setMarkerVariant(v as typeof markerVariant)}
               />
-              <PlaygroundCheck label="Icon" checked={markerIcon} onChange={setMarkerIcon} />
+              <PlaygroundCheck label="Icon" checked={markerIcon} onChange={setMarkerIcon} className="ml-auto" />
             </>
           }
         >
@@ -726,7 +734,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setMsgStatus(v as typeof msgStatus)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Avatars" checked={msgAvatar} onChange={setMsgAvatar} />
                 <PlaygroundCheck label="Footer" checked={msgFooter} onChange={setMsgFooter} />
                 <PlaygroundCheck label="Reactions" checked={msgReactions} onChange={setMsgReactions} />
@@ -963,7 +971,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setNativeSize(v as typeof nativeSize)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Groups" checked={nativeGroups} onChange={setNativeGroups} />
                 <PlaygroundCheck label="Invalid" checked={nativeInvalid} onChange={setNativeInvalid} />
                 <PlaygroundCheck label="Disabled" checked={nativeDisabled} onChange={setNativeDisabled} />
@@ -1195,7 +1203,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setPageVariant(v as typeof pageVariant)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Ellipsis" checked={pageEllipsis} onChange={setPageEllipsis} />
                 <PlaygroundCheck label="Disabled" checked={pageDisabled} onChange={setPageDisabled} />
               </div>
@@ -1422,7 +1430,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setPopAlign(v as typeof popAlign)}
               />
-              <PlaygroundCheck label="Disabled" checked={popDisabled} onChange={setPopDisabled} />
+              <PlaygroundCheck label="Disabled" checked={popDisabled} onChange={setPopDisabled} className="ml-auto" />
             </>
           }
         >
@@ -1447,7 +1455,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 role="dialog"
                 style={{ borderWidth: "var(--border-width)" }}
                 className={cn(
-                  "absolute top-full mt-2 w-72 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-4 shadow-elevated text-xs space-y-3 z-30",
+                  "ds-pop-in absolute top-full mt-2 w-72 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-4 shadow-elevated text-xs space-y-3 z-30",
                   popAlign === "start" && "left-0",
                   popAlign === "center" && "left-1/2 -translate-x-1/2",
                   popAlign === "end" && "right-0"
@@ -1521,7 +1529,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setProgressSize(v as typeof progressSize)}
               />
-              <PlaygroundCheck label="Label" checked={progressLabel} onChange={setProgressLabel} />
+              <PlaygroundCheck label="Label" checked={progressLabel} onChange={setProgressLabel} className="ml-auto" />
             </>
           }
         >
@@ -1573,15 +1581,24 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                           </Button>
                         ))}
                       </div>
-                      <input
-                        type="range"
-                        min={0}
-                        max={100}
-                        value={progressVal}
-                        aria-label="Progress value"
-                        onChange={(e) => setProgressVal(Number(e.target.value))}
-                        className="w-24 accent-primary cursor-pointer"
-                      />
+                      <div className="flex items-center gap-1">
+                        <Button
+                          size="xs"
+                          variant="outline"
+                          disabled={progressVal <= 0}
+                          onClick={() => setProgressVal((v) => Math.max(0, v - 10))}
+                        >
+                          -10%
+                        </Button>
+                        <Button
+                          size="xs"
+                          variant="outline"
+                          disabled={progressVal >= 100}
+                          onClick={() => setProgressVal((v) => Math.min(100, v + 10))}
+                        >
+                          +10%
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -1687,51 +1704,240 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           id="questionnaire"
           name="Questionnaire"
           toolbar={
-            <PlaygroundCheck label="Disabled" checked={qDisabled} onChange={setQDisabled} />
+            <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+              <PlaygroundCheck label="Progress" checked={qShowProgress} onChange={setQShowProgress} />
+              <PlaygroundCheck label="Disabled" checked={qDisabled} onChange={setQDisabled} />
+            </div>
           }
         >
-          <div
-            className={cn(
-              "space-y-2.5 text-xs w-full max-w-md",
-              qDisabled && "opacity-45 pointer-events-none"
-            )}
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-foreground">
-                Which icon library should this project use?
-              </span>
-              <span className="font-mono text-[10px] text-muted-foreground">1 / 1</span>
-            </div>
-            <div className="space-y-1.5">
-              {[
-                { id: "phosphor", label: "(Recommended) Phosphor Icons — 6 multi-style weights" },
-                { id: "tabler", label: "Tabler Icons — 5,900+ technical SaaS icons" },
-                { id: "lucide", label: "Lucide React — Native shadcn default" },
-              ].map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setQChoice(opt.id)}
-                  className={`w-full text-left px-3 py-2 rounded-box border transition-colors cursor-pointer flex items-center justify-between ${
-                    qChoice === opt.id
-                      ? "border-primary bg-primary-soft/60 font-medium"
-                      : "border-border/70 hover:bg-muted"
-                  }`}
+          {(() => {
+            const totalSteps = 3;
+            if (qSubmitted) {
+              return (
+                <div
+                  style={{ borderWidth: "var(--border-width)" }}
+                  className={cn(
+                    "ds-surface w-full max-w-md rounded-card border-solid border-foreground/15 bg-card p-5 text-xs space-y-3",
+                    qDisabled && "opacity-45 pointer-events-none"
+                  )}
                 >
-                  <span>{opt.label}</span>
-                  <span
-                    className={`h-3.5 w-3.5 rounded-full border-px flex items-center justify-center ${
-                      qChoice === opt.id ? "border-foreground" : "border-muted-foreground"
-                    }`}
+                  <div className="flex items-center gap-2 font-semibold text-foreground">
+                    <LiveIcon name="check-circle" size={16} className="text-emerald-500" />
+                    <span>Preferences saved</span>
+                  </div>
+                  <p className="text-muted-foreground">
+                    Icon library: <span className="font-mono text-foreground">{qChoice}</span> ·
+                    Borders:{" "}
+                    <span className="font-mono text-foreground">
+                      {qMulti.length ? qMulti.join(", ") : "none"}
+                    </span>
+                    {qNotes.trim() ? ` · Notes: "${qNotes.trim()}"` : ""}
+                  </p>
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    disabled={qDisabled}
+                    onClick={() => {
+                      setQSubmitted(false);
+                      setQStep(0);
+                    }}
                   >
-                    {qChoice === opt.id && (
-                      <span className="h-2 w-2 rounded-full bg-foreground" />
+                    Start over
+                  </Button>
+                </div>
+              );
+            }
+
+            return (
+              <div
+                style={{ borderWidth: "var(--border-width)" }}
+                className={cn(
+                  "ds-surface w-full max-w-md rounded-card border-solid border-foreground/15 bg-card p-4 space-y-3.5 text-xs",
+                  qDisabled && "opacity-45 pointer-events-none"
+                )}
+              >
+                {qShowProgress && (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                      <span>Setup wizard</span>
+                      <span className="font-mono tabular-nums">
+                        {qStep + 1} / {totalSteps}
+                      </span>
+                    </div>
+                    <div className="h-1 w-full rounded-full bg-muted overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-primary transition-all duration-200"
+                        style={{ width: `${((qStep + 1) / totalSteps) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {qStep === 0 && (
+                  <div className="space-y-2">
+                    <div className="font-semibold text-foreground">
+                      Which icon library should this project use?
+                    </div>
+                    <div className="space-y-1.5">
+                      {[
+                        { id: "lucide", label: "Lucide React — Native shadcn default" },
+                        { id: "phosphor", label: "Phosphor Icons — 6 multi-style weights" },
+                        { id: "tabler", label: "Tabler Icons — Technical SaaS icons" },
+                      ].map((opt) => {
+                        const active = qChoice === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            disabled={qDisabled}
+                            onClick={() => setQChoice(opt.id)}
+                            style={{ borderWidth: "var(--control-border-width)" }}
+                            className={cn(
+                              "w-full text-left px-3 py-2 rounded-control border-solid transition-colors cursor-pointer flex items-center justify-between gap-2",
+                              active
+                                ? "border-foreground/60 bg-muted/40 font-medium ring-1 ring-inset ring-foreground/20"
+                                : "border-foreground/15 hover:bg-muted/60"
+                            )}
+                          >
+                            <span>{opt.label}</span>
+                            <span
+                              className={cn(
+                                "h-4 w-4 rounded-full ring-1 ring-inset flex items-center justify-center shrink-0",
+                                active ? "ring-primary" : "ring-foreground/35"
+                              )}
+                            >
+                              {active && <span className="h-2 w-2 rounded-full bg-primary" />}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {qStep === 1 && (
+                  <div className="space-y-2">
+                    <div className="font-semibold text-foreground">
+                      Which surfaces should display borders?
+                    </div>
+                    <div className="space-y-1.5">
+                      {[
+                        { id: "cards", label: "Cards & panels" },
+                        { id: "controls", label: "Inputs & selects" },
+                        { id: "tables", label: "Tables & dividers" },
+                      ].map((opt) => {
+                        const checked = qMulti.includes(opt.id);
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            disabled={qDisabled}
+                            onClick={() =>
+                              setQMulti((prev) =>
+                                prev.includes(opt.id)
+                                  ? prev.filter((x) => x !== opt.id)
+                                  : [...prev, opt.id]
+                              )
+                            }
+                            style={{ borderWidth: "var(--control-border-width)" }}
+                            className={cn(
+                              "w-full text-left px-3 py-2 rounded-control border-solid transition-colors cursor-pointer flex items-center justify-between gap-2",
+                              checked
+                                ? "border-foreground/60 bg-muted/40 font-medium ring-1 ring-inset ring-foreground/20"
+                                : "border-foreground/15 hover:bg-muted/60"
+                            )}
+                          >
+                            <span>{opt.label}</span>
+                            <span
+                              className={cn(
+                                "h-4 w-4 rounded ring-1 ring-inset flex items-center justify-center shrink-0",
+                                checked
+                                  ? "bg-primary text-primary-foreground ring-primary"
+                                  : "ring-foreground/35"
+                              )}
+                            >
+                              {checked && <LiveIcon name="check" size={11} scaleWithSystem={false} />}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {qStep === 2 && (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="q-notes" className="font-semibold text-foreground">
+                        Any extra token notes?
+                      </label>
+                      <span className="text-[10px] text-muted-foreground">Optional</span>
+                    </div>
+                    <textarea
+                      id="q-notes"
+                      disabled={qDisabled}
+                      value={qNotes}
+                      onChange={(e) => setQNotes(e.target.value)}
+                      placeholder="e.g. Keep buttons flat with hairline borders…"
+                      style={{
+                        borderWidth: "var(--control-border-width)",
+                        backgroundColor: "var(--input-bg)",
+                      }}
+                      className="w-full min-h-[72px] px-3 py-2 rounded-control border-solid border-foreground/15 text-xs focus:outline-none focus:border-primary"
+                    />
+                  </div>
+                )}
+
+                {/* QuestionnaireActions */}
+                <div className="flex items-center justify-between pt-1">
+                  <div>
+                    {qStep > 0 && (
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        disabled={qDisabled}
+                        onClick={() => setQStep((s) => Math.max(0, s - 1))}
+                      >
+                        Previous
+                      </Button>
                     )}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {qStep === 2 && (
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        disabled={qDisabled}
+                        onClick={() => {
+                          setQNotes("");
+                          setQSubmitted(true);
+                        }}
+                      >
+                        Skip
+                      </Button>
+                    )}
+                    {qStep < totalSteps - 1 ? (
+                      <Button
+                        size="xs"
+                        disabled={qDisabled}
+                        onClick={() => setQStep((s) => Math.min(totalSteps - 1, s + 1))}
+                      >
+                        Next
+                      </Button>
+                    ) : (
+                      <Button
+                        size="xs"
+                        disabled={qDisabled}
+                        onClick={() => setQSubmitted(true)}
+                      >
+                        Submit
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
@@ -1752,7 +1958,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setRadioVariant(v as typeof radioVariant)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Invalid" checked={radioInvalid} onChange={setRadioInvalid} />
                 <PlaygroundCheck label="Disabled" checked={radioDisabled} onChange={setRadioDisabled} />
               </div>
@@ -1779,21 +1985,26 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                           aria-checked={active}
                           disabled={radioDisabled}
                           onClick={() => setRadioPlan(plan.id)}
-                          style={{ borderWidth: "var(--control-border-width)" }}
+                          style={{ borderWidth: "var(--border-width)" }}
                           className={cn(
-                            "p-3 rounded-box border-solid text-left cursor-pointer transition-colors",
-                            radioInvalid && "border-red-500/70",
-                            active
-                              ? "border-primary bg-primary/5"
-                              : "border-foreground/15 hover:bg-muted/40"
+                            "ds-surface p-3 rounded-box border-solid text-left cursor-pointer transition-colors",
+                            radioInvalid
+                              ? "border-red-500/70 ring-1 ring-inset ring-red-500/60"
+                              : active
+                                ? "border-foreground/60 bg-muted/40 ring-1 ring-inset ring-foreground/20"
+                                : "border-foreground/15 bg-card hover:bg-muted/50"
                           )}
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-semibold">{plan.title}</span>
                             <span
                               className={cn(
-                                "h-4 w-4 rounded-full border flex items-center justify-center shrink-0",
-                                active ? "border-primary" : "border-foreground/30"
+                                "h-4 w-4 rounded-full ring-1 ring-inset flex items-center justify-center shrink-0 transition-colors",
+                                radioInvalid
+                                  ? "ring-red-500"
+                                  : active
+                                    ? "ring-primary"
+                                    : "ring-foreground/35"
                               )}
                             >
                               {active && <span className="h-2 w-2 rounded-full bg-primary" />}
@@ -1827,12 +2038,12 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                         >
                           <span
                             className={cn(
-                              "mt-0.5 h-4 w-4 rounded-full border flex items-center justify-center shrink-0 transition-colors",
+                              "mt-0.5 h-4 w-4 rounded-full ring-1 ring-inset flex items-center justify-center shrink-0 transition-colors",
                               radioInvalid
-                                ? "border-red-500"
+                                ? "ring-red-500"
                                 : active
-                                  ? "border-primary"
-                                  : "border-foreground/30 group-hover:border-foreground/60"
+                                  ? "ring-primary"
+                                  : "ring-foreground/35 group-hover:ring-foreground/65"
                             )}
                           >
                             {active && <span className="h-2 w-2 rounded-full bg-primary" />}
@@ -1867,88 +2078,131 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
           toolbar={
             <>
               <PlaygroundSelect
-                label="Direction"
+                label="Layout"
                 value={resizableDir}
                 options={[
+                  { value: "nested", label: "Nested" },
                   { value: "horizontal", label: "Horizontal" },
                   { value: "vertical", label: "Vertical" },
                 ]}
                 onChange={(v) => setResizableDir(v as typeof resizableDir)}
               />
-              <PlaygroundCheck label="Disabled" checked={resizableDisabled} onChange={setResizableDisabled} />
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
+                <PlaygroundCheck label="Handle" checked={resizableHandle} onChange={setResizableHandle} />
+                <PlaygroundCheck label="Disabled" checked={resizableDisabled} onChange={setResizableDisabled} />
+              </div>
             </>
           }
         >
-          <div className={cn("space-y-2 w-full max-w-md", resizableDisabled && "opacity-45 pointer-events-none")}>
-            <div
-              ref={resizableRef}
-              style={{ borderWidth: "var(--border-width)" }}
-              className={cn(
-                "ds-surface rounded-box border-solid border-foreground/15 bg-card overflow-hidden flex text-xs select-none",
-                resizableDir === "horizontal" ? "h-28 flex-row" : "h-40 flex-col"
-              )}
-            >
-              <div
-                style={resizableDir === "horizontal" ? { width: `${splitPct}%` } : { height: `${splitPct}%` }}
-                className="bg-muted/60 flex items-center justify-center font-mono text-[11px] shrink-0"
-              >
-                Canvas ({splitPct}%)
-              </div>
+          {(() => {
+            const isVertical = resizableDir === "vertical";
+            const startResize = (
+              containerEl: HTMLDivElement | null,
+              axis: "horizontal" | "vertical",
+              setter: React.Dispatch<React.SetStateAction<number>>,
+              e: React.PointerEvent
+            ) => {
+              if (resizableDisabled || !containerEl) return;
+              e.preventDefault();
+              const onMove = (ev: PointerEvent) => {
+                const rect = containerEl.getBoundingClientRect();
+                const pct =
+                  axis === "horizontal"
+                    ? ((ev.clientX - rect.left) / rect.width) * 100
+                    : ((ev.clientY - rect.top) / rect.height) * 100;
+                setter(Math.round(Math.min(80, Math.max(20, pct))));
+              };
+              const onUp = () => {
+                window.removeEventListener("pointermove", onMove);
+                window.removeEventListener("pointerup", onUp);
+              };
+              window.addEventListener("pointermove", onMove);
+              window.addEventListener("pointerup", onUp);
+            };
+
+            const renderDivider = (
+              axis: "horizontal" | "vertical",
+              val: number,
+              setter: React.Dispatch<React.SetStateAction<number>>,
+              containerRef: React.RefObject<HTMLDivElement | null>
+            ) => (
               <div
                 role="separator"
-                aria-orientation={resizableDir}
-                aria-valuenow={splitPct}
-                aria-valuemin={25}
-                aria-valuemax={75}
-                tabIndex={0}
-                onPointerDown={(e) => {
-                  e.preventDefault();
-                  const container = resizableRef.current;
-                  if (!container) return;
-                  const onMove = (ev: PointerEvent) => {
-                    const rect = container.getBoundingClientRect();
-                    const pct =
-                      resizableDir === "horizontal"
-                        ? ((ev.clientX - rect.left) / rect.width) * 100
-                        : ((ev.clientY - rect.top) / rect.height) * 100;
-                    setSplitPct(Math.round(Math.min(75, Math.max(25, pct))));
-                  };
-                  const onUp = () => {
-                    window.removeEventListener("pointermove", onMove);
-                    window.removeEventListener("pointerup", onUp);
-                  };
-                  window.addEventListener("pointermove", onMove);
-                  window.addEventListener("pointerup", onUp);
-                }}
+                aria-orientation={axis}
+                aria-valuenow={val}
+                aria-valuemin={20}
+                aria-valuemax={80}
+                tabIndex={resizableDisabled ? -1 : 0}
+                onPointerDown={(e) => startResize(containerRef.current, axis, setter, e)}
                 onKeyDown={(e) => {
-                  if (e.key === "ArrowLeft" || e.key === "ArrowUp") setSplitPct((p) => Math.max(25, p - 5));
-                  if (e.key === "ArrowRight" || e.key === "ArrowDown") setSplitPct((p) => Math.min(75, p + 5));
+                  if (resizableDisabled) return;
+                  if (e.key === "ArrowLeft" || e.key === "ArrowUp") setter((p) => Math.max(20, p - 5));
+                  if (e.key === "ArrowRight" || e.key === "ArrowDown") setter((p) => Math.min(80, p + 5));
                 }}
                 className={cn(
-                  "bg-border/60 hover:bg-primary/20 flex items-center justify-center transition-colors shrink-0",
-                  resizableDir === "horizontal" ? "w-3 cursor-col-resize" : "h-3 cursor-row-resize"
+                  "relative bg-border flex items-center justify-center shrink-0 transition-colors hover:bg-primary/40 focus:outline-none focus-visible:bg-primary",
+                  axis === "horizontal" ? "w-px cursor-col-resize" : "h-px cursor-row-resize"
                 )}
               >
-                <LiveIcon
-                  name="grip-vertical"
-                  size={14}
-                  className={cn("text-muted-foreground", resizableDir === "vertical" && "rotate-90")}
-                />
+                {resizableHandle && (
+                  <div
+                    className={cn(
+                      "z-10 flex items-center justify-center rounded-sm border border-border bg-muted text-muted-foreground",
+                      axis === "horizontal" ? "h-4 w-3" : "h-3 w-4"
+                    )}
+                  >
+                    <LiveIcon
+                      name="grip-vertical"
+                      size={10}
+                      scaleWithSystem={false}
+                      className={axis === "vertical" ? "rotate-90" : undefined}
+                    />
+                  </div>
+                )}
               </div>
-              <div className="flex-1 bg-background flex items-center justify-center font-mono text-[11px]">
-                Inspector ({100 - splitPct}%)
+            );
+
+            return (
+              <div className={cn("w-full max-w-md", resizableDisabled && "opacity-45 pointer-events-none")}>
+                <div
+                  ref={resizableRef}
+                  style={{ borderWidth: "var(--border-width)" }}
+                  className={cn(
+                    "ds-surface h-48 rounded-card border-solid border-foreground/15 bg-background overflow-hidden flex text-xs select-none",
+                    isVertical ? "flex-col" : "flex-row"
+                  )}
+                >
+                  <div
+                    style={isVertical ? { height: `${splitPct}%` } : { width: `${splitPct}%` }}
+                    className="flex items-center justify-center p-4 font-semibold text-foreground shrink-0"
+                  >
+                    One
+                  </div>
+
+                  {renderDivider(isVertical ? "vertical" : "horizontal", splitPct, setSplitPct, resizableRef)}
+
+                  {resizableDir === "nested" ? (
+                    <div ref={resizableNestedRef} className="flex-1 flex flex-col min-w-0 min-h-0">
+                      <div
+                        style={{ height: `${nestedSplitPct}%` }}
+                        className="flex items-center justify-center p-4 font-semibold text-foreground shrink-0"
+                      >
+                        Two
+                      </div>
+                      {renderDivider("vertical", nestedSplitPct, setNestedSplitPct, resizableNestedRef)}
+                      <div className="flex-1 flex items-center justify-center p-4 font-semibold text-foreground">
+                        Three
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex-1 flex items-center justify-center p-4 font-semibold text-foreground">
+                      Two
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-            <input
-              type="range"
-              min={25}
-              max={75}
-              value={splitPct}
-              onChange={(e) => setSplitPct(Number(e.target.value))}
-              aria-label="Resize panels"
-              className="w-full h-1 accent-primary cursor-pointer"
-            />
-          </div>
+            );
+          })()}
         </ComponentDocCard>
       )}
 
@@ -2021,7 +2275,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setSelectSize(v as typeof selectSize)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Groups" checked={selectGroups} onChange={setSelectGroups} />
                 <PlaygroundCheck label="Invalid" checked={selectInvalid} onChange={setSelectInvalid} />
                 <PlaygroundCheck
@@ -2048,7 +2302,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               }}
               className={cn(
                 "ds-field-control w-full px-3.5 rounded-control border-solid border-foreground/15 shadow-input flex items-center justify-between font-medium cursor-pointer transition-colors",
-                selectSize === "sm" ? "h-8" : "h-10",
+                selectSize === "sm" ? "h-8" : "h-9",
                 selectInvalid && "border-red-500 ring-2 ring-red-500/20"
               )}
             >

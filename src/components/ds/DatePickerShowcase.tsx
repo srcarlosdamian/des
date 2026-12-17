@@ -299,6 +299,7 @@ export const DatePickerShowcase: React.FC = () => {
               setDisabled(next);
               if (next) setOpen(false);
             }}
+            className="ml-auto"
           />
         </>
       }
