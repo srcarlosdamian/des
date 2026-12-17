@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { ALL_CATALOG_ITEMS } from "@/components/ds/CatalogRegistry";
 import { LiveIcon } from "@/components/ds/LiveIcon";
 import { cn } from "@/lib/utils";
 
@@ -77,7 +78,7 @@ function describeSidebarElement(
       return {
         badge: "Sidebar · Search",
         title: "Filter",
-        desc: "Filters all 59 components and foundations by name or atomic category.",
+        desc: `Filters all ${ALL_CATALOG_ITEMS.length} components and foundations by name or atomic category.`,
       };
     }
     const link = target.closest<HTMLElement>("a[href]");
@@ -92,7 +93,7 @@ function describeSidebarElement(
       } else if (lower.includes("test") || lower.includes("playground")) {
         desc = "Real-world UI stress test combining your active tokens in full screens.";
       } else if (lower.includes("component")) {
-        desc = "Browse all 59 atomic primitives with interactive variants.";
+        desc = `Browse all ${ALL_CATALOG_ITEMS.length} atomic primitives with interactive variants.`;
       }
       return {
         badge: "Sidebar · Nav",
@@ -111,7 +112,7 @@ function describeSidebarElement(
     }
     return {
       badge: "Sidebar · Docs",
-      desc: "Navigation rail for foundations, styles, and all 59 component specs.",
+      desc: `Navigation rail for foundations, styles, and all ${ALL_CATALOG_ITEMS.length} component specs.`,
     };
   }
 
