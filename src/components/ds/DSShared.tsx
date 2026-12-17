@@ -4,6 +4,7 @@ import { cn, copyToClipboard } from "@/lib/utils";
 import { useDesignSystem } from "@/context/DesignSystemContext";
 import { ALL_CATALOG_ITEMS } from "./CatalogRegistry";
 import { LiveIcon } from "./LiveIcon";
+import { SYSTEM_COLORS } from "@/lib/colorEngine";
 
 export const Badge: React.FC<{
   variant?:
@@ -340,6 +341,60 @@ export const ComponentDocCard: React.FC<{
           <span className="font-mono text-[11px]">/components/{id}</span>
         </div>
       )}
+    </div>
+  );
+};
+
+export const SystemColorsGrid: React.FC = () => {
+  const { resolvedMode } = useDesignSystem();
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-medium text-foreground">System Colors</span>
+          <span className="font-mono text-[10px] text-muted-foreground">
+            iOS &amp; Tailwind semantic · {resolvedMode === "dark" ? "Dark" : "Light"} calibrated
+          </span>
+        </div>
+        <span className="font-mono text-[11px] text-muted-foreground">Alerts · Badges · Charts</span>
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-1.5">
+        {SYSTEM_COLORS.map((item) => {
+          const hex = resolvedMode === "dark" ? item.darkHex : item.lightHex;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={async () => {
+                await copyToClipboard(hex);
+                toast.success(`Copied ${item.name} (${hex})`);
+              }}
+              title={`${item.name} · ${item.tailwind} · ${item.role} · ${hex}`}
+              className="group text-left rounded-lg overflow-hidden bg-muted transition-all hover:opacity-90 cursor-pointer"
+            >
+              <div
+                className="h-11 w-full p-1.5 flex items-end justify-between"
+                style={{ backgroundColor: hex }}
+              >
+                <span
+                  className={cn(
+                    "font-mono text-[10px] font-medium",
+                    item.isLight ? "text-neutral-900" : "text-white"
+                  )}
+                >
+                  {item.name}
+                </span>
+              </div>
+              <div className="px-1.5 py-1 space-y-0.5">
+                <div className="font-mono text-[9px] text-foreground/80 truncate">{hex}</div>
+                <div className="font-mono text-[9px] text-muted-foreground truncate">
+                  {item.tailwind}
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 };

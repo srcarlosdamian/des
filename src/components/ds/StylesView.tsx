@@ -1,7 +1,7 @@
 import React from "react";
 import { toast } from "sonner";
 import { useDesignSystem } from "@/context/DesignSystemContext";
-import { Badge } from "./DSShared";
+import { Badge, SystemColorsGrid } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 import { RouteLink } from "@/lib/router";
 import { cn, copyToClipboard } from "@/lib/utils";
@@ -154,6 +154,8 @@ export const StylesView: React.FC<{ section?: string }> = ({ section }) => {
               </div>
             ))}
           </div>
+
+          <SystemColorsGrid />
         </div>
       )}
 
@@ -187,6 +189,8 @@ export const StylesView: React.FC<{ section?: string }> = ({ section }) => {
               </div>
             ))}
           </div>
+
+          <SystemColorsGrid />
         </div>
       )}
 

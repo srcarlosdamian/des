@@ -698,3 +698,30 @@ export const TAILWIND_SCALES: NamedColorScale[] = [
 ];
 
 export const ALL_COLOR_SCALES: NamedColorScale[] = [...EDITORIAL_SCALES, ...TAILWIND_SCALES];
+
+export interface SystemColorToken {
+  id: string;
+  name: string;
+  tailwind: string;
+  role: string;
+  lightHex: string;
+  darkHex: string;
+  isLight?: boolean;
+}
+
+/**
+ * Standard iOS-calibrated semantic/system colors mapped to Tailwind names
+ * for status, alerts, badges, charts, and destructive actions across modes.
+ */
+export const SYSTEM_COLORS: SystemColorToken[] = [
+  { id: "red", name: "Red", tailwind: "red-500", role: "Errors & destructive", lightHex: "#FF3B30", darkHex: "#FF453A" },
+  { id: "orange", name: "Orange", tailwind: "orange-500", role: "Highlights & warm", lightHex: "#FF9500", darkHex: "#FF9F0A" },
+  { id: "yellow", name: "Yellow", tailwind: "amber-400", role: "Warnings & pending", lightHex: "#FFCC00", darkHex: "#FFD60A", isLight: true },
+  { id: "green", name: "Green", tailwind: "green-500", role: "Success & active", lightHex: "#34C759", darkHex: "#30D158" },
+  { id: "teal", name: "Teal", tailwind: "teal-500", role: "Secondary accent", lightHex: "#00C7BE", darkHex: "#63E6E2", isLight: true },
+  { id: "cyan", name: "Cyan", tailwind: "cyan-500", role: "Info & charts", lightHex: "#32ADE6", darkHex: "#64D2FF", isLight: true },
+  { id: "blue", name: "Blue", tailwind: "blue-500", role: "Links & info", lightHex: "#007AFF", darkHex: "#0A84FF" },
+  { id: "indigo", name: "Indigo", tailwind: "indigo-500", role: "AI & deep accents", lightHex: "#5856D6", darkHex: "#5E5CE6" },
+  { id: "purple", name: "Purple", tailwind: "purple-500", role: "Tags & categories", lightHex: "#AF52DE", darkHex: "#BF5AF2" },
+  { id: "pink", name: "Pink", tailwind: "pink-500", role: "Reactions & alerts", lightHex: "#FF2D55", darkHex: "#FF375F" },
+];
