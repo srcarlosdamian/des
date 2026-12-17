@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useDesignSystem } from "@/context/DesignSystemContext";
 import { cn } from "@/lib/utils";
-import { Badge, Card, Input, Select } from "./DSShared";
+import { Badge, Card, Input, RangeSlider, Select } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 
 type ViewportMode = "desktop" | "mobile";
@@ -798,14 +798,12 @@ export const TestView: React.FC = () => {
                       <span className="text-muted-foreground">Display Brightness</span>
                       <span className="font-mono tabular-nums text-foreground">{brightness}%</span>
                     </div>
-                    <input
-                      type="range"
+                    <RangeSlider
                       min={10}
                       max={100}
                       value={brightness}
-                      onChange={(e) => setBrightness(Number(e.target.value))}
-                      aria-label="Display brightness"
-                      className="w-full accent-[hsl(var(--primary))] cursor-pointer"
+                      onChange={setBrightness}
+                      ariaLabel="Display brightness"
                     />
                   </div>
                   <div className="rounded-control bg-muted/60 border-solid border-[length:var(--control-border-width)] border-border/60 p-2.5 flex items-center justify-between gap-3">

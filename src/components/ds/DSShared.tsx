@@ -398,3 +398,92 @@ export const SystemColorsGrid: React.FC = () => {
     </div>
   );
 };
+
+export const RangeSlider: React.FC<{
+  min?: number;
+  max?: number;
+  step?: number;
+  value: number;
+  onChange: (value: number) => void;
+  ariaLabel?: string;
+  centered?: boolean;
+}> = ({ min = 0, max = 100, step = 1, value, onChange, ariaLabel, centered = false }) => {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [dragging, setDragging] = useState(false);
+
+  const clampStep = (raw: number) => {
+    const stepped = Math.round((raw - min) / step) * step + min;
+    return Math.max(min, Math.min(max, Number(stepped.toFixed(6))));
+  };
+
+  const updateFromClientX = (clientX: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+    onChange(clampStep(min + ratio * (max - min)));
+  };
+
+  const span = Math.max(1e-6, max - min);
+  const pct = Math.max(0, Math.min(100, ((value - min) / span) * 100));
+  const midPct = centered ? Math.max(0, Math.min(100, ((0 - min) / span) * 100)) : 0;
+  const fillLeft = centered ? Math.min(pct, midPct) : 0;
+  const fillWidth = centered ? Math.abs(pct - midPct) : pct;
+
+  return (
+    <div
+      ref={trackRef}
+      role="slider"
+      tabIndex={0}
+      aria-label={ariaLabel}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={value}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        setDragging(true);
+        updateFromClientX(e.clientX);
+      }}
+      onPointerMove={(e) => {
+        if (!dragging) return;
+        updateFromClientX(e.clientX);
+      }}
+      onPointerUp={(e) => {
+        if (dragging) {
+          setDragging(false);
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          }
+        }
+      }}
+      onPointerCancel={() => setDragging(false)}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+          e.preventDefault();
+          onChange(clampStep(value + step));
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+          e.preventDefault();
+          onChange(clampStep(value - step));
+        }
+      }}
+      className="relative h-5 w-full flex items-center select-none touch-none cursor-pointer focus:outline-none group"
+    >
+      <div className="relative h-1.5 w-full rounded-full bg-muted overflow-hidden">
+        <div
+          className={cn(
+            "absolute top-0 h-full rounded-full bg-primary",
+            !dragging && "transition-all duration-150"
+          )}
+          style={{ left: `${fillLeft}%`, width: `${fillWidth}%` }}
+        />
+      </div>
+      <div
+        className={cn(
+          "absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-4 w-4 rounded-full bg-primary shadow-sm ring-2 ring-background group-focus-visible:ring-ring transition-transform",
+          dragging ? "scale-110 transition-none" : "group-hover:scale-105"
+        )}
+        style={{ left: `${pct}%` }}
+      />
+    </div>
+  );
+};

@@ -1027,7 +1027,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               aria-orientation={tabsOrient}
               className={cn(
                 "shrink-0",
-                tabsVariant === "pill" && "inline-flex p-1 rounded-item bg-muted gap-1",
+                tabsVariant === "pill" && "inline-flex p-1 rounded-control bg-muted gap-1",
                 tabsVariant === "line" &&
                   (tabsOrient === "vertical"
                     ? "flex flex-col border-l border-border"
@@ -1053,7 +1053,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     onClick={() => setTabVal(t.id)}
                     className={cn(
                       "font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer",
-                      tabsVariant === "pill" && "px-3 py-1 rounded-sm",
+                      tabsVariant === "pill" && "px-3 py-1.5 rounded-item",
                       tabsVariant === "pill" &&
                         (active
                           ? "bg-background text-foreground shadow-control"
