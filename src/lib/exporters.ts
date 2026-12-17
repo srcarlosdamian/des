@@ -66,6 +66,45 @@ const ICON_PACKAGE_MAP: Record<DesignSystemConfig["iconLibrary"], string> = {
   bootstrap: "react-icons/bs",
 };
 
+export interface ModeSurfaces {
+  bgHsl: string;
+  bgHex: string;
+  cardHsl: string;
+  cardHex: string;
+  sidebarHsl: string;
+  sidebarHex: string;
+  mutedHsl: string;
+  mutedHex: string;
+  accentHsl: string;
+  accentHex: string;
+  borderHsl: string;
+  borderHex: string;
+}
+
+export function resolveExportSurfaces(
+  config: DesignSystemConfig,
+  scales: ComputedScales
+): { light: ModeSurfaces; dark: ModeSurfaces } {
+  const dual = resolveDualModeTokens(config, scales);
+  const toSurfaces = (m: DualModeResolvedTokens["light"]): ModeSurfaces => ({
+    bgHsl: m.backgroundHsl,
+    bgHex: m.backgroundHex,
+    cardHsl: m.cardHsl,
+    cardHex: m.cardHex,
+    sidebarHsl: m.sidebarBgHsl,
+    sidebarHex: m.sidebarBgHex,
+    mutedHsl: m.mutedHsl,
+    mutedHex: m.mutedHex,
+    accentHsl: m.accentHsl,
+    accentHex: m.accentHex,
+    borderHsl: m.borderHsl,
+    borderHex: m.borderHex,
+  });
+  return {
+    light: toSurfaces(dual.light),
+    dark: toSurfaces(dual.dark),
+  };
+}
 function buildStrictComplianceRules(
   config: DesignSystemConfig,
   dual: DualModeResolvedTokens,

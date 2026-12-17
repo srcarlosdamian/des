@@ -3,11 +3,13 @@ import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useDesignSystem } from "@/context/DesignSystemContext";
+import { getContrastRatio } from "@/lib/colorEngine";
+import { resolveExportSurfaces } from "@/lib/exporters";
 import { cn } from "@/lib/utils";
 import { Badge, Card, Input, RangeSlider, Select } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 
-type ViewportMode = "desktop" | "mobile";
+type ViewportMode = "desktop" | "mobile" | "dual";
 type TestSection = "all" | "cards" | "website" | "branding" | "dashboard" | "components";
 
 const ORDERS_DATA = [
@@ -38,7 +40,7 @@ const FAQ_ITEMS = [
 ];
 
 export const TestView: React.FC = () => {
-  const { config } = useDesignSystem();
+  const { config, scales } = useDesignSystem();
   const [viewport, setViewport] = useState<ViewportMode>("desktop");
   const [section, setSection] = useState<TestSection>("all");
 
@@ -120,6 +122,21 @@ export const TestView: React.FC = () => {
               <LiveIcon name="smartphone" size={13} scaleWithSystem={false} />
               <span>Mobile</span>
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewport === "dual"}
+              onClick={() => setViewport("dual")}
+              className={cn(
+                "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-item text-xs font-medium transition-all cursor-pointer",
+                viewport === "dual"
+                  ? "bg-background text-foreground shadow-control"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <LiveIcon name="columns" size={13} scaleWithSystem={false} />
+              <span>Dual L/D</span>
+            </button>
           </div>
         </div>
 
@@ -157,6 +174,106 @@ export const TestView: React.FC = () => {
         )}
       >
         <div className="space-y-10">
+          {viewport === "dual" && (() => {
+            const surfaces = resolveExportSurfaces(config, scales);
+            const modes = [
+              { id: "light" as const, label: "Light Mode (:root)", s: surfaces.light, fg: "0 0% 11%", mutedFg: "0 0% 42%" },
+              { id: "dark" as const, label: "Dark Mode (.dark)", s: surfaces.dark, fg: "0 0% 96%", mutedFg: "0 0% 66%" },
+            ];
+            return (
+              <section className="space-y-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="ds-heading text-lg text-foreground">
+                    Dual Light + Dark Validation
+                  </h2>
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    Both :root and .dark blocks are included in DESIGN.md &amp; CSS export
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {modes.map(({ id, label, s, fg, mutedFg }) => {
+                    const ratio = getContrastRatio(scales.primaryActiveHex, s.bgHex);
+                    const grade = ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : "Low";
+                    const isLow = ratio < 4.5;
+                    return (
+                      <div
+                        key={id}
+                        className={cn(
+                          id === "dark" && "dark",
+                          "rounded-card p-5 space-y-4 border border-border/70 transition-colors"
+                        )}
+                        style={{
+                          ["--background" as string]: s.bgHsl,
+                          ["--foreground" as string]: fg,
+                          ["--card" as string]: s.cardHsl,
+                          ["--card-foreground" as string]: fg,
+                          ["--muted" as string]: s.mutedHsl,
+                          ["--muted-foreground" as string]: mutedFg,
+                          ["--accent" as string]: s.accentHsl,
+                          ["--accent-foreground" as string]: fg,
+                          ["--border" as string]: s.borderHsl,
+                          ["--input" as string]: s.borderHsl,
+                          ["--input-bg" as string]:
+                            config.inputVariant === "filled-underline"
+                              ? `hsl(${s.mutedHsl})`
+                              : "transparent",
+                          backgroundColor: `hsl(${s.bgHsl})`,
+                          color: `hsl(${fg})`,
+                        }}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[11px] font-semibold">
+                            {label}
+                          </span>
+                          <span
+                            className={cn(
+                              "px-2 py-0.5 rounded-full font-mono text-[10px] font-medium",
+                              isLow
+                                ? "bg-amber-500/20 text-amber-500"
+                                : "bg-muted text-muted-foreground"
+                            )}
+                          >
+                            {grade} · {ratio}:1
+                          </span>
+                        </div>
+
+                        <div
+                          style={{
+                            borderWidth: "var(--border-width)",
+                            backgroundColor: `hsl(${s.cardHsl})`,
+                            borderColor: `hsl(${s.borderHsl})`,
+                          }}
+                          className="rounded-card border-solid p-4 shadow-card space-y-3"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="ds-heading text-base font-semibold">
+                              {config.systemName} Preview
+                            </h3>
+                            <Badge variant="soft">Active</Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground leading-relaxed">
+                            Body ink, card contrast, input border, and primary CTA rendered with your {id} tokens.
+                          </p>
+                          <Input
+                            readOnly
+                            value="design@carlosdamian.com"
+                            aria-label={`${id} sample input`}
+                          />
+                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                            <Button size="sm">Primary CTA</Button>
+                            <Button size="sm" variant="outline">
+                              Secondary
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })()}
+
           {/* 0. EDITORIAL & METRIC BENTO CARDS */}
           {show("cards") && (
             <section className="space-y-4">
@@ -765,6 +882,11 @@ export const TestView: React.FC = () => {
                     <Button
                       size="sm"
                       variant="outline"
+                      className={
+                        config.colorUsage === "minimal"
+                          ? undefined
+                          : "text-secondary-foreground border-secondary-foreground/40 hover:bg-secondary-foreground/15 hover:text-secondary-foreground"
+                      }
                       onClick={() => toast.info("Previewed media kit")}
                     >
                       Media kit
@@ -867,36 +989,39 @@ export const TestView: React.FC = () => {
                   isMobile ? "grid-cols-1" : "sm:grid-cols-2 lg:grid-cols-3"
                 )}
               >
-                {/* 1. Poster / Campaign Lockup (Tonal + Photo + Wordmark) */}
+                {/* 1. Graphic Brand Poster (CSS vars + rings + oversized symbol) */}
                 <div
                   style={{ borderWidth: "var(--border-width)" }}
-                  className="relative overflow-hidden rounded-card bg-primary/15 border-solid border-border p-4 shadow-card flex flex-col justify-between gap-3 min-h-[240px]"
+                  className="relative overflow-hidden rounded-card bg-primary/20 border-solid border-border p-5 shadow-card flex flex-col items-center justify-between text-center min-h-[240px]"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                      <LiveIcon name="layers" size={14} className="text-primary" scaleWithSystem={false} />
-                      <span>{config.systemName}</span>
-                    </span>
-                    <Badge variant="default" className="font-mono text-[10px]">
-                      Primary
-                    </Badge>
+                  {/* Decorative CSS-var rings & oversized brand symbol */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -left-20 -top-20 h-56 w-56 rounded-full border-[26px] border-secondary/25"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-16 -bottom-20 h-64 w-64 rounded-full border-[28px] border-secondary/25"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 text-primary/15"
+                  >
+                    <LiveIcon name="layers" size={112} scaleWithSystem={false} />
+                  </span>
+
+                  <div className="relative z-10 inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                    <LiveIcon name="layers" size={14} className="text-primary" scaleWithSystem={false} />
+                    <span>{config.systemName}</span>
                   </div>
-                  <div className="relative rounded-[calc(var(--radius-card)*0.75)] overflow-hidden aspect-[16/10] bg-muted">
-                    <img
-                      src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=640&q=80"
-                      alt="Architectural brand backdrop"
-                      loading="lazy"
-                      className="h-full w-full object-cover brightness-75"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex flex-col justify-end p-3.5 text-white">
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-white/75">
-                        Brand System
-                      </span>
-                      <div className="ds-heading text-xl font-bold leading-tight">
-                        {config.systemName} Studio
-                      </div>
-                    </div>
-                  </div>
+
+                  <h3 className="relative z-10 ds-heading text-2xl font-bold leading-[1.1] tracking-tight text-foreground max-w-[210px] my-auto">
+                    Launch Your Design System in Minutes
+                  </h3>
+
+                  <span className="relative z-10 font-mono text-[10px] text-foreground/65">
+                    --primary · --secondary
+                  </span>
                 </div>
 
                 {/* 2. Person / Apparel Live Logo Overlay */}
@@ -938,10 +1063,10 @@ export const TestView: React.FC = () => {
                   className="relative overflow-hidden rounded-card border-solid border-border shadow-card min-h-[240px] p-4 flex items-center justify-center bg-muted"
                 >
                   <img
-                    src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=640&q=80"
-                    alt="Lifestyle background"
+                    src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=640&q=80"
+                    alt="Neutral architectural studio background"
                     loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover brightness-90"
+                    className="absolute inset-0 h-full w-full object-cover grayscale-[45%] brightness-90"
                   />
                   <div className="relative z-10 w-[164px] rounded-[20px] border-[3px] border-neutral-900 bg-background text-foreground shadow-elevated overflow-hidden">
                     <div className="h-3.5 bg-neutral-900 flex items-center justify-center">
