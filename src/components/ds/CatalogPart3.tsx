@@ -352,7 +352,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setMarkerVariant(v as typeof markerVariant)}
               />
-              <PlaygroundCheck label="Icon" checked={markerIcon} onChange={setMarkerIcon} />
+              <PlaygroundCheck label="Icon" checked={markerIcon} onChange={setMarkerIcon} className="ml-auto" />
             </>
           }
         >
@@ -726,7 +726,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setMsgStatus(v as typeof msgStatus)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Avatars" checked={msgAvatar} onChange={setMsgAvatar} />
                 <PlaygroundCheck label="Footer" checked={msgFooter} onChange={setMsgFooter} />
                 <PlaygroundCheck label="Reactions" checked={msgReactions} onChange={setMsgReactions} />
@@ -963,7 +963,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setNativeSize(v as typeof nativeSize)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Groups" checked={nativeGroups} onChange={setNativeGroups} />
                 <PlaygroundCheck label="Invalid" checked={nativeInvalid} onChange={setNativeInvalid} />
                 <PlaygroundCheck label="Disabled" checked={nativeDisabled} onChange={setNativeDisabled} />
@@ -1195,7 +1195,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setPageVariant(v as typeof pageVariant)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Ellipsis" checked={pageEllipsis} onChange={setPageEllipsis} />
                 <PlaygroundCheck label="Disabled" checked={pageDisabled} onChange={setPageDisabled} />
               </div>
@@ -1422,7 +1422,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setPopAlign(v as typeof popAlign)}
               />
-              <PlaygroundCheck label="Disabled" checked={popDisabled} onChange={setPopDisabled} />
+              <PlaygroundCheck label="Disabled" checked={popDisabled} onChange={setPopDisabled} className="ml-auto" />
             </>
           }
         >
@@ -1521,7 +1521,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setProgressSize(v as typeof progressSize)}
               />
-              <PlaygroundCheck label="Label" checked={progressLabel} onChange={setProgressLabel} />
+              <PlaygroundCheck label="Label" checked={progressLabel} onChange={setProgressLabel} className="ml-auto" />
             </>
           }
         >
@@ -1752,7 +1752,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setRadioVariant(v as typeof radioVariant)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Invalid" checked={radioInvalid} onChange={setRadioInvalid} />
                 <PlaygroundCheck label="Disabled" checked={radioDisabled} onChange={setRadioDisabled} />
               </div>
@@ -1875,7 +1875,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setResizableDir(v as typeof resizableDir)}
               />
-              <PlaygroundCheck label="Disabled" checked={resizableDisabled} onChange={setResizableDisabled} />
+              <PlaygroundCheck label="Disabled" checked={resizableDisabled} onChange={setResizableDisabled} className="ml-auto" />
             </>
           }
         >
@@ -2021,7 +2021,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setSelectSize(v as typeof selectSize)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Groups" checked={selectGroups} onChange={setSelectGroups} />
                 <PlaygroundCheck label="Invalid" checked={selectInvalid} onChange={setSelectInvalid} />
                 <PlaygroundCheck

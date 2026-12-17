@@ -326,7 +326,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setSliderStep(Number(v) as 1 | 10)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Show value" checked={sliderShowVal} onChange={setSliderShowVal} />
                 <PlaygroundCheck label="Disabled" checked={sliderDisabled} onChange={setSliderDisabled} />
               </div>
@@ -388,7 +388,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setSpinnerSize(v as typeof spinnerSize)}
               />
-              <PlaygroundCheck label="Loading" checked={spinnerBusy} onChange={setSpinnerBusy} />
+              <PlaygroundCheck label="Loading" checked={spinnerBusy} onChange={setSpinnerBusy} className="ml-auto" />
             </>
           }
         >
@@ -445,7 +445,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setSwitchSize(v as typeof switchSize)}
               />
-              <PlaygroundCheck label="Disabled" checked={switchDisabled} onChange={setSwitchDisabled} />
+              <PlaygroundCheck label="Disabled" checked={switchDisabled} onChange={setSwitchDisabled} className="ml-auto" />
             </>
           }
         >
@@ -638,7 +638,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setTextareaStatus(v as typeof textareaStatus)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Label" checked={textareaLabel} onChange={setTextareaLabel} />
                 <PlaygroundCheck label="Counter" checked={textareaHelper} onChange={setTextareaHelper} />
                 <PlaygroundCheck label="Button" checked={textareaBtn} onChange={setTextareaBtn} />
@@ -803,7 +803,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setToggleSize(v as typeof toggleSize)}
               />
-              <PlaygroundCheck label="Disabled" checked={toggleDisabled} onChange={setToggleDisabled} />
+              <PlaygroundCheck label="Disabled" checked={toggleDisabled} onChange={setToggleDisabled} className="ml-auto" />
             </>
           }
         >
@@ -990,7 +990,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setTipSide(v as typeof tipSide)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Shortcut" checked={tipShortcut} onChange={setTipShortcut} />
                 <PlaygroundCheck
                   label="Disabled"

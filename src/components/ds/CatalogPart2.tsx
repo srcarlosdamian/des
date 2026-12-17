@@ -1013,6 +1013,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 label="Actions"
                 checked={emptyWithActions}
                 onChange={setEmptyWithActions}
+                className="ml-auto"
               />
             </>
           }
@@ -1332,7 +1333,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setInputStatus(v as typeof inputStatus)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Label" checked={inputWithLabel} onChange={setInputWithLabel} />
                 {inputWithLabel && (
                   <PlaygroundCheck label="Required" checked={inputRequired} onChange={setInputRequired} />
@@ -1627,7 +1628,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 ]}
                 onChange={(v) => setItemMedia(v as typeof itemMedia)}
               />
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck label="Group" checked={itemGroup} onChange={setItemGroup} />
                 <PlaygroundCheck label="Link" checked={itemAsLink} onChange={setItemAsLink} />
               </div>

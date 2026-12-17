@@ -142,7 +142,7 @@ export const DropdownMenuShowcase: React.FC = () => {
               setSubOpen(false);
             }}
           />
-          <div className="flex flex-wrap items-center gap-3.5">
+          <div className="flex flex-wrap items-center gap-3.5 ml-auto">
             <PlaygroundCheck
               label="Icons"
               checked={effectiveIcons}

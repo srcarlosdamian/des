@@ -1064,7 +1064,7 @@ export function QuickActions() {
                   onChange={(v) => setBtnSize(v as typeof btnSize)}
                 />
               </div>
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-3.5 ml-auto">
                 <PlaygroundCheck
                   label="Leading icon"
                   checked={btnLeadingIcon}
