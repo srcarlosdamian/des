@@ -765,6 +765,11 @@ export const TestView: React.FC = () => {
                     <Button
                       size="sm"
                       variant="outline"
+                      className={
+                        config.colorUsage === "minimal"
+                          ? undefined
+                          : "text-secondary-foreground border-secondary-foreground/40 hover:bg-secondary-foreground/15 hover:text-secondary-foreground"
+                      }
                       onClick={() => toast.info("Previewed media kit")}
                     >
                       Media kit
