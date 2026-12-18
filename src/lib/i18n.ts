@@ -153,8 +153,8 @@ const ES_DICT: Record<string, string> = {
   Light: "Claro",
   Dark: "Oscuro",
   "Create with AI": "Crear con IA",
-  "1. Copy prompt · 2. Paste in AI with image, Figma, URL or brief · 3. Import JSON.":
-    "1. Copia el prompt · 2. Pégalo en tu IA con imagen, Figma, URL o brief · 3. Importa el JSON.",
+  "1. Copy prompt · 2. Paste in AI with image, Figma, URL or brief · 3. Import .uid / JSON.":
+    "1. Copia el prompt · 2. Pégalo en tu IA con imagen, Figma, URL o brief · 3. Importa .uid / JSON.",
   "Copy prompt": "Copiar prompt",
   "Copied AI preset prompt": "Prompt de preset IA copiado",
   "Import .uid": "Importar .uid",

@@ -1944,7 +1944,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       gradientDestructive: false,
       gradientBadges: false,
       buttonGlow: "soft",
-      specularRim: "subtle",
+      specularRim: "off",
       ambientGlow: "aurora",
       iconLibrary: "lucide",
       iconSizePx: 16,
@@ -3614,7 +3614,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         ...preset.config,
         language: prev.language,
         presetMode: toPresetMode(preset.config.mode),
-        mode: prev.mode,
+        mode: "preset",
         presetId: preset.id,
       };
       try {
@@ -4363,7 +4363,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     root.dataset.borderContrast = config.borderContrast ?? "balanced";
     const effectiveControlH =
       config.controlHeightPx ??
-      (activeDensity === "compact" ? 32 : activeDensity === "spacious" ? 42 : 36);
+      (activeDensity === "compact" ? 32 : activeDensity === "spacious" ? 40 : 36);
     const controlSmH = Math.max(24, effectiveControlH - 4);
     const controlLgH = effectiveControlH + 4;
     const controlPx = Math.round(effectiveControlH * 0.38);

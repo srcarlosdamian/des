@@ -332,8 +332,15 @@ const MinimalDropdown: React.FC<{
         setOpen(false);
       }
     };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
     document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
   }, [open]);
 
   useEffect(() => {
@@ -1067,7 +1074,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
               <MinimalDropdown
                 label={tr(lang, "Mode")}
-                value={config.presetMode}
+                value={config.mode === "preset" ? config.presetMode : config.mode}
                 options={[
                   { value: "light", label: tr(lang, "Light") },
                   { value: "dark", label: tr(lang, "Dark") },
@@ -1075,7 +1082,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 ]}
                 onChange={(v) =>
                   updateConfig({
-                    mode: "preset",
+                    mode: v as "system" | "light" | "dark",
                     presetMode: v as "system" | "light" | "dark",
                     presetId: config.presetId,
                   })
@@ -1093,7 +1100,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
                     {tr(
                       lang,
-                      "1. Copy prompt · 2. Paste in AI with image, Figma, URL or brief · 3. Import JSON."
+                      "1. Copy prompt · 2. Paste in AI with image, Figma, URL or brief · 3. Import .uid / JSON."
                     )}
                   </p>
                 </div>
@@ -2027,7 +2034,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           (config.density === "compact"
                             ? 32
                             : config.density === "spacious"
-                            ? 42
+                            ? 40
                             : 36)
                       )}
                       options={[
@@ -3238,9 +3245,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   <div
                     key={ic.id}
                     title={ic.label}
-                    className="h-9 rounded-item bg-background/80 flex items-center justify-center text-foreground"
+                    className={cn(
+                      "h-9 rounded-item flex items-center justify-center text-foreground",
+                      config.iconContainerStyle === "none" && "bg-background/80"
+                    )}
                   >
-                    <LiveIcon name={ic.id} />
+                    <LiveIcon name={ic.id} withContainer />
                   </div>
                 ))}
               </div>
@@ -3664,10 +3674,8 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             type="button"
             onClick={() => handleIconClick("export")}
             className={cn(
-              "w-full py-2 px-1 rounded-item flex flex-col items-center justify-center gap-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
-              isOpen && activeTab === "export"
-                ? "bg-primary-soft text-foreground font-medium"
-                : "text-muted-foreground hover:text-foreground hover:bg-accent/70"
+              "w-full py-2.5 px-1 rounded-item flex flex-col items-center justify-center gap-1 transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer bg-primary text-primary-foreground shadow-control hover:bg-primary-hover font-medium",
+              isOpen && activeTab === "export" && "ring-2 ring-ring ring-offset-1 ring-offset-sidebar"
             )}
             title={tr(lang, "Export")}
           >

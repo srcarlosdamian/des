@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useDesignSystem } from "@/context/DesignSystemContext";
 import { tr, trFormat } from "@/lib/i18n";
-import { resolveModePrimary } from "@/lib/colorEngine";
+import { resolveAccessiblePair, resolveModePrimary } from "@/lib/colorEngine";
 import { resolveExportSurfaces } from "@/lib/exporters";
 import { cn } from "@/lib/utils";
 import { Badge, Card, Input, RangeSlider, Select } from "./DSShared";
@@ -227,10 +227,17 @@ export const TestView: React.FC = () => {
                 </div>
                 <div className={cn("grid gap-4", isMobile ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2")}>
                   {modes.map(({ id, label, s, fg, mutedFg }) => {
+                    const darkInkHex =
+                      scales.neutral.find((e) => e.step === "950")?.hex ?? "#151617";
+                    const basePair = resolveAccessiblePair(
+                      basePrimaryHex,
+                      darkInkHex,
+                      config.primaryInkMode
+                    );
                     const modePrimary = resolveModePrimary(
                       scales.primary,
-                      basePrimaryHex,
-                      scales.primaryForegroundHex,
+                      basePair.bgHex,
+                      basePair.fgHex,
                       s.bgHex,
                       id
                     );

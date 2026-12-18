@@ -347,7 +347,8 @@ const StudioWorkspace: React.FC = () => {
       />
 
       <Toaster
-        position="bottom-right"
+        position="bottom-center"
+        offset={52}
         theme={resolvedMode}
         toastOptions={{
           style: {
