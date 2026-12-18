@@ -582,6 +582,7 @@ export function buildStandaloneHtmlDocument(
   const activeTokens = startDark ? darkTokens : lightTokens;
 
   const surfBorderPx = lightTokens.surfaceBorderPx;
+  const panelBorderPx = lightTokens.panelBorderPx;
   const ctrlBorderPx = lightTokens.controlBorderPx;
   const btnBorderPx = lightTokens.buttonBorderPx;
   const badgeBorderPx = lightTokens.badgeBorderPx;
@@ -672,6 +673,7 @@ ${scaleVars("neutral", scales.neutral)}
   --radius-button: ${btnRadius};
   --radius-card: ${cardRadiusPx}px;
   --border-width: ${surfBorderPx}px;
+  --panel-border-width: ${panelBorderPx}px;
   --control-border-width: ${ctrlBorderPx}px;
   --button-border-width: ${btnBorderPx}px;
   --badge-border-width: ${badgeBorderPx}px;
@@ -1019,7 +1021,7 @@ ${cssBlock}
     .ds-accordion { border: var(--border-width) solid var(--border-color); border-radius: var(--radius); background: ${cardBgCss}; }
     .ds-accordion summary { padding: 10px 14px; font-size: 13px; font-weight: 500; cursor: pointer; }
     .ds-accordion-body { padding: 0 14px 12px; font-size: 12px; color: hsl(var(--muted-foreground)); }
-    .ds-dialog { border: var(--border-width) solid var(--border-color); border-radius: var(--radius-card); background: hsl(var(--card)); color: hsl(var(--foreground)); box-shadow: var(--shadow-modal); max-width: 400px; width: 92%; padding: 20px; }
+    .ds-dialog { border: var(--panel-border-width) solid var(--border-color); border-radius: var(--radius-card); background: hsl(var(--card)); color: hsl(var(--foreground)); box-shadow: var(--shadow-modal); max-width: 400px; width: 92%; padding: 20px; }
     .ds-dialog::backdrop { background: rgba(0,0,0,0.45); }
     .ds-drawer-bottom { margin-top: auto; margin-bottom: 0; max-width: 520px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
     .ds-sheet-end { margin-inline-start: auto; margin-inline-end: 0; height: 100vh; max-height: 100vh; border-radius: 0; }

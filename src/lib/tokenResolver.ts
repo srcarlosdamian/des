@@ -121,6 +121,7 @@ export interface ResolvedModeTokens {
   // Geometry, borders, density, scrollbars
   effectiveBorderMode: BorderMode;
   surfaceBorderPx: number;
+  panelBorderPx: number;
   controlBorderPx: number;
   buttonBorderPx: number;
   badgeBorderPx: number;
@@ -838,6 +839,12 @@ export function resolveModeTokens(
         ? activeWidth
         : 0
       : baseSurfaceBorderPx;
+  const panelBorderPx =
+    config.borderPanels !== undefined
+      ? config.borderPanels
+        ? activeWidth
+        : 0
+      : surfaceBorderPx;
   const controlBorderPx =
     config.borderControls !== undefined
       ? config.borderControls
@@ -1164,6 +1171,7 @@ export function resolveModeTokens(
 
     effectiveBorderMode,
     surfaceBorderPx,
+    panelBorderPx,
     controlBorderPx,
     buttonBorderPx,
     badgeBorderPx,

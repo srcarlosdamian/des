@@ -276,7 +276,7 @@ export const Select: React.FC<{
       </button>
       {open && (
         <div
-          style={{ borderWidth: "var(--border-width)" }}
+          style={{ borderWidth: "var(--panel-border-width)" }}
           className="absolute left-0 top-full mt-1.5 min-w-full w-max max-w-[260px] rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-1 shadow-elevated text-xs z-40 space-y-0.5"
         >
           {options.map((opt) => {

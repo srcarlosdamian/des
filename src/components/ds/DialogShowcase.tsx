@@ -74,7 +74,7 @@ export const DialogShowcase: React.FC = () => {
             role="dialog"
             aria-modal="true"
             onClick={(e) => e.stopPropagation()}
-            style={{ borderWidth: "var(--border-width)" }}
+            style={{ borderWidth: "var(--panel-border-width)" }}
             className="w-full max-w-md rounded-card bg-popover text-popover-foreground border-solid border-foreground/15 p-6 shadow-modal space-y-4"
           >
             <div className="flex items-start justify-between gap-3">

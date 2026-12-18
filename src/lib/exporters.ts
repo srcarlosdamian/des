@@ -155,6 +155,8 @@ function buildStrictComplianceRules(
       ? `Thin (6px trackless): style \`::-webkit-scrollbar\` (\`width: 6px; height: 6px\`), transparent track, subtle pill thumb (\`hsl(var(--foreground) / 0.22)\`, hover \`0.38\`), \`scrollbar-width: thin\`.`
       : `Classic (10px structured track): style \`::-webkit-scrollbar\` (\`width: 10px; height: 10px\`), \`hsl(var(--muted))\` track, \`hsl(var(--foreground) / 0.32)\` thumb with \`min(var(--radius), 9999px)\` radius.`;
 
+  const panelBorderPx = active.panelBorderPx;
+
   return `## Strict Implementation & Refactoring Rules (Anti-Drift — Framework-Agnostic)
 - **Existing Codebases / Refactors:** If applying this system to an already-built app (HTML/CSS, React/Tailwind, Vue, Swift, or AI builders like Lovable/v0/Bolt/Cursor), first update your global theme/stylesheet (\`:root\` / \`.dark\` or design tokens) and **audit + replace** hardcoded background/surface/border hexes or utility overrides (e.g. \`#000\`, \`#111\`, \`bg-white\`, \`text-black\`, \`bg-neutral-900\`, \`border-white/*\`, \`border-zinc-*\`, \`border-gray-*\`, \`bg-zinc-*\`, \`rounded-lg\`, \`font-bold\`, or unrequested \`uppercase\`) with these semantic tokens. Do NOT layer new styles over old ones.
 - **Dual-Mode Theme Support (\`:root\` + \`.dark\`):** Always apply BOTH \`:root\` (light) and \`.dark\` (dark) CSS token blocks so projects with a Light/Dark theme switcher stay faithful in both modes (while defaulting to \`${mode}\`).
@@ -165,7 +167,7 @@ function buildStrictComplianceRules(
 - **Interactive States (Hover, Active, Focus):** Every interactive element MUST have a visible hover/focus state: Primary/solid buttons shift to \`hsl(var(--primary-hover))\` (or \`filter: brightness(0.92)\`); outline/ghost/surface buttons, nav rows, and table rows MUST shift background to \`hsl(var(--accent))\` with \`hsl(var(--accent-foreground))\` text on \`:hover\`; focus uses \`2px solid hsl(var(--ring))\`. Apply these hover rules to third-party/CMS tables and buttons too.
 - **Scrollbars (\`${scrollbarStyle}\` · \`${scrollbarPx}px\`):** ${scrollbarRule}
 - **Color Usage Budget (\`${colorUsage}\`):** ${colorUsageRule}
-- **Border Color & Per-Surface Widths:** ${borderContrastRule} Per-surface widths: Cards \`${surfaceBorderPx}px\`, Inputs/Controls \`${controlBorderPx}px\`, Buttons \`${
+- **Border Color & Per-Surface Widths:** ${borderContrastRule} Per-surface widths: Cards \`${surfaceBorderPx}px\`, Panels & Overlays \`${panelBorderPx}px\`, Inputs/Controls \`${controlBorderPx}px\`, Buttons \`${
     config.borderButtons ? `${controlBorderPx}px` : "0px (solid/tonal buttons MUST have border: none)"
   }\`, Badges \`${config.borderBadges ? `${controlBorderPx}px` : "0px"}\`, Tables \`${
     config.borderTables !== false ? `${surfaceBorderPx}px` : "0px"
@@ -232,6 +234,7 @@ export function generateCssTokens(
   --radius-button: ${light.buttonRadiusCss};
   --radius-card: ${light.cardRadiusCss};
   --border-width: ${light.surfaceBorderPx}px;
+  --panel-border-width: ${light.panelBorderPx}px;
   --control-border-width: ${light.controlBorderPx}px;
   --shadow-control: ${light.shadows.control};
   --shadow-card: ${light.shadows.card};
@@ -310,6 +313,7 @@ ${cssVarsScale("neutral", scales.neutral)}
   --radius-button: ${light.buttonRadiusCss};
   --radius-card: ${light.cardRadiusCss};
   --border-width: ${light.surfaceBorderPx}px;
+  --panel-border-width: ${light.panelBorderPx}px;
   --control-border-width: ${light.controlBorderPx}px;
   --border-contrast: ${config.borderContrast ?? "balanced"};
   --input-variant: ${config.inputVariant ?? "outline-box"};
@@ -469,6 +473,7 @@ export function generateJsonTokens(
       inputVariant: config.inputVariant ?? "outline-box",
       density: active.density,
       surfaceBorderPx: active.surfaceBorderPx,
+      panelBorderPx: active.panelBorderPx,
       controlBorderPx: active.controlBorderPx,
       controlRadiusPx: config.controlRadiusPx,
       buttonRadiusPx: config.buttonRadiusPx ?? config.controlRadiusPx,
@@ -536,6 +541,7 @@ export function generateDesignMd(
   const active = mode === "dark" ? dark : light;
   const effectiveBorderMode = active.effectiveBorderMode;
   const surfaceBorderPx = active.surfaceBorderPx;
+  const panelBorderPx = active.panelBorderPx;
   const controlBorderPx = active.controlBorderPx;
   const strictRulesSection = buildStrictComplianceRules(config, dual, mode);
 
@@ -913,6 +919,7 @@ ${cssVarsScale("neutral", scales.neutral)}
   --radius-button: ${btnRadiusCss};
   --radius-card: ${light.cardRadiusCss};
   --border-width: ${surfaceBorderPx}px;
+  --panel-border-width: ${panelBorderPx}px;
   --control-border-width: ${controlBorderPx}px;
   --border-contrast: ${config.borderContrast ?? "balanced"};
   --input-variant: ${config.inputVariant ?? "outline-box"};
@@ -1188,7 +1195,6 @@ export function buildExportArtifact(
         Object.fromEntries(
           arr.map((s) => [s.step, { $value: s.hex, $type: "color" }])
         );
-
       const scaleGroups: Array<{
         key: "primary" | "secondary" | "tertiary" | "neutral";
         entries: { step: string; hex: string }[];
@@ -1328,6 +1334,7 @@ export function buildExportArtifact(
           },
           borderWidth: {
             surface: { $value: `${light.surfaceBorderPx}px`, $type: "dimension" },
+            panel: { $value: `${light.panelBorderPx}px`, $type: "dimension" },
             control: { $value: `${light.controlBorderPx}px`, $type: "dimension" },
           },
           spacing: {

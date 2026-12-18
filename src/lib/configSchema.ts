@@ -318,6 +318,11 @@ export const CONFIG_SCHEMA = {
     inUid: true,
     inAiPrompt: true,
   },
+  borderPanels: {
+    kind: "boolean",
+    inUid: true,
+    inAiPrompt: true,
+  },
   borderControls: {
     kind: "boolean",
     inUid: true,

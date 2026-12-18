@@ -131,6 +131,7 @@ export interface DesignSystemConfig {
   // Borders & Surfaces
   borderMode: BorderMode;
   borderCards?: boolean;
+  borderPanels?: boolean;
   borderControls?: boolean;
   borderButtons?: boolean;
   borderBadges?: boolean;
@@ -3727,6 +3728,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     root.style.setProperty("--density-control-font", `${tokens.densityControlFontPx}px`);
     root.style.setProperty("--density-control-gap", `${tokens.densityControlGapPx}px`);
     root.style.setProperty("--border-width", `${tokens.surfaceBorderPx}px`);
+    root.style.setProperty("--panel-border-width", `${tokens.panelBorderPx}px`);
     root.style.setProperty("--control-border-width", `${tokens.controlBorderPx}px`);
     root.style.setProperty("--button-border-width", `${tokens.buttonBorderPx}px`);
     root.style.setProperty("--badge-border-width", `${tokens.badgeBorderPx}px`);
