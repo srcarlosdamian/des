@@ -328,8 +328,15 @@ const MinimalDropdown: React.FC<{
         setOpen(false);
       }
     };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
     document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
   }, [open]);
 
   useEffect(() => {
@@ -1052,7 +1059,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
               <MinimalDropdown
                 label="Mode"
-                value={config.presetMode}
+                value={config.mode === "preset" ? config.presetMode : config.mode}
                 options={[
                   { value: "light", label: "Light" },
                   { value: "dark", label: "Dark" },
@@ -1060,7 +1067,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 ]}
                 onChange={(v) =>
                   updateConfig({
-                    mode: "preset",
+                    mode: v as "system" | "light" | "dark",
                     presetMode: v as "system" | "light" | "dark",
                     presetId: config.presetId,
                   })
@@ -1076,7 +1083,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     Create with AI
                   </div>
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
-                    1. Copy prompt · 2. Paste in AI with image, Figma, URL or brief · 3. Import JSON.
+                    1. Copy prompt · 2. Paste in AI with image, Figma, URL or brief · 3. Import .uid / JSON.
                   </p>
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -2005,7 +2012,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           (config.density === "compact"
                             ? 32
                             : config.density === "spacious"
-                            ? 42
+                            ? 40
                             : 36)
                       )}
                       options={[
@@ -3199,9 +3206,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   <div
                     key={ic.id}
                     title={ic.label}
-                    className="h-9 rounded-item bg-background/80 flex items-center justify-center text-foreground"
+                    className={cn(
+                      "h-9 rounded-item flex items-center justify-center text-foreground",
+                      config.iconContainerStyle === "none" && "bg-background/80"
+                    )}
                   >
-                    <LiveIcon name={ic.id} />
+                    <LiveIcon name={ic.id} withContainer />
                   </div>
                 ))}
               </div>
