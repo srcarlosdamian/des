@@ -141,6 +141,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
   const { pathname } = useRouter();
   const {
     config,
+    resolvedMode,
     isSpanish,
     translating,
     enableSpanishAutoTranslate,
@@ -293,7 +294,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
               aria-expanded={modeOpen}
               className="h-7 w-7 rounded-item text-muted-foreground hover:text-foreground hover:bg-accent/70 flex items-center justify-center transition-colors cursor-pointer"
             >
-              <ModeGlyph mode={config.mode} size={14} />
+              <ModeGlyph mode={resolvedMode} size={14} />
             </button>
             {modeOpen && (
               <div

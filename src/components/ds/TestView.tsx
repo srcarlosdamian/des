@@ -1,14 +1,17 @@
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
+import { Monitor, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useDesignSystem } from "@/context/DesignSystemContext";
+import { resolveAccessiblePair, resolveModePrimary } from "@/lib/colorEngine";
+import { resolveExportSurfaces } from "@/lib/exporters";
 import { cn } from "@/lib/utils";
 import { Badge, Card, Input, RangeSlider, Select } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 
 type ViewportMode = "desktop" | "mobile";
-type TestSection = "all" | "cards" | "website" | "branding" | "dashboard" | "components";
+type TestSection = "all" | "cards" | "website" | "branding" | "dashboard" | "components" | "dual";
 
 const ORDERS_DATA = [
   { id: "#29788", date: "Today at 5:13 p.m.", status: "Shipped" as const, customer: "Lucas Johnson", total: "$226.16" },
@@ -38,7 +41,7 @@ const FAQ_ITEMS = [
 ];
 
 export const TestView: React.FC = () => {
-  const { config } = useDesignSystem();
+  const { config, scales } = useDesignSystem();
   const [viewport, setViewport] = useState<ViewportMode>("desktop");
   const [section, setSection] = useState<TestSection>("all");
 
@@ -94,6 +97,8 @@ export const TestView: React.FC = () => {
               type="button"
               role="tab"
               aria-selected={viewport === "desktop"}
+              data-inspect-badge="Viewport"
+              data-inspect="Previews all sections at full desktop width so you can check multi-column grids and spacing."
               onClick={() => setViewport("desktop")}
               className={cn(
                 "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-item text-xs font-medium transition-all cursor-pointer",
@@ -102,13 +107,15 @@ export const TestView: React.FC = () => {
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <LiveIcon name="monitor" size={13} scaleWithSystem={false} />
+              <Monitor size={13} strokeWidth={1.75} />
               <span>Desktop</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={viewport === "mobile"}
+              data-inspect-badge="Viewport"
+              data-inspect="Locks the canvas to a 390px phone frame to verify responsive stacking, tables, and touch targets."
               onClick={() => setViewport("mobile")}
               className={cn(
                 "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-item text-xs font-medium transition-all cursor-pointer",
@@ -117,7 +124,7 @@ export const TestView: React.FC = () => {
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <LiveIcon name="smartphone" size={13} scaleWithSystem={false} />
+              <Smartphone size={13} strokeWidth={1.75} />
               <span>Mobile</span>
             </button>
           </div>
@@ -127,18 +134,50 @@ export const TestView: React.FC = () => {
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
-              { id: "all", label: "All" },
-              { id: "cards", label: "Cards" },
-              { id: "website", label: "Website & FAQ" },
-              { id: "branding", label: "Branding & Logos" },
-              { id: "dashboard", label: "Dashboard & Table" },
-              { id: "components", label: "Components" },
+              {
+                id: "all",
+                label: "All",
+                tip: "Shows every stress-test section together to audit overall visual cohesion.",
+              },
+              {
+                id: "cards",
+                label: "Cards",
+                tip: "Tests editorial photo cards, tonal surfaces, charts, and metric sparklines with your tokens.",
+              },
+              {
+                id: "website",
+                label: "Website & FAQ",
+                tip: "Tests hero banners, dark contrast blocks, inline alerts, and accordion FAQs.",
+              },
+              {
+                id: "branding",
+                label: "Branding & Logos",
+                tip: "Tests your brand mark, Primary/Secondary fills, card gradient, apparel, and mobile UI in use.",
+              },
+              {
+                id: "dashboard",
+                label: "Dashboard & Table",
+                tip: "Tests data tables, search filters, status badges, and dense operational controls.",
+              },
+              {
+                id: "components",
+                label: "Components",
+                tip: "Tests interactive forms, sliders, dialogs, and controls working together on one screen.",
+              },
+              {
+                id: "dual",
+                label: "Dual L/D",
+                tip: "Compares Light (:root) and Dark (.dark) side-by-side at once to catch contrast or border issues before exporting.",
+              },
             ] as const
           ).map((tab) => (
             <Button
               key={tab.id}
               size="xs"
               variant={section === tab.id ? "default" : "ghost"}
+              data-inspect-badge="Test Section"
+              data-inspect-title={tab.label}
+              data-inspect={tab.tip}
               onClick={() => setSection(tab.id)}
             >
               {tab.label}
@@ -157,6 +196,138 @@ export const TestView: React.FC = () => {
         )}
       >
         <div className="space-y-10">
+          {show("dual") && (() => {
+            const surfaces = resolveExportSurfaces(config, scales);
+            const lightFg = scales.neutral[10]?.hsl ?? "0 0% 11%";
+            const lightMutedFg = scales.neutral[6]?.hsl ?? "0 0% 42%";
+            const darkFg = scales.neutral[0]?.hsl ?? "0 0% 96%";
+            const darkMutedFg = scales.neutral[3]?.hsl ?? "0 0% 66%";
+            const basePrimaryHex =
+              scales.primary.find((e) => e.step === config.primaryStepUsed)?.hex ??
+              config.primaryHex;
+            const modes = [
+              { id: "light" as const, label: "Light Mode (:root)", s: surfaces.light, fg: lightFg, mutedFg: lightMutedFg },
+              { id: "dark" as const, label: "Dark Mode (.dark)", s: surfaces.dark, fg: darkFg, mutedFg: darkMutedFg },
+            ];
+            return (
+              <section className="space-y-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="ds-heading text-lg text-foreground">
+                    Dual Light + Dark Validation
+                  </h2>
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    Both :root and .dark blocks are included in DESIGN.md &amp; CSS export
+                  </span>
+                </div>
+                <div className={cn("grid gap-4", isMobile ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2")}>
+                  {modes.map(({ id, label, s, fg, mutedFg }) => {
+                    const darkInkHex =
+                      scales.neutral.find((e) => e.step === "950")?.hex ?? "#151617";
+                    const basePair = resolveAccessiblePair(
+                      basePrimaryHex,
+                      darkInkHex,
+                      config.primaryInkMode
+                    );
+                    const modePrimary = resolveModePrimary(
+                      scales.primary,
+                      basePair.bgHex,
+                      basePair.fgHex,
+                      s.bgHex,
+                      id
+                    );
+                    const ratio = modePrimary.ratio;
+                    const grade = ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : "Low";
+                    const isLow = ratio < 4.5;
+                    return (
+                      <div
+                        key={id}
+                        className={cn(
+                          id === "dark" && "dark",
+                          "rounded-card p-5 space-y-4 border border-border/70 transition-colors"
+                        )}
+                        style={{
+                          ["--background" as string]: s.bgHsl,
+                          ["--foreground" as string]: fg,
+                          ["--card" as string]: s.cardHsl,
+                          ["--card-foreground" as string]: fg,
+                          ["--primary" as string]: modePrimary.hsl,
+                          ["--primary-foreground" as string]: modePrimary.fgHsl,
+                          ["--muted" as string]: s.mutedHsl,
+                          ["--muted-foreground" as string]: mutedFg,
+                          ["--accent" as string]: s.accentHsl,
+                          ["--accent-foreground" as string]: fg,
+                          ["--secondary" as string]: s.mutedHsl,
+                          ["--secondary-foreground" as string]: fg,
+                          ["--primary-soft" as string]: s.mutedHsl,
+                          ["--primary-soft-fg" as string]: fg,
+                          ["--border" as string]: s.borderHsl,
+                          ["--input" as string]: s.borderHsl,
+                          ["--input-bg" as string]:
+                            config.inputVariant === "filled-underline"
+                              ? `hsl(${s.mutedHsl})`
+                              : "transparent",
+                          backgroundColor: `hsl(${s.bgHsl})`,
+                          color: `hsl(${fg})`,
+                        }}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[11px] font-semibold">
+                            {label}
+                          </span>
+                          <span
+                            className={cn(
+                              "px-2 py-0.5 rounded-full font-mono text-[10px] font-medium",
+                              isLow
+                                ? "bg-amber-500/20 text-amber-500"
+                                : "bg-muted text-muted-foreground"
+                            )}
+                          >
+                            {grade} · {ratio}:1
+                          </span>
+                        </div>
+
+                        <div
+                          style={{
+                            borderWidth: "var(--border-width)",
+                            backgroundColor: `hsl(${s.cardHsl})`,
+                            borderColor: `hsl(${s.borderHsl})`,
+                          }}
+                          className="rounded-card border-solid p-4 shadow-card space-y-3"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="ds-heading text-base font-semibold">
+                              <span data-no-translate>{config.systemName}</span> Preview
+                            </h3>
+                            <Badge variant="soft">Active</Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground leading-relaxed">
+                            Body ink, card contrast, input border, and primary CTA rendered with your {id} tokens.
+                          </p>
+                          <Input
+                            readOnly
+                            value="design@carlosdamian.com"
+                            aria-label={`${id} sample input`}
+                            style={{ borderColor: `hsl(${s.borderHsl})` }}
+                          />
+                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                            <Button size="sm">Primary CTA</Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              style={{ borderColor: `hsl(${s.borderHsl})` }}
+                            >
+                              Secondary
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })()}
+
           {/* 0. EDITORIAL & METRIC BENTO CARDS */}
           {show("cards") && (
             <section className="space-y-4">
