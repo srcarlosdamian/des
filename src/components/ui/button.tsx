@@ -92,13 +92,13 @@ const buttonVariants = cva(
       },
       size: {
         xs: "h-7 px-2.5 text-xs gap-1.5",
-        sm: "h-8 px-3 text-xs gap-1.5",
+        sm: "ds-btn-sm h-8 px-3 text-xs gap-1.5",
         default: "ds-btn-density h-9 px-3.5 text-[13px] gap-2",
-        lg: "h-10 px-5 text-sm gap-2",
+        lg: "ds-btn-lg h-10 px-5 text-sm gap-2",
         "icon-xs": "h-7 w-7 p-0",
-        "icon-sm": "h-8 w-8 p-0",
-        icon: "h-9 w-9 p-0",
-        "icon-lg": "h-10 w-10 p-0",
+        "icon-sm": "ds-btn-sm h-8 w-8 p-0",
+        icon: "ds-btn-icon h-9 w-9 p-0",
+        "icon-lg": "ds-btn-lg h-10 w-10 p-0",
       },
     },
     defaultVariants: {

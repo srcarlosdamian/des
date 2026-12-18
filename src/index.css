@@ -27,6 +27,11 @@
     --radius-item: 8px;
     --radius-card: 16px;
     --density-control-h: 36px;
+    --density-control-sm-h: 32px;
+    --density-control-lg-h: 40px;
+    --density-control-px: 14px;
+    --density-control-font: 13px;
+    --density-control-gap: 8px;
     --border-width: 0px;
     --control-border-width: 0px;
     --shadow-input: 0 0 #0000;
@@ -436,22 +441,39 @@ html[data-border-contrast="high"] .border-foreground\/15 {
   border-color: hsl(var(--foreground) / 0.36);
 }
 
-/* Spatial density scaling for primary buttons, inputs, and table rows */
-html[data-density="compact"] .ds-btn-density,
-html[data-density="compact"] input.rounded-control.h-9,
-html[data-density="compact"] select.rounded-control.h-9,
-html[data-density="compact"] .ds-field-control:not(textarea) {
+/* Proportional control scale (height, padding, font-size, gap) + table density */
+main .ds-btn-density {
   height: var(--density-control-h);
+  padding-left: var(--density-control-px);
+  padding-right: var(--density-control-px);
+  font-size: var(--density-control-font);
+  gap: var(--density-control-gap);
 }
-html[data-density="spacious"] .ds-btn-density {
-  height: var(--density-control-h);
-  padding-left: 1rem;
-  padding-right: 1rem;
+main .ds-btn-sm {
+  height: var(--density-control-sm-h);
 }
-html[data-density="spacious"] input.rounded-control.h-9,
-html[data-density="spacious"] select.rounded-control.h-9,
-html[data-density="spacious"] .ds-field-control:not(textarea) {
+main .ds-btn-lg {
+  height: var(--density-control-lg-h);
+}
+main .ds-btn-icon {
   height: var(--density-control-h);
+  width: var(--density-control-h);
+}
+main .ds-btn-icon.ds-btn-sm {
+  height: var(--density-control-sm-h);
+  width: var(--density-control-sm-h);
+}
+main .ds-btn-icon.ds-btn-lg {
+  height: var(--density-control-lg-h);
+  width: var(--density-control-lg-h);
+}
+main input.rounded-control.h-9,
+main select.rounded-control.h-9,
+main button.rounded-control.h-9,
+main .input-group-shell,
+main .ds-field-control:not(textarea) {
+  height: var(--density-control-h);
+  font-size: var(--density-control-font);
 }
 html[data-density="compact"] .ds-table-row td,
 html[data-density="compact"] .ds-table-row th {

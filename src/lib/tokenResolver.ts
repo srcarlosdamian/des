@@ -132,6 +132,11 @@ export interface ResolvedModeTokens {
   cardRadiusCss: string;
   density: DensityMode;
   densityControlHeightPx: number;
+  densityControlSmHeightPx: number;
+  densityControlLgHeightPx: number;
+  densityControlPx: number;
+  densityControlFontPx: number;
+  densityControlGapPx: number;
   scrollbarStyle: ScrollbarStyle;
   scrollbarSizeCss: string;
 
@@ -714,7 +719,7 @@ export function resolveModeTokens(
   let secondarySoftHsl: string;
   let secondaryContrastRatio: number;
 
-  if (config.colorCount >= 2 && activeColorUsage !== "minimal") {
+  if (config.colorCount >= 2) {
     secondaryActiveHex = rawSecondaryPair.bgHex;
     secondaryActiveHsl = hexToHslCss(secondaryActiveHex);
     secondaryForegroundHex = rawSecondaryPair.fgHex;
@@ -746,7 +751,7 @@ export function resolveModeTokens(
   let tertiarySoftHsl: string;
   let tertiaryContrastRatio: number;
 
-  if (config.colorCount === 3 && activeColorUsage !== "minimal") {
+  if (config.colorCount === 3) {
     tertiaryActiveHex = rawTertiaryPair.bgHex;
     tertiaryActiveHsl = hexToHslCss(tertiaryActiveHex);
     tertiaryForegroundHex = rawTertiaryPair.fgHex;
@@ -760,7 +765,7 @@ export function resolveModeTokens(
       ? ter("200")
       : ter("100");
     tertiaryContrastRatio = rawTertiaryPair.ratio;
-  } else if (config.colorCount >= 2 && activeColorUsage !== "minimal") {
+  } else if (config.colorCount >= 2) {
     tertiaryActiveHex = rawSecondaryPair.bgHex;
     tertiaryActiveHsl = hexToHslCss(tertiaryActiveHex);
     tertiaryForegroundHex = rawSecondaryPair.fgHex;
@@ -880,6 +885,20 @@ export function resolveModeTokens(
   const densityControlHeightPx =
     config.controlHeightPx ??
     (density === "compact" ? 32 : density === "spacious" ? 42 : 36);
+  const densityControlSmHeightPx = Math.max(24, densityControlHeightPx - 4);
+  const densityControlLgHeightPx = densityControlHeightPx + 4;
+  const densityControlPx = Math.round(densityControlHeightPx * 0.38);
+  const densityControlFontPx =
+    densityControlHeightPx <= 28
+      ? 11.5
+      : densityControlHeightPx <= 32
+      ? 12
+      : densityControlHeightPx <= 36
+      ? 13
+      : densityControlHeightPx <= 40
+      ? 14
+      : 15;
+  const densityControlGapPx = densityControlHeightPx <= 32 ? 6 : 8;
   const scrollbarStyle: ScrollbarStyle = config.scrollbarStyle ?? "minimal";
   const scrollbarSizeCss =
     scrollbarStyle === "minimal"
@@ -1156,6 +1175,11 @@ export function resolveModeTokens(
     cardRadiusCss,
     density,
     densityControlHeightPx,
+    densityControlSmHeightPx,
+    densityControlLgHeightPx,
+    densityControlPx,
+    densityControlFontPx,
+    densityControlGapPx,
     scrollbarStyle,
     scrollbarSizeCss,
 
