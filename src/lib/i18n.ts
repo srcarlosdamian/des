@@ -219,6 +219,9 @@ const ES_DICT: Record<string, string> = {
   Canvas: "Lienzo",
   Typefaces: "Tipografías",
   "Scale & Weight": "Escala y Peso",
+  "Type Scale": "Escala tipográfica",
+  "Layout & Control Scale": "Diseño y escala de controles",
+  "Control size": "Tamaño de controles",
   Category: "Categoría",
   "All Typefaces": "Todas las tipografías",
   "Curated UI & Code": "UI y Código seleccionadas",
@@ -293,6 +296,8 @@ const ES_DICT: Record<string, string> = {
     "Los campos no tienen relleno ni borde — activa bordes de controles en Bordes para mantener visibles los campos.",
 
   // Borders Tab
+  "Borders & Input": "Bordes y campos",
+  "Corner Radius": "Radio de esquinas",
   "Apply borders to": "Aplicar bordes a",
   Buttons: "Botones",
   "Border width": "Grosor de borde",

@@ -204,9 +204,16 @@ export const TestView: React.FC = () => {
         <div className="space-y-10">
           {show("dual") && (() => {
             const surfaces = resolveExportSurfaces(config, scales);
+            const lightFg = scales.neutral[10]?.hsl ?? "0 0% 11%";
+            const lightMutedFg = scales.neutral[6]?.hsl ?? "0 0% 42%";
+            const darkFg = scales.neutral[0]?.hsl ?? "0 0% 96%";
+            const darkMutedFg = scales.neutral[3]?.hsl ?? "0 0% 66%";
+            const basePrimaryHex =
+              scales.primary.find((e) => e.step === config.primaryStepUsed)?.hex ??
+              config.primaryHex;
             const modes = [
-              { id: "light" as const, label: "Light Mode (:root)", s: surfaces.light, fg: "0 0% 11%", mutedFg: "0 0% 42%" },
-              { id: "dark" as const, label: "Dark Mode (.dark)", s: surfaces.dark, fg: "0 0% 96%", mutedFg: "0 0% 66%" },
+              { id: "light" as const, label: "Light Mode (:root)", s: surfaces.light, fg: lightFg, mutedFg: lightMutedFg },
+              { id: "dark" as const, label: "Dark Mode (.dark)", s: surfaces.dark, fg: darkFg, mutedFg: darkMutedFg },
             ];
             return (
               <section className="space-y-3">
@@ -222,7 +229,7 @@ export const TestView: React.FC = () => {
                   {modes.map(({ id, label, s, fg, mutedFg }) => {
                     const modePrimary = resolveModePrimary(
                       scales.primary,
-                      scales.primaryActiveHex,
+                      basePrimaryHex,
                       scales.primaryForegroundHex,
                       s.bgHex,
                       id
@@ -303,10 +310,15 @@ export const TestView: React.FC = () => {
                             readOnly
                             value="design@carlosdamian.com"
                             aria-label={`${id} sample input`}
+                            style={{ borderColor: `hsl(${s.borderHsl})` }}
                           />
                           <div className="flex flex-wrap items-center gap-2 pt-1">
                             <Button size="sm">{tr(lang, "Primary CTA")}</Button>
-                            <Button size="sm" variant="outline">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              style={{ borderColor: `hsl(${s.borderHsl})` }}
+                            >
                               {tr(lang, "Secondary")}
                             </Button>
                           </div>

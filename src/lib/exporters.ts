@@ -299,7 +299,8 @@ function buildStrictComplianceRules(
 ): string {
   const active = mode === "dark" ? surfaces.dark : surfaces.light;
   const controlHeightPx =
-    config.density === "compact" ? 32 : config.density === "spacious" ? 42 : 36;
+    config.controlHeightPx ??
+    (config.density === "compact" ? 32 : config.density === "spacious" ? 42 : 36);
   const borderContrast = config.borderContrast ?? "balanced";
   const borderContrastRule =
     borderContrast === "hairline"
@@ -830,7 +831,8 @@ ${generateCssTokens(config, scales, true, mode).trim()}
   const ctrlRadiusCss =
     config.controlRadiusPx === 9999 ? "9999px" : `${config.controlRadiusPx}px`;
   const controlHeightPx =
-    config.density === "compact" ? 32 : config.density === "spacious" ? 42 : 36;
+    config.controlHeightPx ??
+    (config.density === "compact" ? 32 : config.density === "spacious" ? 42 : 36);
   const activeSurfaces = isDark ? surfaces.dark : surfaces.light;
   const activeBgHex = activeSurfaces.bgHex;
   const activeSidebarHex = activeSurfaces.sidebarHex;
