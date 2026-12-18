@@ -3620,10 +3620,8 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             type="button"
             onClick={() => handleIconClick("export")}
             className={cn(
-              "w-full py-2 px-1 rounded-item flex flex-col items-center justify-center gap-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
-              isOpen && activeTab === "export"
-                ? "bg-primary-soft text-foreground font-medium"
-                : "text-muted-foreground hover:text-foreground hover:bg-accent/70"
+              "w-full py-2.5 px-1 rounded-item flex flex-col items-center justify-center gap-1 transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer bg-primary text-primary-foreground shadow-control hover:bg-primary-hover font-medium",
+              isOpen && activeTab === "export" && "ring-2 ring-ring ring-offset-1 ring-offset-sidebar"
             )}
             title="Export"
           >
