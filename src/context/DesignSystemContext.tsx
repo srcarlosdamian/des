@@ -133,6 +133,7 @@ export interface DesignSystemConfig {
   borderContrast?: BorderContrast;
   inputVariant?: InputVariant;
   density?: DensityMode;
+  controlHeightPx?: number;
   scrollbarStyle?: ScrollbarStyle;
   surfaceStyle: SurfaceStyle;
   fillCards?: boolean;
@@ -4269,14 +4270,10 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     root.dataset.textCase = config.textCase ?? "natural";
     root.dataset.inputVariant = config.inputVariant ?? "outline-box";
     root.dataset.borderContrast = config.borderContrast ?? "balanced";
-    root.style.setProperty(
-      "--density-control-h",
-      activeDensity === "compact"
-        ? "32px"
-        : activeDensity === "spacious"
-        ? "42px"
-        : "36px"
-    );
+    const effectiveControlH =
+      config.controlHeightPx ??
+      (activeDensity === "compact" ? 32 : activeDensity === "spacious" ? 42 : 36);
+    root.style.setProperty("--density-control-h", `${effectiveControlH}px`);
 
     const effectiveMode: BorderMode =
       config.borderMode === "none" || config.borderWidthPx === 0

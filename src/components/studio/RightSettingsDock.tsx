@@ -1937,6 +1937,32 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       onChange={(v) =>
                         updateConfig({
                           density: v as DensityMode,
+                          controlHeightPx: undefined,
+                          presetId: "custom",
+                        })
+                      }
+                    />
+
+                    <MinimalSlider
+                      label="Control height (Buttons & Inputs)"
+                      value={String(
+                        config.controlHeightPx ??
+                          (config.density === "compact"
+                            ? 32
+                            : config.density === "spacious"
+                            ? 42
+                            : 36)
+                      )}
+                      options={[
+                        { value: "28", label: "28px · XS" },
+                        { value: "32", label: "32px · SM" },
+                        { value: "36", label: "36px · MD" },
+                        { value: "40", label: "40px · LG" },
+                        { value: "44", label: "44px · XL" },
+                      ]}
+                      onChange={(v) =>
+                        updateConfig({
+                          controlHeightPx: Number(v),
                           presetId: "custom",
                         })
                       }
