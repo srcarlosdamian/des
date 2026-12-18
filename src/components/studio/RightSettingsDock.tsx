@@ -29,9 +29,11 @@ import {
 } from "@/context/DesignSystemContext";
 import {
   ALL_COLOR_SCALES,
+  getContrastRatio,
   type ColorHarmonyMode,
   type ShadeStep,
 } from "@/lib/colorEngine";
+import { parseCssOrDesignMd } from "@/lib/cssImporter";
 import {
   buildExportArtifact,
   type ExportDelivery,
@@ -569,7 +571,9 @@ const ColorHexPicker: React.FC<{
 }> = ({ hex, contrastRatio, onChange }) => {
   const safeColor = /^#[0-9A-Fa-f]{6}$/.test(hex) ? hex : "#3B82F6";
   const wcagGrade =
-    contrastRatio >= 7 ? "AAA" : contrastRatio >= 4.5 ? "AA" : "AA+";
+    contrastRatio >= 7 ? "AAA" : contrastRatio >= 4.5 ? "AA" : "Low";
+  const isLow = contrastRatio < 4.5;
+  const isCritical = contrastRatio < 3;
 
   return (
     <div
@@ -607,10 +611,21 @@ const ColorHexPicker: React.FC<{
       />
 
       <span
-        className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-muted text-muted-foreground shrink-0"
-        title={`WCAG 2.1 contrast ratio: ${contrastRatio}:1`}
+        className={cn(
+          "px-1.5 py-0.5 rounded text-[10px] font-mono font-medium shrink-0",
+          isCritical
+            ? "bg-red-500/15 text-red-600 dark:text-red-400"
+            : isLow
+              ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+              : "bg-muted text-muted-foreground"
+        )}
+        title={
+          isLow
+            ? `Low WCAG contrast (${contrastRatio}:1, below 4.5:1 AA)`
+            : `WCAG 2.1 contrast ratio: ${contrastRatio}:1 (${wcagGrade})`
+        }
       >
-        {wcagGrade} {contrastRatio}:1
+        {wcagGrade} · {contrastRatio}:1
       </span>
     </div>
   );
@@ -697,13 +712,23 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
     }
   });
   const [openFontSection, setOpenFontSection] = useState<
-    "families" | "scale" | null
+    "families" | "scale" | "density" | null
   >(() => {
     try {
       const s = localStorage.getItem("des_right_dock_font_sec");
-      return s === "null" ? null : (s as "families" | "scale") || "families";
+      return s === "null" ? null : (s as "families" | "scale" | "density") || "families";
     } catch {
       return "families";
+    }
+  });
+  const [openBorderSection, setOpenBorderSection] = useState<
+    "borders" | "radius" | null
+  >(() => {
+    try {
+      const s = localStorage.getItem("des_right_dock_border_sec");
+      return s === "null" ? null : s === "radius" ? "radius" : "borders";
+    } catch {
+      return "borders";
     }
   });
   const [openEffectSection, setOpenEffectSection] = useState<
@@ -721,11 +746,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
     try {
       localStorage.setItem("des_right_dock_color_sec", String(openColorSection));
       localStorage.setItem("des_right_dock_font_sec", String(openFontSection));
+      localStorage.setItem("des_right_dock_border_sec", String(openBorderSection));
       localStorage.setItem("des_right_dock_effect_sec", String(openEffectSection));
     } catch {
       // ignore storage errors
     }
-  }, [openColorSection, openFontSection, openEffectSection]);
+  }, [openColorSection, openFontSection, openBorderSection, openEffectSection]);
   const [exportUseCase, setExportUseCase] = useState<ExportUseCase>("code-agent");
   const [exportFormat, setExportFormat] = useState<ExportFormat>("md");
   const [exportScope, setExportScope] = useState<ExportScope>("full");
@@ -987,6 +1013,19 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             {activeTitle}
           </span>
           <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={async () => {
+                const url = encodeShareConfigUrl(config, exportFormat);
+                await copyToClipboard(url);
+                toast.success("Copied shareable preset link");
+              }}
+              className="h-7 px-2 rounded-item hover:bg-muted flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+              title="Copy shareable preset URL"
+            >
+              <LiveIcon name="share" size={12} scaleWithSystem={false} />
+              <span>Share</span>
+            </button>
             {activeTab === "presets" && (
               <button
                 type="button"
@@ -1057,7 +1096,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
               <MinimalDropdown
                 label="Mode"
-                value={config.presetMode}
+                value={config.mode === "preset" ? config.presetMode : config.mode}
                 options={[
                   { value: "light", label: "Light" },
                   { value: "dark", label: "Dark" },
@@ -1065,7 +1104,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 ]}
                 onChange={(v) =>
                   updateConfig({
-                    mode: "preset",
+                    mode: v as "system" | "light" | "dark",
                     presetMode: v as "system" | "light" | "dark",
                     presetId: config.presetId,
                   })
@@ -1081,7 +1120,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     Create with AI
                   </div>
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
-                    1. Copy prompt · 2. Paste in AI with image, Figma, URL or brief · 3. Import JSON.
+                    1. Copy prompt · 2. Paste in AI with image, Figma, URL or brief · 3. Import .uid / JSON.
                   </p>
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -1215,6 +1254,45 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                           })
                         }
                       />
+                      {(() => {
+                        const lightBg = config.canvasPureWhite
+                          ? "#FFFFFF"
+                          : scales.neutral[0]?.hex ?? "#FAFAFA";
+                        const darkBg = scales.neutral[10]?.hex ?? "#09090B";
+                        const lightRatio = getContrastRatio(scales.primaryActiveHex, lightBg);
+                        const darkRatio = getContrastRatio(scales.primaryActiveHex, darkBg);
+                        const renderPill = (modeLabel: string, ratio: number) => {
+                          const low = ratio < 4.5;
+                          const badge = ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : "Low";
+                          return (
+                            <span
+                              title={`${modeLabel} surface vs Primary: ${ratio}:1 (WCAG AA requires 4.5:1)`}
+                              className={cn(
+                                "inline-flex items-center justify-between gap-1 px-2 py-1 rounded-control text-[10px] font-mono",
+                                low
+                                  ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                                  : "bg-muted text-muted-foreground"
+                              )}
+                            >
+                              <span>{modeLabel}</span>
+                              <span className="font-semibold">
+                                {badge} · {ratio}:1
+                              </span>
+                            </span>
+                          );
+                        };
+                        return (
+                          <div className="pt-1 space-y-1">
+                            <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+                              <span>WCAG contrast (Primary vs Canvas)</span>
+                            </div>
+                            <div className="grid grid-cols-2 gap-1.5">
+                              {renderPill("Light", lightRatio)}
+                              {renderPill("Dark", darkRatio)}
+                            </div>
+                          </div>
+                        );
+                      })()}
                     </div>
                   )}
                 </div>
@@ -1501,7 +1579,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     <div className="pb-3.5 pt-1 px-1 space-y-2.5">
                       <ColorHexPicker
                         hex={config.neutralHex}
-                        contrastRatio={21}
+                        contrastRatio={getContrastRatio(
+                          scales.neutral[0]?.hex ?? "#FAFAFA",
+                          scales.neutral[10]?.hex ?? "#09090B"
+                        )}
                         onChange={(hex) =>
                           updateConfig({
                             neutralScaleKey: "custom",
@@ -1811,7 +1892,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 )}
               </div>
 
-              {/* Scale & Weight Accordion */}
+              {/* Type Scale Accordion */}
               <div className="py-0.5">
                 <button
                   type="button"
@@ -1822,7 +1903,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   }
                   className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
                 >
-                  <span>Scale & Weight</span>
+                  <span>Type Scale</span>
                   <LiveIcon
                     name="chevron-down"
                     size={13}
@@ -1900,6 +1981,50 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       }
                     />
 
+                    <MinimalDropdown
+                      label="Text case"
+                      value={config.textCase ?? "natural"}
+                      options={[
+                        { value: "natural", label: "Natural · Mixed case" },
+                        { value: "labels-upper", label: "Labels & badges · UPPER" },
+                        { value: "ui-upper", label: "UI & headings · UPPER" },
+                        { value: "lowercase", label: "Minimal · lowercase" },
+                      ]}
+                      onChange={(v) =>
+                        updateConfig({
+                          textCase: v as TextCaseMode,
+                          presetId: "custom",
+                        })
+                      }
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Layout & Control Scale Accordion */}
+              <div className="py-0.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenFontSection((prev) =>
+                      prev === "density" ? null : "density"
+                    )
+                  }
+                  className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
+                >
+                  <span>Layout &amp; Control Scale</span>
+                  <LiveIcon
+                    name="chevron-down"
+                    size={13}
+                    scaleWithSystem={false}
+                    className={cn(
+                      "text-muted-foreground transition-transform duration-150",
+                      openFontSection === "density" && "rotate-180"
+                    )}
+                  />
+                </button>
+                {openFontSection === "density" && (
+                  <div className="pb-3.5 pt-1 px-1 space-y-2.5">
                     <MinimalSlider
                       label="Density"
                       value={config.density ?? "comfortable"}
@@ -1911,6 +2036,32 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       onChange={(v) =>
                         updateConfig({
                           density: v as DensityMode,
+                          controlHeightPx: undefined,
+                          presetId: "custom",
+                        })
+                      }
+                    />
+
+                    <MinimalSlider
+                      label="Control size"
+                      value={String(
+                        config.controlHeightPx ??
+                          (config.density === "compact"
+                            ? 32
+                            : config.density === "spacious"
+                            ? 40
+                            : 36)
+                      )}
+                      options={[
+                        { value: "28", label: "XS · 28px" },
+                        { value: "32", label: "SM · 32px" },
+                        { value: "36", label: "MD · 36px" },
+                        { value: "40", label: "LG · 40px" },
+                        { value: "44", label: "XL · 44px" },
+                      ]}
+                      onChange={(v) =>
+                        updateConfig({
+                          controlHeightPx: Number(v),
                           presetId: "custom",
                         })
                       }
@@ -1927,23 +2078,6 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       onChange={(v) =>
                         updateConfig({
                           scrollbarStyle: v as ScrollbarStyle,
-                          presetId: "custom",
-                        })
-                      }
-                    />
-
-                    <MinimalDropdown
-                      label="Text case"
-                      value={config.textCase ?? "natural"}
-                      options={[
-                        { value: "natural", label: "Natural · Mixed case" },
-                        { value: "labels-upper", label: "Labels & badges · UPPER" },
-                        { value: "ui-upper", label: "UI & headings · UPPER" },
-                        { value: "lowercase", label: "Minimal · lowercase" },
-                      ]}
-                      onChange={(v) =>
-                        updateConfig({
-                          textCase: v as TextCaseMode,
                           presetId: "custom",
                         })
                       }
@@ -2277,168 +2411,201 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             ];
 
             return (
-            <>
-              <details className="group pt-1" open>
-                <summary className="flex items-center justify-between text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer list-none select-none py-1">
-                  <span>Apply borders to</span>
+            <div className="divide-y divide-foreground/[0.08] dark:divide-white/[0.08]">
+              {/* Borders & Input Accordion */}
+              <div className="py-0.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenBorderSection((prev) =>
+                      prev === "borders" ? null : "borders"
+                    )
+                  }
+                  className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
+                >
+                  <span>Borders &amp; Input</span>
                   <LiveIcon
                     name="chevron-down"
                     size={13}
                     scaleWithSystem={false}
-                    className="transition-transform group-open:rotate-180"
+                    className={cn(
+                      "text-muted-foreground transition-transform duration-150",
+                      openBorderSection === "borders" && "rotate-180"
+                    )}
                   />
-                </summary>
-                <div className="space-y-2.5 pt-2 pb-1">
-                  {borderTargets.map((item) => (
-                    <div
-                      key={item.label}
-                      className="flex items-center justify-between gap-2"
-                    >
-                      <span className="text-xs text-foreground">
-                        {item.label}
+                </button>
+                {openBorderSection === "borders" && (
+                  <div className="pb-3.5 pt-1 px-1 space-y-3">
+                    <div className="space-y-2.5">
+                      <span className="block text-[11px] font-medium text-muted-foreground">
+                        Apply borders to
                       </span>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={item.checked}
-                        aria-label={item.label}
-                        onClick={item.toggle}
-                        className={cn(
-                          "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
-                          item.checked ? "bg-primary" : "bg-muted"
-                        )}
-                      >
+                      {borderTargets.map((item) => (
                         <div
-                          className={cn(
-                            "h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
-                            item.checked ? "translate-x-3.5" : "translate-x-0"
-                          )}
-                        />
-                      </button>
+                          key={item.label}
+                          className="flex items-center justify-between gap-2"
+                        >
+                          <span className="text-xs text-foreground">
+                            {item.label}
+                          </span>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={item.checked}
+                            aria-label={item.label}
+                            onClick={item.toggle}
+                            className={cn(
+                              "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
+                              item.checked ? "bg-primary" : "bg-muted"
+                            )}
+                          >
+                            <div
+                              className={cn(
+                                "h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
+                                item.checked ? "translate-x-3.5" : "translate-x-0"
+                              )}
+                            />
+                          </button>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-              </details>
 
-              {(cardsOn || inputsOn || buttonsOn || badgesOn || tablesOn) && (
-                <>
-                  <MinimalSlider
-                    label="Border width"
-                    value={String(config.borderWidthPx)}
-                    options={[
-                      { value: "0", label: "0px · None" },
-                      { value: "0.5", label: "0.5px · Ultra-thin" },
-                      { value: "1", label: "1px · Hairline" },
-                      { value: "1.5", label: "1.5px · Medium" },
-                      { value: "2", label: "2px · Bold" },
-                    ]}
-                    onChange={(v) => updateConfig({ borderWidthPx: Number(v) })}
-                  />
-                  <MinimalSlider
-                    label="Border contrast"
-                    value={config.borderContrast ?? "balanced"}
-                    options={[
-                      { value: "hairline", label: "Hairline · ~5%" },
-                      { value: "balanced", label: "Balanced · Default" },
-                      { value: "high", label: "High · Crisp" },
-                    ]}
-                    onChange={(v) =>
-                      updateConfig({
-                        borderContrast: v as BorderContrast,
-                        presetId: "custom",
-                      })
-                    }
-                  />
-                </>
-              )}
+                    {(cardsOn || inputsOn || buttonsOn || badgesOn || tablesOn) && (
+                      <>
+                        <MinimalSlider
+                          label="Border width"
+                          value={String(config.borderWidthPx)}
+                          options={[
+                            { value: "0", label: "0px · None" },
+                            { value: "0.5", label: "0.5px · Ultra-thin" },
+                            { value: "1", label: "1px · Hairline" },
+                            { value: "1.5", label: "1.5px · Medium" },
+                            { value: "2", label: "2px · Bold" },
+                          ]}
+                          onChange={(v) => updateConfig({ borderWidthPx: Number(v) })}
+                        />
+                        <MinimalSlider
+                          label="Border contrast"
+                          value={config.borderContrast ?? "balanced"}
+                          options={[
+                            { value: "hairline", label: "Hairline · ~5%" },
+                            { value: "balanced", label: "Balanced · Default" },
+                            { value: "high", label: "High · Crisp" },
+                          ]}
+                          onChange={(v) =>
+                            updateConfig({
+                              borderContrast: v as BorderContrast,
+                              presetId: "custom",
+                            })
+                          }
+                        />
+                      </>
+                    )}
 
-              <MinimalDropdown
-                label="Input style"
-                value={config.inputVariant ?? "outline-box"}
-                options={[
-                  { value: "outline-box", label: "Box · Full outline" },
-                  { value: "filled-underline", label: "Underline · Carbon / M3" },
-                  { value: "bevel", label: "Bevel · Retro 3D" },
-                ]}
-                onChange={(v) =>
-                  updateConfig({
-                    inputVariant: v as InputVariant,
-                    presetId: "custom",
-                  })
-                }
-              />
+                    <MinimalDropdown
+                      label="Input style"
+                      value={config.inputVariant ?? "outline-box"}
+                      options={[
+                        { value: "outline-box", label: "Box · Full outline" },
+                        { value: "filled-underline", label: "Underline · Carbon / M3" },
+                        { value: "bevel", label: "Bevel · Retro 3D" },
+                      ]}
+                      onChange={(v) =>
+                        updateConfig({
+                          inputVariant: v as InputVariant,
+                          presetId: "custom",
+                        })
+                      }
+                    />
+                  </div>
+                )}
+              </div>
 
-              <details className="group pt-1" open>
-                <summary className="flex items-center justify-between text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer list-none select-none py-1">
-                  <span>Radius</span>
+              {/* Corner Radius Accordion */}
+              <div className="py-0.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenBorderSection((prev) =>
+                      prev === "radius" ? null : "radius"
+                    )
+                  }
+                  className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
+                >
+                  <span>Corner Radius</span>
                   <LiveIcon
                     name="chevron-down"
                     size={13}
                     scaleWithSystem={false}
-                    className="transition-transform group-open:rotate-180"
+                    className={cn(
+                      "text-muted-foreground transition-transform duration-150",
+                      openBorderSection === "radius" && "rotate-180"
+                    )}
                   />
-                </summary>
-                <div className="space-y-2.5 pt-1.5">
-              <MinimalSlider
-                label="Input & control radius"
-                value={String(config.controlRadiusPx)}
-                options={[
-                  { value: "0", label: "0px · Sharp" },
-                  { value: "2", label: "2px · Micro" },
-                  { value: "4", label: "4px · Subtle" },
-                  { value: "6", label: "6px · Compact" },
-                  { value: "8", label: "8px · Default" },
-                  { value: "10", label: "10px · Medium" },
-                  { value: "12", label: "12px · Soft" },
-                  { value: "16", label: "16px · Rounded" },
-                  { value: "9999", label: "9999px · Pill" },
-                ]}
-                onChange={(v) => updateConfig({ controlRadiusPx: Number(v) })}
-              />
+                </button>
+                {openBorderSection === "radius" && (
+                  <div className="pb-3.5 pt-1 px-1 space-y-2.5">
+                    <MinimalSlider
+                      label="Input & control radius"
+                      value={String(config.controlRadiusPx)}
+                      options={[
+                        { value: "0", label: "0px · Sharp" },
+                        { value: "2", label: "2px · Micro" },
+                        { value: "4", label: "4px · Subtle" },
+                        { value: "6", label: "6px · Compact" },
+                        { value: "8", label: "8px · Default" },
+                        { value: "10", label: "10px · Medium" },
+                        { value: "12", label: "12px · Soft" },
+                        { value: "16", label: "16px · Rounded" },
+                        { value: "9999", label: "9999px · Pill" },
+                      ]}
+                      onChange={(v) => updateConfig({ controlRadiusPx: Number(v) })}
+                    />
 
-              <MinimalSlider
-                label="Button radius"
-                value={
-                  config.buttonRadiusPx === undefined
-                    ? "linked"
-                    : String(config.buttonRadiusPx)
-                }
-                options={[
-                  { value: "linked", label: `Linked (${config.controlRadiusPx === 9999 ? "Pill" : `${config.controlRadiusPx}px`})` },
-                  { value: "0", label: "0px · Sharp" },
-                  { value: "4", label: "4px · Subtle" },
-                  { value: "6", label: "6px · Compact" },
-                  { value: "8", label: "8px · Default" },
-                  { value: "10", label: "10px · Medium" },
-                  { value: "12", label: "12px · Soft" },
-                  { value: "16", label: "16px · Rounded" },
-                  { value: "9999", label: "9999px · Pill" },
-                ]}
-                onChange={(v) =>
-                  updateConfig({
-                    buttonRadiusPx: v === "linked" ? undefined : Number(v),
-                    presetId: "custom",
-                  })
-                }
-              />
+                    <MinimalSlider
+                      label="Button radius"
+                      value={
+                        config.buttonRadiusPx === undefined
+                          ? "linked"
+                          : String(config.buttonRadiusPx)
+                      }
+                      options={[
+                        { value: "linked", label: `Linked (${config.controlRadiusPx === 9999 ? "Pill" : `${config.controlRadiusPx}px`})` },
+                        { value: "0", label: "0px · Sharp" },
+                        { value: "4", label: "4px · Subtle" },
+                        { value: "6", label: "6px · Compact" },
+                        { value: "8", label: "8px · Default" },
+                        { value: "10", label: "10px · Medium" },
+                        { value: "12", label: "12px · Soft" },
+                        { value: "16", label: "16px · Rounded" },
+                        { value: "9999", label: "9999px · Pill" },
+                      ]}
+                      onChange={(v) =>
+                        updateConfig({
+                          buttonRadiusPx: v === "linked" ? undefined : Number(v),
+                          presetId: "custom",
+                        })
+                      }
+                    />
 
-              <MinimalSlider
-                label="Card & modal radius"
-                value={String(config.cardRadiusPx)}
-                options={[
-                  { value: "0", label: "0px · Sharp" },
-                  { value: "6", label: "6px · Compact" },
-                  { value: "8", label: "8px · Subtle" },
-                  { value: "12", label: "12px · Tile" },
-                  { value: "16", label: "16px · Default" },
-                  { value: "20", label: "20px · Large" },
-                  { value: "24", label: "24px · Editorial" },
-                ]}
-                onChange={(v) => updateConfig({ cardRadiusPx: Number(v) })}
-              />
-                </div>
-              </details>
-            </>
+                    <MinimalSlider
+                      label="Card & modal radius"
+                      value={String(config.cardRadiusPx)}
+                      options={[
+                        { value: "0", label: "0px · Sharp" },
+                        { value: "6", label: "6px · Compact" },
+                        { value: "8", label: "8px · Subtle" },
+                        { value: "12", label: "12px · Tile" },
+                        { value: "16", label: "16px · Default" },
+                        { value: "20", label: "20px · Large" },
+                        { value: "24", label: "24px · Editorial" },
+                      ]}
+                      onChange={(v) => updateConfig({ cardRadiusPx: Number(v) })}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
             );
           })()}
 
@@ -3076,9 +3243,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   <div
                     key={ic.id}
                     title={ic.label}
-                    className="h-9 rounded-item bg-background/80 flex items-center justify-center text-foreground"
+                    className={cn(
+                      "h-9 rounded-item flex items-center justify-center text-foreground",
+                      config.iconContainerStyle === "none" && "bg-background/80"
+                    )}
                   >
-                    <LiveIcon name={ic.id} />
+                    <LiveIcon name={ic.id} withContainer />
                   </div>
                 ))}
               </div>
@@ -3517,10 +3687,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="ds-heading text-base font-semibold">
-                  Import Preset (.uid / JSON)
+                  Import Design (CSS / DESIGN.md / JSON)
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Paste the JSON generated by your AI or upload a <code className="font-mono">.uid</code> file.
+                  Paste <code className="font-mono">globals.css</code> (Tailwind v3/v4, shadcn, Lovable, v0), <code className="font-mono">DESIGN.md</code>, or a <code className="font-mono">.uid</code> JSON.
                 </p>
               </div>
               <Button
@@ -3537,10 +3707,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             <div className="flex items-center justify-between gap-2">
               <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-primary hover:underline cursor-pointer">
                 <LiveIcon name="file" size={12} scaleWithSystem={false} />
-                <span>Load .uid / .json file</span>
+                <span>Load .css / .md / .uid / .json</span>
                 <input
                   type="file"
-                  accept=".uid,.json,application/json"
+                  accept=".uid,.json,.css,.md,.txt,application/json,text/css,text/markdown"
                   className="hidden"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
@@ -3574,7 +3744,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 setImportText(e.target.value);
                 if (importError) setImportError(null);
               }}
-              placeholder='{ "name": "My UI", "config": { "primaryHex": "#3B82F6", ... } }'
+              placeholder=':root { --primary: 221 83% 53%; --radius: 0.5rem; }  or  DESIGN.md / JSON...'
               rows={7}
               style={{
                 borderWidth: "var(--control-border-width)",
@@ -3582,6 +3752,34 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               }}
               className="w-full p-3 rounded-box border-solid border-foreground/15 font-mono text-[11px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary resize-y"
             />
+
+            {(() => {
+              const trimmed = importText.trim();
+              if (!trimmed || trimmed.startsWith("{") || trimmed.startsWith("```json")) return null;
+              const preview = parseCssOrDesignMd(trimmed);
+              if (!preview.ok || !preview.summary) return null;
+              return (
+                <div className="rounded-control bg-muted/60 p-2.5 space-y-1 text-[11px]">
+                  <div className="text-foreground font-medium">
+                    Detected:{" "}
+                    <span className="font-mono font-normal text-muted-foreground">
+                      {preview.summary.detected.join(" · ")}
+                    </span>
+                  </div>
+                  {preview.summary.autoFilled.length > 0 && (
+                    <div className="text-muted-foreground">
+                      Auto-completed:{" "}
+                      <span className="font-mono">{preview.summary.autoFilled.join(", ")}</span>
+                    </div>
+                  )}
+                  {preview.summary.ignoredCount > 0 && (
+                    <div className="text-muted-foreground font-mono text-[10px]">
+                      Ignored {preview.summary.ignoredCount} external CSS vars safely
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             {importError && (
               <p className="text-[11px] text-red-950 dark:text-red-200">
