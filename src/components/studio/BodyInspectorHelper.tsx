@@ -57,9 +57,14 @@ const SIDEBAR_TIPS: { match: RegExp; badge: string; tip: string }[] = [
     tip: "Switches icon family, stroke thickness, and size across every component.",
   },
   {
-    match: /layout|radius|density|scrollbar/i,
+    match: /radius/i,
+    badge: "Studio · Corner Radius",
+    tip: "Controls corner roundness independently for inputs, buttons, and cards/modals.",
+  },
+  {
+    match: /layout|density|scrollbar/i,
     badge: "Studio · Layout",
-    tip: "Controls corner radii, control height density, and 4px minimal scrollbars.",
+    tip: "Controls spatial density, proportional control scale, and scrollbar thickness.",
   },
   {
     match: /export|copy|download|design\.md|share/i,

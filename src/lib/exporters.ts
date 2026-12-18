@@ -95,6 +95,12 @@ export function resolveExportGeometry(
       : effectiveBorderMode === "subtle"
       ? 0.5
       : 0;
+  const panelBorderPx =
+    config.borderPanels !== undefined
+      ? config.borderPanels
+        ? activeWidth
+        : 0
+      : surfaceBorderPx;
   const controlBorderPx =
     config.borderControls !== undefined
       ? config.borderControls
@@ -125,6 +131,7 @@ export function resolveExportGeometry(
     effectiveBorderMode,
     effectiveWidthPx,
     surfaceBorderPx,
+    panelBorderPx,
     controlBorderPx,
     shadows,
   };
@@ -468,8 +475,7 @@ export function resolveExportModeColors(
         ? byStep(scales.primary, isDark ? "900" : "100")
         : byStep(scales.primary, isDark ? (primarySat <= 8 ? "800" : "900") : "100");
 
-    const usesChromaticSecondary =
-      config.colorCount >= 2 && activeColorUsage !== "minimal";
+    const usesChromaticSecondary = config.colorCount >= 2;
     const neutralSecondary = byStep(scales.neutral, isDark ? "800" : "200");
     const neutralSecondaryFg = byStep(scales.neutral, isDark ? "50" : "950");
 
@@ -566,6 +572,15 @@ function buildStrictComplianceRules(
       ? `Thin (6px trackless): style \`::-webkit-scrollbar\` (\`width: 6px; height: 6px\`), transparent track, subtle pill thumb (\`hsl(var(--foreground) / 0.22)\`, hover \`0.38\`), \`scrollbar-width: thin\`.`
       : `Classic (10px structured track): style \`::-webkit-scrollbar\` (\`width: 10px; height: 10px\`), \`hsl(var(--muted))\` track, \`hsl(var(--foreground) / 0.32)\` thumb with \`min(var(--radius), 9999px)\` radius.`;
 
+  const panelBorderPx =
+    config.borderPanels !== undefined
+      ? config.borderPanels
+        ? config.borderWidthPx > 0
+          ? config.borderWidthPx
+          : 1
+        : 0
+      : surfaceBorderPx;
+
   return `## Strict Implementation & Refactoring Rules (Anti-Drift — Framework-Agnostic)
 - **Existing Codebases / Refactors:** If applying this system to an already-built app (HTML/CSS, React/Tailwind, Vue, Swift, or AI builders like Lovable/v0/Bolt/Cursor), first update your global theme/stylesheet (\`:root\` / \`.dark\` or design tokens) and **audit + replace** hardcoded background/surface/border hexes or utility overrides (e.g. \`#000\`, \`#111\`, \`bg-white\`, \`text-black\`, \`bg-neutral-900\`, \`border-white/*\`, \`border-zinc-*\`, \`border-gray-*\`, \`bg-zinc-*\`, \`rounded-lg\`, \`font-bold\`, or unrequested \`uppercase\`) with these semantic tokens. Do NOT layer new styles over old ones.
 - **Dual-Mode Theme Support (\`:root\` + \`.dark\`):** Always apply BOTH \`:root\` (light) and \`.dark\` (dark) CSS token blocks so projects with a Light/Dark theme switcher stay faithful in both modes (while defaulting to \`${mode}\`).
@@ -576,7 +591,7 @@ function buildStrictComplianceRules(
 - **Interactive States (Hover, Active, Focus):** Every interactive element MUST have a visible hover/focus state: Primary/solid buttons shift to \`hsl(var(--primary-hover))\` (or \`filter: brightness(0.92)\`); outline/ghost/surface buttons, nav rows, and table rows MUST shift background to \`hsl(var(--accent))\` with \`hsl(var(--accent-foreground))\` text on \`:hover\`; focus uses \`2px solid hsl(var(--ring))\`. Apply these hover rules to third-party/CMS tables and buttons too.
 - **Scrollbars (\`${scrollbarStyle}\` · \`${scrollbarPx}px\`):** ${scrollbarRule}
 - **Color Usage Budget (\`${colorUsage}\`):** ${colorUsageRule}
-- **Border Color & Per-Surface Widths:** ${borderContrastRule} Per-surface widths: Cards \`${surfaceBorderPx}px\`, Inputs/Controls \`${controlBorderPx}px\`, Buttons \`${
+- **Border Color & Per-Surface Widths:** ${borderContrastRule} Per-surface widths: Cards \`${surfaceBorderPx}px\`, Panels & Overlays \`${panelBorderPx}px\`, Inputs/Controls \`${controlBorderPx}px\`, Buttons \`${
     config.borderButtons ? `${controlBorderPx}px` : "0px (solid/tonal buttons MUST have border: none)"
   }\`, Badges \`${config.borderBadges ? `${controlBorderPx}px` : "0px"}\`, Tables \`${
     config.borderTables !== false ? `${surfaceBorderPx}px` : "0px"
@@ -594,7 +609,7 @@ export function generateCssTokens(
   _resolvedMode?: "light" | "dark"
 ): string {
   const fontUrls = collectFontUrls(config);
-  const { surfaceBorderPx, controlBorderPx, shadows: lightShadows } =
+  const { surfaceBorderPx, panelBorderPx, controlBorderPx, shadows: lightShadows } =
     resolveExportGeometry(config, "light");
   const { shadows: darkShadows } = resolveExportGeometry(config, "dark");
   const surfaces = resolveExportSurfaces(config, scales);
@@ -656,6 +671,7 @@ export function generateCssTokens(
   --radius-button: ${btnRadiusCss};
   --radius-card: ${config.cardRadiusPx}px;
   --border-width: ${surfaceBorderPx}px;
+  --panel-border-width: ${panelBorderPx}px;
   --control-border-width: ${controlBorderPx}px;
   --shadow-control: ${lightShadows.control};
   --shadow-card: ${lightShadows.card};
@@ -726,6 +742,7 @@ ${cssVarsScale("neutral", scales.neutral)}
   --radius-button: ${btnRadiusCss};
   --radius-card: ${config.cardRadiusPx}px;
   --border-width: ${surfaceBorderPx}px;
+  --panel-border-width: ${panelBorderPx}px;
   --control-border-width: ${controlBorderPx}px;
   --border-contrast: ${config.borderContrast ?? "balanced"};
   --input-variant: ${config.inputVariant ?? "outline-box"};
@@ -819,7 +836,7 @@ export function generateJsonTokens(
     ? ALL_CATALOG_ITEMS.filter((c) => includedComponentIds.includes(c.id))
     : ALL_CATALOG_ITEMS;
   const slug = slugifySystemName(config.systemName);
-  const { effectiveBorderMode, surfaceBorderPx, controlBorderPx, shadows } =
+  const { effectiveBorderMode, surfaceBorderPx, panelBorderPx, controlBorderPx, shadows } =
     resolveExportGeometry(config, mode);
   const surfaces = resolveExportSurfaces(config, scales);
   const modeColors = resolveExportModeColors(config, scales, surfaces);
@@ -964,7 +981,7 @@ export function generateDesignMd(
   const slug = slugifySystemName(config.systemName);
   const fontUrls = collectFontUrls(config);
   const iconPackage = ICON_PACKAGE_MAP[config.iconLibrary];
-  const { effectiveBorderMode, surfaceBorderPx, controlBorderPx, shadows: lightShadows } =
+  const { effectiveBorderMode, surfaceBorderPx, panelBorderPx, controlBorderPx, shadows: lightShadows } =
     resolveExportGeometry(config, "light");
   const { shadows: darkShadows } = resolveExportGeometry(config, "dark");
   const surfaces = resolveExportSurfaces(config, scales);
@@ -1331,6 +1348,7 @@ ${cssVarsScale("neutral", scales.neutral)}
   --radius-button: ${btnRadiusCss};
   --radius-card: ${config.cardRadiusPx}px;
   --border-width: ${surfaceBorderPx}px;
+  --panel-border-width: ${panelBorderPx}px;
   --control-border-width: ${controlBorderPx}px;
   --border-contrast: ${config.borderContrast ?? "balanced"};
   --input-variant: ${config.inputVariant ?? "outline-box"};

@@ -122,6 +122,7 @@ export interface DesignSystemConfig {
   // Borders & Surfaces
   borderMode: BorderMode;
   borderCards?: boolean;
+  borderPanels?: boolean;
   borderControls?: boolean;
   borderButtons?: boolean;
   borderBadges?: boolean;
@@ -1284,7 +1285,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderWidthPx: 1,
       borderContrast: "balanced",
       inputVariant: "outline-box",
-      density: "comfortable",
+      density: "spacious",
+      controlHeightPx: 40,
       scrollbarStyle: "minimal",
       controlRadiusPx: 2,
       buttonRadiusPx: 2,
@@ -1331,6 +1333,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderBadges: true,
       borderTables: true,
       borderContrast: "hairline",
+      density: "spacious",
+      controlHeightPx: 40,
       controlRadiusPx: 9999,
       cardRadiusPx: 28,
       borderWidthPx: 0.5,
@@ -1460,6 +1464,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderContrast: "high",
       inputVariant: "bevel",
       density: "compact",
+      controlHeightPx: 28,
       controlRadiusPx: 0,
       cardRadiusPx: 0,
       borderWidthPx: 2,
@@ -1776,7 +1781,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderWidthPx: 1,
       borderContrast: "balanced",
       inputVariant: "outline-box",
-      density: "comfortable",
+      density: "spacious",
+      controlHeightPx: 40,
       scrollbarStyle: "minimal",
       controlRadiusPx: 16,
       buttonRadiusPx: 9999,
@@ -1848,7 +1854,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderWidthPx: 1.5,
       borderContrast: "balanced",
       inputVariant: "outline-box",
-      density: "comfortable",
+      density: "spacious",
+      controlHeightPx: 40,
       scrollbarStyle: "minimal",
       controlRadiusPx: 9999,
       buttonRadiusPx: 9999,
@@ -1921,6 +1928,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderContrast: "hairline",
       inputVariant: "outline-box",
       density: "spacious",
+      controlHeightPx: 44,
       scrollbarStyle: "minimal",
       controlRadiusPx: 8,
       buttonRadiusPx: 10,
@@ -1937,7 +1945,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       gradientDestructive: false,
       gradientBadges: false,
       buttonGlow: "soft",
-      specularRim: "subtle",
+      specularRim: "off",
       ambientGlow: "aurora",
       iconLibrary: "lucide",
       iconSizePx: 16,
@@ -1990,7 +1998,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderWidthPx: 1,
       borderContrast: "hairline",
       inputVariant: "outline-box",
-      density: "comfortable",
+      density: "spacious",
+      controlHeightPx: 40,
       scrollbarStyle: "minimal",
       controlRadiusPx: 9999,
       buttonRadiusPx: 9999,
@@ -2062,7 +2071,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderWidthPx: 1.5,
       borderContrast: "high",
       inputVariant: "outline-box",
-      density: "comfortable",
+      density: "spacious",
+      controlHeightPx: 40,
       scrollbarStyle: "minimal",
       controlRadiusPx: 10,
       buttonRadiusPx: 10,
@@ -2129,7 +2139,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderWidthPx: 1,
       borderContrast: "hairline",
       inputVariant: "outline-box",
-      density: "comfortable",
+      density: "spacious",
+      controlHeightPx: 40,
       scrollbarStyle: "minimal",
       controlRadiusPx: 9999,
       buttonRadiusPx: 9999,
@@ -2194,6 +2205,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderContrast: "hairline",
       inputVariant: "outline-box",
       density: "spacious",
+      controlHeightPx: 44,
       scrollbarStyle: "minimal",
       controlRadiusPx: 9999,
       buttonRadiusPx: 9999,
@@ -2258,7 +2270,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderWidthPx: 1.5,
       borderContrast: "high",
       inputVariant: "outline-box",
-      density: "comfortable",
+      density: "spacious",
+      controlHeightPx: 40,
       scrollbarStyle: "minimal",
       controlRadiusPx: 6,
       buttonRadiusPx: 6,
@@ -2458,7 +2471,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderWidthPx: 2,
       borderContrast: "high",
       inputVariant: "outline-box",
-      density: "comfortable",
+      density: "spacious",
+      controlHeightPx: 40,
       scrollbarStyle: "minimal",
       controlRadiusPx: 16,
       buttonRadiusPx: 9999,
@@ -2524,6 +2538,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderContrast: "high",
       inputVariant: "outline-box",
       density: "compact",
+      controlHeightPx: 28,
       scrollbarStyle: "classic",
       controlRadiusPx: 0,
       buttonRadiusPx: 0,
@@ -2589,6 +2604,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderContrast: "high",
       inputVariant: "outline-box",
       density: "compact",
+      controlHeightPx: 28,
       scrollbarStyle: "classic",
       controlRadiusPx: 0,
       buttonRadiusPx: 0,
@@ -2775,7 +2791,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderWidthPx: 1,
       borderContrast: "hairline",
       inputVariant: "outline-box",
-      density: "comfortable",
+      density: "spacious",
+      controlHeightPx: 40,
       scrollbarStyle: "minimal",
       controlRadiusPx: 6,
       buttonRadiusPx: 6,
@@ -2862,28 +2879,28 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
   },
   {
     id: "highlighter",
-    name: "Highlighter",
-    group: "Brand",
+    name: "Newsprint",
+    group: "Knowledge",
     config: {
       mode: "light",
       colorCount: 3,
       harmonyMode: "manual",
       primaryScaleKey: "custom",
-      primaryHex: "#F7F150",
-      primaryStepUsed: "400",
+      primaryHex: "#FFFF66",
+      primaryStepUsed: "300",
       primaryInkMode: "dark",
       secondaryScaleKey: "custom",
-      secondaryHex: "#727B37",
+      secondaryHex: "#62692B",
       secondaryStepUsed: "600",
       secondaryInkMode: "light",
       tertiaryScaleKey: "custom",
-      tertiaryHex: "#1C1C1C",
+      tertiaryHex: "#111111",
       tertiaryStepUsed: "950",
       tertiaryInkMode: "light",
       neutralScaleKey: "custom",
       neutralHex: "#71717A",
       neutralTone: "balanced",
-      colorUsage: "balanced",
+      colorUsage: "minimal",
       canvasPureWhite: true,
       displayFont: "Playfair Display",
       bodyFont: "IBM Plex Mono",
@@ -2891,7 +2908,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       headingWeight: "700",
       headingTracking: "-0.02em",
       baseFontSizePx: 15,
-      textCase: "labels-upper",
+      textCase: "ui-upper",
       surfaceStyle: "outline",
       fillCards: true,
       fillInputs: true,
@@ -2904,16 +2921,17 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderBadges: true,
       borderTables: true,
       borderWidthPx: 1,
-      borderContrast: "balanced",
+      borderContrast: "high",
       inputVariant: "outline-box",
-      density: "comfortable",
+      density: "spacious",
+      controlHeightPx: 40,
       scrollbarStyle: "minimal",
-      controlRadiusPx: 6,
-      buttonRadiusPx: 6,
+      controlRadiusPx: 10,
+      buttonRadiusPx: 12,
       cardRadiusPx: 16,
       hasShadow: true,
-      shadowSize: "xs",
-      shadowStrength: "normal",
+      shadowSize: "hard",
+      shadowStrength: "strong",
       materialMode: "matte",
       glassBlurPx: 8,
       glassOpacity: "balanced",
@@ -2924,6 +2942,73 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       iconLibrary: "lucide",
       iconSizePx: 16,
       iconStrokeWidth: 1.75,
+      iconContainerStyle: "none",
+    },
+  },
+  {
+    id: "architecture",
+    name: "Architecture",
+    group: "Architecture",
+    config: {
+      mode: "light",
+      colorCount: 3,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#292524",
+      primaryStepUsed: "800",
+      primaryInkMode: "light",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#D2C4B2",
+      secondaryStepUsed: "300",
+      secondaryInkMode: "dark",
+      tertiaryScaleKey: "custom",
+      tertiaryHex: "#9B6241",
+      tertiaryStepUsed: "600",
+      tertiaryInkMode: "light",
+      neutralScaleKey: "custom",
+      neutralHex: "#8B857E",
+      neutralTone: "balanced",
+      colorUsage: "balanced",
+      canvasPureWhite: false,
+      displayFont: "Newsreader",
+      bodyFont: "DM Sans",
+      monoFont: "IBM Plex Mono",
+      headingWeight: "400",
+      headingTracking: "-0.02em",
+      baseFontSizePx: 16,
+      textCase: "natural",
+      surfaceStyle: "outline",
+      fillCards: true,
+      fillInputs: true,
+      fillBadges: true,
+      fillTables: false,
+      borderMode: "surfaces",
+      borderCards: true,
+      borderControls: true,
+      borderButtons: true,
+      borderBadges: false,
+      borderTables: true,
+      borderWidthPx: 1,
+      borderContrast: "hairline",
+      inputVariant: "outline-box",
+      density: "spacious",
+      scrollbarStyle: "minimal",
+      controlRadiusPx: 6,
+      buttonRadiusPx: 6,
+      cardRadiusPx: 8,
+      hasShadow: false,
+      shadowSize: "xs",
+      shadowStrength: "soft",
+      materialMode: "matte",
+      glassBlurPx: 8,
+      glassOpacity: "dense",
+      buttonFillStyle: "solid",
+      buttonGlow: "none",
+      specularRim: "off",
+      ambientGlow: "none",
+      iconLibrary: "lucide",
+      iconSizePx: 16,
+      iconStrokeWidth: 1.5,
       iconContainerStyle: "none",
     },
   },
@@ -3258,7 +3343,7 @@ export function sanitizePartialConfig(raw: Record<string, unknown>): Partial<Des
   if (VALID_TEXT_CASE.has(raw.textCase as TextCaseMode)) out.textCase = raw.textCase as TextCaseMode;
   if (VALID_SURFACE.has(raw.surfaceStyle as SurfaceStyle)) out.surfaceStyle = raw.surfaceStyle as SurfaceStyle;
   for (const k of [
-    "borderCards", "borderControls", "borderButtons", "borderBadges", "borderTables",
+    "borderCards", "borderPanels", "borderControls", "borderButtons", "borderBadges", "borderTables",
     "fillCards", "fillInputs", "fillBadges", "fillTables",
     "hasShadow", "shadowCards", "shadowControls", "shadowInputs", "shadowPopovers",
     "materialCards", "materialButtons", "materialPopovers",
@@ -3530,7 +3615,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         language: prev.language,
         ...preset.config,
         presetMode: toPresetMode(preset.config.mode),
-        mode: prev.mode,
+        mode: "preset",
         presetId: preset.id,
       };
       try {
@@ -4200,7 +4285,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     root.style.setProperty("--primary-soft", effectivePrimarySoft);
     root.style.setProperty("--primary-foreground", modePrimary.fgHsl);
 
-    if (config.colorCount >= 2 && activeColorUsage !== "minimal") {
+    if (config.colorCount >= 2) {
       root.style.setProperty("--secondary", hexToHslCss(scales.secondaryActiveHex));
       root.style.setProperty("--secondary-hover", sec(nextStepMap[config.secondaryStepUsed]));
       root.style.setProperty("--secondary-soft", isDark ? sec("900") : sec("100"));
@@ -4212,12 +4297,12 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       root.style.setProperty("--secondary-foreground", isDark ? n("50") : n("950"));
     }
 
-    if (config.colorCount === 3 && activeColorUsage !== "minimal") {
+    if (config.colorCount === 3) {
       root.style.setProperty("--tertiary", hexToHslCss(scales.tertiaryActiveHex));
       root.style.setProperty("--tertiary-hover", ter(nextStepMap[config.tertiaryStepUsed]));
       root.style.setProperty("--tertiary-soft", isDark ? ter("900") : ter("100"));
       root.style.setProperty("--tertiary-foreground", hexToHslCss(scales.tertiaryForegroundHex));
-    } else if (config.colorCount >= 2 && activeColorUsage !== "minimal") {
+    } else if (config.colorCount >= 2) {
       root.style.setProperty("--tertiary", hexToHslCss(scales.secondaryActiveHex));
       root.style.setProperty("--tertiary-hover", sec(nextStepMap[config.secondaryStepUsed]));
       root.style.setProperty("--tertiary-soft", isDark ? sec("900") : sec("100"));
@@ -4272,8 +4357,27 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     root.dataset.borderContrast = config.borderContrast ?? "balanced";
     const effectiveControlH =
       config.controlHeightPx ??
-      (activeDensity === "compact" ? 32 : activeDensity === "spacious" ? 42 : 36);
+      (activeDensity === "compact" ? 32 : activeDensity === "spacious" ? 40 : 36);
+    const controlSmH = Math.max(24, effectiveControlH - 4);
+    const controlLgH = effectiveControlH + 4;
+    const controlPx = Math.round(effectiveControlH * 0.38);
+    const controlFontPx =
+      effectiveControlH <= 28
+        ? 11.5
+        : effectiveControlH <= 32
+        ? 12
+        : effectiveControlH <= 36
+        ? 13
+        : effectiveControlH <= 40
+        ? 14
+        : 15;
+    const controlGapPx = effectiveControlH <= 32 ? 6 : 8;
     root.style.setProperty("--density-control-h", `${effectiveControlH}px`);
+    root.style.setProperty("--density-control-sm-h", `${controlSmH}px`);
+    root.style.setProperty("--density-control-lg-h", `${controlLgH}px`);
+    root.style.setProperty("--density-control-px", `${controlPx}px`);
+    root.style.setProperty("--density-control-font", `${controlFontPx}px`);
+    root.style.setProperty("--density-control-gap", `${controlGapPx}px`);
 
     const effectiveMode: BorderMode =
       config.borderMode === "none" || config.borderWidthPx === 0
@@ -4300,6 +4404,12 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
           ? activeWidth
           : 0
         : baseSurfaceBorderPx;
+    const panelBorderPx =
+      config.borderPanels !== undefined
+        ? config.borderPanels
+          ? activeWidth
+          : 0
+        : surfaceBorderPx;
     const controlBorderPx =
       config.borderControls !== undefined
         ? config.borderControls
@@ -4328,6 +4438,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
 
     root.dataset.borders = effectiveMode;
     root.style.setProperty("--border-width", `${surfaceBorderPx}px`);
+    root.style.setProperty("--panel-border-width", `${panelBorderPx}px`);
     root.style.setProperty("--control-border-width", `${controlBorderPx}px`);
     root.style.setProperty("--button-border-width", `${buttonBorderPx}px`);
     root.style.setProperty("--badge-border-width", `${badgeBorderPx}px`);
