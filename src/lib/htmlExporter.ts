@@ -1,8 +1,12 @@
 import {
-  computeShadows,
   type ComputedScales,
   type DesignSystemConfig,
 } from "@/context/DesignSystemContext";
+import {
+  resolveExportGeometry,
+  resolveExportModeColors,
+  resolveExportSurfaces,
+} from "@/lib/exporters";
 import { getCssFontFamilyValue, getFontStylesheetUrls } from "@/lib/fontCatalog";
 import { ALL_CATALOG_ITEMS, type CatalogItem } from "@/components/ds/CatalogRegistry";
 
@@ -558,10 +562,6 @@ export function buildStandaloneHtmlDocument(
   const startDark = (resolvedMode ?? (config.mode === "dark" ? "dark" : "light")) === "dark";
 
   const {
-    borderWidthPx,
-    borderMode,
-    borderCards,
-    borderControls,
     borderButtons,
     borderBadges,
     borderTables,
@@ -571,16 +571,9 @@ export function buildStandaloneHtmlDocument(
     borderContrast = "balanced",
     inputVariant = "outline-box",
     density = "comfortable",
-    surfaceStyle,
     fillCards,
     fillInputs,
     fillTables,
-    hasShadow,
-    shadowSize,
-    shadowStrength,
-    shadowCards,
-    shadowControls,
-    shadowPopovers,
     materialMode,
     materialCards,
     materialButtons,
@@ -593,42 +586,26 @@ export function buildStandaloneHtmlDocument(
     ambientGlow,
   } = config;
 
-  const effectiveMode = borderMode === "none" || borderWidthPx === 0 ? "none" : borderMode;
-  const widthPx = borderWidthPx > 0 ? borderWidthPx : 1;
+  const lightGeometry = resolveExportGeometry(config, "light");
+  const darkGeometry = resolveExportGeometry(config, "dark");
+  const effectiveMode = lightGeometry.effectiveBorderMode;
+  const widthPx = lightGeometry.effectiveWidthPx;
   const activeWidth = effectiveMode === "subtle" ? 0.5 : widthPx;
-  const baseSurf =
-    effectiveMode === "all" || effectiveMode === "surfaces"
-      ? widthPx
-      : effectiveMode === "subtle"
-      ? 0.5
-      : 0;
-  const baseCtrl =
-    effectiveMode === "none" || effectiveMode === "surfaces"
-      ? 0
-      : effectiveMode === "subtle"
-      ? 0.5
-      : widthPx;
 
-  const surfBorderPx = borderCards !== undefined ? (borderCards ? activeWidth : 0) : baseSurf;
-  const ctrlBorderPx = borderControls !== undefined ? (borderControls ? activeWidth : 0) : baseCtrl;
+  const surfBorderPx = lightGeometry.surfaceBorderPx;
+  const ctrlBorderPx = lightGeometry.controlBorderPx;
   const btnBorderPx = borderButtons !== undefined ? (borderButtons ? activeWidth : 0) : ctrlBorderPx;
   const badgeBorderPx = borderBadges !== undefined ? (borderBadges ? activeWidth : 0) : surfBorderPx;
   const tableBorderPx = borderTables !== undefined ? (borderTables ? activeWidth : 0) : surfBorderPx;
 
-  const lightShadows = computeShadows(hasShadow, shadowSize, shadowStrength, false, surfBorderPx > 0);
-  const darkShadows = computeShadows(hasShadow, shadowSize, shadowStrength, true, surfBorderPx > 0);
+  const lightShadows = lightGeometry.shadows;
+  const darkShadows = darkGeometry.shadows;
 
   const nLight = (step: string) => scales.neutral.find((s) => s.step === step)?.hsl ?? "0 0% 50%";
-  const lightBgHsl = config.canvasPureWhite ? "0 0% 100%" : nLight("50");
-  const lightCardHsl =
-    surfaceStyle === "tonal"
-      ? scales.primary[0].hsl
-      : surfaceStyle === "flat"
-      ? nLight("50")
-      : "0 0% 100%";
+  const surfaces = resolveExportSurfaces(config, scales);
+  const modeColors = resolveExportModeColors(config, scales, surfaces);
+  const activeColors = startDark ? modeColors.dark : modeColors.light;
 
-  const borderAlpha =
-    borderContrast === "hairline" ? 0.06 : borderContrast === "high" ? 0.36 : 0.16;
   const glassSurfaceAlpha =
     glassOpacity === "dense" ? 0.8 : glassOpacity === "sheer" ? 0.44 : 0.64;
 
@@ -678,30 +655,28 @@ export function buildStandaloneHtmlDocument(
 
   const safeCssFont = (val: string) =>
     val.replace(/[<>{};\\\n\r]/g, "").trim();
-  const darkAchromaticPrimary =
-    scales.primary[5].hex.toLowerCase() === scales.neutral[5].hex.toLowerCase();
-  const darkPrimaryCss = darkAchromaticPrimary ? `hsl(${nLight("50")})` : scales.primaryActiveHex;
-  const darkPrimaryFgCss = darkAchromaticPrimary ? `hsl(${nLight("950")})` : scales.primaryForegroundHex;
 
   const cssBlock = `:root {
 ${scaleVars("primary", scales.primary)}
 ${config.colorCount >= 2 ? scaleVars("secondary", scales.secondary) : ""}
 ${config.colorCount === 3 ? scaleVars("tertiary", scales.tertiary) : ""}
 ${scaleVars("neutral", scales.neutral)}
-  --background: ${lightBgHsl};
+  --background: ${surfaces.light.bgHsl};
   --foreground: ${nLight("950")};
-  --card: ${lightCardHsl};
-  --muted: ${nLight("50")};
-  --muted-foreground: ${nLight("600")};
-  --accent: ${nLight("100")};
-  --border-color: hsl(${nLight("950")} / ${borderAlpha});
-  --primary: ${scales.primaryActiveHex};
-  --primary-foreground: ${scales.primaryForegroundHex};
-  --primary-soft: ${scales.primary[1].hex};
-  --secondary: ${config.colorCount >= 2 ? scales.secondaryActiveHex : `hsl(${nLight("200")})`};
-  --secondary-foreground: ${config.colorCount >= 2 ? scales.secondaryForegroundHex : `hsl(${nLight("950")})`};
+  --card: ${surfaces.light.cardHsl};
+  --muted: ${surfaces.light.mutedHsl};
+  --muted-foreground: ${surfaces.light.mutedFgHsl};
+  --accent: ${surfaces.light.accentHsl};
+  --border-color: hsl(${surfaces.light.borderHsl});
+  --primary: ${modeColors.light.primaryHex};
+  --primary-hover: ${modeColors.light.primaryHoverHex};
+  --primary-foreground: ${modeColors.light.primaryFgHex};
+  --primary-soft: ${modeColors.light.primarySoftHex};
+  --secondary: ${modeColors.light.secondaryHex};
+  --secondary-foreground: ${modeColors.light.secondaryFgHex};
   --tertiary: ${scales.tertiaryActiveHex};
   --tertiary-foreground: ${scales.tertiaryForegroundHex};
+  --ring: ${modeColors.light.ringHex};
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   --radius: ${ctrlRadius};
@@ -712,9 +687,12 @@ ${scaleVars("neutral", scales.neutral)}
   --button-border-width: ${btnBorderPx}px;
   --badge-border-width: ${badgeBorderPx}px;
   --table-border-width: ${tableBorderPx}px;
-  --shadow-control: ${shadowControls === false ? "none" : lightShadows.control};
-  --shadow-card: ${shadowCards === false ? "none" : lightShadows.card};
-  --shadow-modal: ${shadowPopovers === false ? "none" : lightShadows.modal};
+  --shadow-input: ${lightShadows.input};
+  --shadow-control: ${lightShadows.control};
+  --shadow-card: ${lightShadows.card};
+  --shadow-raised: ${lightShadows.raised};
+  --shadow-elevated: ${lightShadows.elevated};
+  --shadow-modal: ${lightShadows.modal};
   --glass-alpha: ${glassSurfaceAlpha};
   --glass-blur: ${glassBlurPx}px;
   --gradient-angle: ${gradientAngle};
@@ -726,21 +704,28 @@ ${scaleVars("neutral", scales.neutral)}
   --font-mono: ${safeCssFont(getCssFontFamilyValue(config.monoFont, "mono"))};
 }
 html.dark {
-  --background: ${nLight("950")};
+  --background: ${surfaces.dark.bgHsl};
   --foreground: ${nLight("50")};
-  --card: ${surfaceStyle === "tonal" ? scales.primary[10].hsl : nLight("900")};
-  --muted: ${nLight("900")};
-  --muted-foreground: ${nLight("300")};
-  --accent: ${nLight("800")};
-  --border-color: hsl(${nLight("50")} / ${borderAlpha});
-  --primary: ${darkPrimaryCss};
-  --primary-foreground: ${darkPrimaryFgCss};
-  --primary-soft: hsl(${scales.primary[9].hsl});
+  --card: ${surfaces.dark.cardHsl};
+  --muted: ${surfaces.dark.mutedHsl};
+  --muted-foreground: ${surfaces.dark.mutedFgHsl};
+  --accent: ${surfaces.dark.accentHsl};
+  --border-color: hsl(${surfaces.dark.borderHsl});
+  --primary: ${modeColors.dark.primaryHex};
+  --primary-hover: ${modeColors.dark.primaryHoverHex};
+  --primary-foreground: ${modeColors.dark.primaryFgHex};
+  --primary-soft: ${modeColors.dark.primarySoftHex};
+  --secondary: ${modeColors.dark.secondaryHex};
+  --secondary-foreground: ${modeColors.dark.secondaryFgHex};
   --secondary-soft: hsl(${scales.secondary[9].hsl});
   --tertiary-soft: hsl(${scales.tertiary[9].hsl});
-  --shadow-control: ${shadowControls === false ? "none" : darkShadows.control};
-  --shadow-card: ${shadowCards === false ? "none" : darkShadows.card};
-  --shadow-modal: ${shadowPopovers === false ? "none" : darkShadows.modal};
+  --ring: ${modeColors.dark.ringHex};
+  --shadow-input: ${darkShadows.input};
+  --shadow-control: ${darkShadows.control};
+  --shadow-card: ${darkShadows.card};
+  --shadow-raised: ${darkShadows.raised};
+  --shadow-elevated: ${darkShadows.elevated};
+  --shadow-modal: ${darkShadows.modal};
 }`;
 
   const compactSummaryHtml = `
@@ -748,8 +733,8 @@ html.dark {
       <div class="ds-section-head"><h2 class="ds-heading">Compact Token Summary</h2></div>
       <div class="ds-card ds-stack" style="gap:14px;">
         <div class="ds-row">
-          <span class="ds-badge ds-badge-primary">Primary ${scales.primaryActiveHex}</span>
-          ${config.colorCount >= 2 ? `<span class="ds-badge ds-badge-secondary">Secondary ${scales.secondaryActiveHex}</span>` : ""}
+          <span class="ds-badge ds-badge-primary">Primary ${activeColors.primaryHex}</span>
+          ${config.colorCount >= 2 ? `<span class="ds-badge ds-badge-secondary">Secondary ${activeColors.secondaryHex}</span>` : ""}
           <span class="ds-badge ds-badge-outline">Buttons ${btnRadius} · Inputs ${ctrlRadius}</span>
           <span class="ds-badge ds-badge-muted">${density} · ${inputVariant}</span>
         </div>
