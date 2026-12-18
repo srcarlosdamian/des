@@ -884,7 +884,7 @@ export function resolveModeTokens(
   const density: DensityMode = config.density ?? "comfortable";
   const densityControlHeightPx =
     config.controlHeightPx ??
-    (density === "compact" ? 32 : density === "spacious" ? 42 : 36);
+    (density === "compact" ? 32 : density === "spacious" ? 40 : 36);
   const densityControlSmHeightPx = Math.max(24, densityControlHeightPx - 4);
   const densityControlLgHeightPx = densityControlHeightPx + 4;
   const densityControlPx = Math.round(densityControlHeightPx * 0.38);

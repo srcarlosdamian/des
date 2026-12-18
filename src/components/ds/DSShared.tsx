@@ -477,6 +477,12 @@ export const RangeSlider: React.FC<{
         } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
           e.preventDefault();
           onChange(clampStep(value - step));
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          onChange(min);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          onChange(max);
         }
       }}
       className="relative h-5 w-full flex items-center select-none touch-none cursor-pointer focus:outline-none group"

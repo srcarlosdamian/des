@@ -1922,7 +1922,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       gradientDestructive: false,
       gradientBadges: false,
       buttonGlow: "soft",
-      specularRim: "subtle",
+      specularRim: "off",
       ambientGlow: "aurora",
       iconLibrary: "lucide",
       iconSizePx: 16,
@@ -3284,7 +3284,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         language: prev.language,
         ...preset.config,
         presetMode: toPresetMode(preset.config.mode),
-        mode: prev.mode,
+        mode: "preset",
         presetId: preset.id,
       };
       try {
