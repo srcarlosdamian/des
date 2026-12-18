@@ -50,6 +50,7 @@ export interface ResolvedModeTokens {
   primaryHoverHex: string;
   primarySoftHsl: string;
   primarySoftHex: string;
+  primaryInkHsl: string;
 
   effectiveSecondaryStep: ShadeStep;
   secondaryActiveHex: string;
@@ -59,6 +60,7 @@ export interface ResolvedModeTokens {
   secondaryContrastRatio: number;
   secondaryHoverHsl: string;
   secondarySoftHsl: string;
+  secondaryInkHsl: string;
 
   effectiveTertiaryStep: ShadeStep;
   tertiaryActiveHex: string;
@@ -68,6 +70,7 @@ export interface ResolvedModeTokens {
   tertiaryContrastRatio: number;
   tertiaryHoverHsl: string;
   tertiarySoftHsl: string;
+  tertiaryInkHsl: string;
 
   // Surfaces (HSL CSS strings + HEX)
   backgroundHsl: string;
@@ -792,6 +795,52 @@ export function resolveModeTokens(
     tertiaryContrastRatio = primaryPair.ratio;
   }
 
+  const pickCanvasReadableInk = (
+    scale: ShadeEntry[],
+    preferredHex: string,
+    canvasHex: string
+  ): string => {
+    if (getContrastRatio(preferredHex, canvasHex) >= 4.5) {
+      return hexToHslCss(preferredHex);
+    }
+    const order: ShadeStep[] = isDark
+      ? ["300", "200", "100", "50", "400"]
+      : ["700", "800", "900", "950", "600"];
+    for (const st of order) {
+      const entry = scale.find((e) => e.step === st);
+      if (entry && getContrastRatio(entry.hex, canvasHex) >= 4.5) {
+        return entry.hsl;
+      }
+    }
+    return isDark ? n("100") : n("900");
+  };
+
+  const primaryInkHsl = pickCanvasReadableInk(
+    scales.primary,
+    primaryActiveHex,
+    backgroundHex
+  );
+  const secondaryInkHsl = pickCanvasReadableInk(
+    config.colorCount >= 2 ? scales.secondary : scales.neutral,
+    config.colorCount >= 2
+      ? secondaryActiveHex
+      : hslCssToHex(isDark ? n("300") : n("700")),
+    backgroundHex
+  );
+  const tertiaryInkHsl = pickCanvasReadableInk(
+    config.colorCount === 3
+      ? scales.tertiary
+      : config.colorCount >= 2
+      ? scales.secondary
+      : scales.primary,
+    config.colorCount === 3
+      ? tertiaryActiveHex
+      : config.colorCount >= 2
+      ? secondaryActiveHex
+      : primaryActiveHex,
+    backgroundHex
+  );
+
   const ringHsl = isDarkAchromaticPrimary ? p("300") : p("400");
   const ringHex = hslCssToHex(ringHsl);
   const destructiveHsl = "4 74% 49%";
@@ -1104,6 +1153,7 @@ export function resolveModeTokens(
     primaryHoverHex,
     primarySoftHsl,
     primarySoftHex,
+    primaryInkHsl,
 
     effectiveSecondaryStep,
     secondaryActiveHex,
@@ -1113,6 +1163,7 @@ export function resolveModeTokens(
     secondaryContrastRatio,
     secondaryHoverHsl,
     secondarySoftHsl,
+    secondaryInkHsl,
 
     effectiveTertiaryStep,
     tertiaryActiveHex,
@@ -1122,6 +1173,7 @@ export function resolveModeTokens(
     tertiaryContrastRatio,
     tertiaryHoverHsl,
     tertiarySoftHsl,
+    tertiaryInkHsl,
 
     backgroundHsl,
     backgroundHex,

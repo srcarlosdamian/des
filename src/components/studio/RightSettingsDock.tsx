@@ -84,6 +84,7 @@ const RIGHT_TABS: RightDockTab[] = [
 interface DropdownOption {
   value: string;
   label: string;
+  group?: string;
   swatchHex?: string;
   swatchHexes?: string[];
   fontPreview?: string;
@@ -266,6 +267,7 @@ const MinimalDropdown: React.FC<{
 }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [activeGroup, setActiveGroup] = useState<string>("All");
   const [visibleLimit, setVisibleLimit] = useState(DROPDOWN_PAGE_SIZE);
   const wrapRef = useRef<HTMLDivElement>(null);
   const hoverTimerRef = useRef<number | null>(null);
@@ -298,19 +300,31 @@ const MinimalDropdown: React.FC<{
 
   const current = options.find((o) => o.value === value);
 
+  const groups = useMemo(() => {
+    const seen = new Set<string>();
+    for (const o of options) {
+      if (o.group) seen.add(o.group);
+    }
+    return Array.from(seen);
+  }, [options]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return options;
-    return options.filter(
-      (o) =>
+    return options.filter((o) => {
+      if (activeGroup !== "All" && o.group && o.group !== activeGroup) return false;
+      if (activeGroup !== "All" && !o.group) return false;
+      if (!q) return true;
+      return (
         o.label.toLowerCase().includes(q) ||
-        (o.meta && o.meta.toLowerCase().includes(q))
-    );
-  }, [options, query]);
+        (o.meta && o.meta.toLowerCase().includes(q)) ||
+        (o.group && o.group.toLowerCase().includes(q))
+      );
+    });
+  }, [options, query, activeGroup]);
 
   useEffect(() => {
     setVisibleLimit(DROPDOWN_PAGE_SIZE);
-  }, [query, options, open]);
+  }, [query, options, open, activeGroup]);
 
   const visibleOptions = useMemo(
     () => filtered.slice(0, visibleLimit),
@@ -397,6 +411,29 @@ const MinimalDropdown: React.FC<{
             </div>
           )}
 
+          {groups.length > 1 && (
+            <div className="px-1.5 py-1.5 border-b border-border/60 flex items-center gap-1 overflow-x-auto">
+              {["All", ...groups].map((grp) => {
+                const isActive = activeGroup === grp;
+                return (
+                  <button
+                    key={grp}
+                    type="button"
+                    onClick={() => setActiveGroup(grp)}
+                    className={cn(
+                      "px-2 py-0.5 rounded-full text-[10px] font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0",
+                      isActive
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted/70 text-muted-foreground hover:text-foreground hover:bg-muted"
+                    )}
+                  >
+                    {grp}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           <div
             onScroll={(e) => {
               if (visibleLimit >= filtered.length) return;
@@ -407,14 +444,24 @@ const MinimalDropdown: React.FC<{
                 );
               }
             }}
-            className="max-h-60 overflow-y-auto p-1 space-y-0.5"
+            className="max-h-64 overflow-y-auto p-1 space-y-0.5"
           >
-            {visibleOptions.map((opt) => {
+            {visibleOptions.map((opt, idx) => {
               const selected = opt.value === value;
+              const prevGroup = idx > 0 ? visibleOptions[idx - 1]?.group : undefined;
+              const showGroupHeader =
+                activeGroup === "All" &&
+                opt.group &&
+                opt.group !== prevGroup;
               return (
-                <button
-                  key={opt.value}
-                  type="button"
+                <React.Fragment key={opt.value}>
+                  {showGroupHeader && (
+                    <div className="px-2.5 pt-2 pb-1 text-[10px] font-mono uppercase tracking-wider text-muted-foreground/80">
+                      {opt.group}
+                    </div>
+                  )}
+                  <button
+                    type="button"
                   onMouseEnter={() => {
                     if (!opt.fontPreview) return;
                     const targetFont = opt.fontPreview;
@@ -480,6 +527,7 @@ const MinimalDropdown: React.FC<{
                     )}
                   </span>
                 </button>
+                </React.Fragment>
               );
             })}
 
@@ -978,7 +1026,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 label="Preset"
                 value={config.presetId}
                 searchable
-                searchPlaceholder="Search system preset..."
+                searchPlaceholder="Search preset or category..."
                 options={[
                   {
                     value: "custom",
@@ -988,12 +1036,15 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       ...(config.colorCount >= 2 ? [scales.secondaryActiveHex] : []),
                       ...(config.colorCount === 3 ? [scales.tertiaryActiveHex] : []),
                     ],
-                    meta: `${config.colorCount}C`,
+                    meta: `${resolvedMode === "dark" ? "Dark" : "Light"} · ${config.colorCount}C`,
                   },
                   ...[...DESIGN_PRESETS]
-                    .sort((a, b) => a.name.localeCompare(b.name))
+                    .sort((a, b) =>
+                      a.group.localeCompare(b.group) || a.name.localeCompare(b.name)
+                    )
                     .map((p) => {
                     const count = p.config.colorCount ?? 2;
+                    const pMode = p.config.mode === "dark" ? "Dark" : "Light";
                     const dots = [
                       p.config.primaryHex ?? "#3B82F6",
                       ...(count >= 2 ? [p.config.secondaryHex ?? "#3EA782"] : []),
@@ -1002,8 +1053,9 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     return {
                       value: p.id,
                       label: p.name,
+                      group: p.group,
                       swatchHexes: dots,
-                      meta: `${count}C`,
+                      meta: `${pMode} · ${count}C`,
                     };
                   }),
                 ]}
@@ -3709,6 +3761,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   toast.success(
                     res.name ? `Applied preset "${res.name}"` : "Applied imported preset"
                   );
+                  if (res.warnings && res.warnings.length > 0) {
+                    toast.warning(`Imported with auto-fixes: ${res.warnings.join(" · ")}`, {
+                      duration: 6000,
+                    });
+                  }
                 }}
               >
                 Apply Preset
