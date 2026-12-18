@@ -9,6 +9,7 @@ import {
   hexToHslTuple,
   hslToHex,
   resolveAccessiblePair,
+  resolveModePrimary,
   type ColorHarmonyMode,
   type ShadeEntry,
   type ShadeStep,
@@ -4049,10 +4050,21 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
           : p("100")
         : primarySoftHsl;
 
-    root.style.setProperty("--primary", hexToHslCss(scales.primaryActiveHex));
+    const activeCanvasHex =
+      scales.neutral.find((e) => e.step === (isDark ? "950" : "50"))?.hex ??
+      (isDark ? "#09090B" : "#FFFFFF");
+    const modePrimary = resolveModePrimary(
+      scales.primary,
+      scales.primaryActiveHex,
+      scales.primaryForegroundHex,
+      isDark ? activeCanvasHex : config.canvasPureWhite ? "#FFFFFF" : activeCanvasHex,
+      isDark ? "dark" : "light"
+    );
+
+    root.style.setProperty("--primary", modePrimary.hsl);
     root.style.setProperty("--primary-hover", primaryHoverHsl);
     root.style.setProperty("--primary-soft", effectivePrimarySoft);
-    root.style.setProperty("--primary-foreground", hexToHslCss(scales.primaryForegroundHex));
+    root.style.setProperty("--primary-foreground", modePrimary.fgHsl);
 
     if (config.colorCount >= 2 && activeColorUsage !== "minimal") {
       root.style.setProperty("--secondary", hexToHslCss(scales.secondaryActiveHex));

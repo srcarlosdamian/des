@@ -4,7 +4,7 @@ import { Monitor, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useDesignSystem } from "@/context/DesignSystemContext";
-import { getContrastRatio } from "@/lib/colorEngine";
+import { resolveModePrimary } from "@/lib/colorEngine";
 import { resolveExportSurfaces } from "@/lib/exporters";
 import { cn } from "@/lib/utils";
 import { Badge, Card, Input, RangeSlider, Select } from "./DSShared";
@@ -179,7 +179,14 @@ export const TestView: React.FC = () => {
                 </div>
                 <div className={cn("grid gap-4", isMobile ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2")}>
                   {modes.map(({ id, label, s, fg, mutedFg }) => {
-                    const ratio = getContrastRatio(scales.primaryActiveHex, s.bgHex);
+                    const modePrimary = resolveModePrimary(
+                      scales.primary,
+                      scales.primaryActiveHex,
+                      scales.primaryForegroundHex,
+                      s.bgHex,
+                      id
+                    );
+                    const ratio = modePrimary.ratio;
                     const grade = ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : "Low";
                     const isLow = ratio < 4.5;
                     return (
@@ -194,6 +201,8 @@ export const TestView: React.FC = () => {
                           ["--foreground" as string]: fg,
                           ["--card" as string]: s.cardHsl,
                           ["--card-foreground" as string]: fg,
+                          ["--primary" as string]: modePrimary.hsl,
+                          ["--primary-foreground" as string]: modePrimary.fgHsl,
                           ["--muted" as string]: s.mutedHsl,
                           ["--muted-foreground" as string]: mutedFg,
                           ["--accent" as string]: s.accentHsl,
