@@ -1,4 +1,4 @@
-import { hexToHslCss, hslToHex } from "@/lib/colorEngine";
+import { hexToHslCss, hslToHex, resolveModePrimary } from "@/lib/colorEngine";
 import {
   computeShadows,
   type ComputedScales,
@@ -206,7 +206,7 @@ interface ModeSurfaces {
   borderHex: string;
 }
 
-function resolveExportSurfaces(
+export function resolveExportSurfaces(
   config: DesignSystemConfig,
   scales: ComputedScales
 ): { light: ModeSurfaces; dark: ModeSurfaces } {
@@ -435,6 +435,23 @@ export function generateCssTokens(
   const { surfaceBorderPx, controlBorderPx, shadows } =
     resolveExportGeometry(config, mode);
   const surfaces = resolveExportSurfaces(config, scales);
+  const lightPrimary = resolveModePrimary(
+    scales.primary,
+    scales.primaryActiveHex,
+    scales.primaryForegroundHex,
+    surfaces.light.bgHex,
+    "light"
+  );
+  const darkPrimary = resolveModePrimary(
+    scales.primary,
+    scales.primaryActiveHex,
+    scales.primaryForegroundHex,
+    surfaces.dark.bgHex,
+    "dark"
+  );
+  const darkPrimaryOverride = darkPrimary.adapted
+    ? `\n  --primary: ${darkPrimary.hsl};\n  --primary-foreground: ${darkPrimary.fgHsl};`
+    : "";
   const darkShadows = computeShadows(
     config.hasShadow,
     config.shadowSize,
@@ -488,9 +505,9 @@ export function generateCssTokens(
   --card-foreground: ${scales.neutral[10].hsl};
   --popover: ${surfaces.light.cardHsl};
   --popover-foreground: ${scales.neutral[10].hsl};
-  --primary: ${primaryActiveHsl};
+  --primary: ${lightPrimary.hsl};
   --primary-hover: ${primaryHoverHsl};
-  --primary-foreground: ${primaryFgHsl};${
+  --primary-foreground: ${lightPrimary.fgHsl};${
       config.colorCount >= 2
         ? `\n  --secondary: ${secondaryActiveHsl};\n  --secondary-foreground: ${secondaryFgHsl};`
         : ""
@@ -527,7 +544,7 @@ export function generateCssTokens(
   --card: ${surfaces.dark.cardHsl};
   --card-foreground: ${scales.neutral[0].hsl};
   --popover: ${surfaces.dark.cardHsl};
-  --popover-foreground: ${scales.neutral[0].hsl};
+  --popover-foreground: ${scales.neutral[0].hsl};${darkPrimaryOverride}
   --muted: ${surfaces.dark.mutedHsl};
   --muted-foreground: ${scales.neutral[3].hsl};
   --accent: ${surfaces.dark.accentHsl};
@@ -556,9 +573,9 @@ ${cssVarsScale("neutral", scales.neutral)}
   --card-foreground: var(--neutral-950);
   --popover: ${surfaces.light.cardHsl};
   --popover-foreground: var(--neutral-950);
-  --primary: ${primaryActiveHsl};
+  --primary: ${lightPrimary.hsl};
   --primary-hover: ${primaryHoverHsl};
-  --primary-foreground: ${primaryFgHsl};${
+  --primary-foreground: ${lightPrimary.fgHsl};${
     config.colorCount >= 2
       ? `\n  --secondary: ${secondaryActiveHsl};\n  --secondary-foreground: ${secondaryFgHsl};`
       : ""
@@ -607,7 +624,7 @@ ${cssVarsScale("neutral", scales.neutral)}
   --card: ${surfaces.dark.cardHsl};
   --card-foreground: var(--neutral-50);
   --popover: ${surfaces.dark.cardHsl};
-  --popover-foreground: var(--neutral-50);
+  --popover-foreground: var(--neutral-50);${darkPrimaryOverride}
   --muted: ${surfaces.dark.mutedHsl};
   --muted-foreground: var(--neutral-300);
   --accent: ${surfaces.dark.accentHsl};
@@ -758,6 +775,23 @@ export function generateDesignMd(
   const { effectiveBorderMode, surfaceBorderPx, controlBorderPx, shadows } =
     resolveExportGeometry(config, mode);
   const surfaces = resolveExportSurfaces(config, scales);
+  const lightPrimary = resolveModePrimary(
+    scales.primary,
+    scales.primaryActiveHex,
+    scales.primaryForegroundHex,
+    surfaces.light.bgHex,
+    "light"
+  );
+  const darkPrimary = resolveModePrimary(
+    scales.primary,
+    scales.primaryActiveHex,
+    scales.primaryForegroundHex,
+    surfaces.dark.bgHex,
+    "dark"
+  );
+  const darkPrimaryOverride = darkPrimary.adapted
+    ? `\n  --primary: ${darkPrimary.hsl};\n  --primary-foreground: ${darkPrimary.fgHsl};`
+    : "";
   const strictRulesSection = buildStrictComplianceRules(
     config,
     surfaces,
@@ -1162,7 +1196,7 @@ ${cssVarsScale("neutral", scales.neutral)}
   --card: ${surfaces.dark.cardHsl};
   --card-foreground: var(--neutral-50);
   --popover: ${surfaces.dark.cardHsl};
-  --popover-foreground: var(--neutral-50);
+  --popover-foreground: var(--neutral-50);${darkPrimaryOverride}
   --muted: ${surfaces.dark.mutedHsl};
   --muted-foreground: var(--neutral-300);
   --accent: ${surfaces.dark.accentHsl};
@@ -1218,6 +1252,23 @@ export function generateChatAiPrompt(
     config.controlRadiusPx === 9999 ? "full pill (9999px)" : `${config.controlRadiusPx}px`;
   const { surfaceBorderPx, controlBorderPx } = resolveExportGeometry(config, mode);
   const surfaces = resolveExportSurfaces(config, scales);
+  const lightPrimary = resolveModePrimary(
+    scales.primary,
+    scales.primaryActiveHex,
+    scales.primaryForegroundHex,
+    surfaces.light.bgHex,
+    "light"
+  );
+  const darkPrimary = resolveModePrimary(
+    scales.primary,
+    scales.primaryActiveHex,
+    scales.primaryForegroundHex,
+    surfaces.dark.bgHex,
+    "dark"
+  );
+  const darkPrimaryOverride = darkPrimary.adapted
+    ? `\n  --primary: ${darkPrimary.hsl};\n  --primary-foreground: ${darkPrimary.fgHsl};`
+    : "";
   const strictRules = buildStrictComplianceRules(
     config,
     surfaces,

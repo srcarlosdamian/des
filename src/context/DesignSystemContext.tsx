@@ -9,11 +9,13 @@ import {
   hexToHslTuple,
   hslToHex,
   resolveAccessiblePair,
+  resolveModePrimary,
   type ColorHarmonyMode,
   type ShadeEntry,
   type ShadeStep,
 } from "@/lib/colorEngine";
 import { ensureFontLoaded, getCssFontFamilyValue } from "@/lib/fontCatalog";
+import { parseCssOrDesignMd, type ImportSummary } from "@/lib/cssImporter";
 import type { IconCategoryKey } from "@/components/ds/LiveIcon";
 
 export type ShadowSize = "xs" | "sm" | "md" | "lg" | "xl" | "inset" | "hard";
@@ -2824,7 +2826,12 @@ interface DesignSystemContextValue {
   restoreSavedStudio: () => void;
   updateConfig: (partial: Partial<DesignSystemConfig>) => void;
   applyPreset: (presetId: string) => void;
-  importPresetJson: (raw: string) => { ok: boolean; name?: string; error?: string };
+  importPresetJson: (raw: string) => {
+    ok: boolean;
+    name?: string;
+    summary?: ImportSummary;
+    error?: string;
+  };
   revolveColors: () => void;
   resetConfig: () => void;
 }
@@ -3546,26 +3553,41 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const importPresetJson = (
     raw: string
-  ): { ok: boolean; name?: string; error?: string } => {
+  ): { ok: boolean; name?: string; summary?: ImportSummary; error?: string } => {
     try {
       if (!raw || !raw.trim()) {
-        return { ok: false, error: "Paste JSON or upload a .uid file before importing." };
+        return { ok: false, error: "Paste CSS, DESIGN.md, JSON, or upload a file before importing." };
       }
       const normalized = raw
         .trim()
         .replace(/[\u201C\u201D]/g, '"')
         .replace(/[\u2018\u2019]/g, "'");
       const fenced = normalized.replace(/^```(?:json|uid)?\s*/i, "").replace(/\s*```$/i, "").trim();
-      const firstBrace = fenced.indexOf("{");
-      const lastBrace = fenced.lastIndexOf("}");
-      const jsonSlice = (
-        firstBrace !== -1 && lastBrace > firstBrace
-          ? fenced.slice(firstBrace, lastBrace + 1)
-          : fenced
-      ).replace(/,\s*([}\]])/g, "$1");
-      const parsed = JSON.parse(jsonSlice) as Record<string, unknown>;
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-        return { ok: false, error: "Expected a JSON object." };
+
+      let parsed: Record<string, unknown> | null = null;
+      let cssSummary: ImportSummary | undefined;
+      let cssName: string | undefined;
+
+      if (fenced.startsWith("{")) {
+        const firstBrace = fenced.indexOf("{");
+        const lastBrace = fenced.lastIndexOf("}");
+        const jsonSlice = (
+          firstBrace !== -1 && lastBrace > firstBrace
+            ? fenced.slice(firstBrace, lastBrace + 1)
+            : fenced
+        ).replace(/,\s*([}\]])/g, "$1");
+        parsed = JSON.parse(jsonSlice) as Record<string, unknown>;
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          return { ok: false, error: "Expected a JSON object." };
+        }
+      } else {
+        const cssRes = parseCssOrDesignMd(raw);
+        if (!cssRes.ok || !cssRes.patch) {
+          return { ok: false, error: cssRes.error ?? "Could not parse CSS or DESIGN.md." };
+        }
+        parsed = cssRes.patch as Record<string, unknown>;
+        cssSummary = cssRes.summary;
+        cssName = cssRes.name;
       }
 
       const rawCfgObj =
@@ -3576,7 +3598,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
           : parsed;
       const cleanCfg = sanitizePartialConfig(rawCfgObj);
       if (Object.keys(cleanCfg).length === 0) {
-        return { ok: false, error: "No valid Des design tokens found in JSON." };
+        return { ok: false, error: "No valid Des design tokens found in input." };
       }
 
       // Guard: if primaryHex is near-black/charcoal and AI left step at 400/500/600,
@@ -3627,7 +3649,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       const importedName =
         typeof parsed.name === "string" && parsed.name.trim()
           ? parsed.name.trim().slice(0, 60)
-          : cleanCfg.systemName;
+          : cleanCfg.systemName || cssName;
 
       const DARK_ONLY_TONES = new Set(["oled", "carbon", "onyx", "obsidian", "charcoal", "graphite"]);
       const explicitMode = cleanCfg.presetMode ?? (cleanCfg.mode && cleanCfg.mode !== "preset" ? cleanCfg.mode : undefined);
@@ -3648,9 +3670,12 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         persistConfig(next);
         return next;
       });
-      return { ok: true, name: importedName };
+      return { ok: true, name: importedName, summary: cssSummary };
     } catch {
-      return { ok: false, error: "Invalid JSON. Paste the JSON returned by your AI or a .uid file." };
+      return {
+        ok: false,
+        error: "Could not parse input. Paste globals.css, DESIGN.md, or a .uid / JSON preset.",
+      };
     }
   };
 
@@ -4156,10 +4181,21 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
           : p("100")
         : primarySoftHsl;
 
-    root.style.setProperty("--primary", hexToHslCss(scales.primaryActiveHex));
+    const activeCanvasHex =
+      scales.neutral.find((e) => e.step === (isDark ? "950" : "50"))?.hex ??
+      (isDark ? "#09090B" : "#FFFFFF");
+    const modePrimary = resolveModePrimary(
+      scales.primary,
+      scales.primaryActiveHex,
+      scales.primaryForegroundHex,
+      isDark ? activeCanvasHex : config.canvasPureWhite ? "#FFFFFF" : activeCanvasHex,
+      isDark ? "dark" : "light"
+    );
+
+    root.style.setProperty("--primary", modePrimary.hsl);
     root.style.setProperty("--primary-hover", primaryHoverHsl);
     root.style.setProperty("--primary-soft", effectivePrimarySoft);
-    root.style.setProperty("--primary-foreground", hexToHslCss(scales.primaryForegroundHex));
+    root.style.setProperty("--primary-foreground", modePrimary.fgHsl);
 
     if (config.colorCount >= 2 && activeColorUsage !== "minimal") {
       root.style.setProperty("--secondary", hexToHslCss(scales.secondaryActiveHex));

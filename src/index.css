@@ -4,6 +4,7 @@
 
 @layer base {
   :root {
+    color-scheme: light;
     --background: 0 0% 100%;
     --sidebar-bg: 0 0% 97.6%;
     --foreground: 0 0% 11%;
@@ -51,6 +52,7 @@
   }
 
   .dark {
+    color-scheme: dark;
     --sidebar-bg: 0 0% 6.5%;
   }
 
@@ -813,4 +815,19 @@ html[data-btn-glow="vivid"] .ds-btn-destructive {
 .ds-progress-indeterminate {
   width: 38%;
   animation: ds-indeterminate 1.4s ease-in-out infinite;
+}
+
+@keyframes ds-pop-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.ds-pop-in {
+  animation: ds-pop-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
