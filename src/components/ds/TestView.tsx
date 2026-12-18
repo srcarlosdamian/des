@@ -97,6 +97,8 @@ export const TestView: React.FC = () => {
               type="button"
               role="tab"
               aria-selected={viewport === "desktop"}
+              data-inspect-badge="Viewport"
+              data-inspect="Previews all sections at full desktop width so you can check multi-column grids and spacing."
               onClick={() => setViewport("desktop")}
               className={cn(
                 "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-item text-xs font-medium transition-all cursor-pointer",
@@ -112,6 +114,8 @@ export const TestView: React.FC = () => {
               type="button"
               role="tab"
               aria-selected={viewport === "mobile"}
+              data-inspect-badge="Viewport"
+              data-inspect="Locks the canvas to a 390px phone frame to verify responsive stacking, tables, and touch targets."
               onClick={() => setViewport("mobile")}
               className={cn(
                 "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-item text-xs font-medium transition-all cursor-pointer",
@@ -130,19 +134,50 @@ export const TestView: React.FC = () => {
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
-              { id: "all", label: "All" },
-              { id: "cards", label: "Cards" },
-              { id: "website", label: "Website & FAQ" },
-              { id: "branding", label: "Branding & Logos" },
-              { id: "dashboard", label: "Dashboard & Table" },
-              { id: "components", label: "Components" },
-              { id: "dual", label: "Dual L/D" },
+              {
+                id: "all",
+                label: "All",
+                tip: "Shows every stress-test section together to audit overall visual cohesion.",
+              },
+              {
+                id: "cards",
+                label: "Cards",
+                tip: "Tests editorial photo cards, tonal surfaces, charts, and metric sparklines with your tokens.",
+              },
+              {
+                id: "website",
+                label: "Website & FAQ",
+                tip: "Tests hero banners, dark contrast blocks, inline alerts, and accordion FAQs.",
+              },
+              {
+                id: "branding",
+                label: "Branding & Logos",
+                tip: "Tests your brand mark, Primary/Secondary fills, card gradient, apparel, and mobile UI in use.",
+              },
+              {
+                id: "dashboard",
+                label: "Dashboard & Table",
+                tip: "Tests data tables, search filters, status badges, and dense operational controls.",
+              },
+              {
+                id: "components",
+                label: "Components",
+                tip: "Tests interactive forms, sliders, dialogs, and controls working together on one screen.",
+              },
+              {
+                id: "dual",
+                label: "Dual L/D",
+                tip: "Compares Light (:root) and Dark (.dark) side-by-side at once to catch contrast or border issues before exporting.",
+              },
             ] as const
           ).map((tab) => (
             <Button
               key={tab.id}
               size="xs"
               variant={section === tab.id ? "default" : "ghost"}
+              data-inspect-badge="Test Section"
+              data-inspect-title={tab.label}
+              data-inspect={tab.tip}
               onClick={() => setSection(tab.id)}
             >
               {tab.label}

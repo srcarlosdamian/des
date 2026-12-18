@@ -878,7 +878,8 @@ export function resolveModeTokens(
 
   const density: DensityMode = config.density ?? "comfortable";
   const densityControlHeightPx =
-    density === "compact" ? 32 : density === "spacious" ? 42 : 36;
+    config.controlHeightPx ??
+    (density === "compact" ? 32 : density === "spacious" ? 42 : 36);
   const scrollbarStyle: ScrollbarStyle = config.scrollbarStyle ?? "minimal";
   const scrollbarSizeCss =
     scrollbarStyle === "minimal"

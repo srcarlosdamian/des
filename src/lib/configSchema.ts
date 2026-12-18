@@ -398,6 +398,15 @@ export const CONFIG_SCHEMA = {
     uidDefault: "comfortable",
     inAiPrompt: true,
   },
+  controlHeightPx: {
+    kind: "number",
+    min: 28,
+    max: 44,
+    round: true,
+    inUid: true,
+    inAiPrompt: true,
+    aiPromptHint: "28 | 32 | 36 | 40 | 44",
+  },
   scrollbarStyle: {
     kind: "enum",
     options: ["minimal", "thin", "classic"] as const,

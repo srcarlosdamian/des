@@ -172,6 +172,20 @@ function getCleanText(el: Element, max = 32): string | undefined {
 function describeElement(target: HTMLElement): InspectInfo | null {
   if (target.closest("[data-inspector-helper='true']")) return null;
 
+  const inspectEl = target.closest<HTMLElement>("[data-inspect]");
+  if (inspectEl) {
+    const customDesc = inspectEl.getAttribute("data-inspect");
+    if (customDesc) {
+      return {
+        badge: inspectEl.getAttribute("data-inspect-badge") || "Guide",
+        title:
+          inspectEl.getAttribute("data-inspect-title") ||
+          getCleanText(inspectEl, 28),
+        desc: customDesc,
+      };
+    }
+  }
+
   const sidebarPanel = target.closest<HTMLElement>("[data-sidebar-panel]");
   if (sidebarPanel) {
     const side = sidebarPanel.getAttribute("data-sidebar-panel") === "left" ? "left" : "right";
@@ -428,10 +442,14 @@ function describeElement(target: HTMLElement): InspectInfo | null {
   }
 
   if (compName) {
+    const compId = compCard?.id?.replace(/^comp-/, "");
+    const meta = compId ? ALL_CATALOG_ITEMS.find((c) => c.id === compId) : undefined;
     return {
-      badge: "Component",
-      title: compName,
-      desc: "Live component preview — updates automatically whenever you change tokens in the right dock.",
+      badge: meta?.atomic || "Component",
+      title: meta?.name || compName,
+      desc:
+        meta?.shortDesc ||
+        "Live component preview — updates automatically whenever you change tokens in the right dock.",
     };
   }
 
