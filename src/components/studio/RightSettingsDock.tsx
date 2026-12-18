@@ -2277,6 +2277,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               (config.borderMode === "all" ||
                 config.borderMode === "surfaces" ||
                 config.borderMode === "subtle");
+            const panelsOn = config.borderPanels ?? cardsOn;
             const inputsOn =
               config.borderControls ??
               (config.borderMode !== "none" &&
@@ -2285,91 +2286,72 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             const badgesOn = config.borderBadges ?? cardsOn;
             const tablesOn = config.borderTables ?? cardsOn;
 
+            const toggleBorderTarget = (
+              patch: Partial<
+                Pick<
+                  typeof config,
+                  | "borderCards"
+                  | "borderPanels"
+                  | "borderControls"
+                  | "borderButtons"
+                  | "borderBadges"
+                  | "borderTables"
+                >
+              >,
+              enabling: boolean,
+              fallbackMode: "surfaces" | "controls"
+            ) =>
+              updateConfig({
+                borderCards: cardsOn,
+                borderPanels: panelsOn,
+                borderControls: inputsOn,
+                borderButtons: buttonsOn,
+                borderBadges: badgesOn,
+                borderTables: tablesOn,
+                ...patch,
+                borderMode:
+                  enabling && config.borderMode === "none"
+                    ? fallbackMode
+                    : config.borderMode,
+                presetId: "custom",
+              });
+
             const borderTargets = [
               {
-                label: "Cards & panels",
+                label: "Cards",
                 checked: cardsOn,
                 toggle: () =>
-                  updateConfig({
-                    borderCards: !cardsOn,
-                    borderControls: inputsOn,
-                    borderButtons: buttonsOn,
-                    borderBadges: badgesOn,
-                    borderTables: tablesOn,
-                    borderMode:
-                      !cardsOn && config.borderMode === "none"
-                        ? "surfaces"
-                        : config.borderMode,
-                    presetId: "custom",
-                  }),
+                  toggleBorderTarget({ borderCards: !cardsOn }, !cardsOn, "surfaces"),
+              },
+              {
+                label: "Panels & overlays",
+                checked: panelsOn,
+                toggle: () =>
+                  toggleBorderTarget({ borderPanels: !panelsOn }, !panelsOn, "surfaces"),
               },
               {
                 label: "Inputs & selects",
                 checked: inputsOn,
                 toggle: () =>
-                  updateConfig({
-                    borderCards: cardsOn,
-                    borderControls: !inputsOn,
-                    borderButtons: buttonsOn,
-                    borderBadges: badgesOn,
-                    borderTables: tablesOn,
-                    borderMode:
-                      !inputsOn && config.borderMode === "none"
-                        ? "controls"
-                        : config.borderMode,
-                    presetId: "custom",
-                  }),
+                  toggleBorderTarget({ borderControls: !inputsOn }, !inputsOn, "controls"),
               },
               {
                 label: "Buttons",
                 checked: buttonsOn,
                 toggle: () =>
-                  updateConfig({
-                    borderCards: cardsOn,
-                    borderControls: inputsOn,
-                    borderButtons: !buttonsOn,
-                    borderBadges: badgesOn,
-                    borderTables: tablesOn,
-                    borderMode:
-                      !buttonsOn && config.borderMode === "none"
-                        ? "controls"
-                        : config.borderMode,
-                    presetId: "custom",
-                  }),
+                  toggleBorderTarget({ borderButtons: !buttonsOn }, !buttonsOn, "controls"),
               },
               {
                 label: "Badges & tags",
                 checked: badgesOn,
                 toggle: () =>
-                  updateConfig({
-                    borderCards: cardsOn,
-                    borderControls: inputsOn,
-                    borderButtons: buttonsOn,
-                    borderBadges: !badgesOn,
-                    borderTables: tablesOn,
-                    borderMode:
-                      !badgesOn && config.borderMode === "none"
-                        ? "surfaces"
-                        : config.borderMode,
-                    presetId: "custom",
-                  }),
+                  toggleBorderTarget({ borderBadges: !badgesOn }, !badgesOn, "surfaces"),
               },
               {
                 label: "Tables",
                 checked: tablesOn,
                 toggle: () =>
-                  updateConfig({
-                    borderCards: cardsOn,
-                    borderControls: inputsOn,
-                    borderButtons: buttonsOn,
-                    borderBadges: badgesOn,
-                    borderTables: !tablesOn,
-                    borderMode:
-                      !tablesOn && config.borderMode === "none"
-                        ? "surfaces"
-                        : config.borderMode,
-                    presetId: "custom",
-                  }),
+                  toggleBorderTarget({ borderTables: !tablesOn }, !tablesOn, "surfaces"),
               },
             ];
 
@@ -2433,7 +2415,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       ))}
                     </div>
 
-                    {(cardsOn || inputsOn || buttonsOn || badgesOn || tablesOn) && (
+                    {(cardsOn || panelsOn || inputsOn || buttonsOn || badgesOn || tablesOn) && (
                       <>
                         <MinimalSlider
                           label="Border width"

@@ -122,6 +122,7 @@ export interface DesignSystemConfig {
   // Borders & Surfaces
   borderMode: BorderMode;
   borderCards?: boolean;
+  borderPanels?: boolean;
   borderControls?: boolean;
   borderButtons?: boolean;
   borderBadges?: boolean;
@@ -3342,7 +3343,7 @@ export function sanitizePartialConfig(raw: Record<string, unknown>): Partial<Des
   if (VALID_TEXT_CASE.has(raw.textCase as TextCaseMode)) out.textCase = raw.textCase as TextCaseMode;
   if (VALID_SURFACE.has(raw.surfaceStyle as SurfaceStyle)) out.surfaceStyle = raw.surfaceStyle as SurfaceStyle;
   for (const k of [
-    "borderCards", "borderControls", "borderButtons", "borderBadges", "borderTables",
+    "borderCards", "borderPanels", "borderControls", "borderButtons", "borderBadges", "borderTables",
     "fillCards", "fillInputs", "fillBadges", "fillTables",
     "hasShadow", "shadowCards", "shadowControls", "shadowInputs", "shadowPopovers",
     "materialCards", "materialButtons", "materialPopovers",
@@ -4403,6 +4404,12 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
           ? activeWidth
           : 0
         : baseSurfaceBorderPx;
+    const panelBorderPx =
+      config.borderPanels !== undefined
+        ? config.borderPanels
+          ? activeWidth
+          : 0
+        : surfaceBorderPx;
     const controlBorderPx =
       config.borderControls !== undefined
         ? config.borderControls
@@ -4431,6 +4438,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
 
     root.dataset.borders = effectiveMode;
     root.style.setProperty("--border-width", `${surfaceBorderPx}px`);
+    root.style.setProperty("--panel-border-width", `${panelBorderPx}px`);
     root.style.setProperty("--control-border-width", `${controlBorderPx}px`);
     root.style.setProperty("--button-border-width", `${buttonBorderPx}px`);
     root.style.setProperty("--badge-border-width", `${badgeBorderPx}px`);
