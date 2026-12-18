@@ -1,9 +1,129 @@
-const CACHE_KEY = "des_es_translate_cache_v1";
+const CACHE_KEY = "des_es_translate_cache_v2";
 const DELIM = "\n⟦D9⟧\n";
 
 interface TextNodeRecord {
   sourceEn: string;
   appliedEs: string | null;
+}
+
+const TECHNICAL_TERMS = [
+  "Design System",
+  "Hover Card",
+  "Alert Dialog",
+  "Aspect Ratio",
+  "Code Block",
+  "Context Menu",
+  "Date Picker",
+  "Dropdown Menu",
+  "Native Select",
+  "Navigation Menu",
+  "Radio Group",
+  "Scroll Area",
+  "Accordion",
+  "Alert",
+  "Attachment",
+  "Avatar",
+  "Badge",
+  "Breadcrumb",
+  "Button",
+  "Calendar",
+  "Card",
+  "Chart",
+  "Checkbox",
+  "Collapsible",
+  "Combobox",
+  "Command",
+  "Dialog",
+  "Drawer",
+  "Empty",
+  "Input",
+  "Item",
+  "Kbd",
+  "Label",
+  "Marker",
+  "Menubar",
+  "Message",
+  "Pagination",
+  "Popover",
+  "Progress",
+  "Questionnaire",
+  "Resizable",
+  "Select",
+  "Separator",
+  "Sheet",
+  "Sidebar",
+  "Skeleton",
+  "Slider",
+  "Spinner",
+  "Switch",
+  "Table",
+  "Tabs",
+  "Textarea",
+  "Toast",
+  "Toggle",
+  "Tooltip",
+  "Trace",
+  "Typography",
+  "Primary",
+  "Secondary",
+  "Tertiary",
+  "Neutral",
+  "Destructive",
+  "Tokens",
+  "Token",
+  "Presets",
+  "Preset",
+  "Tailwind",
+  "shadcn",
+  "Figma",
+  "DESIGN.md",
+  "React",
+  "HTML",
+  "CSS",
+  "JSON",
+  "TypeScript",
+  "Lucide",
+  "WCAG",
+  "OLED",
+  "Tonal",
+  "Outline",
+  "Ghost",
+  "Solid",
+  "Matte",
+  "Glass",
+  "Liquid",
+  "Glossy",
+  "Hairline",
+  "Dark Mode",
+  "Light Mode",
+];
+
+const EXACT_TECHNICAL_RE = new RegExp(
+  `^(?:${TECHNICAL_TERMS.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")}|\\.uid|AAA|AA|L[0-6])$`,
+  "i"
+);
+
+const INLINE_TECHNICAL_RE = new RegExp(
+  `\\b(${TECHNICAL_TERMS.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\b`,
+  "g"
+);
+
+function maskTechnicalTerms(text: string): { masked: string; tokens: string[] } {
+  const tokens: string[] = [];
+  const masked = text.replace(INLINE_TECHNICAL_RE, (match) => {
+    const idx = tokens.length;
+    tokens.push(match);
+    return `⟦T${idx}⟧`;
+  });
+  return { masked, tokens };
+}
+
+function unmaskTechnicalTerms(text: string, tokens: string[]): string {
+  if (tokens.length === 0) return text;
+  return text.replace(/⟦\s*T\s*(\d+)\s*⟧/g, (full, idxStr) => {
+    const idx = Number(idxStr);
+    return tokens[idx] ?? full;
+  });
 }
 
 const textNodeStateMap = new WeakMap<Text, TextNodeRecord>();
@@ -66,7 +186,8 @@ function isTranslatableText(raw: string): boolean {
   // Skip pure numbers, units, hex colors, shortcuts, punctuation
   if (
     /^[\s\d.,:%#/\-·•—→←↑↓⌘⇧⌥⌃✓✗$€£¥+*()[\]{}|<>~`"']+$/.test(trimmed) ||
-    /^(px|rem|em|deg|ms|KB|MB|px\b|\d+px|\d+rem|#([0-9a-fA-F]{3,8}))$/i.test(trimmed)
+    /^(px|rem|em|deg|ms|KB|MB|px\b|\d+px|\d+rem|#([0-9a-fA-F]{3,8}))$/i.test(trimmed) ||
+    EXACT_TECHNICAL_RE.test(trimmed)
   ) {
     return false;
   }
@@ -90,7 +211,9 @@ function collectTextNodes(): Text[] {
 }
 
 async function fetchSpanishBatch(texts: string[]): Promise<string[]> {
-  const joined = texts.join(DELIM);
+  const maskedEntries = texts.map((t) => maskTechnicalTerms(t));
+  const maskedTexts = maskedEntries.map((m) => m.masked);
+  const joined = maskedTexts.join(DELIM);
   const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=es&dt=t&q=${encodeURIComponent(
     joined
   )}`;
@@ -101,10 +224,12 @@ async function fetchSpanishBatch(texts: string[]): Promise<string[]> {
     ? data[0].map((seg: unknown[]) => (typeof seg?.[0] === "string" ? seg[0] : "")).join("")
     : "";
   const parts = translatedFull.split(/\n?\s*⟦\s*D9\s*⟧\s*\n?/);
-  if (parts.length !== texts.length) {
+  if (parts.length !== maskedTexts.length) {
     // Fallback: translate individually if delimiter count drifted
     const out: string[] = [];
-    for (const single of texts) {
+    for (let i = 0; i < maskedTexts.length; i++) {
+      const single = maskedTexts[i];
+      const tokens = maskedEntries[i].tokens;
       const r = await fetch(
         `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=es&dt=t&q=${encodeURIComponent(
           single
@@ -115,11 +240,13 @@ async function fetchSpanishBatch(texts: string[]): Promise<string[]> {
       const t = Array.isArray(d?.[0])
         ? d[0].map((s: unknown[]) => (typeof s?.[0] === "string" ? s[0] : "")).join("")
         : single;
-      out.push(t || single);
+      out.push(unmaskTechnicalTerms(t || single, tokens));
     }
     return out;
   }
-  return parts;
+  return parts.map((p: string, idx: number) =>
+    unmaskTechnicalTerms(p, maskedEntries[idx].tokens)
+  );
 }
 
 export async function translatePageToSpanish(): Promise<number> {
