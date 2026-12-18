@@ -4,6 +4,7 @@ import {
   hexToHslTuple,
   hslToHex,
   resolveAccessiblePair,
+  resolveModePrimary,
   type ShadeEntry,
   type ShadeStep,
 } from "@/lib/colorEngine";
@@ -636,16 +637,26 @@ export function resolveModeTokens(
     config.adaptPrimaryStepInDark
   );
 
+  const backgroundHex = hslCssToHex(backgroundHsl);
   const primaryActiveEntry = byStep(scales.primary, effectivePrimaryStep);
   const primaryPair = resolveAccessiblePair(
     primaryActiveEntry.hex,
     darkInkHex,
     effectivePrimaryInkMode
   );
-  const primaryActiveHex = primaryPair.bgHex;
-  const primaryActiveHsl = hexToHslCss(primaryActiveHex);
-  const primaryForegroundHex = primaryPair.fgHex;
-  const primaryForegroundHsl = hexToHslCss(primaryForegroundHex);
+  const modePrimary = resolveModePrimary(
+    scales.primary,
+    primaryPair.bgHex,
+    primaryPair.fgHex,
+    backgroundHex,
+    mode,
+    darkInkHex
+  );
+  const primaryActiveHex = modePrimary.hex;
+  const primaryActiveHsl = modePrimary.hsl;
+  const primaryForegroundHex = modePrimary.fgHex;
+  const primaryForegroundHsl = modePrimary.fgHsl;
+  const primaryContrastRatio = getContrastRatio(primaryActiveHex, primaryForegroundHex);
 
   const primaryHoverHsl = isDarkAchromaticPrimary
     ? p("200")
@@ -1061,7 +1072,7 @@ export function resolveModeTokens(
     primaryActiveHsl,
     primaryForegroundHex,
     primaryForegroundHsl,
-    primaryContrastRatio: primaryPair.ratio,
+    primaryContrastRatio,
     primaryHoverHsl,
     primaryHoverHex,
     primarySoftHsl,
@@ -1086,7 +1097,7 @@ export function resolveModeTokens(
     tertiarySoftHsl,
 
     backgroundHsl,
-    backgroundHex: hslCssToHex(backgroundHsl),
+    backgroundHex,
     sidebarBgHsl,
     sidebarBgHex: hslCssToHex(sidebarBgHsl),
     foregroundHsl,

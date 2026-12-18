@@ -1,16 +1,17 @@
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
+import { Monitor, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useDesignSystem } from "@/context/DesignSystemContext";
-import { getContrastRatio } from "@/lib/colorEngine";
+import { resolveModePrimary } from "@/lib/colorEngine";
 import { resolveExportSurfaces } from "@/lib/exporters";
 import { cn } from "@/lib/utils";
 import { Badge, Card, Input, RangeSlider, Select } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 
-type ViewportMode = "desktop" | "mobile" | "dual";
-type TestSection = "all" | "cards" | "website" | "branding" | "dashboard" | "components";
+type ViewportMode = "desktop" | "mobile";
+type TestSection = "all" | "cards" | "website" | "branding" | "dashboard" | "components" | "dual";
 
 const ORDERS_DATA = [
   { id: "#29788", date: "Today at 5:13 p.m.", status: "Shipped" as const, customer: "Lucas Johnson", total: "$226.16" },
@@ -104,7 +105,7 @@ export const TestView: React.FC = () => {
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <LiveIcon name="monitor" size={13} scaleWithSystem={false} />
+              <Monitor size={13} strokeWidth={1.75} />
               <span>Desktop</span>
             </button>
             <button
@@ -119,23 +120,8 @@ export const TestView: React.FC = () => {
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <LiveIcon name="smartphone" size={13} scaleWithSystem={false} />
+              <Smartphone size={13} strokeWidth={1.75} />
               <span>Mobile</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={viewport === "dual"}
-              onClick={() => setViewport("dual")}
-              className={cn(
-                "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-item text-xs font-medium transition-all cursor-pointer",
-                viewport === "dual"
-                  ? "bg-background text-foreground shadow-control"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <LiveIcon name="columns" size={13} scaleWithSystem={false} />
-              <span>Dual L/D</span>
             </button>
           </div>
         </div>
@@ -150,6 +136,7 @@ export const TestView: React.FC = () => {
               { id: "branding", label: "Branding & Logos" },
               { id: "dashboard", label: "Dashboard & Table" },
               { id: "components", label: "Components" },
+              { id: "dual", label: "Dual L/D" },
             ] as const
           ).map((tab) => (
             <Button
@@ -174,7 +161,7 @@ export const TestView: React.FC = () => {
         )}
       >
         <div className="space-y-10">
-          {viewport === "dual" && (() => {
+          {show("dual") && (() => {
             const surfaces = resolveExportSurfaces(config, scales);
             const modes = [
               { id: "light" as const, label: "Light Mode (:root)", s: surfaces.light, fg: "0 0% 11%", mutedFg: "0 0% 42%" },
@@ -190,9 +177,16 @@ export const TestView: React.FC = () => {
                     Both :root and .dark blocks are included in DESIGN.md &amp; CSS export
                   </span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className={cn("grid gap-4", isMobile ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2")}>
                   {modes.map(({ id, label, s, fg, mutedFg }) => {
-                    const ratio = getContrastRatio(scales.primaryActiveHex, s.bgHex);
+                    const modePrimary = resolveModePrimary(
+                      scales.primary,
+                      scales.primaryActiveHex,
+                      scales.primaryForegroundHex,
+                      s.bgHex,
+                      id
+                    );
+                    const ratio = modePrimary.ratio;
                     const grade = ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : "Low";
                     const isLow = ratio < 4.5;
                     return (
@@ -207,10 +201,16 @@ export const TestView: React.FC = () => {
                           ["--foreground" as string]: fg,
                           ["--card" as string]: s.cardHsl,
                           ["--card-foreground" as string]: fg,
+                          ["--primary" as string]: modePrimary.hsl,
+                          ["--primary-foreground" as string]: modePrimary.fgHsl,
                           ["--muted" as string]: s.mutedHsl,
                           ["--muted-foreground" as string]: mutedFg,
                           ["--accent" as string]: s.accentHsl,
                           ["--accent-foreground" as string]: fg,
+                          ["--secondary" as string]: s.mutedHsl,
+                          ["--secondary-foreground" as string]: fg,
+                          ["--primary-soft" as string]: s.mutedHsl,
+                          ["--primary-soft-fg" as string]: fg,
                           ["--border" as string]: s.borderHsl,
                           ["--input" as string]: s.borderHsl,
                           ["--input-bg" as string]:
