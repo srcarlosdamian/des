@@ -3805,6 +3805,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   toast.success(
                     res.name ? `Applied preset "${res.name}"` : "Applied imported preset"
                   );
+                  if (res.warnings && res.warnings.length > 0) {
+                    toast.warning(`Imported with auto-fixes: ${res.warnings.join(" · ")}`, {
+                      duration: 6000,
+                    });
+                  }
                 }}
               >
                 Apply Preset
