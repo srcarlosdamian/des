@@ -203,7 +203,7 @@ export const DEFAULT_CONFIG: DesignSystemConfig = {
   secondaryScaleKey: "custom",
   secondaryHex: "#308266",
   secondaryStepUsed: "500",
-  secondaryInkMode: "light",
+  secondaryInkMode: "auto",
   tertiaryScaleKey: "custom",
   tertiaryHex: "#E9D272",
   tertiaryStepUsed: "300",
@@ -4642,6 +4642,59 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       root.style.setProperty("--tertiary-soft", effectivePrimarySoft);
       root.style.setProperty("--tertiary-foreground", hexToHslCss(scales.primaryForegroundHex));
     }
+
+    const pickCanvasReadableInk = (
+      scale: ShadeEntry[],
+      preferredHex: string,
+      canvasHex: string
+    ): string => {
+      if (getContrastRatio(preferredHex, canvasHex) >= 4.5) {
+        return hexToHslCss(preferredHex);
+      }
+      const order: ShadeStep[] = isDark
+        ? ["300", "200", "100", "50", "400"]
+        : ["700", "800", "900", "950", "600"];
+      for (const st of order) {
+        const entry = scale.find((e) => e.step === st);
+        if (entry && getContrastRatio(entry.hex, canvasHex) >= 4.5) {
+          return entry.hsl;
+        }
+      }
+      return isDark ? n("100") : n("900");
+    };
+    const effectiveCanvasHex = isDark
+      ? activeCanvasHex
+      : config.canvasPureWhite
+      ? "#FFFFFF"
+      : activeCanvasHex;
+    root.style.setProperty(
+      "--primary-ink",
+      pickCanvasReadableInk(scales.primary, modePrimary.hex, effectiveCanvasHex)
+    );
+    root.style.setProperty(
+      "--secondary-ink",
+      pickCanvasReadableInk(
+        config.colorCount >= 2 ? scales.secondary : scales.neutral,
+        config.colorCount >= 2 ? scales.secondaryActiveHex : hslCssToHex(isDark ? n("300") : n("700")),
+        effectiveCanvasHex
+      )
+    );
+    root.style.setProperty(
+      "--tertiary-ink",
+      pickCanvasReadableInk(
+        config.colorCount === 3
+          ? scales.tertiary
+          : config.colorCount >= 2
+          ? scales.secondary
+          : scales.primary,
+        config.colorCount === 3
+          ? scales.tertiaryActiveHex
+          : config.colorCount >= 2
+          ? scales.secondaryActiveHex
+          : modePrimary.hex,
+        effectiveCanvasHex
+      )
+    );
 
     root.style.setProperty("--ring", isDarkAchromaticPrimary ? p("300") : p("400"));
     root.style.setProperty("--destructive", "4 74% 49%");
