@@ -9,6 +9,7 @@ import {
   hexToHslTuple,
   hslToHex,
   resolveAccessiblePair,
+  resolveModePrimary,
   type ColorHarmonyMode,
   type ShadeEntry,
   type ShadeStep,
@@ -2792,6 +2793,72 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       iconContainerStyle: "none",
     },
   },
+  {
+    id: "k-beauty",
+    name: "K-Beauty",
+    group: "Brand",
+    config: {
+      mode: "light",
+      colorCount: 3,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#18181B",
+      primaryStepUsed: "950",
+      primaryInkMode: "light",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#7D5A4F",
+      secondaryStepUsed: "600",
+      secondaryInkMode: "light",
+      tertiaryScaleKey: "custom",
+      tertiaryHex: "#5E6B5C",
+      tertiaryStepUsed: "600",
+      tertiaryInkMode: "light",
+      neutralScaleKey: "custom",
+      neutralHex: "#7A746E",
+      neutralTone: "elevated",
+      colorUsage: "minimal",
+      canvasPureWhite: false,
+      displayFont: "Plus Jakarta Sans",
+      bodyFont: "DM Sans",
+      monoFont: "IBM Plex Mono",
+      headingWeight: "500",
+      headingTracking: "-0.02em",
+      baseFontSizePx: 15,
+      textCase: "labels-upper",
+      surfaceStyle: "outline",
+      fillCards: true,
+      fillInputs: true,
+      fillBadges: true,
+      fillTables: true,
+      borderMode: "all",
+      borderCards: true,
+      borderControls: true,
+      borderButtons: true,
+      borderBadges: true,
+      borderTables: true,
+      borderWidthPx: 1,
+      borderContrast: "hairline",
+      inputVariant: "outline-box",
+      density: "spacious",
+      scrollbarStyle: "minimal",
+      controlRadiusPx: 4,
+      buttonRadiusPx: 4,
+      cardRadiusPx: 0,
+      hasShadow: false,
+      shadowSize: "xs",
+      shadowStrength: "soft",
+      materialMode: "matte",
+      glassBlurPx: 8,
+      glassOpacity: "balanced",
+      buttonFillStyle: "solid",
+      buttonGlow: "none",
+      specularRim: "off",
+      ambientGlow: "none",
+      iconLibrary: "lucide",
+      iconStrokeWidth: 1.5,
+      iconContainerStyle: "none",
+    },
+  },
 ];
 
 export interface ComputedScales {
@@ -4056,10 +4123,21 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
           : p("100")
         : primarySoftHsl;
 
-    root.style.setProperty("--primary", hexToHslCss(scales.primaryActiveHex));
+    const activeCanvasHex =
+      scales.neutral.find((e) => e.step === (isDark ? "950" : "50"))?.hex ??
+      (isDark ? "#09090B" : "#FFFFFF");
+    const modePrimary = resolveModePrimary(
+      scales.primary,
+      scales.primaryActiveHex,
+      scales.primaryForegroundHex,
+      isDark ? activeCanvasHex : config.canvasPureWhite ? "#FFFFFF" : activeCanvasHex,
+      isDark ? "dark" : "light"
+    );
+
+    root.style.setProperty("--primary", modePrimary.hsl);
     root.style.setProperty("--primary-hover", primaryHoverHsl);
     root.style.setProperty("--primary-soft", effectivePrimarySoft);
-    root.style.setProperty("--primary-foreground", hexToHslCss(scales.primaryForegroundHex));
+    root.style.setProperty("--primary-foreground", modePrimary.fgHsl);
 
     if (config.colorCount >= 2 && activeColorUsage !== "minimal") {
       root.style.setProperty("--secondary", hexToHslCss(scales.secondaryActiveHex));

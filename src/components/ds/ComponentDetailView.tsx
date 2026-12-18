@@ -246,6 +246,9 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
               setSnippetOpen((v) => !v);
             }
           }}
+          data-inspect-badge="Code Snippet"
+          data-inspect-title={`Usage · ${current.id}.${snippetFormat}`}
+          data-inspect="Expands copy-paste React TSX or HTML+Tailwind code already wired to your active tokens — no CLI required."
           className={
             "px-4 py-2.5 flex items-center justify-between text-xs cursor-pointer select-none hover:bg-muted/40 transition-colors" +
             (snippetOpen ? " border-b border-border/60" : "")
@@ -323,6 +326,9 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
             type="button"
             aria-expanded={examplesOpen}
             onClick={() => setExamplesOpen((v) => !v)}
+            data-inspect-badge="UX Guidance"
+            data-inspect-title={`When to use ${current.name}`}
+            data-inspect="Lists practical scenarios for choosing this component over similar alternatives."
             className={
               "w-full px-4 py-2.5 flex items-center justify-between text-xs cursor-pointer select-none hover:bg-muted/40 transition-colors" +
               (examplesOpen ? " border-b border-border/60" : "")
