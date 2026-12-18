@@ -299,6 +299,8 @@ const ES_DICT: Record<string, string> = {
   "Borders & Input": "Bordes y campos",
   "Corner Radius": "Radio de esquinas",
   "Apply borders to": "Aplicar bordes a",
+  Cards: "Tarjetas",
+  "Panels & overlays": "Paneles y superposiciones",
   Buttons: "Botones",
   "Border width": "Grosor de borde",
   "0px · None": "0px · Ninguno",
