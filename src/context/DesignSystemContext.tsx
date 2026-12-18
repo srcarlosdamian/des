@@ -4200,7 +4200,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     root.style.setProperty("--primary-soft", effectivePrimarySoft);
     root.style.setProperty("--primary-foreground", modePrimary.fgHsl);
 
-    if (config.colorCount >= 2 && activeColorUsage !== "minimal") {
+    if (config.colorCount >= 2) {
       root.style.setProperty("--secondary", hexToHslCss(scales.secondaryActiveHex));
       root.style.setProperty("--secondary-hover", sec(nextStepMap[config.secondaryStepUsed]));
       root.style.setProperty("--secondary-soft", isDark ? sec("900") : sec("100"));
@@ -4212,12 +4212,12 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       root.style.setProperty("--secondary-foreground", isDark ? n("50") : n("950"));
     }
 
-    if (config.colorCount === 3 && activeColorUsage !== "minimal") {
+    if (config.colorCount === 3) {
       root.style.setProperty("--tertiary", hexToHslCss(scales.tertiaryActiveHex));
       root.style.setProperty("--tertiary-hover", ter(nextStepMap[config.tertiaryStepUsed]));
       root.style.setProperty("--tertiary-soft", isDark ? ter("900") : ter("100"));
       root.style.setProperty("--tertiary-foreground", hexToHslCss(scales.tertiaryForegroundHex));
-    } else if (config.colorCount >= 2 && activeColorUsage !== "minimal") {
+    } else if (config.colorCount >= 2) {
       root.style.setProperty("--tertiary", hexToHslCss(scales.secondaryActiveHex));
       root.style.setProperty("--tertiary-hover", sec(nextStepMap[config.secondaryStepUsed]));
       root.style.setProperty("--tertiary-soft", isDark ? sec("900") : sec("100"));
