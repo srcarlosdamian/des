@@ -724,15 +724,20 @@ export function resolveModePrimary(
     };
   }
 
+  const { r, g, b } = hexToRgb(activeHex);
+  const spread = Math.max(r, g, b) - Math.min(r, g, b);
+  const isAchromatic = spread < 24;
+
   const candidates =
     mode === "dark"
       ? [...scale].reverse().filter((e) => getRelativeLuminance(e.hex) > getRelativeLuminance(canvasHex))
       : [...scale].filter((e) => getRelativeLuminance(e.hex) < getRelativeLuminance(canvasHex));
 
-  const best =
-    candidates.find((e) => getContrastRatio(e.hex, canvasHex) >= 4.5) ??
-    candidates[candidates.length - 1] ??
-    scale[mode === "dark" ? 0 : scale.length - 1];
+  const best = isAchromatic
+    ? scale[mode === "dark" ? 0 : scale.length - 1]
+    : candidates.find((e) => getContrastRatio(e.hex, canvasHex) >= 4.5) ??
+      candidates[candidates.length - 1] ??
+      scale[mode === "dark" ? 0 : scale.length - 1];
 
   const pair = resolveAccessiblePair(best.hex, darkInkHex, "auto", 4.5);
   return {
