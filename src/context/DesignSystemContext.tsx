@@ -1284,7 +1284,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderWidthPx: 1,
       borderContrast: "balanced",
       inputVariant: "outline-box",
-      density: "comfortable",
+      density: "spacious",
+      controlHeightPx: 40,
       scrollbarStyle: "minimal",
       controlRadiusPx: 2,
       buttonRadiusPx: 2,
@@ -1331,6 +1332,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderBadges: true,
       borderTables: true,
       borderContrast: "hairline",
+      density: "spacious",
+      controlHeightPx: 40,
       controlRadiusPx: 9999,
       cardRadiusPx: 28,
       borderWidthPx: 0.5,
@@ -1460,6 +1463,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderContrast: "high",
       inputVariant: "bevel",
       density: "compact",
+      controlHeightPx: 28,
       controlRadiusPx: 0,
       cardRadiusPx: 0,
       borderWidthPx: 2,
@@ -1776,7 +1780,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderWidthPx: 1,
       borderContrast: "balanced",
       inputVariant: "outline-box",
-      density: "comfortable",
+      density: "spacious",
+      controlHeightPx: 40,
       scrollbarStyle: "minimal",
       controlRadiusPx: 16,
       buttonRadiusPx: 9999,
@@ -1848,7 +1853,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderWidthPx: 1.5,
       borderContrast: "balanced",
       inputVariant: "outline-box",
-      density: "comfortable",
+      density: "spacious",
+      controlHeightPx: 40,
       scrollbarStyle: "minimal",
       controlRadiusPx: 9999,
       buttonRadiusPx: 9999,
@@ -1921,6 +1927,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderContrast: "hairline",
       inputVariant: "outline-box",
       density: "spacious",
+      controlHeightPx: 44,
       scrollbarStyle: "minimal",
       controlRadiusPx: 8,
       buttonRadiusPx: 10,
@@ -1990,7 +1997,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderWidthPx: 1,
       borderContrast: "hairline",
       inputVariant: "outline-box",
-      density: "comfortable",
+      density: "spacious",
+      controlHeightPx: 40,
       scrollbarStyle: "minimal",
       controlRadiusPx: 9999,
       buttonRadiusPx: 9999,
@@ -2062,7 +2070,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderWidthPx: 1.5,
       borderContrast: "high",
       inputVariant: "outline-box",
-      density: "comfortable",
+      density: "spacious",
+      controlHeightPx: 40,
       scrollbarStyle: "minimal",
       controlRadiusPx: 10,
       buttonRadiusPx: 10,
@@ -2129,7 +2138,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderWidthPx: 1,
       borderContrast: "hairline",
       inputVariant: "outline-box",
-      density: "comfortable",
+      density: "spacious",
+      controlHeightPx: 40,
       scrollbarStyle: "minimal",
       controlRadiusPx: 9999,
       buttonRadiusPx: 9999,
@@ -2194,6 +2204,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderContrast: "hairline",
       inputVariant: "outline-box",
       density: "spacious",
+      controlHeightPx: 44,
       scrollbarStyle: "minimal",
       controlRadiusPx: 9999,
       buttonRadiusPx: 9999,
@@ -2258,7 +2269,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderWidthPx: 1.5,
       borderContrast: "high",
       inputVariant: "outline-box",
-      density: "comfortable",
+      density: "spacious",
+      controlHeightPx: 40,
       scrollbarStyle: "minimal",
       controlRadiusPx: 6,
       buttonRadiusPx: 6,
@@ -2458,7 +2470,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderWidthPx: 2,
       borderContrast: "high",
       inputVariant: "outline-box",
-      density: "comfortable",
+      density: "spacious",
+      controlHeightPx: 40,
       scrollbarStyle: "minimal",
       controlRadiusPx: 16,
       buttonRadiusPx: 9999,
@@ -2524,6 +2537,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderContrast: "high",
       inputVariant: "outline-box",
       density: "compact",
+      controlHeightPx: 28,
       scrollbarStyle: "classic",
       controlRadiusPx: 0,
       buttonRadiusPx: 0,
@@ -2589,6 +2603,7 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderContrast: "high",
       inputVariant: "outline-box",
       density: "compact",
+      controlHeightPx: 28,
       scrollbarStyle: "classic",
       controlRadiusPx: 0,
       buttonRadiusPx: 0,
@@ -2775,7 +2790,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderWidthPx: 1,
       borderContrast: "hairline",
       inputVariant: "outline-box",
-      density: "comfortable",
+      density: "spacious",
+      controlHeightPx: 40,
       scrollbarStyle: "minimal",
       controlRadiusPx: 6,
       buttonRadiusPx: 6,
@@ -2906,7 +2922,8 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       borderWidthPx: 1,
       borderContrast: "high",
       inputVariant: "outline-box",
-      density: "comfortable",
+      density: "spacious",
+      controlHeightPx: 40,
       scrollbarStyle: "minimal",
       controlRadiusPx: 10,
       buttonRadiusPx: 12,
@@ -4340,7 +4357,26 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     const effectiveControlH =
       config.controlHeightPx ??
       (activeDensity === "compact" ? 32 : activeDensity === "spacious" ? 42 : 36);
+    const controlSmH = Math.max(24, effectiveControlH - 4);
+    const controlLgH = effectiveControlH + 4;
+    const controlPx = Math.round(effectiveControlH * 0.38);
+    const controlFontPx =
+      effectiveControlH <= 28
+        ? 11.5
+        : effectiveControlH <= 32
+        ? 12
+        : effectiveControlH <= 36
+        ? 13
+        : effectiveControlH <= 40
+        ? 14
+        : 15;
+    const controlGapPx = effectiveControlH <= 32 ? 6 : 8;
     root.style.setProperty("--density-control-h", `${effectiveControlH}px`);
+    root.style.setProperty("--density-control-sm-h", `${controlSmH}px`);
+    root.style.setProperty("--density-control-lg-h", `${controlLgH}px`);
+    root.style.setProperty("--density-control-px", `${controlPx}px`);
+    root.style.setProperty("--density-control-font", `${controlFontPx}px`);
+    root.style.setProperty("--density-control-gap", `${controlGapPx}px`);
 
     const effectiveMode: BorderMode =
       config.borderMode === "none" || config.borderWidthPx === 0

@@ -688,11 +688,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
     }
   });
   const [openFontSection, setOpenFontSection] = useState<
-    "families" | "scale" | null
+    "families" | "scale" | "density" | null
   >(() => {
     try {
       const s = localStorage.getItem("des_right_dock_font_sec");
-      return s === "null" ? null : (s as "families" | "scale") || "families";
+      return s === "null" ? null : (s as "families" | "scale" | "density") || "families";
     } catch {
       return "families";
     }
@@ -1848,7 +1848,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 )}
               </div>
 
-              {/* Scale & Weight Accordion */}
+              {/* Type Scale Accordion */}
               <div className="py-0.5">
                 <button
                   type="button"
@@ -1859,7 +1859,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   }
                   className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
                 >
-                  <span>Scale & Weight</span>
+                  <span>Type Scale</span>
                   <LiveIcon
                     name="chevron-down"
                     size={13}
@@ -1937,6 +1937,50 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       }
                     />
 
+                    <MinimalDropdown
+                      label="Text case"
+                      value={config.textCase ?? "natural"}
+                      options={[
+                        { value: "natural", label: "Natural · Mixed case" },
+                        { value: "labels-upper", label: "Labels & badges · UPPER" },
+                        { value: "ui-upper", label: "UI & headings · UPPER" },
+                        { value: "lowercase", label: "Minimal · lowercase" },
+                      ]}
+                      onChange={(v) =>
+                        updateConfig({
+                          textCase: v as TextCaseMode,
+                          presetId: "custom",
+                        })
+                      }
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Layout & Control Scale Accordion */}
+              <div className="py-0.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenFontSection((prev) =>
+                      prev === "density" ? null : "density"
+                    )
+                  }
+                  className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
+                >
+                  <span>Layout &amp; Control Scale</span>
+                  <LiveIcon
+                    name="chevron-down"
+                    size={13}
+                    scaleWithSystem={false}
+                    className={cn(
+                      "text-muted-foreground transition-transform duration-150",
+                      openFontSection === "density" && "rotate-180"
+                    )}
+                  />
+                </button>
+                {openFontSection === "density" && (
+                  <div className="pb-3.5 pt-1 px-1 space-y-2.5">
                     <MinimalSlider
                       label="Density"
                       value={config.density ?? "comfortable"}
@@ -1955,7 +1999,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     />
 
                     <MinimalSlider
-                      label="Control height (Buttons & Inputs)"
+                      label="Control size"
                       value={String(
                         config.controlHeightPx ??
                           (config.density === "compact"
@@ -1965,11 +2009,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                             : 36)
                       )}
                       options={[
-                        { value: "28", label: "28px · XS" },
-                        { value: "32", label: "32px · SM" },
-                        { value: "36", label: "36px · MD" },
-                        { value: "40", label: "40px · LG" },
-                        { value: "44", label: "44px · XL" },
+                        { value: "28", label: "XS · 28px" },
+                        { value: "32", label: "SM · 32px" },
+                        { value: "36", label: "MD · 36px" },
+                        { value: "40", label: "LG · 40px" },
+                        { value: "44", label: "XL · 44px" },
                       ]}
                       onChange={(v) =>
                         updateConfig({
@@ -1990,23 +2034,6 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       onChange={(v) =>
                         updateConfig({
                           scrollbarStyle: v as ScrollbarStyle,
-                          presetId: "custom",
-                        })
-                      }
-                    />
-
-                    <MinimalDropdown
-                      label="Text case"
-                      value={config.textCase ?? "natural"}
-                      options={[
-                        { value: "natural", label: "Natural · Mixed case" },
-                        { value: "labels-upper", label: "Labels & badges · UPPER" },
-                        { value: "ui-upper", label: "UI & headings · UPPER" },
-                        { value: "lowercase", label: "Minimal · lowercase" },
-                      ]}
-                      onChange={(v) =>
-                        updateConfig({
-                          textCase: v as TextCaseMode,
                           presetId: "custom",
                         })
                       }
