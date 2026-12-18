@@ -276,7 +276,7 @@ export const Select: React.FC<{
       </button>
       {open && (
         <div
-          style={{ borderWidth: "var(--border-width)" }}
+          style={{ borderWidth: "var(--panel-border-width)" }}
           className="absolute left-0 top-full mt-1.5 min-w-full w-max max-w-[260px] rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-1 shadow-elevated text-xs z-40 space-y-0.5"
         >
           {options.map((opt) => {
@@ -477,6 +477,12 @@ export const RangeSlider: React.FC<{
         } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
           e.preventDefault();
           onChange(clampStep(value - step));
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          onChange(min);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          onChange(max);
         }
       }}
       className="relative h-5 w-full flex items-center select-none touch-none cursor-pointer focus:outline-none group"

@@ -47,19 +47,19 @@ export const DrawerShowcase: React.FC = () => {
   const borderStyle: React.CSSProperties =
     side === "bottom"
       ? {
-          borderTopWidth: "var(--border-width)",
-          borderLeftWidth: "var(--border-width)",
-          borderRightWidth: "var(--border-width)",
+          borderTopWidth: "var(--panel-border-width)",
+          borderLeftWidth: "var(--panel-border-width)",
+          borderRightWidth: "var(--panel-border-width)",
         }
       : side === "top"
       ? {
-          borderBottomWidth: "var(--border-width)",
-          borderLeftWidth: "var(--border-width)",
-          borderRightWidth: "var(--border-width)",
+          borderBottomWidth: "var(--panel-border-width)",
+          borderLeftWidth: "var(--panel-border-width)",
+          borderRightWidth: "var(--panel-border-width)",
         }
       : side === "left"
-      ? { borderRightWidth: "var(--border-width)" }
-      : { borderLeftWidth: "var(--border-width)" };
+      ? { borderRightWidth: "var(--panel-border-width)" }
+      : { borderLeftWidth: "var(--panel-border-width)" };
 
   return (
     <ComponentDocCard
