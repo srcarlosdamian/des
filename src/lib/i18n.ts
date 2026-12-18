@@ -146,7 +146,7 @@ const ES_DICT: Record<string, string> = {
   // Presets Tab & Import Modal
   Preset: "Preset",
   Custom: "Personalizado",
-  "Search system preset...": "Buscar preset del sistema...",
+  "Search preset or category...": "Buscar preset o categoría...",
   Mode: "Modo",
   "System (Auto)": "Sistema (Auto)",
   System: "Sistema",
