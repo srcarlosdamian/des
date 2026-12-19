@@ -15,6 +15,12 @@ import {
   type ShadeStep,
 } from "@/lib/colorEngine";
 import { ensureFontLoaded, getCssFontFamilyValue } from "@/lib/fontCatalog";
+import {
+  restoreOriginalEnglish,
+  startAutoTranslateObserver,
+  stopAutoTranslateObserver,
+  translatePageToSpanish,
+} from "@/lib/autoTranslate";
 import { parseCssOrDesignMd, type ImportSummary } from "@/lib/cssImporter";
 import type { IconCategoryKey } from "@/components/ds/LiveIcon";
 
@@ -3299,6 +3305,10 @@ interface DesignSystemContextValue {
   config: DesignSystemConfig;
   resolvedMode: "light" | "dark";
   scales: ComputedScales;
+  isSpanish: boolean;
+  translating: boolean;
+  enableSpanishAutoTranslate: () => Promise<void>;
+  restoreEnglish: () => void;
   updateConfig: (partial: Partial<DesignSystemConfig>) => void;
   applyPreset: (presetId: string) => void;
   importPresetJson: (raw: string) => {
@@ -3744,6 +3754,34 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     }
     return DEFAULT_CONFIG;
   });
+  const [isSpanish, setIsSpanish] = useState(false);
+  const [translating, setTranslating] = useState(false);
+
+  const enableSpanishAutoTranslate = async () => {
+    setTranslating(true);
+    try {
+      await translatePageToSpanish();
+      startAutoTranslateObserver();
+      setIsSpanish(true);
+    } finally {
+      setTranslating(false);
+    }
+  };
+
+  const restoreEnglish = () => {
+    restoreOriginalEnglish();
+    setIsSpanish(false);
+  };
+
+  useEffect(() => {
+    document.documentElement.lang = isSpanish ? "es" : config.language;
+  }, [isSpanish, config.language]);
+
+  useEffect(() => {
+    return () => {
+      stopAutoTranslateObserver();
+    };
+  }, []);
 
   const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() => {
     if (typeof window === "undefined" || !window.matchMedia) return true;
@@ -5178,6 +5216,10 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         config,
         resolvedMode,
         scales,
+        isSpanish,
+        translating,
+        enableSpanishAutoTranslate,
+        restoreEnglish,
         updateConfig,
         applyPreset,
         importPresetJson,
