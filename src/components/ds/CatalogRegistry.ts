@@ -1,15 +1,15 @@
 export type AtomicLevel = "Atom" | "Molecule" | "Organism";
 
-export interface CatalogItem {
-  id: string;
-  name: string;
-  atomic: AtomicLevel;
-  shortDesc: string;
-  whenToUse: string[];
-  isNew?: boolean;
+export interface CatalogItemBase {
+  readonly id: string;
+  readonly name: string;
+  readonly atomic: AtomicLevel;
+  readonly shortDesc: string;
+  readonly whenToUse: readonly string[];
+  readonly isNew?: boolean;
 }
 
-export const ALL_CATALOG_ITEMS: CatalogItem[] = [
+export const ALL_CATALOG_ITEMS = [
   {
     id: "accordion",
     name: "Accordion",
@@ -628,11 +628,22 @@ export const ALL_CATALOG_ITEMS: CatalogItem[] = [
       "Styling blockquotes, inline code, and lead paragraphs.",
     ],
   },
-];
+] as const satisfies readonly CatalogItemBase[];
+
+export type CatalogItemId = (typeof ALL_CATALOG_ITEMS)[number]["id"];
+
+export interface CatalogItem {
+  readonly id: CatalogItemId;
+  readonly name: string;
+  readonly atomic: AtomicLevel;
+  readonly shortDesc: string;
+  readonly whenToUse: readonly string[];
+  readonly isNew?: boolean;
+}
 
 export const ALL_66_COMPONENTS = ALL_CATALOG_ITEMS.map((c) => ({
   id: c.id,
   name: c.name,
   group: c.atomic,
-  isNew: c.isNew,
+  isNew: "isNew" in c ? c.isNew : undefined,
 }));
