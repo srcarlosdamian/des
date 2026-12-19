@@ -33,6 +33,7 @@ import {
   type ColorHarmonyMode,
   type ShadeStep,
 } from "@/lib/colorEngine";
+import { buildAiPresetSchemaBlock } from "@/lib/configSchema";
 import { parseCssOrDesignMd } from "@/lib/cssImporter";
 import {
   buildExportArtifact,
@@ -146,7 +147,7 @@ SOURCE INSPECTION (do this BEFORE filling "_vision"):
 First, record the extracted properties into "_vision" (canvas background, neutral temperature warm/cool/pure, primary CTA button fill/text, secondary CTA/accent, tertiary illustration/badge accent, heading font style, and light/dark mode) BEFORE mapping them into "config".
 
 STRICT VISUAL RULES (read carefully before choosing values):
-1. Mode (Light vs Dark): Inspect the main canvas/page background of the reference. If the UI is dark-themed (dark background with light text), YOU MUST set "mode": "dark" and pick a dark neutralTone ("oled", "obsidian", "carbon", "charcoal", or "graphite"). If light-themed, set "mode": "light" (use "elevated" for warm/off-white cream canvases like #FAF8F2 and set "canvasPureWhite": false; use "balanced" + "canvasPureWhite": true only for pure #FFFFFF). Match "neutralHex" to _vision.neutralTemperature (e.g. warm "#7A746E", cool "#64748B", pure "#71717A").
+1. Mode (Light vs Dark): Inspect the main canvas/page background of the reference. If the UI is dark-themed (dark background with light text), YOU MUST set "mode": "dark" and pick a dark neutralTone ("oled", "carbon", "onyx", "obsidian", "charcoal", "graphite", or "deep"). If light-themed, set "mode": "light" and pick a light neutralTone ("balanced", "elevated", "soft", or "mist"; use "elevated" for warm/off-white cream canvases like #FAF8F2 and set "canvasPureWhite": false; use "balanced" + "canvasPureWhite": true only for pure #FFFFFF). Match "neutralHex" to _vision.neutralTemperature (e.g. warm "#7A746E", cool "#64748B", pure "#71717A").
 2. Color Role Separation & Steps (CRITICAL):
    - "primaryHex" MUST match the main CTA button / primary brand action (from _vision.primaryCtaBgHex).
    - If the main CTA is black/near-black (#000000–#262626), set "primaryHex" to that exact dark hex, MUST set "primaryStepUsed": "950" or "900", and "primaryInkMode": "light" (NEVER use "500" or "600" for black/charcoal, because 500 turns it medium gray!).
@@ -185,59 +186,7 @@ Return this exact JSON structure using the closest matching values:
   },
   "name": "Short 1-2 word name (max 20 chars, e.g. 'Daylit', 'Astramind')",
   "config": {
-    "mode": "light" | "dark",
-    "colorCount": 1 | 2 | 3,
-    "primaryHex": "#HEX",
-    "primaryStepUsed": "50" | "100" | "300" | "400" | "500" | "600" | "800" | "900" | "950",
-    "primaryInkMode": "auto" | "light" | "dark",
-    "secondaryHex": "#HEX",
-    "secondaryStepUsed": "300" | "400" | "500" | "600" | "900",
-    "secondaryInkMode": "auto" | "light" | "dark",
-    "tertiaryHex": "#HEX",
-    "tertiaryStepUsed": "300" | "400" | "500" | "600" | "900",
-    "neutralHex": "#HEX",
-    "neutralTone": "balanced" | "elevated" | "oled" | "obsidian" | "soft",
-    "colorUsage": "minimal" | "balanced" | "expressive",
-    "canvasPureWhite": true | false,
-    "displayFont": "Any Google Font (e.g. Inter, Plus Jakarta Sans, Sora, DM Sans, Space Grotesk, Manrope, Outfit, Newsreader, Playfair Display, Fraunces, Instrument Serif, Lora) | Apple SF Pro | Segoe UI | System UI",
-    "bodyFont": "Any Google Font (e.g. Inter, Roboto, DM Sans, Plus Jakarta Sans, IBM Plex Sans, Manrope, Archivo) | Apple SF Pro | Segoe UI | System UI",
-    "monoFont": "Any Google Font Mono (e.g. JetBrains Mono, IBM Plex Mono, Roboto Mono, Space Mono, Share Tech Mono) | System Mono",
-    "headingWeight": "300" | "400" | "500" | "600" | "700",
-    "headingTracking": "-0.04em" | "-0.03em" | "-0.02em" | "-0.01em" | "0em",
-    "baseFontSizePx": 14 | 15 | 16,
-    "textCase": "natural" | "labels-upper" | "ui-upper" | "lowercase",
-    "surfaceStyle": "flat" | "outline" | "tonal",
-    "fillCards": true | false,
-    "fillInputs": true | false,
-    "fillBadges": true | false,
-    "fillTables": true | false,
-    "borderMode": "none" | "subtle" | "controls" | "surfaces" | "all",
-    "borderCards": true | false,
-    "borderControls": true | false,
-    "borderButtons": true | false,
-    "borderBadges": true | false,
-    "borderTables": true | false,
-    "borderWidthPx": 0 | 0.5 | 1 | 1.5 | 2,
-    "borderContrast": "hairline" | "balanced" | "high",
-    "inputVariant": "outline-box" | "filled-underline" | "bevel",
-    "density": "compact" | "comfortable" | "spacious",
-    "scrollbarStyle": "minimal" | "thin" | "classic",
-    "controlRadiusPx": 0 | 4 | 6 | 8 | 10 | 12 | 16 | 20 | 9999,
-    "buttonRadiusPx": 0 | 4 | 6 | 8 | 10 | 12 | 16 | 20 | 9999,
-    "cardRadiusPx": 0 | 4 | 8 | 12 | 16 | 20 | 24,
-    "hasShadow": true | false,
-    "shadowSize": "xs" | "sm" | "md" | "lg" | "hard",
-    "shadowStrength": "soft" | "normal" | "medium" | "strong",
-    "materialMode": "matte" | "glass" | "liquid",
-    "glassBlurPx": 8 | 14 | 22 | 32,
-    "glassOpacity": "dense" | "balanced" | "sheer",
-    "buttonFillStyle": "solid" | "glossy" | "gradient-tonal" | "gradient-blend" | "ai-aurora" | "gradient-border" | "gradient-soft" | "glass",
-    "buttonGlow": "none" | "soft" | "vivid",
-    "specularRim": "off" | "subtle" | "crisp",
-    "ambientGlow": "none" | "subtle" | "aurora",
-    "iconLibrary": "lucide" | "phosphor" | "material" | "ionicons" | "remix" | "tabler" | "carbon",
-    "iconStrokeWidth": 1.25 | 1.5 | 1.75 | 2 | 2.25,
-    "iconContainerStyle": "none" | "soft" | "outline" | "circle"
+${buildAiPresetSchemaBlock()}
   }
 }`;
 
@@ -955,7 +904,13 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
   const handleRunExport = async () => {
     if (exportDelivery === "share") {
-      const shareUrl = encodeShareConfigUrl(config, exportFormat);
+      const shareUrl = encodeShareConfigUrl(
+        config,
+        exportFormat,
+        exportScope,
+        includedComponentIds,
+        ALL_CATALOG_ITEMS.length
+      );
       await copyToClipboard(shareUrl);
       setExportDone(true);
       toast.success("Copied shareable preset link");
@@ -3718,6 +3673,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       }
                     };
                     reader.readAsText(file);
+                    e.target.value = "";
                   }}
                 />
               </label>

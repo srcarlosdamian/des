@@ -102,7 +102,8 @@
   input.border-input,
   select.border-input,
   textarea.border-input,
-  .input-group-shell.border-input {
+  .input-group-shell.border-input,
+  .ds-field-control {
     --tw-shadow: var(--shadow-input);
     box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
   }
@@ -184,8 +185,8 @@
   scrollbar-color: hsl(var(--neutral-600) / 0.45) transparent;
 }
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: var(--scrollbar-size, 4px);
+  height: var(--scrollbar-size, 4px);
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -212,8 +213,8 @@ html[data-scrollbar-style="thin"] * {
   scrollbar-color: hsl(var(--foreground) / 0.22) transparent;
 }
 html[data-scrollbar-style="thin"] ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: var(--scrollbar-size, 6px);
+  height: var(--scrollbar-size, 6px);
 }
 html[data-scrollbar-style="thin"] ::-webkit-scrollbar-thumb {
   background: hsl(var(--foreground) / 0.2);
@@ -228,8 +229,8 @@ html[data-scrollbar-style="classic"] * {
   scrollbar-color: hsl(var(--foreground) / 0.35) hsl(var(--muted));
 }
 html[data-scrollbar-style="classic"] ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: var(--scrollbar-size, 10px);
+  height: var(--scrollbar-size, 10px);
 }
 html[data-scrollbar-style="classic"] ::-webkit-scrollbar-track {
   background: hsl(var(--muted));
@@ -384,14 +385,16 @@ html[data-fill-cards="false"] .ds-bento-shell {
 html[data-fill-inputs="true"] input.rounded-control,
 html[data-fill-inputs="true"] textarea.rounded-control,
 html[data-fill-inputs="true"] textarea.rounded-box,
-html[data-fill-inputs="true"] select.rounded-control {
+html[data-fill-inputs="true"] select.rounded-control,
+html[data-fill-inputs="true"] .ds-field-control {
   background-color: var(--input-bg) !important;
 }
 
 html[data-fill-inputs="false"] input.rounded-control,
 html[data-fill-inputs="false"] textarea.rounded-control,
 html[data-fill-inputs="false"] textarea.rounded-box,
-html[data-fill-inputs="false"] select.rounded-control {
+html[data-fill-inputs="false"] select.rounded-control,
+html[data-fill-inputs="false"] .ds-field-control {
   background-color: transparent !important;
 }
 
@@ -400,7 +403,8 @@ html[data-input-variant="filled-underline"] input.rounded-control,
 html[data-input-variant="filled-underline"] textarea.rounded-control,
 html[data-input-variant="filled-underline"] textarea.rounded-box,
 html[data-input-variant="filled-underline"] select.rounded-control,
-html[data-input-variant="filled-underline"] .input-group-shell.border-input {
+html[data-input-variant="filled-underline"] .input-group-shell.border-input,
+html[data-input-variant="filled-underline"] .ds-field-control {
   border-top-width: 0px !important;
   border-left-width: 0px !important;
   border-right-width: 0px !important;
@@ -415,7 +419,8 @@ html.dark[data-input-variant="filled-underline"] input.rounded-control,
 html.dark[data-input-variant="filled-underline"] textarea.rounded-control,
 html.dark[data-input-variant="filled-underline"] textarea.rounded-box,
 html.dark[data-input-variant="filled-underline"] select.rounded-control,
-html.dark[data-input-variant="filled-underline"] .input-group-shell.border-input {
+html.dark[data-input-variant="filled-underline"] .input-group-shell.border-input,
+html.dark[data-input-variant="filled-underline"] .ds-field-control {
   background-color: rgba(255, 255, 255, 0.06) !important;
 }
 
@@ -423,7 +428,8 @@ html[data-input-variant="bevel"] input.rounded-control,
 html[data-input-variant="bevel"] textarea.rounded-control,
 html[data-input-variant="bevel"] textarea.rounded-box,
 html[data-input-variant="bevel"] select.rounded-control,
-html[data-input-variant="bevel"] .input-group-shell.border-input {
+html[data-input-variant="bevel"] .input-group-shell.border-input,
+html[data-input-variant="bevel"] .ds-field-control {
   box-shadow: inset 1px 1px 0 hsl(var(--foreground) / 0.55),
     inset -1px -1px 0 rgba(255, 255, 255, 0.72) !important;
 }
@@ -465,7 +471,8 @@ main .ds-btn-icon.ds-btn-lg {
 main input.rounded-control.h-9,
 main select.rounded-control.h-9,
 main button.rounded-control.h-9,
-main .input-group-shell {
+main .input-group-shell,
+main .ds-field-control:not(textarea) {
   height: var(--density-control-h);
   font-size: var(--density-control-font);
 }
@@ -480,7 +487,26 @@ html[data-density="spacious"] .ds-table-row th {
   padding-bottom: 0.9rem;
 }
 
+/* Expressive color usage: stronger chromatic surface tints, active tabs & badges */
+html[data-color-usage="expressive"] main .ds-surface {
+  background-image: linear-gradient(
+    180deg,
+    var(--expressive-card-tint) 0%,
+    transparent 100%
+  );
+  border-color: var(--expressive-border);
+}
+html[data-color-usage="expressive"] main [role="tab"][aria-selected="true"],
+html[data-color-usage="expressive"] main .ds-tab[aria-selected="true"] {
+  background-color: var(--expressive-tab-bg);
+  color: var(--expressive-tab-fg);
+}
+html[data-color-usage="expressive"] main .ds-badge {
+  box-shadow: inset 0 0 0 1px var(--expressive-border);
+}
+
 /* Grouped text-case modes scoped to preview canvas */
+html[data-text-case="labels-upper"] main label,
 html[data-text-case="labels-upper"] main .ds-badge,
 html[data-text-case="labels-upper"] main th {
   text-transform: uppercase;
@@ -489,6 +515,9 @@ html[data-text-case="labels-upper"] main th {
 html[data-text-case="ui-upper"] main .ds-heading,
 html[data-text-case="ui-upper"] main .ds-btn,
 html[data-text-case="ui-upper"] main .ds-badge,
+html[data-text-case="ui-upper"] main label,
+html[data-text-case="ui-upper"] main [role="tab"],
+html[data-text-case="ui-upper"] main .ds-tab,
 html[data-text-case="ui-upper"] main th {
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -496,6 +525,9 @@ html[data-text-case="ui-upper"] main th {
 html[data-text-case="lowercase"] main .ds-heading,
 html[data-text-case="lowercase"] main .ds-btn,
 html[data-text-case="lowercase"] main .ds-badge,
+html[data-text-case="lowercase"] main label,
+html[data-text-case="lowercase"] main [role="tab"],
+html[data-text-case="lowercase"] main .ds-tab,
 html[data-text-case="lowercase"] main th {
   text-transform: lowercase;
 }
@@ -593,18 +625,18 @@ html[data-btn-fill="gradient-blend"]:not([data-grad-primary="false"]) .ds-btn-pr
 html[data-btn-fill="gradient-blend"][data-grad-badges="true"] .ds-badge-primary,
 .ds-btn-explicit-gradient {
   background-image: var(--btn-blend-grad-primary);
-  color: hsl(var(--primary-foreground));
+  color: hsl(var(--btn-blend-fg-primary, var(--primary-foreground)));
   box-shadow: var(--btn-specular-rim), var(--shadow-control);
 }
 html[data-btn-fill="gradient-blend"]:not([data-grad-secondary="false"]) .ds-btn-secondary,
 html[data-btn-fill="gradient-blend"][data-grad-badges="true"] .ds-badge-secondary {
   background-image: var(--btn-blend-grad-secondary);
-  color: hsl(var(--secondary-foreground));
+  color: hsl(var(--btn-blend-fg-secondary, var(--secondary-foreground)));
   box-shadow: var(--btn-specular-rim), var(--shadow-control);
 }
 html[data-btn-fill="gradient-blend"]:not([data-grad-secondary="false"]) .ds-btn-tertiary {
   background-image: var(--btn-blend-grad-tertiary);
-  color: hsl(var(--tertiary-foreground));
+  color: hsl(var(--btn-blend-fg-tertiary, var(--tertiary-foreground)));
   box-shadow: var(--btn-specular-rim), var(--shadow-control);
 }
 html[data-btn-fill="gradient-blend"][data-grad-destructive="true"] .ds-btn-destructive {
