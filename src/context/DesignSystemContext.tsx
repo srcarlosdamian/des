@@ -263,7 +263,7 @@ export const DEFAULT_CONFIG: DesignSystemConfig = {
 const toPresetMode = (m: ThemeMode | undefined): PresetMode =>
   m === "dark" || m === "light" || m === "system" ? m : "light";
 
-function resolvePrimaryStepForMode(
+export function resolvePrimaryStepForMode(
   step: ShadeStep,
   inkMode: PrimaryInkMode,
   primarySat: number,
