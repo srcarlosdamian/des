@@ -331,13 +331,16 @@ const MinimalDropdown: React.FC<{
       }
     };
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        setOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleOutside);
-    document.addEventListener("keydown", handleKey);
+    document.addEventListener("keydown", handleKey, true);
     return () => {
       document.removeEventListener("mousedown", handleOutside);
-      document.removeEventListener("keydown", handleKey);
+      document.removeEventListener("keydown", handleKey, true);
     };
   }, [open]);
 
@@ -707,6 +710,20 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
       return false;
     }
   });
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(max-width: 1023px)").matches
+      : false
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
   const [activeTab, setActiveTab] = useState<RightTabId>(() => {
     try {
       const saved = localStorage.getItem("des_right_dock_tab") as RightTabId | null;
@@ -837,6 +854,22 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
       document.removeEventListener("keydown", onKey);
     };
   }, [includeOpen]);
+
+  useEffect(() => {
+    if (!isOpen || !isMobile) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (importModalOpen) {
+        setImportModalOpen(false);
+        return;
+      }
+      if (includeOpen) return;
+      if (document.querySelectorAll('[role="dialog"]').length > 1) return;
+      setIsOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [isOpen, isMobile, importModalOpen, includeOpen]);
 
   const handleIconClick = (tabId: RightTabId) => {
     if (activeTab === tabId && isOpen) {
@@ -1010,6 +1043,9 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
         )}
         <div
           data-sidebar-panel="right"
+          role={isOpen && isMobile ? "dialog" : undefined}
+          aria-modal={isOpen && isMobile ? true : undefined}
+          aria-label={isOpen && isMobile ? "Design settings" : undefined}
           aria-hidden={!isOpen}
           {...(!isOpen ? ({ inert: "" } as Record<string, string>) : {})}
           className={cn(
@@ -1057,6 +1093,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               onClick={() => setIsOpen(false)}
               className="h-7 w-7 rounded-item hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
               title="Collapse"
+              aria-label="Collapse design settings"
             >
               <LiveIcon name="panel-right-close" size={14} scaleWithSystem={false} />
             </button>

@@ -907,8 +907,8 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     switchSize === "sm" ? "h-3 w-3" : "h-4 w-4",
                     switchStates.airplane
                       ? switchSize === "sm"
-                        ? "translate-x-3"
-                        : "translate-x-4"
+                        ? "translate-x-3 rtl:-translate-x-3"
+                        : "translate-x-4 rtl:-translate-x-4"
                       : "translate-x-0"
                   )}
                 />
@@ -970,7 +970,11 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                           "block rounded-full shadow-control transition-transform",
                           on ? "bg-primary-foreground" : "bg-background",
                           isSm ? "h-3 w-3" : "h-4 w-4",
-                          on ? (isSm ? "translate-x-3" : "translate-x-4") : "translate-x-0"
+                          on
+                            ? isSm
+                              ? "translate-x-3 rtl:-translate-x-3"
+                              : "translate-x-4 rtl:-translate-x-4"
+                            : "translate-x-0"
                         )}
                       />
                     </button>

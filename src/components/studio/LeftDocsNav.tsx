@@ -314,6 +314,30 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
 
           <button
             type="button"
+            onClick={() =>
+              updateConfig({
+                direction: config.direction === "rtl" ? "ltr" : "rtl",
+              })
+            }
+            aria-pressed={config.direction === "rtl"}
+            aria-label="Toggle text direction"
+            title={
+              config.direction === "rtl"
+                ? "Text direction: RTL (click for LTR)"
+                : "Text direction: LTR (click for RTL)"
+            }
+            className={cn(
+              "h-7 px-1.5 rounded-item font-mono text-[10px] font-semibold tracking-tight flex items-center justify-center transition-colors cursor-pointer",
+              config.direction === "rtl"
+                ? "bg-primary-soft text-foreground"
+                : "text-muted-foreground hover:text-foreground hover:bg-accent/70"
+            )}
+          >
+            {config.direction === "rtl" ? "RTL" : "LTR"}
+          </button>
+
+          <button
+            type="button"
             onClick={() => {
               resetConfig();
               toast.success("Reset to default preset");

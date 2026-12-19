@@ -199,7 +199,7 @@ export const Input: React.FC<
         <LiveIcon
           name={leadingIcon}
           size={15}
-          className="text-muted-foreground absolute left-3 pointer-events-none"
+          className="text-muted-foreground absolute start-3 pointer-events-none"
         />
       )}
       <input

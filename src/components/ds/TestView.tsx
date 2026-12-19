@@ -1753,7 +1753,7 @@ export const TestView: React.FC = () => {
                         className={cn(
                           "h-3.5 w-3.5 rounded-full shadow-sm transition-transform",
                           wallpaperTint
-                            ? "bg-primary-foreground translate-x-3.5"
+                            ? "bg-primary-foreground translate-x-3.5 rtl:-translate-x-3.5"
                             : "bg-background translate-x-0"
                         )}
                       />

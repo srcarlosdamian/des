@@ -140,7 +140,7 @@ export const IntroView: React.FC = () => {
             clean <code className="font-mono text-xs text-foreground">DESIGN.md</code>{" "}
             or token spec ready for AI tools without prompt bloat.
           </p>
-          <p className="text-xs text-muted-foreground/90 max-w-2xl leading-relaxed">
+          <p className="text-xs text-muted-foreground max-w-2xl leading-relaxed">
             Built to style existing or new apps safely: exported specs preserve your
             layout, sidebars, container widths, and architecture while homologating
             visual tokens, spacing, and UI details (such as dropdown chevron padding,
@@ -231,7 +231,7 @@ export const IntroView: React.FC = () => {
               >
                 <div className="w-48 shrink-0 space-y-0.5">
                   <div className="flex items-center gap-2">
-                    <code className="font-mono text-[11px] font-semibold text-primary">
+                    <code className="font-mono text-[11px] font-semibold text-primary-600 dark:text-primary-300">
                       {item.token}
                     </code>
                     <span className="text-[11px] text-muted-foreground">
@@ -265,7 +265,7 @@ export const IntroView: React.FC = () => {
           <div className="px-4 py-3.5 flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-5">
             <div className="w-48 shrink-0 space-y-0.5">
               <div className="flex items-center gap-2">
-                <code className="font-mono text-[11px] font-semibold text-primary">
+                <code className="font-mono text-[11px] font-semibold text-primary-600 dark:text-primary-300">
                   font-mono
                 </code>
                 <span className="text-[11px] text-muted-foreground">
@@ -371,7 +371,7 @@ export const IntroView: React.FC = () => {
           </h2>
           <RouteLink
             to="/test"
-            className="font-mono text-[11px] text-primary hover:underline inline-flex items-center gap-1"
+            className="font-mono text-[11px] text-primary-600 dark:text-primary-300 hover:underline inline-flex items-center gap-1"
           >
             <span>Open Test Playground</span>
             <LiveIcon name="arrow-right" size={11} scaleWithSystem={false} />
