@@ -1,20 +1,39 @@
-import React, { Suspense, useEffect, useRef, useState } from "react";
-import * as Sentry from "@sentry/react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Toaster } from "sonner";
 import { DesignSystemProvider, useDesignSystem } from "@/context/DesignSystemContext";
 import { RouterProvider, RouteLink, useRouter } from "@/lib/router";
+import { captureException } from "@/lib/telemetry";
 import { LeftDocsNav } from "@/components/studio/LeftDocsNav";
 import { RightSettingsDock } from "@/components/studio/RightSettingsDock";
-import { ExportModal } from "@/components/studio/ExportModal";
 import { BodyInspectorHelper } from "@/components/studio/BodyInspectorHelper";
 import { ALL_CATALOG_ITEMS } from "@/components/ds/CatalogRegistry";
 import { LiveIcon } from "@/components/ds/LiveIcon";
-import { IntroView } from "@/components/ds/IntroView";
-import { ComponentsIndexView } from "@/components/ds/ComponentsIndexView";
-import { TestView } from "@/components/ds/TestView";
-import { StylesView } from "@/components/ds/StylesView";
-import { ComponentDetailView } from "@/components/ds/ComponentDetailView";
 import type { ExportFormat, ExportScope } from "@/lib/exporters";
+
+const ExportModal = lazy(() =>
+  import("@/components/studio/ExportModal").then((m) => ({
+    default: m.ExportModal,
+  }))
+);
+const IntroView = lazy(() =>
+  import("@/components/ds/IntroView").then((m) => ({ default: m.IntroView }))
+);
+const ComponentsIndexView = lazy(() =>
+  import("@/components/ds/ComponentsIndexView").then((m) => ({
+    default: m.ComponentsIndexView,
+  }))
+);
+const TestView = lazy(() =>
+  import("@/components/ds/TestView").then((m) => ({ default: m.TestView }))
+);
+const StylesView = lazy(() =>
+  import("@/components/ds/StylesView").then((m) => ({ default: m.StylesView }))
+);
+const ComponentDetailView = lazy(() =>
+  import("@/components/ds/ComponentDetailView").then((m) => ({
+    default: m.ComponentDetailView,
+  }))
+);
 
 class ViewErrorBoundary extends React.Component<
   { children: React.ReactNode; resetKey: string },
@@ -50,7 +69,7 @@ class ViewErrorBoundary extends React.Component<
         // fall through to Sentry if sessionStorage/reload fails
       }
     }
-    Sentry.captureException(error, {
+    captureException(error, {
       extra: { componentStack: errorInfo.componentStack },
     });
   }
@@ -325,13 +344,19 @@ const StudioWorkspace: React.FC = () => {
       />
 
       {/* Optional Code Preview Modal (opened from bottom-right Export tab) */}
-      <ExportModal
-        open={exportModalState.open}
-        initialFormat={exportModalState.format}
-        initialScope={exportModalState.scope}
-        includedComponentIds={exportModalState.includedComponentIds}
-        onClose={() => setExportModalState((s) => ({ ...s, open: false }))}
-      />
+      {exportModalState.open && (
+        <ViewErrorBoundary resetKey={`export-modal-${exportModalState.format}`}>
+          <Suspense fallback={null}>
+            <ExportModal
+              open={exportModalState.open}
+              initialFormat={exportModalState.format}
+              initialScope={exportModalState.scope}
+              includedComponentIds={exportModalState.includedComponentIds}
+              onClose={() => setExportModalState((s) => ({ ...s, open: false }))}
+            />
+          </Suspense>
+        </ViewErrorBoundary>
+      )}
 
       <Toaster
         position="bottom-center"
