@@ -4,6 +4,7 @@ import { Monitor, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useDesignSystem } from "@/context/DesignSystemContext";
+import { tr, trFormat } from "@/lib/i18n";
 import { resolveAccessiblePair, resolveModePrimary } from "@/lib/colorEngine";
 import { resolveExportSurfaces } from "@/lib/exporters";
 import { cn } from "@/lib/utils";
@@ -42,6 +43,7 @@ const FAQ_ITEMS = [
 
 export const TestView: React.FC = () => {
   const { config, scales } = useDesignSystem();
+  const lang = config.language;
   const [viewport, setViewport] = useState<ViewportMode>("desktop");
   const [section, setSection] = useState<TestSection>("all");
 
@@ -71,7 +73,8 @@ export const TestView: React.FC = () => {
       !orderQuery.trim() ||
       o.id.toLowerCase().includes(orderQuery.toLowerCase()) ||
       o.customer.toLowerCase().includes(orderQuery.toLowerCase()) ||
-      o.status.toLowerCase().includes(orderQuery.toLowerCase())
+      o.status.toLowerCase().includes(orderQuery.toLowerCase()) ||
+      tr("es", o.status).toLowerCase().includes(orderQuery.toLowerCase())
   );
 
   return (
@@ -81,16 +84,19 @@ export const TestView: React.FC = () => {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
             <h1 className="ds-heading text-3xl font-bold tracking-tight text-foreground">
-              Test
+              {tr(lang, "Test")}
             </h1>
             <p className="text-sm text-muted-foreground">
-              Real-world website, branding, dashboard, and component stress-test powered by your active tokens.
+              {tr(
+                lang,
+                "Real-world website, branding, dashboard, and component stress-test powered by your active tokens."
+              )}
             </p>
           </div>
 
           <div
             role="tablist"
-            aria-label="Viewport preview"
+            aria-label={tr(lang, "Viewport preview")}
             className="inline-flex items-center p-1 rounded-control bg-muted border border-border/60"
           >
             <button
@@ -108,7 +114,7 @@ export const TestView: React.FC = () => {
               )}
             >
               <Monitor size={13} strokeWidth={1.75} />
-              <span>Desktop</span>
+              <span>{tr(lang, "Desktop")}</span>
             </button>
             <button
               type="button"
@@ -125,7 +131,7 @@ export const TestView: React.FC = () => {
               )}
             >
               <Smartphone size={13} strokeWidth={1.75} />
-              <span>Mobile</span>
+              <span>{tr(lang, "Mobile")}</span>
             </button>
           </div>
         </div>
@@ -180,7 +186,7 @@ export const TestView: React.FC = () => {
               data-inspect={tab.tip}
               onClick={() => setSection(tab.id)}
             >
-              {tab.label}
+              {tr(lang, tab.label)}
             </Button>
           ))}
         </div>
@@ -213,10 +219,10 @@ export const TestView: React.FC = () => {
               <section className="space-y-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="ds-heading text-lg text-foreground">
-                    Dual Light + Dark Validation
+                    {tr(lang, "Dual Light + Dark Validation")}
                   </h2>
                   <span className="font-mono text-[11px] text-muted-foreground">
-                    Both :root and .dark blocks are included in DESIGN.md &amp; CSS export
+                    {tr(lang, "Both :root and .dark blocks are included in DESIGN.md & CSS export")}
                   </span>
                 </div>
                 <div className={cn("grid gap-4", isMobile ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2")}>
@@ -272,7 +278,7 @@ export const TestView: React.FC = () => {
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-mono text-[11px] font-semibold">
-                            {label}
+                            {tr(lang, label)}
                           </span>
                           <span
                             className={cn(
@@ -282,7 +288,7 @@ export const TestView: React.FC = () => {
                                 : "bg-muted text-muted-foreground"
                             )}
                           >
-                            {grade} · {ratio}:1
+                            {grade === "Low" ? tr(lang, "Low") : grade} · {ratio}:1
                           </span>
                         </div>
 
@@ -296,12 +302,16 @@ export const TestView: React.FC = () => {
                         >
                           <div className="flex items-center justify-between gap-2">
                             <h3 className="ds-heading text-base font-semibold">
-                              {config.systemName} Preview
+                              {trFormat(lang, "{name} Preview", { name: config.systemName })}
                             </h3>
-                            <Badge variant="soft">Active</Badge>
+                            <Badge variant="soft">{tr(lang, "Active")}</Badge>
                           </div>
                           <p className="text-xs text-muted-foreground leading-relaxed">
-                            Body ink, card contrast, input border, and primary CTA rendered with your {id} tokens.
+                            {trFormat(
+                              lang,
+                              "Body ink, card contrast, input border, and primary CTA rendered with your {mode} tokens.",
+                              { mode: tr(lang, id === "light" ? "light" : "dark") }
+                            )}
                           </p>
                           <Input
                             readOnly
@@ -310,13 +320,13 @@ export const TestView: React.FC = () => {
                             style={{ borderColor: `hsl(${s.borderHsl})` }}
                           />
                           <div className="flex flex-wrap items-center gap-2 pt-1">
-                            <Button size="sm">Primary CTA</Button>
+                            <Button size="sm">{tr(lang, "Primary CTA")}</Button>
                             <Button
                               size="sm"
                               variant="outline"
                               style={{ borderColor: `hsl(${s.borderHsl})` }}
                             >
-                              Secondary
+                              {tr(lang, "Secondary")}
                             </Button>
                           </div>
                         </div>
@@ -635,10 +645,10 @@ export const TestView: React.FC = () => {
                           : "bg-primary-foreground/15"
                       )}
                     >
-                      {config.systemName} · Vibe Coding Kit
+                      {config.systemName} · {tr(lang, "Vibe Coding Kit")}
                     </span>
                     <h2 className="ds-heading text-2xl sm:text-3xl font-bold tracking-tight">
-                      Take control of your product UI
+                      {tr(lang, "Take control of your product UI")}
                     </h2>
                     <p
                       className={cn(
@@ -648,7 +658,10 @@ export const TestView: React.FC = () => {
                           : "opacity-90"
                       )}
                     >
-                      Test strong brand fills, soft surfaces, typography hierarchy, and real components in one place before exporting your AI spec.
+                      {tr(
+                        lang,
+                        "Test strong brand fills, soft surfaces, typography hierarchy, and real components in one place before exporting your AI spec."
+                      )}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2.5">
@@ -657,7 +670,7 @@ export const TestView: React.FC = () => {
                       variant={config.colorUsage === "minimal" ? "default" : "surface"}
                       onClick={() => setDialogOpen(true)}
                     >
-                      Get started
+                      {tr(lang, "Get started")}
                     </Button>
                     <Button
                       size="sm"
@@ -667,9 +680,9 @@ export const TestView: React.FC = () => {
                           ? "text-foreground hover:bg-accent"
                           : "text-primary-foreground hover:bg-primary-foreground/15"
                       }
-                      onClick={() => toast.info("Opened live documentation")}
+                      onClick={() => toast.info(tr(lang, "Opened live documentation"))}
                     >
-                      View components
+                      {tr(lang, "View components")}
                     </Button>
                   </div>
                 </div>
@@ -683,23 +696,23 @@ export const TestView: React.FC = () => {
                       </span>
                       <span className="truncate">{config.systemName}</span>
                     </span>
-                    <span className="font-mono text-[10px] text-white/60 shrink-0 whitespace-nowrap">DARK CARD</span>
+                    <span className="font-mono text-[10px] text-white/60 shrink-0 whitespace-nowrap">{tr(lang, "DARK CARD")}</span>
                   </div>
                   <div className="space-y-1.5">
                     <div className="ds-heading text-lg font-semibold">
-                      Launch your system in minutes
+                      {tr(lang, "Launch your system in minutes")}
                     </div>
                     <p className="text-xs text-white/70 leading-relaxed">
-                      Dark contrast blocks stay legible regardless of Light or Dark mode.
+                      {tr(lang, "Dark contrast blocks stay legible regardless of Light or Dark mode.")}
                     </p>
                   </div>
                   <Button
                     size="xs"
                     variant="default"
                     className="w-full ring-1 ring-white/15"
-                    onClick={() => toast.success("Copied dark banner snippet")}
+                    onClick={() => toast.success(tr(lang, "Copied dark banner snippet"))}
                   >
-                    Try dark surface
+                    {tr(lang, "Try dark surface")}
                   </Button>
                 </div>
               </div>
@@ -713,11 +726,11 @@ export const TestView: React.FC = () => {
                     </span>
                     <div className="min-w-0">
                       <div className="text-xs font-semibold text-foreground flex items-center gap-2">
-                        <span>Token sync active</span>
-                        <Badge variant="secondary">Live</Badge>
+                        <span>{tr(lang, "Token sync active")}</span>
+                        <Badge variant="secondary">{tr(lang, "Live")}</Badge>
                       </div>
                       <p className="text-[11px] text-muted-foreground truncate">
-                        Changes in the inspector update buttons, surfaces, borders, and contrast in real time.
+                        {tr(lang, "Changes in the inspector update buttons, surfaces, borders, and contrast in real time.")}
                       </p>
                     </div>
                   </div>
@@ -725,14 +738,14 @@ export const TestView: React.FC = () => {
                     <Button
                       size="xs"
                       variant="tonal"
-                      onClick={() => toast.success("Validated contrast & tokens")}
+                      onClick={() => toast.success(tr(lang, "Validated contrast & tokens"))}
                     >
-                      Run check
+                      {tr(lang, "Run check")}
                     </Button>
                     <Button
                       size="icon-xs"
                       variant="ghost"
-                      aria-label="Dismiss alert"
+                      aria-label={tr(lang, "Dismiss alert")}
                       onClick={() => setAlertVisible(false)}
                     >
                       <LiveIcon name="x" size={13} scaleWithSystem={false} />
@@ -742,7 +755,7 @@ export const TestView: React.FC = () => {
               ) : (
                 <div className="flex justify-end">
                   <Button size="xs" variant="outline" onClick={() => setAlertVisible(true)}>
-                    Show status alert
+                    {tr(lang, "Show status alert")}
                   </Button>
                 </div>
               )}
@@ -765,10 +778,10 @@ export const TestView: React.FC = () => {
                           <LiveIcon name={row.icon} withContainer role="primary" size={14} />
                           <div className="min-w-0">
                             <div className="text-xs font-semibold text-foreground truncate">
-                              {row.title}
+                              {tr(lang, row.title)}
                             </div>
                             <div className="text-[10px] text-muted-foreground">
-                              {row.sub}
+                              {tr(lang, row.sub)}
                             </div>
                           </div>
                         </div>
@@ -778,10 +791,10 @@ export const TestView: React.FC = () => {
                   </div>
                   <div className="space-y-1 px-1">
                     <h3 className="ds-heading text-sm font-semibold text-foreground">
-                      Categorize transactions
+                      {tr(lang, "Categorize transactions")}
                     </h3>
                     <p className="text-xs text-muted-foreground leading-relaxed">
-                      Clean list items with icon containers and surface elevation.
+                      {tr(lang, "Clean list items with icon containers and surface elevation.")}
                     </p>
                   </div>
                 </div>
@@ -795,23 +808,23 @@ export const TestView: React.FC = () => {
                           CS
                         </span>
                         <div className="rounded-card bg-muted px-3 py-2 text-[11px] text-foreground leading-relaxed">
-                          Hi! Let us know how we can help tune your tokens today.
+                          {tr(lang, "Hi! Let us know how we can help tune your tokens today.")}
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <Input
                           value={chatDraft}
                           onChange={(e) => setChatDraft(e.target.value)}
-                          placeholder="Type your message..."
-                          aria-label="Chat support message"
+                          placeholder={tr(lang, "Type your message...")}
+                          aria-label={tr(lang, "Chat support message")}
                           className="h-8 text-xs"
                         />
                         <Button
                           size="icon-xs"
-                          aria-label="Send message"
+                          aria-label={tr(lang, "Send message")}
                           onClick={() => {
                             if (chatDraft.trim()) {
-                              toast.success("Message sent");
+                              toast.success(tr(lang, "Message sent"));
                               setChatDraft("");
                             }
                           }}
@@ -823,10 +836,10 @@ export const TestView: React.FC = () => {
                   </div>
                   <div className="space-y-1 px-1">
                     <h3 className="ds-heading text-sm font-semibold text-foreground">
-                      24/7 Chat Support
+                      {tr(lang, "24/7 Chat Support")}
                     </h3>
                     <p className="text-xs text-muted-foreground leading-relaxed">
-                      Conversational bubbles paired with real inputs and action buttons.
+                      {tr(lang, "Conversational bubbles paired with real inputs and action buttons.")}
                     </p>
                   </div>
                 </div>
@@ -840,11 +853,11 @@ export const TestView: React.FC = () => {
                     ].map((metric) => (
                       <Card key={metric.label} className="p-3 flex items-center justify-between gap-3">
                         <div>
-                          <div className="text-[11px] text-muted-foreground">{metric.label}</div>
+                          <div className="text-[11px] text-muted-foreground">{tr(lang, metric.label)}</div>
                           <div className="ds-heading text-base font-bold text-foreground tabular-nums">
                             {metric.val}
                           </div>
-                          <div className="text-[10px] text-muted-foreground">{metric.prev}</div>
+                          <div className="text-[10px] text-muted-foreground">{tr(lang, metric.prev)}</div>
                         </div>
                         <svg width="84" height="24" viewBox="0 0 84 24" className="shrink-0 overflow-visible">
                           <path
@@ -861,10 +874,10 @@ export const TestView: React.FC = () => {
                   </div>
                   <div className="space-y-1 px-1">
                     <h3 className="ds-heading text-sm font-semibold text-foreground">
-                      Track Spending & Savings
+                      {tr(lang, "Track Spending & Savings")}
                     </h3>
                     <p className="text-xs text-muted-foreground leading-relaxed">
-                      Tabular metrics and sparkline charts bound to role colors.
+                      {tr(lang, "Tabular metrics and sparkline charts bound to role colors.")}
                     </p>
                   </div>
                 </div>
@@ -877,10 +890,10 @@ export const TestView: React.FC = () => {
             <section className="space-y-4">
               <div className="flex items-baseline justify-between">
                 <h2 className="ds-heading text-lg font-semibold text-foreground">
-                  Campaigns, Pricing & Branding
+                  {tr(lang, "Campaigns, Pricing & Branding")}
                 </h2>
                 <span className="font-mono text-[11px] text-muted-foreground">
-                  Advertising, UI colors & brand lockups
+                  {tr(lang, "Advertising, UI colors & brand lockups")}
                 </span>
               </div>
 
@@ -897,11 +910,11 @@ export const TestView: React.FC = () => {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Badge variant={config.colorUsage === "minimal" ? "muted" : "default"}>
-                      SPRING CAMPAIGN
+                      {tr(lang, "SPRING CAMPAIGN")}
                     </Badge>
                     <button
                       type="button"
-                      onClick={() => toast.success("Copied promo code: SAVE25")}
+                      onClick={() => toast.success(tr(lang, "Copied promo code: SAVE25"))}
                       className={cn(
                         "font-mono text-[11px] px-2.5 py-1 rounded-control border cursor-pointer transition-opacity hover:opacity-80",
                         config.colorUsage === "minimal"
@@ -909,12 +922,12 @@ export const TestView: React.FC = () => {
                           : "bg-background/15 border-current/20"
                       )}
                     >
-                      CODE: SAVE25
+                      {tr(lang, "CODE: SAVE25")}
                     </button>
                   </div>
                   <div className="space-y-1.5">
                     <h3 className="ds-heading text-xl sm:text-2xl font-bold tracking-tight">
-                      Ship cohesive interfaces 3x faster
+                      {tr(lang, "Ship cohesive interfaces 3x faster")}
                     </h3>
                     <p
                       className={cn(
@@ -922,16 +935,16 @@ export const TestView: React.FC = () => {
                         config.colorUsage === "minimal" ? "text-muted-foreground" : "opacity-85"
                       )}
                     >
-                      Promotional banner testing secondary tonal contrast, badge pairing, and display typography against body copy.
+                      {tr(lang, "Promotional banner testing secondary tonal contrast, badge pairing, and display typography against body copy.")}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2.5">
                     <Button
                       size="sm"
                       variant={config.colorUsage === "minimal" ? "default" : "default"}
-                      onClick={() => toast.success("Claimed campaign offer")}
+                      onClick={() => toast.success(tr(lang, "Claimed campaign offer"))}
                     >
-                      Claim 25% off
+                      {tr(lang, "Claim 25% off")}
                     </Button>
                     <Button
                       size="sm"
@@ -941,9 +954,9 @@ export const TestView: React.FC = () => {
                           ? undefined
                           : "text-secondary-foreground border-secondary-foreground/40 hover:bg-secondary-foreground/15 hover:text-secondary-foreground"
                       }
-                      onClick={() => toast.info("Previewed media kit")}
+                      onClick={() => toast.info(tr(lang, "Previewed media kit"))}
                     >
-                      Media kit
+                      {tr(lang, "Media kit")}
                     </Button>
                   </div>
                 </div>
@@ -953,14 +966,14 @@ export const TestView: React.FC = () => {
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-foreground">Pro Studio</span>
-                      <Badge variant="default">Popular</Badge>
+                      <Badge variant="default">{tr(lang, "Popular")}</Badge>
                     </div>
                     <div className="flex items-baseline gap-1">
                       <span className="ds-heading text-2xl font-bold tabular-nums text-foreground">$29</span>
-                      <span className="text-xs text-muted-foreground">/ month</span>
+                      <span className="text-xs text-muted-foreground">{tr(lang, "/ month")}</span>
                     </div>
                     <p className="text-[11px] text-muted-foreground">
-                      Unlimited tokens, Figma export & AI specs.
+                      {tr(lang, "Unlimited tokens, Figma export & AI specs.")}
                     </p>
                   </div>
                   <ul className="space-y-1.5 text-xs text-foreground">
@@ -969,12 +982,12 @@ export const TestView: React.FC = () => {
                         <span className="h-4 w-4 rounded-full bg-primary-soft text-primary flex items-center justify-center shrink-0">
                           <LiveIcon name="check" size={10} scaleWithSystem={false} />
                         </span>
-                        <span>{feat}</span>
+                        <span>{tr(lang, feat)}</span>
                       </li>
                     ))}
                   </ul>
-                  <Button size="sm" className="w-full" onClick={() => toast.success("Selected Pro Studio")}>
-                    Upgrade plan
+                  <Button size="sm" className="w-full" onClick={() => toast.success(tr(lang, "Selected Pro Studio"))}>
+                    {tr(lang, "Upgrade plan")}
                   </Button>
                 </Card>
               </div>
@@ -982,7 +995,7 @@ export const TestView: React.FC = () => {
               <div className={cn("grid gap-3.5", isMobile ? "grid-cols-1" : "sm:grid-cols-2 lg:grid-cols-4")}>
                 {/* Light Card Lockup */}
                 <Card className="h-36 p-5 flex flex-col justify-between">
-                  <span className="font-mono text-[10px] text-muted-foreground">LIGHT SURFACE</span>
+                  <span className="font-mono text-[10px] text-muted-foreground">{tr(lang, "LIGHT SURFACE")}</span>
                   <div className="flex items-center gap-2.5">
                     <span className="h-8 w-8 rounded-control bg-primary text-primary-foreground flex items-center justify-center">
                       <LiveIcon name="layers" size={16} scaleWithSystem={false} />
@@ -995,7 +1008,7 @@ export const TestView: React.FC = () => {
 
                 {/* Primary Fill Lockup */}
                 <div className="h-36 rounded-card bg-primary text-primary-foreground p-5 flex flex-col justify-between shadow-card">
-                  <span className="font-mono text-[10px] opacity-75">PRIMARY FILL</span>
+                  <span className="font-mono text-[10px] opacity-75">{tr(lang, "PRIMARY FILL")}</span>
                   <div className="flex items-center gap-2.5">
                     <span className="h-8 w-8 rounded-control bg-primary-foreground/15 flex items-center justify-center">
                       <LiveIcon name="layers" size={16} scaleWithSystem={false} />
@@ -1008,7 +1021,7 @@ export const TestView: React.FC = () => {
 
                 {/* Dark Ink Lockup */}
                 <div className="h-36 rounded-card bg-neutral-950 text-white p-5 flex flex-col justify-between shadow-card">
-                  <span className="font-mono text-[10px] text-white/60">DARK INK</span>
+                  <span className="font-mono text-[10px] text-white/60">{tr(lang, "DARK INK")}</span>
                   <div className="flex items-center gap-2.5">
                     <span className="h-8 w-8 rounded-control bg-primary text-primary-foreground ring-1 ring-white/15 flex items-center justify-center">
                       <LiveIcon name="layers" size={16} scaleWithSystem={false} />
@@ -1021,7 +1034,7 @@ export const TestView: React.FC = () => {
 
                 {/* Soft Tinted + App Icon Dock */}
                 <div className="h-36 rounded-card bg-primary-soft p-5 flex flex-col justify-between">
-                  <span className="font-mono text-[10px] text-foreground/70">APP ICON & TINT</span>
+                  <span className="font-mono text-[10px] text-foreground/70">{tr(lang, "APP ICON & TINT")}</span>
                   <div className="flex items-center gap-2.5">
                     <span className="h-10 w-10 rounded-card bg-primary text-primary-foreground shadow-control flex items-center justify-center">
                       <LiveIcon name="layers" size={18} scaleWithSystem={false} />
@@ -1070,7 +1083,7 @@ export const TestView: React.FC = () => {
                   </div>
 
                   <h3 className="relative z-10 ds-heading text-2xl font-bold leading-[1.1] tracking-tight text-foreground max-w-[210px] my-auto">
-                    Launch Your Design System in Minutes
+                    {tr(lang, "Launch Your Design System in Minutes")}
                   </h3>
 
                   <span className="relative z-10 font-mono text-[10px] text-foreground/65">
@@ -1093,9 +1106,9 @@ export const TestView: React.FC = () => {
                   <div className="relative z-10 h-full p-4 flex flex-col justify-between">
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-black/50 text-white/80 backdrop-blur-sm">
-                        DARK APPAREL
+                        {tr(lang, "DARK APPAREL")}
                       </span>
-                      <span className="font-mono text-[10px] text-white/70">Primary Ink</span>
+                      <span className="font-mono text-[10px] text-white/70">{tr(lang, "Primary Ink")}</span>
                     </div>
                     <div className="self-center my-auto flex items-center gap-1.5 px-2.5 py-1 rounded-control bg-black/35 backdrop-blur-[2px]">
                       <span className="h-5 w-5 rounded-[4px] bg-primary text-primary-foreground flex items-center justify-center">
@@ -1106,7 +1119,7 @@ export const TestView: React.FC = () => {
                       </span>
                     </div>
                     <div className="text-[11px] text-white/75">
-                      Live primary mark over dark surface
+                      {tr(lang, "Live primary mark over dark surface")}
                     </div>
                   </div>
                 </div>
@@ -1137,13 +1150,13 @@ export const TestView: React.FC = () => {
                         <span className="h-2 w-2 rounded-full bg-secondary" />
                       </div>
                       <div className="rounded-control bg-primary/15 p-2 space-y-1">
-                        <div className="text-[9px] text-muted-foreground">Balance</div>
+                        <div className="text-[9px] text-muted-foreground">{tr(lang, "Balance")}</div>
                         <div className="font-mono text-xs font-semibold tabular-nums">$14,919</div>
                       </div>
                       <div className="grid grid-cols-2 gap-1.5">
-                        <div className="rounded-item bg-muted p-1.5 text-[9px] font-medium">Tokens</div>
+                        <div className="rounded-item bg-muted p-1.5 text-[9px] font-medium">{tr(lang, "Tokens")}</div>
                         <div className="rounded-item bg-primary text-primary-foreground p-1.5 text-[9px] font-medium text-center">
-                          Export
+                          {tr(lang, "Export")}
                         </div>
                       </div>
                     </div>
@@ -1175,7 +1188,7 @@ export const TestView: React.FC = () => {
                         <LiveIcon name="layers" size={14} scaleWithSystem={false} />
                         <span>{config.systemName}</span>
                       </span>
-                      <span className="font-mono text-[9px] opacity-80">MEMBER</span>
+                      <span className="font-mono text-[9px] opacity-80">{tr(lang, "MEMBER")}</span>
                     </div>
                     <div className="flex items-end justify-between">
                       <span className="font-mono text-[10px] tracking-widest opacity-90">
@@ -1193,10 +1206,10 @@ export const TestView: React.FC = () => {
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[10px] text-muted-foreground">
-                      ROLE VARIATIONS
+                      {tr(lang, "ROLE VARIATIONS")}
                     </span>
                     <span className="font-mono text-[10px] text-muted-foreground">
-                      {config.colorCount} {config.colorCount === 1 ? "role" : "roles"}
+                      {config.colorCount} {config.colorCount === 1 ? tr(lang, "role") : tr(lang, "roles")}
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 flex-1">
@@ -1224,7 +1237,7 @@ export const TestView: React.FC = () => {
                   style={{ borderWidth: "var(--border-width)" }}
                   className="rounded-card border-solid border-border bg-primary-soft p-4 shadow-card min-h-[180px] flex flex-col justify-between overflow-hidden"
                 >
-                  <span className="font-mono text-[10px] text-foreground/70">BRAND PATTERN</span>
+                  <span className="font-mono text-[10px] text-foreground/70">{tr(lang, "BRAND PATTERN")}</span>
                   <div className="grid grid-cols-4 gap-2 my-auto">
                     {Array.from({ length: 8 }).map((_, idx) => (
                       <div
@@ -1252,27 +1265,27 @@ export const TestView: React.FC = () => {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                    <span>Orders</span>
+                    <span>{tr(lang, "Orders")}</span>
                     <LiveIcon name="chevron-right" size={11} />
-                    <span className="text-foreground font-medium">All</span>
+                    <span className="text-foreground font-medium">{tr(lang, "All")}</span>
                   </div>
                   <h2 className="ds-heading text-xl font-bold text-foreground">
-                    Orders
+                    {tr(lang, "Orders")}
                   </h2>
                 </div>
                 <div className="flex items-center gap-2">
                   <Button
                     size="xs"
                     variant="outline"
-                    onClick={() => toast.info("Exported orders CSV")}
+                    onClick={() => toast.info(tr(lang, "Exported orders CSV"))}
                   >
-                    Export
+                    {tr(lang, "Export")}
                   </Button>
                   <Button
                     size="xs"
-                    onClick={() => toast.success("Created new order")}
+                    onClick={() => toast.success(tr(lang, "Created new order"))}
                   >
-                    <LiveIcon name="plus" size={12} /> Create
+                    <LiveIcon name="plus" size={12} /> {tr(lang, "Create")}
                   </Button>
                 </div>
               </div>
@@ -1286,7 +1299,7 @@ export const TestView: React.FC = () => {
                   { label: "New customers", value: "12" },
                 ].map((kpi) => (
                   <Card key={kpi.label} className="p-4 space-y-1">
-                    <div className="text-[11px] text-muted-foreground">{kpi.label}</div>
+                    <div className="text-[11px] text-muted-foreground">{tr(lang, kpi.label)}</div>
                     <div className="ds-heading text-lg sm:text-xl font-bold text-foreground tabular-nums">
                       {kpi.value}
                     </div>
@@ -1298,7 +1311,7 @@ export const TestView: React.FC = () => {
               <div className={cn("grid gap-3.5", isMobile ? "grid-cols-1" : "lg:grid-cols-2")}>
                 <Card className="p-4 space-y-3">
                   <div className="text-xs font-semibold text-foreground">
-                    Orders by channel
+                    {tr(lang, "Orders by channel")}
                   </div>
                   <div className="h-32 flex items-end gap-2 pt-2">
                     {[
@@ -1323,7 +1336,7 @@ export const TestView: React.FC = () => {
 
                 <Card className="p-4 space-y-3">
                   <div className="text-xs font-semibold text-foreground">
-                    Revenue trend
+                    {tr(lang, "Revenue trend")}
                   </div>
                   <svg viewBox="0 0 300 110" className="w-full h-32 overflow-visible">
                     <path
@@ -1352,23 +1365,23 @@ export const TestView: React.FC = () => {
                       leadingIcon="search"
                       value={orderQuery}
                       onChange={(e) => setOrderQuery(e.target.value)}
-                      placeholder="Search orders..."
-                      aria-label="Search orders"
+                      placeholder={tr(lang, "Search orders...")}
+                      aria-label={tr(lang, "Search orders")}
                       className="h-8 text-xs"
                     />
                   </div>
                   <span className="font-mono text-[11px] text-muted-foreground">
-                    {filteredOrders.length} orders
+                    {trFormat(lang, "{count} orders", { count: filteredOrders.length })}
                   </span>
                 </div>
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="ds-table-row ds-table-header text-[11px] text-muted-foreground">
-                      <th className="py-2.5 px-3 font-medium">Order</th>
-                      {!isMobile && <th className="py-2.5 px-3 font-medium">Date</th>}
-                      <th className="py-2.5 px-3 font-medium">Status</th>
-                      <th className="py-2.5 px-3 font-medium">Customer</th>
-                      <th className="py-2.5 px-3 font-medium text-right">Total</th>
+                      <th className="py-2.5 px-3 font-medium">{tr(lang, "Order")}</th>
+                      {!isMobile && <th className="py-2.5 px-3 font-medium">{tr(lang, "Date")}</th>}
+                      <th className="py-2.5 px-3 font-medium">{tr(lang, "Status")}</th>
+                      <th className="py-2.5 px-3 font-medium">{tr(lang, "Customer")}</th>
+                      <th className="py-2.5 px-3 font-medium text-right">{tr(lang, "Total")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1382,7 +1395,7 @@ export const TestView: React.FC = () => {
                         )}
                         <td className="py-2.5 px-3">
                           <Badge variant={row.status === "Shipped" ? "soft" : "muted"}>
-                            {row.status}
+                            {tr(lang, row.status)}
                           </Badge>
                         </td>
                         <td className="py-2.5 px-3 font-medium text-foreground">
@@ -1404,10 +1417,10 @@ export const TestView: React.FC = () => {
             <section className="space-y-4">
               <div className="flex items-baseline justify-between">
                 <h2 className="ds-heading text-lg font-semibold text-foreground">
-                  Interactive Components
+                  {tr(lang, "Interactive Components")}
                 </h2>
                 <span className="font-mono text-[11px] text-muted-foreground">
-                  Forms, radios, switches, and overlays
+                  {tr(lang, "Forms, radios, switches, and overlays")}
                 </span>
               </div>
 
@@ -1416,9 +1429,9 @@ export const TestView: React.FC = () => {
                 <Card className="p-4 flex flex-col justify-between gap-3.5 text-xs">
                   <div className="flex items-center justify-between">
                     <div>
-                      <div className="font-semibold text-foreground">Control Center</div>
+                      <div className="font-semibold text-foreground">{tr(lang, "Control Center")}</div>
                       <div className="text-[11px] text-muted-foreground">
-                        OS tiles, slider & media state
+                        {tr(lang, "OS tiles, slider & media state")}
                       </div>
                     </div>
                     <Badge variant="soft">OS</Badge>
@@ -1438,7 +1451,7 @@ export const TestView: React.FC = () => {
                       <div className="min-w-0">
                         <div className="font-medium leading-tight">Wi-Fi</div>
                         <div className="text-[10px] opacity-80 truncate">
-                          {wifiOn ? "Studio 5G" : "Off"}
+                          {wifiOn ? "Studio 5G" : tr(lang, "Off")}
                         </div>
                       </div>
                     </button>
@@ -1454,16 +1467,16 @@ export const TestView: React.FC = () => {
                     >
                       <LiveIcon name="moon" size={15} scaleWithSystem={false} />
                       <div className="min-w-0">
-                        <div className="font-medium leading-tight">Focus</div>
+                        <div className="font-medium leading-tight">{tr(lang, "Focus")}</div>
                         <div className="text-[10px] opacity-80 truncate">
-                          {focusOn ? "Do Not Disturb" : "Off"}
+                          {focusOn ? tr(lang, "Do Not Disturb") : tr(lang, "Off")}
                         </div>
                       </div>
                     </button>
                   </div>
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-muted-foreground">Display Brightness</span>
+                      <span className="text-muted-foreground">{tr(lang, "Display Brightness")}</span>
                       <span className="font-mono tabular-nums text-foreground">{brightness}%</span>
                     </div>
                     <RangeSlider
@@ -1471,7 +1484,7 @@ export const TestView: React.FC = () => {
                       max={100}
                       value={brightness}
                       onChange={setBrightness}
-                      ariaLabel="Display brightness"
+                      ariaLabel={tr(lang, "Display brightness")}
                     />
                   </div>
                   <div className="rounded-control bg-muted/60 border-solid border-[length:var(--control-border-width)] border-border/60 p-2.5 flex items-center justify-between gap-3">
@@ -1487,7 +1500,7 @@ export const TestView: React.FC = () => {
                     <Button
                       size="icon-xs"
                       variant="default"
-                      aria-label={isPlaying ? "Pause" : "Play"}
+                      aria-label={isPlaying ? tr(lang, "Pause") : tr(lang, "Play")}
                       onClick={() => setIsPlaying((v) => !v)}
                     >
                       <LiveIcon name={isPlaying ? "pause" : "play"} size={12} scaleWithSystem={false} />
@@ -1499,9 +1512,9 @@ export const TestView: React.FC = () => {
                 <Card className="p-4 flex flex-col justify-between gap-3.5 text-xs">
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <div className="font-semibold text-foreground">Deployment Pipeline</div>
+                      <div className="font-semibold text-foreground">{tr(lang, "Deployment Pipeline")}</div>
                       <div className="text-[11px] text-muted-foreground">
-                        Filter chips, progress & semantic status
+                        {tr(lang, "Filter chips, progress & semantic status")}
                       </div>
                     </div>
                     <span className="font-mono text-[11px] tabular-nums text-primary font-semibold">
@@ -1530,14 +1543,14 @@ export const TestView: React.FC = () => {
                               : "bg-muted/50 text-muted-foreground border-border hover:text-foreground"
                           )}
                         >
-                          {chip.label}
+                          {tr(lang, chip.label)}
                         </button>
                       );
                     })}
                   </div>
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-muted-foreground">Rollout progress</span>
+                      <span className="text-muted-foreground">{tr(lang, "Rollout progress")}</span>
                       <span className="font-mono tabular-nums text-foreground">
                         {pipelineFilter === "paused" ? "40%" : pipelineFilter === "canary" ? "65%" : "88%"}
                       </span>
@@ -1565,7 +1578,7 @@ export const TestView: React.FC = () => {
                           <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
                             {node.latency}
                           </span>
-                          <Badge variant={node.variant}>{node.status}</Badge>
+                          <Badge variant={node.variant}>{tr(lang, node.status)}</Badge>
                         </div>
                       </div>
                     ))}
@@ -1577,18 +1590,18 @@ export const TestView: React.FC = () => {
                 {/* Payment Method Form */}
                 <Card className="p-4 space-y-3.5 text-xs">
                   <div>
-                    <div className="font-semibold text-foreground">Payment Method</div>
+                    <div className="font-semibold text-foreground">{tr(lang, "Payment Method")}</div>
                     <div className="text-[11px] text-muted-foreground">
-                      All transactions are secure and encrypted.
+                      {tr(lang, "All transactions are secure and encrypted.")}
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <label htmlFor="test-card-number" className="font-medium text-foreground block">Card Number</label>
+                    <label htmlFor="test-card-number" className="font-medium text-foreground block">{tr(lang, "Card Number")}</label>
                     <Input id="test-card-number" defaultValue="1234 5678 9012 3456" className="h-8 text-xs font-mono" />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-1">
-                      <label className="font-medium text-foreground block">Month</label>
+                      <label className="font-medium text-foreground block">{tr(lang, "Month")}</label>
                       <Select
                         value={cardMonth}
                         options={[
@@ -1620,14 +1633,14 @@ export const TestView: React.FC = () => {
                     >
                       {sameAddress && <LiveIcon name="check" size={10} scaleWithSystem={false} />}
                     </span>
-                    <span>Same as shipping address</span>
+                    <span>{tr(lang, "Same as shipping address")}</span>
                   </button>
                   <div className="flex items-center gap-2 pt-1">
-                    <Button size="xs" onClick={() => toast.success("Payment saved")}>
-                      Submit
+                    <Button size="xs" onClick={() => toast.success(tr(lang, "Payment saved"))}>
+                      {tr(lang, "Submit")}
                     </Button>
-                    <Button size="xs" variant="outline" onClick={() => toast.info("Payment cancelled")}>
-                      Cancel
+                    <Button size="xs" variant="outline" onClick={() => toast.info(tr(lang, "Payment cancelled"))}>
+                      {tr(lang, "Cancel")}
                     </Button>
                   </div>
                 </Card>
@@ -1653,20 +1666,20 @@ export const TestView: React.FC = () => {
                       ))}
                     </div>
                     <div className="space-y-0.5">
-                      <div className="text-xs font-semibold text-foreground">No Team Members</div>
+                      <div className="text-xs font-semibold text-foreground">{tr(lang, "No Team Members")}</div>
                       <div className="text-[11px] text-muted-foreground">
-                        Invite collaborators to review this design system.
+                        {tr(lang, "Invite collaborators to review this design system.")}
                       </div>
                     </div>
                     <Button size="xs" onClick={() => setDialogOpen(true)}>
-                      <LiveIcon name="plus" size={12} /> Invite Members
+                      <LiveIcon name="plus" size={12} /> {tr(lang, "Invite Members")}
                     </Button>
                   </Card>
 
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <Badge variant="default">Syncing</Badge>
-                    <Badge variant="soft">Updating</Badge>
-                    <Badge variant="muted">Loading</Badge>
+                    <Badge variant="default">{tr(lang, "Syncing")}</Badge>
+                    <Badge variant="soft">{tr(lang, "Updating")}</Badge>
+                    <Badge variant="muted">{tr(lang, "Loading")}</Badge>
                     <Badge variant="secondary">v2.4</Badge>
                   </div>
                 </div>
@@ -1674,9 +1687,9 @@ export const TestView: React.FC = () => {
                 {/* Compute Environment Radio Cards + Stepper + Switch */}
                 <Card className="p-4 space-y-3 text-xs">
                   <div>
-                    <div className="font-semibold text-foreground">Compute Environment</div>
+                    <div className="font-semibold text-foreground">{tr(lang, "Compute Environment")}</div>
                     <div className="text-[11px] text-muted-foreground">
-                      Select the cluster configuration.
+                      {tr(lang, "Select the cluster configuration.")}
                     </div>
                   </div>
                   <div className="space-y-2">
@@ -1699,8 +1712,8 @@ export const TestView: React.FC = () => {
                           )}
                         >
                           <div>
-                            <div className="font-medium text-foreground">{opt.title}</div>
-                            <div className="text-[10px] text-muted-foreground">{opt.desc}</div>
+                            <div className="font-medium text-foreground">{tr(lang, opt.title)}</div>
+                            <div className="text-[10px] text-muted-foreground">{tr(lang, opt.desc)}</div>
                           </div>
                           <span
                             className={cn(
@@ -1715,13 +1728,13 @@ export const TestView: React.FC = () => {
                     })}
                   </div>
                   <div className="flex items-center justify-between pt-1">
-                    <span className="font-medium text-foreground">Number of GPUs</span>
+                    <span className="font-medium text-foreground">{tr(lang, "Number of GPUs")}</span>
                     <div className="flex items-center gap-1.5">
                       <span className="font-mono w-6 text-center tabular-nums">{gpuCount}</span>
                       <Button
                         size="icon-xs"
                         variant="outline"
-                        aria-label="Decrease GPUs"
+                        aria-label={tr(lang, "Decrease GPUs")}
                         onClick={() => setGpuCount((g) => Math.max(1, g - 1))}
                       >
                         <LiveIcon name="minus" size={12} />
@@ -1729,7 +1742,7 @@ export const TestView: React.FC = () => {
                       <Button
                         size="icon-xs"
                         variant="outline"
-                        aria-label="Increase GPUs"
+                        aria-label={tr(lang, "Increase GPUs")}
                         onClick={() => setGpuCount((g) => Math.min(16, g + 1))}
                       >
                         <LiveIcon name="plus" size={12} />
@@ -1737,11 +1750,11 @@ export const TestView: React.FC = () => {
                     </div>
                   </div>
                   <div className="flex items-center justify-between pt-1 border-t border-border/50">
-                    <span className="text-foreground">Wallpaper Tinting</span>
+                    <span className="text-foreground">{tr(lang, "Wallpaper Tinting")}</span>
                     <button
                       type="button"
                       role="switch"
-                      aria-label="Wallpaper Tinting"
+                      aria-label={tr(lang, "Wallpaper Tinting")}
                       aria-checked={wallpaperTint}
                       onClick={() => setWallpaperTint((v) => !v)}
                       className={cn(
@@ -1765,7 +1778,7 @@ export const TestView: React.FC = () => {
               {/* Pagination Footer */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <span className="text-xs text-muted-foreground">
-                  Page {currentPage} of 3
+                  {trFormat(lang, "Page {page} of {total}", { page: currentPage, total: 3 })}
                 </span>
                 <div className="flex items-center gap-1">
                   <Button
@@ -1774,7 +1787,7 @@ export const TestView: React.FC = () => {
                     disabled={currentPage <= 1}
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   >
-                    Previous
+                    {tr(lang, "Previous")}
                   </Button>
                   {[1, 2, 3].map((p) => (
                     <Button
@@ -1792,7 +1805,7 @@ export const TestView: React.FC = () => {
                     disabled={currentPage >= 3}
                     onClick={() => setCurrentPage((p) => Math.min(3, p + 1))}
                   >
-                    Next
+                    {tr(lang, "Next")}
                   </Button>
                 </div>
               </div>
@@ -1805,7 +1818,7 @@ export const TestView: React.FC = () => {
               <div className="text-center space-y-1.5">
                 <Badge variant="soft">FAQ</Badge>
                 <h3 className="ds-heading text-xl sm:text-2xl font-bold text-foreground">
-                  Your questions answered
+                  {tr(lang, "Your questions answered")}
                 </h3>
               </div>
               <div className="space-y-2">
@@ -1822,7 +1835,7 @@ export const TestView: React.FC = () => {
                         onClick={() => setOpenFaq(isOpen ? null : idx)}
                         className="w-full px-4 py-3 text-left flex items-center justify-between gap-3 text-xs font-medium text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
                       >
-                        <span>{item.q}</span>
+                        <span>{tr(lang, item.q)}</span>
                         <LiveIcon
                           name={isOpen ? "minus" : "plus"}
                           size={14}
@@ -1831,7 +1844,7 @@ export const TestView: React.FC = () => {
                       </button>
                       {isOpen && (
                         <div className="px-4 pb-3.5 text-xs text-muted-foreground leading-relaxed border-t border-border/40 pt-2.5">
-                          {item.a}
+                          {tr(lang, item.a)}
                         </div>
                       )}
                     </div>
@@ -1866,39 +1879,41 @@ export const TestView: React.FC = () => {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="ds-heading text-lg font-semibold">
-                  Invite Collaborator
+                  {tr(lang, "Invite Collaborator")}
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Send an invite to review {config.systemName} tokens.
+                  {trFormat(lang, "Send an invite to review {name} tokens.", {
+                    name: config.systemName,
+                  })}
                 </p>
               </div>
               <Button
                 variant="ghost"
                 size="icon-xs"
                 onClick={() => setDialogOpen(false)}
-                aria-label="Close"
+                aria-label={tr(lang, "Close")}
               >
                 <LiveIcon name="x" size={14} />
               </Button>
             </div>
             <div className="space-y-1.5">
               <label htmlFor="test-invite-email" className="text-xs font-medium text-foreground block">
-                Email address
+                {tr(lang, "Email address")}
               </label>
               <Input id="test-invite-email" defaultValue="hello@carlosdamian.com" leadingIcon="mail" />
             </div>
             <div className="flex justify-end gap-2 pt-2 border-t border-border/60">
               <Button variant="outline" size="sm" onClick={() => setDialogOpen(false)}>
-                Cancel
+                {tr(lang, "Cancel")}
               </Button>
               <Button
                 size="sm"
                 onClick={() => {
                   setDialogOpen(false);
-                  toast.success("Invitation sent");
+                  toast.success(tr(lang, "Invitation sent"));
                 }}
               >
-                Send Invite
+                {tr(lang, "Send Invite")}
               </Button>
             </div>
           </div>

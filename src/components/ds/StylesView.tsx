@@ -5,6 +5,7 @@ import { Badge, SystemColorsGrid } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 import { RouteLink } from "@/lib/router";
 import { cn, copyToClipboard } from "@/lib/utils";
+import { tr, trFormat } from "@/lib/i18n";
 
 export type StyleSection = "color" | "typography" | "spacing" | "elevation";
 
@@ -17,6 +18,7 @@ const STYLE_TABS: { id: StyleSection; label: string; icon: string }[] = [
 
 export const StylesView: React.FC<{ section?: string }> = ({ section }) => {
   const { config, scales, resolvedMode } = useDesignSystem();
+  const lang = config.language;
   const active: StyleSection =
     section === "typography" || section === "spacing" || section === "elevation"
       ? section
@@ -58,18 +60,21 @@ export const StylesView: React.FC<{ section?: string }> = ({ section }) => {
     <div className="space-y-8">
       <header className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="soft">Foundations</Badge>
+          <Badge variant="soft">{tr(lang, "Foundations")}</Badge>
           <span className="font-mono text-[11px] text-muted-foreground">
-            {resolvedMode === "dark" ? "Dark Mode" : "Light Mode"} · Tailwind CSS
+            {tr(lang, resolvedMode === "dark" ? "Dark Mode" : "Light Mode")} · Tailwind CSS
           </span>
         </div>
 
         <div className="space-y-1.5">
           <h1 className="ds-heading text-3xl sm:text-4xl text-foreground">
-            {STYLE_TABS.find((t) => t.id === active)?.label ?? "Styles"}
+            {tr(lang, STYLE_TABS.find((t) => t.id === active)?.label ?? "Styles")}
           </h1>
           <p className="text-sm text-muted-foreground max-w-2xl">
-            Live Tailwind-compatible style tokens generated from your active preset.
+            {tr(
+              lang,
+              "Live Tailwind-compatible style tokens generated from your active preset."
+            )}
           </p>
         </div>
 
@@ -86,7 +91,7 @@ export const StylesView: React.FC<{ section?: string }> = ({ section }) => {
               )}
             >
               <LiveIcon name={tab.icon} size={13} scaleWithSystem={false} />
-              <span>{tab.label}</span>
+              <span>{tr(lang, tab.label)}</span>
             </RouteLink>
           ))}
         </div>
@@ -105,7 +110,7 @@ export const StylesView: React.FC<{ section?: string }> = ({ section }) => {
                 key={role.name}
                 className={cn("rounded-card p-3.5 flex flex-col justify-between h-20", role.cls)}
               >
-                <span className="text-xs font-medium">{role.name}</span>
+                <span className="text-xs font-medium">{tr(lang, role.name)}</span>
                 <span className="font-mono text-[10px] opacity-80">{role.token}</span>
               </div>
             ))}
@@ -115,9 +120,9 @@ export const StylesView: React.FC<{ section?: string }> = ({ section }) => {
             {scaleRows.map((row) => (
               <div key={row.prefix} className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-foreground">{row.label}</span>
+                  <span className="font-semibold text-foreground">{tr(lang, row.label)}</span>
                   <span className="font-mono text-[11px] text-muted-foreground">
-                    --{row.prefix}-50..950 (active: {row.activeStep})
+                    --{row.prefix}-50..950 ({tr(lang, "active")}: {row.activeStep})
                   </span>
                 </div>
                 <div className="grid grid-cols-6 sm:grid-cols-11 gap-1.5">
@@ -127,10 +132,10 @@ export const StylesView: React.FC<{ section?: string }> = ({ section }) => {
                         type="button"
                         onClick={async () => {
                           await copyToClipboard(e.hex);
-                          toast.success(`Copied ${e.hex}`);
+                          toast.success(trFormat(lang, "Copied {name}", { name: e.hex }));
                         }}
                         title={`--${row.prefix}-${e.step}: ${e.hex}`}
-                        aria-label={`Copy ${row.label} ${e.step} (${e.hex})`}
+                        aria-label={`${tr(lang, "Copy")} ${tr(lang, row.label)} ${e.step} (${e.hex})`}
                         style={{
                           backgroundColor: e.hex,
                           color: e.isLight ? "#171717" : "#FFFFFF",
@@ -163,9 +168,9 @@ export const StylesView: React.FC<{ section?: string }> = ({ section }) => {
         <div className="space-y-6">
           <div className="grid sm:grid-cols-3 gap-3">
             {[
-              { role: "Display", font: config.displayFont, meta: `Weight ${config.headingWeight} · ${config.headingTracking}` },
-              { role: "Body", font: config.bodyFont, meta: `${config.baseFontSizePx}px base · ${config.density ?? "comfortable"}` },
-              { role: "Monospace", font: config.monoFont, meta: `Case: ${config.textCase ?? "natural"}` },
+              { role: tr(lang, "Display"), font: config.displayFont, meta: `${trFormat(lang, "Weight {weight}", { weight: config.headingWeight })} · ${config.headingTracking}` },
+              { role: tr(lang, "Body"), font: config.bodyFont, meta: `${trFormat(lang, "{px}px base", { px: config.baseFontSizePx })} · ${config.density ?? "comfortable"}` },
+              { role: tr(lang, "Monospace"), font: config.monoFont, meta: `${tr(lang, "Case:")} ${config.textCase ?? "natural"}` },
             ].map((item) => (
               <div key={item.role} className="ds-surface rounded-card border border-border bg-card p-4 space-y-1">
                 <div className="font-mono text-[10px] text-muted-foreground uppercase">{item.role}</div>
@@ -198,11 +203,11 @@ export const StylesView: React.FC<{ section?: string }> = ({ section }) => {
         <div className="space-y-8">
           <div className="grid sm:grid-cols-3 gap-4">
             {[
-              { name: "Control radius", token: "--radius", val: config.controlRadiusPx === 9999 ? "9999px" : `${config.controlRadiusPx}px`, radius: config.controlRadiusPx },
-              { name: "Button radius", token: "--radius-button", val: (config.buttonRadiusPx ?? config.controlRadiusPx) === 9999 ? "9999px" : `${config.buttonRadiusPx ?? config.controlRadiusPx}px`, radius: config.buttonRadiusPx ?? config.controlRadiusPx },
-              { name: "Card radius", token: "--radius-card", val: `${config.cardRadiusPx}px`, radius: config.cardRadiusPx },
+              { name: tr(lang, "Control radius"), token: "--radius", val: config.controlRadiusPx === 9999 ? "9999px" : `${config.controlRadiusPx}px`, radius: config.controlRadiusPx },
+              { name: tr(lang, "Button radius"), token: "--radius-button", val: (config.buttonRadiusPx ?? config.controlRadiusPx) === 9999 ? "9999px" : `${config.buttonRadiusPx ?? config.controlRadiusPx}px`, radius: config.buttonRadiusPx ?? config.controlRadiusPx },
+              { name: tr(lang, "Card & modal radius"), token: "--radius-card", val: `${config.cardRadiusPx}px`, radius: config.cardRadiusPx },
             ].map((r) => (
-              <div key={r.name} className="ds-surface rounded-card border border-border bg-card p-4 space-y-3">
+              <div key={r.token} className="ds-surface rounded-card border border-border bg-card p-4 space-y-3">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-medium text-foreground">{r.name}</span>
                   <span className="font-mono text-muted-foreground">{r.val}</span>
@@ -219,8 +224,8 @@ export const StylesView: React.FC<{ section?: string }> = ({ section }) => {
 
           <div className="ds-surface rounded-card border border-border bg-card p-4 space-y-3">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-foreground">Tailwind Spacing Scale</span>
-              <span className="font-mono text-muted-foreground">Density: {config.density ?? "comfortable"}</span>
+              <span className="font-semibold text-foreground">{tr(lang, "Tailwind Spacing Scale")}</span>
+              <span className="font-mono text-muted-foreground">{tr(lang, "Density:")} {config.density ?? "comfortable"}</span>
             </div>
             <div className="space-y-2">
               {spacingSteps.map((s) => (
@@ -255,26 +260,26 @@ export const StylesView: React.FC<{ section?: string }> = ({ section }) => {
                 )}
               >
                 <span className="font-mono text-[10px] text-muted-foreground">{tier.level}</span>
-                <span className="text-xs font-medium text-foreground">{tier.role}</span>
+                <span className="text-xs font-medium text-foreground">{tr(lang, tier.role)}</span>
               </div>
             ))}
           </div>
 
           <div className="grid sm:grid-cols-3 gap-3 text-xs">
             <div className="ds-surface rounded-card border border-border bg-card p-4 space-y-1">
-              <div className="font-mono text-[10px] text-muted-foreground">BORDERS</div>
+              <div className="font-mono text-[10px] text-muted-foreground">{tr(lang, "BORDERS")}</div>
               <div className="font-semibold text-foreground">{config.borderWidthPx}px · {config.borderContrast ?? "balanced"}</div>
-              <div className="text-muted-foreground">Mode: {config.borderMode}</div>
+              <div className="text-muted-foreground">{tr(lang, "Mode:")} {config.borderMode}</div>
             </div>
             <div className="ds-surface rounded-card border border-border bg-card p-4 space-y-1">
-              <div className="font-mono text-[10px] text-muted-foreground">MATERIAL</div>
+              <div className="font-mono text-[10px] text-muted-foreground">{tr(lang, "MATERIAL")}</div>
               <div className="font-semibold text-foreground">{config.materialMode}</div>
-              <div className="text-muted-foreground">Blur {config.glassBlurPx}px · Rim {config.specularRim}</div>
+              <div className="text-muted-foreground">{trFormat(lang, "Blur {px}px · Rim {rim}", { px: config.glassBlurPx, rim: config.specularRim })}</div>
             </div>
             <div className="ds-surface rounded-card border border-border bg-card p-4 space-y-1">
-              <div className="font-mono text-[10px] text-muted-foreground">SURFACE</div>
+              <div className="font-mono text-[10px] text-muted-foreground">{tr(lang, "SURFACE")}</div>
               <div className="font-semibold text-foreground">{config.surfaceStyle}</div>
-              <div className="text-muted-foreground">Shadow: {config.hasShadow ? `${config.shadowSize} (${config.shadowStrength})` : "off"}</div>
+              <div className="text-muted-foreground">{tr(lang, "Shadow:")} {config.hasShadow ? `${config.shadowSize} (${config.shadowStrength})` : tr(lang, "off")}</div>
             </div>
           </div>
         </div>
