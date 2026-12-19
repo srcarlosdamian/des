@@ -431,7 +431,6 @@ export function generateCssTokens(
       : `${config.buttonRadiusPx ?? config.controlRadiusPx}px`;
   const ctrlRadiusCss =
     config.controlRadiusPx === 9999 ? "9999px" : `${config.controlRadiusPx}px`;
-  const primaryFgHsl = hexToHslCss(scales.primaryForegroundHex);
   const secondaryFgHsl =
     config.colorCount >= 2 ? hexToHslCss(scales.secondaryForegroundHex) : "var(--neutral-950)";
   const tertiaryFgHsl =
@@ -439,8 +438,6 @@ export function generateCssTokens(
   const primaryActiveHsl = hexToHslCss(scales.primaryActiveHex);
   const primaryHoverIdx = Math.min(scales.primary.length - 1, Math.max(0, scales.primary.findIndex((e) => e.step === config.primaryStepUsed) + 1));
   const primaryHoverHsl = scales.primary[primaryHoverIdx]?.hsl ?? primaryActiveHsl;
-  const scrollbarStyleVal = config.scrollbarStyle ?? "minimal";
-  const scrollbarSizeCss = scrollbarStyleVal === "minimal" ? "4px" : scrollbarStyleVal === "thin" ? "6px" : "10px";
   const secondaryActiveHsl =
     config.colorCount >= 2 ? hexToHslCss(scales.secondaryActiveHex) : scales.neutral[2].hsl;
   const tertiaryActiveHsl =
@@ -633,7 +630,7 @@ export function generateJsonTokens(
     ? ALL_CATALOG_ITEMS.filter((c) => includedComponentIds.includes(c.id))
     : ALL_CATALOG_ITEMS;
   const slug = slugifySystemName(config.systemName);
-  const { effectiveBorderMode, surfaceBorderPx, panelBorderPx, controlBorderPx, shadows } =
+  const { effectiveBorderMode, surfaceBorderPx, controlBorderPx, shadows } =
     resolveExportGeometry(config, mode);
   const toScaleObj = (arr: typeof scales.primary) =>
     Object.fromEntries(arr.map((s) => [s.step, s.hex]));
@@ -753,16 +750,9 @@ export function generateDesignMd(
   const slug = slugifySystemName(config.systemName);
   const fontUrls = collectFontUrls(config);
   const iconPackage = ICON_PACKAGE_MAP[config.iconLibrary];
-  const { effectiveBorderMode, surfaceBorderPx, panelBorderPx, controlBorderPx, shadows } =
+  const { effectiveBorderMode, surfaceBorderPx, panelBorderPx, controlBorderPx } =
     resolveExportGeometry(config, mode);
   const surfaces = resolveExportSurfaces(config, scales);
-  const lightPrimary = resolveModePrimary(
-    scales.primary,
-    scales.primaryActiveHex,
-    scales.primaryForegroundHex,
-    surfaces.light.bgHex,
-    "light"
-  );
   const darkPrimary = resolveModePrimary(
     scales.primary,
     scales.primaryActiveHex,
@@ -1232,23 +1222,6 @@ export function generateChatAiPrompt(
     config.controlRadiusPx === 9999 ? "full pill (9999px)" : `${config.controlRadiusPx}px`;
   const { surfaceBorderPx, controlBorderPx } = resolveExportGeometry(config, mode);
   const surfaces = resolveExportSurfaces(config, scales);
-  const lightPrimary = resolveModePrimary(
-    scales.primary,
-    scales.primaryActiveHex,
-    scales.primaryForegroundHex,
-    surfaces.light.bgHex,
-    "light"
-  );
-  const darkPrimary = resolveModePrimary(
-    scales.primary,
-    scales.primaryActiveHex,
-    scales.primaryForegroundHex,
-    surfaces.dark.bgHex,
-    "dark"
-  );
-  const darkPrimaryOverride = darkPrimary.adapted
-    ? `\n  --primary: ${darkPrimary.hsl};\n  --primary-foreground: ${darkPrimary.fgHsl};`
-    : "";
   const strictRules = buildStrictComplianceRules(
     config,
     surfaces,
@@ -1360,7 +1333,7 @@ export function buildExportArtifact(
         Object.fromEntries(
           arr.map((s) => [s.step, { $value: s.hex, $type: "color" }])
         );
-      const { surfaceBorderPx, panelBorderPx, controlBorderPx, shadows } =
+      const { surfaceBorderPx, controlBorderPx, shadows } =
         resolveExportGeometry(config, mode);
       const cssShadowToDtcg = (raw: string) => {
         if (!raw || raw === "none") {
@@ -1495,6 +1468,7 @@ export function buildExportArtifact(
           headingWeight: config.headingWeight,
           headingTracking: config.headingTracking,
           baseFontSizePx: config.baseFontSizePx,
+          textCase: config.textCase ?? "natural",
           borderMode: config.borderMode,
           borderCards: config.borderCards,
           borderControls: config.borderControls,

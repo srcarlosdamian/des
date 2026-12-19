@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { useDesignSystem } from "@/context/DesignSystemContext";
 import { cn } from "@/lib/utils";
 import { Badge, ComponentDocCard, PlaygroundCheck, PlaygroundSelect } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
@@ -22,7 +21,6 @@ const FRAMEWORKS = [
 
 export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds }) => {
   const show = (id: string) => visibleIds.has(id);
-  const { config } = useDesignSystem();
 
   const [collapsibleOpen, setCollapsibleOpen] = useState(false);
   const [collapsibleDisabled, setCollapsibleDisabled] = useState(false);
