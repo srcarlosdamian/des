@@ -1,4 +1,4 @@
-import { hexToHslCss, hslToHex } from "@/lib/colorEngine";
+import { hexToHslCss, hslToHex, resolveModePrimary } from "@/lib/colorEngine";
 import {
   computeShadows,
   type ComputedScales,
@@ -63,7 +63,7 @@ const ICON_PACKAGE_MAP: Record<DesignSystemConfig["iconLibrary"], string> = {
   bootstrap: "react-icons/bs",
 };
 
-function resolveExportGeometry(
+export function resolveExportGeometry(
   config: DesignSystemConfig,
   resolvedMode?: "light" | "dark"
 ) {
@@ -84,6 +84,12 @@ function resolveExportGeometry(
       : effectiveBorderMode === "subtle"
       ? 0.5
       : 0;
+  const panelBorderPx =
+    config.borderPanels !== undefined
+      ? config.borderPanels
+        ? activeWidth
+        : 0
+      : surfaceBorderPx;
   const controlBorderPx =
     config.borderControls !== undefined
       ? config.borderControls
@@ -105,6 +111,7 @@ function resolveExportGeometry(
     effectiveBorderMode,
     effectiveWidthPx,
     surfaceBorderPx,
+    panelBorderPx,
     controlBorderPx,
     shadows,
   };
@@ -144,7 +151,7 @@ interface ModeSurfaces {
   borderHex: string;
 }
 
-function resolveExportSurfaces(
+export function resolveExportSurfaces(
   config: DesignSystemConfig,
   scales: ComputedScales
 ): { light: ModeSurfaces; dark: ModeSurfaces } {
@@ -299,7 +306,8 @@ function buildStrictComplianceRules(
 ): string {
   const active = mode === "dark" ? surfaces.dark : surfaces.light;
   const controlHeightPx =
-    config.density === "compact" ? 32 : config.density === "spacious" ? 42 : 36;
+    config.controlHeightPx ??
+    (config.density === "compact" ? 32 : config.density === "spacious" ? 42 : 36);
   const borderContrast = config.borderContrast ?? "balanced";
   const borderContrastRule =
     borderContrast === "hairline"
@@ -341,6 +349,15 @@ function buildStrictComplianceRules(
       ? `Thin (6px trackless): style \`::-webkit-scrollbar\` (\`width: 6px; height: 6px\`), transparent track, subtle pill thumb (\`hsl(var(--foreground) / 0.22)\`, hover \`0.38\`), \`scrollbar-width: thin\`.`
       : `Classic (10px structured track): style \`::-webkit-scrollbar\` (\`width: 10px; height: 10px\`), \`hsl(var(--muted))\` track, \`hsl(var(--foreground) / 0.32)\` thumb with \`min(var(--radius), 9999px)\` radius.`;
 
+  const panelBorderPx =
+    config.borderPanels !== undefined
+      ? config.borderPanels
+        ? config.borderWidthPx > 0
+          ? config.borderWidthPx
+          : 1
+        : 0
+      : surfaceBorderPx;
+
   return `## Strict Implementation & Refactoring Rules (Anti-Drift — Framework-Agnostic)
 - **Existing Codebases / Refactors:** If applying this system to an already-built app (HTML/CSS, React/Tailwind, Vue, Swift, or AI builders like Lovable/v0/Bolt/Cursor), first update your global theme/stylesheet (\`:root\` / \`.dark\` or design tokens) and **audit + replace** hardcoded background/surface/border hexes or utility overrides (e.g. \`#000\`, \`#111\`, \`bg-white\`, \`text-black\`, \`bg-neutral-900\`, \`border-white/*\`, \`border-zinc-*\`, \`border-gray-*\`, \`bg-zinc-*\`, \`rounded-lg\`, \`font-bold\`, or unrequested \`uppercase\`) with these semantic tokens. Do NOT layer new styles over old ones.
 - **Dual-Mode Theme Support (\`:root\` + \`.dark\`):** Always apply BOTH \`:root\` (light) and \`.dark\` (dark) CSS token blocks so projects with a Light/Dark theme switcher stay faithful in both modes (while defaulting to \`${mode}\`).
@@ -351,7 +368,7 @@ function buildStrictComplianceRules(
 - **Interactive States (Hover, Active, Focus):** Every interactive element MUST have a visible hover/focus state: Primary/solid buttons shift to \`hsl(var(--primary-hover))\` (or \`filter: brightness(0.92)\`); outline/ghost/surface buttons, nav rows, and table rows MUST shift background to \`hsl(var(--accent))\` with \`hsl(var(--accent-foreground))\` text on \`:hover\`; focus uses \`2px solid hsl(var(--ring))\`. Apply these hover rules to third-party/CMS tables and buttons too.
 - **Scrollbars (\`${scrollbarStyle}\` · \`${scrollbarPx}px\`):** ${scrollbarRule}
 - **Color Usage Budget (\`${colorUsage}\`):** ${colorUsageRule}
-- **Border Color & Per-Surface Widths:** ${borderContrastRule} Per-surface widths: Cards \`${surfaceBorderPx}px\`, Inputs/Controls \`${controlBorderPx}px\`, Buttons \`${
+- **Border Color & Per-Surface Widths:** ${borderContrastRule} Per-surface widths: Cards \`${surfaceBorderPx}px\`, Panels & Overlays \`${panelBorderPx}px\`, Inputs/Controls \`${controlBorderPx}px\`, Buttons \`${
     config.borderButtons ? `${controlBorderPx}px` : "0px (solid/tonal buttons MUST have border: none)"
   }\`, Badges \`${config.borderBadges ? `${controlBorderPx}px` : "0px"}\`, Tables \`${
     config.borderTables !== false ? `${surfaceBorderPx}px` : "0px"
@@ -370,9 +387,26 @@ export function generateCssTokens(
 ): string {
   const mode = resolvedMode ?? getFallbackMode(config);
   const fontUrls = collectFontUrls(config);
-  const { surfaceBorderPx, controlBorderPx, shadows } =
+  const { surfaceBorderPx, panelBorderPx, controlBorderPx, shadows } =
     resolveExportGeometry(config, mode);
   const surfaces = resolveExportSurfaces(config, scales);
+  const lightPrimary = resolveModePrimary(
+    scales.primary,
+    scales.primaryActiveHex,
+    scales.primaryForegroundHex,
+    surfaces.light.bgHex,
+    "light"
+  );
+  const darkPrimary = resolveModePrimary(
+    scales.primary,
+    scales.primaryActiveHex,
+    scales.primaryForegroundHex,
+    surfaces.dark.bgHex,
+    "dark"
+  );
+  const darkPrimaryOverride = darkPrimary.adapted
+    ? `\n  --primary: ${darkPrimary.hsl};\n  --primary-foreground: ${darkPrimary.fgHsl};`
+    : "";
   const darkShadows = computeShadows(
     config.hasShadow,
     config.shadowSize,
@@ -425,9 +459,9 @@ export function generateCssTokens(
   --card-foreground: ${scales.neutral[10].hsl};
   --popover: ${surfaces.light.cardHsl};
   --popover-foreground: ${scales.neutral[10].hsl};
-  --primary: ${primaryActiveHsl};
+  --primary: ${lightPrimary.hsl};
   --primary-hover: ${primaryHoverHsl};
-  --primary-foreground: ${primaryFgHsl};${
+  --primary-foreground: ${lightPrimary.fgHsl};${
       config.colorCount >= 2
         ? `\n  --secondary: ${secondaryActiveHsl};\n  --secondary-foreground: ${secondaryFgHsl};`
         : ""
@@ -449,6 +483,7 @@ export function generateCssTokens(
   --radius-button: ${btnRadiusCss};
   --radius-card: ${config.cardRadiusPx}px;
   --border-width: ${surfaceBorderPx}px;
+  --panel-border-width: ${panelBorderPx}px;
   --control-border-width: ${controlBorderPx}px;
   --shadow-control: ${shadows.control};
   --shadow-card: ${shadows.card};
@@ -464,7 +499,7 @@ export function generateCssTokens(
   --card: ${surfaces.dark.cardHsl};
   --card-foreground: ${scales.neutral[0].hsl};
   --popover: ${surfaces.dark.cardHsl};
-  --popover-foreground: ${scales.neutral[0].hsl};
+  --popover-foreground: ${scales.neutral[0].hsl};${darkPrimaryOverride}
   --muted: ${surfaces.dark.mutedHsl};
   --muted-foreground: ${scales.neutral[3].hsl};
   --accent: ${surfaces.dark.accentHsl};
@@ -491,9 +526,9 @@ ${cssVarsScale("neutral", scales.neutral)}
   --card-foreground: var(--neutral-950);
   --popover: ${surfaces.light.cardHsl};
   --popover-foreground: var(--neutral-950);
-  --primary: ${primaryActiveHsl};
+  --primary: ${lightPrimary.hsl};
   --primary-hover: ${primaryHoverHsl};
-  --primary-foreground: ${primaryFgHsl};
+  --primary-foreground: ${lightPrimary.fgHsl};
   --secondary: ${secondaryActiveHsl};
   --secondary-foreground: ${secondaryFgHsl};${
     config.colorCount === 3
@@ -513,6 +548,7 @@ ${cssVarsScale("neutral", scales.neutral)}
   --radius-button: ${btnRadiusCss};
   --radius-card: ${config.cardRadiusPx}px;
   --border-width: ${surfaceBorderPx}px;
+  --panel-border-width: ${panelBorderPx}px;
   --control-border-width: ${controlBorderPx}px;
   --border-contrast: ${config.borderContrast ?? "balanced"};
   --input-variant: ${config.inputVariant ?? "outline-box"};
@@ -540,7 +576,7 @@ ${cssVarsScale("neutral", scales.neutral)}
   --card: ${surfaces.dark.cardHsl};
   --card-foreground: var(--neutral-50);
   --popover: ${surfaces.dark.cardHsl};
-  --popover-foreground: var(--neutral-50);
+  --popover-foreground: var(--neutral-50);${darkPrimaryOverride}
   --muted: ${surfaces.dark.mutedHsl};
   --muted-foreground: var(--neutral-300);
   --accent: ${surfaces.dark.accentHsl};
@@ -597,7 +633,7 @@ export function generateJsonTokens(
     ? ALL_CATALOG_ITEMS.filter((c) => includedComponentIds.includes(c.id))
     : ALL_CATALOG_ITEMS;
   const slug = slugifySystemName(config.systemName);
-  const { effectiveBorderMode, surfaceBorderPx, controlBorderPx, shadows } =
+  const { effectiveBorderMode, surfaceBorderPx, panelBorderPx, controlBorderPx, shadows } =
     resolveExportGeometry(config, mode);
   const toScaleObj = (arr: typeof scales.primary) =>
     Object.fromEntries(arr.map((s) => [s.step, s.hex]));
@@ -717,9 +753,26 @@ export function generateDesignMd(
   const slug = slugifySystemName(config.systemName);
   const fontUrls = collectFontUrls(config);
   const iconPackage = ICON_PACKAGE_MAP[config.iconLibrary];
-  const { effectiveBorderMode, surfaceBorderPx, controlBorderPx, shadows } =
+  const { effectiveBorderMode, surfaceBorderPx, panelBorderPx, controlBorderPx, shadows } =
     resolveExportGeometry(config, mode);
   const surfaces = resolveExportSurfaces(config, scales);
+  const lightPrimary = resolveModePrimary(
+    scales.primary,
+    scales.primaryActiveHex,
+    scales.primaryForegroundHex,
+    surfaces.light.bgHex,
+    "light"
+  );
+  const darkPrimary = resolveModePrimary(
+    scales.primary,
+    scales.primaryActiveHex,
+    scales.primaryForegroundHex,
+    surfaces.dark.bgHex,
+    "dark"
+  );
+  const darkPrimaryOverride = darkPrimary.adapted
+    ? `\n  --primary: ${darkPrimary.hsl};\n  --primary-foreground: ${darkPrimary.fgHsl};`
+    : "";
   const strictRulesSection = buildStrictComplianceRules(
     config,
     surfaces,
@@ -796,7 +849,8 @@ ${generateCssTokens(config, scales, true, mode).trim()}
   const ctrlRadiusCss =
     config.controlRadiusPx === 9999 ? "9999px" : `${config.controlRadiusPx}px`;
   const controlHeightPx =
-    config.density === "compact" ? 32 : config.density === "spacious" ? 42 : 36;
+    config.controlHeightPx ??
+    (config.density === "compact" ? 32 : config.density === "spacious" ? 42 : 36);
   const activeSurfaces = isDark ? surfaces.dark : surfaces.light;
   const activeBgHex = activeSurfaces.bgHex;
   const activeSidebarHex = activeSurfaces.sidebarHex;
@@ -1096,6 +1150,7 @@ ${cssVarsScale("neutral", scales.neutral)}
   --radius-button: ${btnRadiusCss};
   --radius-card: ${config.cardRadiusPx}px;
   --border-width: ${surfaceBorderPx}px;
+  --panel-border-width: ${panelBorderPx}px;
   --control-border-width: ${controlBorderPx}px;
   --border-contrast: ${config.borderContrast ?? "balanced"};
   --input-variant: ${config.inputVariant ?? "outline-box"};
@@ -1123,7 +1178,7 @@ ${cssVarsScale("neutral", scales.neutral)}
   --card: ${surfaces.dark.cardHsl};
   --card-foreground: var(--neutral-50);
   --popover: ${surfaces.dark.cardHsl};
-  --popover-foreground: var(--neutral-50);
+  --popover-foreground: var(--neutral-50);${darkPrimaryOverride}
   --muted: ${surfaces.dark.mutedHsl};
   --muted-foreground: var(--neutral-300);
   --accent: ${surfaces.dark.accentHsl};
@@ -1177,6 +1232,23 @@ export function generateChatAiPrompt(
     config.controlRadiusPx === 9999 ? "full pill (9999px)" : `${config.controlRadiusPx}px`;
   const { surfaceBorderPx, controlBorderPx } = resolveExportGeometry(config, mode);
   const surfaces = resolveExportSurfaces(config, scales);
+  const lightPrimary = resolveModePrimary(
+    scales.primary,
+    scales.primaryActiveHex,
+    scales.primaryForegroundHex,
+    surfaces.light.bgHex,
+    "light"
+  );
+  const darkPrimary = resolveModePrimary(
+    scales.primary,
+    scales.primaryActiveHex,
+    scales.primaryForegroundHex,
+    surfaces.dark.bgHex,
+    "dark"
+  );
+  const darkPrimaryOverride = darkPrimary.adapted
+    ? `\n  --primary: ${darkPrimary.hsl};\n  --primary-foreground: ${darkPrimary.fgHsl};`
+    : "";
   const strictRules = buildStrictComplianceRules(
     config,
     surfaces,
@@ -1288,7 +1360,7 @@ export function buildExportArtifact(
         Object.fromEntries(
           arr.map((s) => [s.step, { $value: s.hex, $type: "color" }])
         );
-      const { surfaceBorderPx, controlBorderPx, shadows } =
+      const { surfaceBorderPx, panelBorderPx, controlBorderPx, shadows } =
         resolveExportGeometry(config, mode);
       const cssShadowToDtcg = (raw: string) => {
         if (!raw || raw === "none") {

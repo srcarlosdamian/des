@@ -178,7 +178,7 @@ export function resolveAccessiblePair(
       : lightInkHex;
 
   const initialRatio = fgHex === darkInkHex ? ratioWithDark : ratioWithLight;
-  if (initialRatio >= minRatio) {
+  if (inkMode !== "auto" || initialRatio >= minRatio) {
     return { bgHex, fgHex, ratio: initialRatio, adjusted: false };
   }
 
@@ -698,3 +698,47 @@ export const TAILWIND_SCALES: NamedColorScale[] = [
 ];
 
 export const ALL_COLOR_SCALES: NamedColorScale[] = [...EDITORIAL_SCALES, ...TAILWIND_SCALES];
+
+/**
+ * Ensures Primary CTA maintains >= 3:1 contrast against the target mode's canvas.
+ * If a near-black primary is rendered on dark canvas (or near-white on light),
+ * steps along the same scale until it passes >= 4.5:1 and picks readable foreground ink.
+ */
+export function resolveModePrimary(
+  scale: ShadeEntry[],
+  activeHex: string,
+  activeFgHex: string,
+  canvasHex: string,
+  mode: "light" | "dark",
+  darkInkHex = "#151617"
+): { hex: string; hsl: string; fgHex: string; fgHsl: string; ratio: number; adapted: boolean } {
+  const currentRatio = getContrastRatio(activeHex, canvasHex);
+  const { r, g, b } = hexToRgb(activeHex);
+  const spread = Math.max(r, g, b) - Math.min(r, g, b);
+  const isAchromatic = spread < 24;
+
+  // Only auto-flip achromatic primaries (black on dark canvas / white on light canvas)
+  // so saturated brand colors like yellow (#FFFF66) are never darkened into brown.
+  if (!isAchromatic || currentRatio >= 3.0 || scale.length === 0) {
+    return {
+      hex: activeHex,
+      hsl: hexToHslCss(activeHex),
+      fgHex: activeFgHex,
+      fgHsl: hexToHslCss(activeFgHex),
+      ratio: currentRatio,
+      adapted: false,
+    };
+  }
+
+  const best = scale[mode === "dark" ? 0 : scale.length - 1];
+
+  const pair = resolveAccessiblePair(best.hex, darkInkHex, "auto", 4.5);
+  return {
+    hex: pair.bgHex,
+    hsl: hexToHslCss(pair.bgHex),
+    fgHex: pair.fgHex,
+    fgHsl: hexToHslCss(pair.fgHex),
+    ratio: getContrastRatio(pair.bgHex, canvasHex),
+    adapted: true,
+  };
+}

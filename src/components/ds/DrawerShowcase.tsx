@@ -47,19 +47,19 @@ export const DrawerShowcase: React.FC = () => {
   const borderStyle: React.CSSProperties =
     side === "bottom"
       ? {
-          borderTopWidth: "var(--border-width)",
-          borderLeftWidth: "var(--border-width)",
-          borderRightWidth: "var(--border-width)",
+          borderTopWidth: "var(--panel-border-width)",
+          borderLeftWidth: "var(--panel-border-width)",
+          borderRightWidth: "var(--panel-border-width)",
         }
       : side === "top"
       ? {
-          borderBottomWidth: "var(--border-width)",
-          borderLeftWidth: "var(--border-width)",
-          borderRightWidth: "var(--border-width)",
+          borderBottomWidth: "var(--panel-border-width)",
+          borderLeftWidth: "var(--panel-border-width)",
+          borderRightWidth: "var(--panel-border-width)",
         }
       : side === "left"
-      ? { borderRightWidth: "var(--border-width)" }
-      : { borderLeftWidth: "var(--border-width)" };
+      ? { borderRightWidth: "var(--panel-border-width)" }
+      : { borderLeftWidth: "var(--panel-border-width)" };
 
   return (
     <ComponentDocCard
@@ -250,7 +250,7 @@ export const DrawerShowcase: React.FC = () => {
                       borderWidth: "var(--control-border-width)",
                       backgroundColor: "var(--input-bg)",
                     }}
-                    className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 text-xs text-foreground focus:outline-none focus:border-primary"
+                    className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 text-xs text-foreground focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -265,7 +265,7 @@ export const DrawerShowcase: React.FC = () => {
                       borderWidth: "var(--control-border-width)",
                       backgroundColor: "var(--input-bg)",
                     }}
-                    className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 font-mono text-[11px] text-foreground focus:outline-none focus:border-primary"
+                    className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 font-mono text-[11px] text-foreground focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
               </div>

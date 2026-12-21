@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { renderVisualSpecPng } from "@/lib/visualSpecPng";
 import {
   DESIGN_PRESETS,
   encodeShareConfigUrl,
@@ -83,6 +84,7 @@ const RIGHT_TABS: RightDockTab[] = [
 interface DropdownOption {
   value: string;
   label: string;
+  group?: string;
   swatchHex?: string;
   swatchHexes?: string[];
   fontPreview?: string;
@@ -317,6 +319,7 @@ const MinimalDropdown: React.FC<{
 }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [activeGroup, setActiveGroup] = useState<string>("All");
   const [visibleLimit, setVisibleLimit] = useState(DROPDOWN_PAGE_SIZE);
   const wrapRef = useRef<HTMLDivElement>(null);
   const hoverTimerRef = useRef<number | null>(null);
@@ -328,8 +331,15 @@ const MinimalDropdown: React.FC<{
         setOpen(false);
       }
     };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
     document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
   }, [open]);
 
   useEffect(() => {
@@ -342,19 +352,31 @@ const MinimalDropdown: React.FC<{
 
   const current = options.find((o) => o.value === value);
 
+  const groups = useMemo(() => {
+    const seen = new Set<string>();
+    for (const o of options) {
+      if (o.group) seen.add(o.group);
+    }
+    return Array.from(seen);
+  }, [options]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return options;
-    return options.filter(
-      (o) =>
+    return options.filter((o) => {
+      if (activeGroup !== "All" && o.group && o.group !== activeGroup) return false;
+      if (activeGroup !== "All" && !o.group) return false;
+      if (!q) return true;
+      return (
         o.label.toLowerCase().includes(q) ||
-        (o.meta && o.meta.toLowerCase().includes(q))
-    );
-  }, [options, query]);
+        (o.meta && o.meta.toLowerCase().includes(q)) ||
+        (o.group && o.group.toLowerCase().includes(q))
+      );
+    });
+  }, [options, query, activeGroup]);
 
   useEffect(() => {
     setVisibleLimit(DROPDOWN_PAGE_SIZE);
-  }, [query, options, open]);
+  }, [query, options, open, activeGroup]);
 
   const visibleOptions = useMemo(
     () => filtered.slice(0, visibleLimit),
@@ -441,6 +463,29 @@ const MinimalDropdown: React.FC<{
             </div>
           )}
 
+          {groups.length > 1 && (
+            <div className="px-1.5 py-1.5 border-b border-border/60 flex items-center gap-1 overflow-x-auto">
+              {["All", ...groups].map((grp) => {
+                const isActive = activeGroup === grp;
+                return (
+                  <button
+                    key={grp}
+                    type="button"
+                    onClick={() => setActiveGroup(grp)}
+                    className={cn(
+                      "px-2 py-0.5 rounded-full text-[10px] font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0",
+                      isActive
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted/70 text-muted-foreground hover:text-foreground hover:bg-muted"
+                    )}
+                  >
+                    {grp}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           <div
             onScroll={(e) => {
               if (visibleLimit >= filtered.length) return;
@@ -451,14 +496,24 @@ const MinimalDropdown: React.FC<{
                 );
               }
             }}
-            className="max-h-60 overflow-y-auto p-1 space-y-0.5"
+            className="max-h-64 overflow-y-auto p-1 space-y-0.5"
           >
-            {visibleOptions.map((opt) => {
+            {visibleOptions.map((opt, idx) => {
               const selected = opt.value === value;
+              const prevGroup = idx > 0 ? visibleOptions[idx - 1]?.group : undefined;
+              const showGroupHeader =
+                activeGroup === "All" &&
+                opt.group &&
+                opt.group !== prevGroup;
               return (
-                <button
-                  key={opt.value}
-                  type="button"
+                <React.Fragment key={opt.value}>
+                  {showGroupHeader && (
+                    <div className="px-2.5 pt-2 pb-1 text-[10px] font-mono uppercase tracking-wider text-muted-foreground/80">
+                      {opt.group}
+                    </div>
+                  )}
+                  <button
+                    type="button"
                   onMouseEnter={() => {
                     if (!opt.fontPreview) return;
                     const targetFont = opt.fontPreview;
@@ -524,6 +579,7 @@ const MinimalDropdown: React.FC<{
                     )}
                   </span>
                 </button>
+                </React.Fragment>
               );
             })}
 
@@ -688,13 +744,23 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
     }
   });
   const [openFontSection, setOpenFontSection] = useState<
-    "families" | "scale" | null
+    "families" | "scale" | "density" | null
   >(() => {
     try {
       const s = localStorage.getItem("des_right_dock_font_sec");
-      return s === "null" ? null : (s as "families" | "scale") || "families";
+      return s === "null" ? null : (s as "families" | "scale" | "density") || "families";
     } catch {
       return "families";
+    }
+  });
+  const [openBorderSection, setOpenBorderSection] = useState<
+    "borders" | "radius" | null
+  >(() => {
+    try {
+      const s = localStorage.getItem("des_right_dock_border_sec");
+      return s === "null" ? null : s === "radius" ? "radius" : "borders";
+    } catch {
+      return "borders";
     }
   });
   const [openEffectSection, setOpenEffectSection] = useState<
@@ -712,11 +778,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
     try {
       localStorage.setItem("des_right_dock_color_sec", String(openColorSection));
       localStorage.setItem("des_right_dock_font_sec", String(openFontSection));
+      localStorage.setItem("des_right_dock_border_sec", String(openBorderSection));
       localStorage.setItem("des_right_dock_effect_sec", String(openEffectSection));
     } catch {
       // ignore storage errors
     }
-  }, [openColorSection, openFontSection, openEffectSection]);
+  }, [openColorSection, openFontSection, openBorderSection, openEffectSection]);
   const [exportUseCase, setExportUseCase] = useState<ExportUseCase>("code-agent");
   const [exportFormat, setExportFormat] = useState<ExportFormat>("md");
   const [exportScope, setExportScope] = useState<ExportScope>("full");
@@ -959,6 +1026,19 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             {activeTitle}
           </span>
           <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={async () => {
+                const url = encodeShareConfigUrl(config, exportFormat);
+                await copyToClipboard(url);
+                toast.success("Copied shareable preset link");
+              }}
+              className="h-7 px-2 rounded-item hover:bg-muted flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+              title="Copy shareable preset URL"
+            >
+              <LiveIcon name="share" size={12} scaleWithSystem={false} />
+              <span>Share</span>
+            </button>
             {activeTab === "presets" && (
               <button
                 type="button"
@@ -992,7 +1072,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 label="Preset"
                 value={config.presetId}
                 searchable
-                searchPlaceholder="Search system preset..."
+                searchPlaceholder="Search preset or category..."
                 options={[
                   {
                     value: "custom",
@@ -1002,12 +1082,15 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       ...(config.colorCount >= 2 ? [scales.secondaryActiveHex] : []),
                       ...(config.colorCount === 3 ? [scales.tertiaryActiveHex] : []),
                     ],
-                    meta: `${config.colorCount}C`,
+                    meta: `${resolvedMode === "dark" ? "Dark" : "Light"} · ${config.colorCount}C`,
                   },
                   ...[...DESIGN_PRESETS]
-                    .sort((a, b) => a.name.localeCompare(b.name))
+                    .sort((a, b) =>
+                      a.group.localeCompare(b.group) || a.name.localeCompare(b.name)
+                    )
                     .map((p) => {
                     const count = p.config.colorCount ?? 2;
+                    const pMode = p.config.mode === "dark" ? "Dark" : "Light";
                     const dots = [
                       p.config.primaryHex ?? "#3B82F6",
                       ...(count >= 2 ? [p.config.secondaryHex ?? "#3EA782"] : []),
@@ -1016,8 +1099,9 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     return {
                       value: p.id,
                       label: p.name,
+                      group: p.group,
                       swatchHexes: dots,
-                      meta: `${count}C`,
+                      meta: `${pMode} · ${count}C`,
                     };
                   }),
                 ]}
@@ -1028,7 +1112,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
 
               <MinimalDropdown
                 label="Mode"
-                value={config.presetMode}
+                value={config.mode === "preset" ? config.presetMode : config.mode}
                 options={[
                   { value: "light", label: "Light" },
                   { value: "dark", label: "Dark" },
@@ -1036,7 +1120,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 ]}
                 onChange={(v) =>
                   updateConfig({
-                    mode: "preset",
+                    mode: v as "system" | "light" | "dark",
                     presetMode: v as "system" | "light" | "dark",
                     presetId: config.presetId,
                   })
@@ -1052,7 +1136,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     Create with AI
                   </div>
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
-                    1. Copy prompt · 2. Paste in AI with image, Figma, URL or brief · 3. Import JSON.
+                    1. Copy prompt · 2. Paste in AI with image, Figma, URL or brief · 3. Import .uid / JSON.
                   </p>
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -1824,7 +1908,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 )}
               </div>
 
-              {/* Scale & Weight Accordion */}
+              {/* Type Scale Accordion */}
               <div className="py-0.5">
                 <button
                   type="button"
@@ -1835,7 +1919,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   }
                   className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
                 >
-                  <span>Scale & Weight</span>
+                  <span>Type Scale</span>
                   <LiveIcon
                     name="chevron-down"
                     size={13}
@@ -1913,6 +1997,50 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       }
                     />
 
+                    <MinimalDropdown
+                      label="Text case"
+                      value={config.textCase ?? "natural"}
+                      options={[
+                        { value: "natural", label: "Natural · Mixed case" },
+                        { value: "labels-upper", label: "Labels & badges · UPPER" },
+                        { value: "ui-upper", label: "UI & headings · UPPER" },
+                        { value: "lowercase", label: "Minimal · lowercase" },
+                      ]}
+                      onChange={(v) =>
+                        updateConfig({
+                          textCase: v as TextCaseMode,
+                          presetId: "custom",
+                        })
+                      }
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Layout & Control Scale Accordion */}
+              <div className="py-0.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenFontSection((prev) =>
+                      prev === "density" ? null : "density"
+                    )
+                  }
+                  className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
+                >
+                  <span>Layout &amp; Control Scale</span>
+                  <LiveIcon
+                    name="chevron-down"
+                    size={13}
+                    scaleWithSystem={false}
+                    className={cn(
+                      "text-muted-foreground transition-transform duration-150",
+                      openFontSection === "density" && "rotate-180"
+                    )}
+                  />
+                </button>
+                {openFontSection === "density" && (
+                  <div className="pb-3.5 pt-1 px-1 space-y-2.5">
                     <MinimalSlider
                       label="Density"
                       value={config.density ?? "comfortable"}
@@ -1924,6 +2052,32 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       onChange={(v) =>
                         updateConfig({
                           density: v as DensityMode,
+                          controlHeightPx: undefined,
+                          presetId: "custom",
+                        })
+                      }
+                    />
+
+                    <MinimalSlider
+                      label="Control size"
+                      value={String(
+                        config.controlHeightPx ??
+                          (config.density === "compact"
+                            ? 32
+                            : config.density === "spacious"
+                            ? 40
+                            : 36)
+                      )}
+                      options={[
+                        { value: "28", label: "XS · 28px" },
+                        { value: "32", label: "SM · 32px" },
+                        { value: "36", label: "MD · 36px" },
+                        { value: "40", label: "LG · 40px" },
+                        { value: "44", label: "XL · 44px" },
+                      ]}
+                      onChange={(v) =>
+                        updateConfig({
+                          controlHeightPx: Number(v),
                           presetId: "custom",
                         })
                       }
@@ -1940,23 +2094,6 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       onChange={(v) =>
                         updateConfig({
                           scrollbarStyle: v as ScrollbarStyle,
-                          presetId: "custom",
-                        })
-                      }
-                    />
-
-                    <MinimalDropdown
-                      label="Text case"
-                      value={config.textCase ?? "natural"}
-                      options={[
-                        { value: "natural", label: "Natural · Mixed case" },
-                        { value: "labels-upper", label: "Labels & badges · UPPER" },
-                        { value: "ui-upper", label: "UI & headings · UPPER" },
-                        { value: "lowercase", label: "Minimal · lowercase" },
-                      ]}
-                      onChange={(v) =>
-                        updateConfig({
-                          textCase: v as TextCaseMode,
                           presetId: "custom",
                         })
                       }
@@ -2193,6 +2330,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               (config.borderMode === "all" ||
                 config.borderMode === "surfaces" ||
                 config.borderMode === "subtle");
+            const panelsOn = config.borderPanels ?? cardsOn;
             const inputsOn =
               config.borderControls ??
               (config.borderMode !== "none" &&
@@ -2201,257 +2339,271 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             const badgesOn = config.borderBadges ?? cardsOn;
             const tablesOn = config.borderTables ?? cardsOn;
 
+            const toggleBorderTarget = (
+              patch: Partial<
+                Pick<
+                  typeof config,
+                  | "borderCards"
+                  | "borderPanels"
+                  | "borderControls"
+                  | "borderButtons"
+                  | "borderBadges"
+                  | "borderTables"
+                >
+              >,
+              enabling: boolean,
+              fallbackMode: "surfaces" | "controls"
+            ) =>
+              updateConfig({
+                borderCards: cardsOn,
+                borderPanels: panelsOn,
+                borderControls: inputsOn,
+                borderButtons: buttonsOn,
+                borderBadges: badgesOn,
+                borderTables: tablesOn,
+                ...patch,
+                borderMode:
+                  enabling && config.borderMode === "none"
+                    ? fallbackMode
+                    : config.borderMode,
+                presetId: "custom",
+              });
+
             const borderTargets = [
               {
-                label: "Cards & panels",
+                label: "Cards",
                 checked: cardsOn,
                 toggle: () =>
-                  updateConfig({
-                    borderCards: !cardsOn,
-                    borderControls: inputsOn,
-                    borderButtons: buttonsOn,
-                    borderBadges: badgesOn,
-                    borderTables: tablesOn,
-                    borderMode:
-                      !cardsOn && config.borderMode === "none"
-                        ? "surfaces"
-                        : config.borderMode,
-                    presetId: "custom",
-                  }),
+                  toggleBorderTarget({ borderCards: !cardsOn }, !cardsOn, "surfaces"),
+              },
+              {
+                label: "Panels & overlays",
+                checked: panelsOn,
+                toggle: () =>
+                  toggleBorderTarget({ borderPanels: !panelsOn }, !panelsOn, "surfaces"),
               },
               {
                 label: "Inputs & selects",
                 checked: inputsOn,
                 toggle: () =>
-                  updateConfig({
-                    borderCards: cardsOn,
-                    borderControls: !inputsOn,
-                    borderButtons: buttonsOn,
-                    borderBadges: badgesOn,
-                    borderTables: tablesOn,
-                    borderMode:
-                      !inputsOn && config.borderMode === "none"
-                        ? "controls"
-                        : config.borderMode,
-                    presetId: "custom",
-                  }),
+                  toggleBorderTarget({ borderControls: !inputsOn }, !inputsOn, "controls"),
               },
               {
                 label: "Buttons",
                 checked: buttonsOn,
                 toggle: () =>
-                  updateConfig({
-                    borderCards: cardsOn,
-                    borderControls: inputsOn,
-                    borderButtons: !buttonsOn,
-                    borderBadges: badgesOn,
-                    borderTables: tablesOn,
-                    borderMode:
-                      !buttonsOn && config.borderMode === "none"
-                        ? "controls"
-                        : config.borderMode,
-                    presetId: "custom",
-                  }),
+                  toggleBorderTarget({ borderButtons: !buttonsOn }, !buttonsOn, "controls"),
               },
               {
                 label: "Badges & tags",
                 checked: badgesOn,
                 toggle: () =>
-                  updateConfig({
-                    borderCards: cardsOn,
-                    borderControls: inputsOn,
-                    borderButtons: buttonsOn,
-                    borderBadges: !badgesOn,
-                    borderTables: tablesOn,
-                    borderMode:
-                      !badgesOn && config.borderMode === "none"
-                        ? "surfaces"
-                        : config.borderMode,
-                    presetId: "custom",
-                  }),
+                  toggleBorderTarget({ borderBadges: !badgesOn }, !badgesOn, "surfaces"),
               },
               {
                 label: "Tables",
                 checked: tablesOn,
                 toggle: () =>
-                  updateConfig({
-                    borderCards: cardsOn,
-                    borderControls: inputsOn,
-                    borderButtons: buttonsOn,
-                    borderBadges: badgesOn,
-                    borderTables: !tablesOn,
-                    borderMode:
-                      !tablesOn && config.borderMode === "none"
-                        ? "surfaces"
-                        : config.borderMode,
-                    presetId: "custom",
-                  }),
+                  toggleBorderTarget({ borderTables: !tablesOn }, !tablesOn, "surfaces"),
               },
             ];
 
             return (
-            <>
-              <details className="group pt-1" open>
-                <summary className="flex items-center justify-between text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer list-none select-none py-1">
-                  <span>Apply borders to</span>
+            <div className="divide-y divide-foreground/[0.08] dark:divide-white/[0.08]">
+              {/* Borders & Input Accordion */}
+              <div className="py-0.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenBorderSection((prev) =>
+                      prev === "borders" ? null : "borders"
+                    )
+                  }
+                  className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
+                >
+                  <span>Borders &amp; Input</span>
                   <LiveIcon
                     name="chevron-down"
                     size={13}
                     scaleWithSystem={false}
-                    className="transition-transform group-open:rotate-180"
+                    className={cn(
+                      "text-muted-foreground transition-transform duration-150",
+                      openBorderSection === "borders" && "rotate-180"
+                    )}
                   />
-                </summary>
-                <div className="space-y-2.5 pt-2 pb-1">
-                  {borderTargets.map((item) => (
-                    <div
-                      key={item.label}
-                      className="flex items-center justify-between gap-2"
-                    >
-                      <span className="text-xs text-foreground">
-                        {item.label}
+                </button>
+                {openBorderSection === "borders" && (
+                  <div className="pb-3.5 pt-1 px-1 space-y-3">
+                    <div className="space-y-2.5">
+                      <span className="block text-[11px] font-medium text-muted-foreground">
+                        Apply borders to
                       </span>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={item.checked}
-                        aria-label={item.label}
-                        onClick={item.toggle}
-                        className={cn(
-                          "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
-                          item.checked ? "bg-primary" : "bg-muted"
-                        )}
-                      >
+                      {borderTargets.map((item) => (
                         <div
-                          className={cn(
-                            "h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
-                            item.checked ? "translate-x-3.5" : "translate-x-0"
-                          )}
-                        />
-                      </button>
+                          key={item.label}
+                          className="flex items-center justify-between gap-2"
+                        >
+                          <span className="text-xs text-foreground">
+                            {item.label}
+                          </span>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={item.checked}
+                            aria-label={item.label}
+                            onClick={item.toggle}
+                            className={cn(
+                              "w-8 h-[18px] rounded-full transition-colors p-0.5 cursor-pointer shrink-0",
+                              item.checked ? "bg-primary" : "bg-muted"
+                            )}
+                          >
+                            <div
+                              className={cn(
+                                "h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
+                                item.checked ? "translate-x-3.5" : "translate-x-0"
+                              )}
+                            />
+                          </button>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-              </details>
 
-              {(cardsOn || inputsOn || buttonsOn || badgesOn || tablesOn) && (
-                <>
-                  <MinimalSlider
-                    label="Border width"
-                    value={String(config.borderWidthPx)}
-                    options={[
-                      { value: "0", label: "0px · None" },
-                      { value: "0.5", label: "0.5px · Ultra-thin" },
-                      { value: "1", label: "1px · Hairline" },
-                      { value: "1.5", label: "1.5px · Medium" },
-                      { value: "2", label: "2px · Bold" },
-                    ]}
-                    onChange={(v) => updateConfig({ borderWidthPx: Number(v) })}
-                  />
-                  <MinimalSlider
-                    label="Border contrast"
-                    value={config.borderContrast ?? "balanced"}
-                    options={[
-                      { value: "hairline", label: "Hairline · ~5%" },
-                      { value: "balanced", label: "Balanced · Default" },
-                      { value: "high", label: "High · Crisp" },
-                    ]}
-                    onChange={(v) =>
-                      updateConfig({
-                        borderContrast: v as BorderContrast,
-                        presetId: "custom",
-                      })
-                    }
-                  />
-                </>
-              )}
+                    {(cardsOn || panelsOn || inputsOn || buttonsOn || badgesOn || tablesOn) && (
+                      <>
+                        <MinimalSlider
+                          label="Border width"
+                          value={String(config.borderWidthPx)}
+                          options={[
+                            { value: "0", label: "0px · None" },
+                            { value: "0.5", label: "0.5px · Ultra-thin" },
+                            { value: "1", label: "1px · Hairline" },
+                            { value: "1.5", label: "1.5px · Medium" },
+                            { value: "2", label: "2px · Bold" },
+                          ]}
+                          onChange={(v) => updateConfig({ borderWidthPx: Number(v) })}
+                        />
+                        <MinimalSlider
+                          label="Border contrast"
+                          value={config.borderContrast ?? "balanced"}
+                          options={[
+                            { value: "hairline", label: "Hairline · ~5%" },
+                            { value: "balanced", label: "Balanced · Default" },
+                            { value: "high", label: "High · Crisp" },
+                          ]}
+                          onChange={(v) =>
+                            updateConfig({
+                              borderContrast: v as BorderContrast,
+                              presetId: "custom",
+                            })
+                          }
+                        />
+                      </>
+                    )}
 
-              <MinimalDropdown
-                label="Input style"
-                value={config.inputVariant ?? "outline-box"}
-                options={[
-                  { value: "outline-box", label: "Box · Full outline" },
-                  { value: "filled-underline", label: "Underline · Carbon / M3" },
-                  { value: "bevel", label: "Bevel · Retro 3D" },
-                ]}
-                onChange={(v) =>
-                  updateConfig({
-                    inputVariant: v as InputVariant,
-                    presetId: "custom",
-                  })
-                }
-              />
+                    <MinimalDropdown
+                      label="Input style"
+                      value={config.inputVariant ?? "outline-box"}
+                      options={[
+                        { value: "outline-box", label: "Box · Full outline" },
+                        { value: "filled-underline", label: "Underline · Carbon / M3" },
+                        { value: "bevel", label: "Bevel · Retro 3D" },
+                      ]}
+                      onChange={(v) =>
+                        updateConfig({
+                          inputVariant: v as InputVariant,
+                          presetId: "custom",
+                        })
+                      }
+                    />
+                  </div>
+                )}
+              </div>
 
-              <details className="group pt-1" open>
-                <summary className="flex items-center justify-between text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer list-none select-none py-1">
-                  <span>Radius</span>
+              {/* Corner Radius Accordion */}
+              <div className="py-0.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenBorderSection((prev) =>
+                      prev === "radius" ? null : "radius"
+                    )
+                  }
+                  className="w-full py-2.5 px-1 flex items-center justify-between text-xs font-medium text-foreground hover:opacity-80 transition-opacity cursor-pointer"
+                >
+                  <span>Corner Radius</span>
                   <LiveIcon
                     name="chevron-down"
                     size={13}
                     scaleWithSystem={false}
-                    className="transition-transform group-open:rotate-180"
+                    className={cn(
+                      "text-muted-foreground transition-transform duration-150",
+                      openBorderSection === "radius" && "rotate-180"
+                    )}
                   />
-                </summary>
-                <div className="space-y-2.5 pt-1.5">
-              <MinimalSlider
-                label="Input & control radius"
-                value={String(config.controlRadiusPx)}
-                options={[
-                  { value: "0", label: "0px · Sharp" },
-                  { value: "2", label: "2px · Micro" },
-                  { value: "4", label: "4px · Subtle" },
-                  { value: "6", label: "6px · Compact" },
-                  { value: "8", label: "8px · Default" },
-                  { value: "10", label: "10px · Medium" },
-                  { value: "12", label: "12px · Soft" },
-                  { value: "16", label: "16px · Rounded" },
-                  { value: "9999", label: "9999px · Pill" },
-                ]}
-                onChange={(v) => updateConfig({ controlRadiusPx: Number(v) })}
-              />
+                </button>
+                {openBorderSection === "radius" && (
+                  <div className="pb-3.5 pt-1 px-1 space-y-2.5">
+                    <MinimalSlider
+                      label="Input & control radius"
+                      value={String(config.controlRadiusPx)}
+                      options={[
+                        { value: "0", label: "0px · Sharp" },
+                        { value: "2", label: "2px · Micro" },
+                        { value: "4", label: "4px · Subtle" },
+                        { value: "6", label: "6px · Compact" },
+                        { value: "8", label: "8px · Default" },
+                        { value: "10", label: "10px · Medium" },
+                        { value: "12", label: "12px · Soft" },
+                        { value: "16", label: "16px · Rounded" },
+                        { value: "9999", label: "9999px · Pill" },
+                      ]}
+                      onChange={(v) => updateConfig({ controlRadiusPx: Number(v) })}
+                    />
 
-              <MinimalSlider
-                label="Button radius"
-                value={
-                  config.buttonRadiusPx === undefined
-                    ? "linked"
-                    : String(config.buttonRadiusPx)
-                }
-                options={[
-                  { value: "linked", label: `Linked (${config.controlRadiusPx === 9999 ? "Pill" : `${config.controlRadiusPx}px`})` },
-                  { value: "0", label: "0px · Sharp" },
-                  { value: "4", label: "4px · Subtle" },
-                  { value: "6", label: "6px · Compact" },
-                  { value: "8", label: "8px · Default" },
-                  { value: "10", label: "10px · Medium" },
-                  { value: "12", label: "12px · Soft" },
-                  { value: "16", label: "16px · Rounded" },
-                  { value: "9999", label: "9999px · Pill" },
-                ]}
-                onChange={(v) =>
-                  updateConfig({
-                    buttonRadiusPx: v === "linked" ? undefined : Number(v),
-                    presetId: "custom",
-                  })
-                }
-              />
+                    <MinimalSlider
+                      label="Button radius"
+                      value={
+                        config.buttonRadiusPx === undefined
+                          ? "linked"
+                          : String(config.buttonRadiusPx)
+                      }
+                      options={[
+                        { value: "linked", label: `Linked (${config.controlRadiusPx === 9999 ? "Pill" : `${config.controlRadiusPx}px`})` },
+                        { value: "0", label: "0px · Sharp" },
+                        { value: "4", label: "4px · Subtle" },
+                        { value: "6", label: "6px · Compact" },
+                        { value: "8", label: "8px · Default" },
+                        { value: "10", label: "10px · Medium" },
+                        { value: "12", label: "12px · Soft" },
+                        { value: "16", label: "16px · Rounded" },
+                        { value: "9999", label: "9999px · Pill" },
+                      ]}
+                      onChange={(v) =>
+                        updateConfig({
+                          buttonRadiusPx: v === "linked" ? undefined : Number(v),
+                          presetId: "custom",
+                        })
+                      }
+                    />
 
-              <MinimalSlider
-                label="Card & modal radius"
-                value={String(config.cardRadiusPx)}
-                options={[
-                  { value: "0", label: "0px · Sharp" },
-                  { value: "6", label: "6px · Compact" },
-                  { value: "8", label: "8px · Subtle" },
-                  { value: "12", label: "12px · Tile" },
-                  { value: "16", label: "16px · Default" },
-                  { value: "20", label: "20px · Large" },
-                  { value: "24", label: "24px · Editorial" },
-                ]}
-                onChange={(v) => updateConfig({ cardRadiusPx: Number(v) })}
-              />
-                </div>
-              </details>
-            </>
+                    <MinimalSlider
+                      label="Card & modal radius"
+                      value={String(config.cardRadiusPx)}
+                      options={[
+                        { value: "0", label: "0px · Sharp" },
+                        { value: "6", label: "6px · Compact" },
+                        { value: "8", label: "8px · Subtle" },
+                        { value: "12", label: "12px · Tile" },
+                        { value: "16", label: "16px · Default" },
+                        { value: "20", label: "20px · Large" },
+                        { value: "24", label: "24px · Editorial" },
+                      ]}
+                      onChange={(v) => updateConfig({ cardRadiusPx: Number(v) })}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
             );
           })()}
 
@@ -3089,9 +3241,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   <div
                     key={ic.id}
                     title={ic.label}
-                    className="h-9 rounded-item bg-background/80 flex items-center justify-center text-foreground"
+                    className={cn(
+                      "h-9 rounded-item flex items-center justify-center text-foreground",
+                      config.iconContainerStyle === "none" && "bg-background/80"
+                    )}
                   >
-                    <LiveIcon name={ic.id} />
+                    <LiveIcon name={ic.id} withContainer />
                   </div>
                 ))}
               </div>
@@ -3174,6 +3329,21 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   setExportUseCase("custom");
                 }}
               />
+              <p className="text-[11px] leading-snug text-muted-foreground -mt-1.5">
+                {exportFormat === "md"
+                  ? "Best for Cursor, Codex, Antigravity & Claude Code. Pair with the Visual PNG below for exact visual fidelity."
+                  : exportFormat === "prompt"
+                  ? "Best for Gemini, ChatGPT, Lovable & v0. Paste this prompt and attach the Visual PNG below."
+                  : exportFormat === "html"
+                  ? "Self-contained interactive styleguide ready to open in any browser or share with your team."
+                  : exportFormat === "css"
+                  ? "Drop directly into globals.css (:root + .dark) for Tailwind v3/v4 or vanilla CSS."
+                  : exportFormat === "figma"
+                  ? "W3C-compatible tokens JSON ready for Figma Variables or Tokens Studio."
+                  : exportFormat === "uid"
+                  ? "Portable Des snapshot to reload or share this exact preset anytime."
+                  : "Structured JSON tokens for custom build pipelines and scripts."}
+              </p>
 
               <div ref={includeRef} className={cn("space-y-1 relative", includeOpen ? "z-50" : "z-auto")}>
                 <label className="block text-[11px] font-medium text-muted-foreground">
@@ -3430,6 +3600,60 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   </span>
                 </Button>
 
+                <div className="grid grid-cols-2 gap-1.5">
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="outline"
+                    onClick={async () => {
+                      try {
+                        const { blob, filename } = await renderVisualSpecPng(config, scales);
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement("a");
+                        a.href = url;
+                        a.download = filename;
+                        a.click();
+                        URL.revokeObjectURL(url);
+                        toast.success(`Downloaded ${filename}`);
+                      } catch {
+                        toast.error("Could not generate Visual PNG");
+                      }
+                    }}
+                  >
+                    <LiveIcon name="image" size={12} scaleWithSystem={false} />
+                    <span>Visual PNG (L+D)</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="outline"
+                    onClick={async () => {
+                      try {
+                        const { blob, filename } = await renderVisualSpecPng(config, scales);
+                        if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+                          await navigator.clipboard.write([
+                            new ClipboardItem({ "image/png": blob }),
+                          ]);
+                          toast.success("Visual PNG copied to clipboard");
+                        } else {
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement("a");
+                          a.href = url;
+                          a.download = filename;
+                          a.click();
+                          URL.revokeObjectURL(url);
+                          toast.info("Clipboard image unsupported here — downloaded PNG instead");
+                        }
+                      } catch {
+                        toast.error("Could not copy image (try Download Visual PNG)");
+                      }
+                    }}
+                  >
+                    <LiveIcon name="copy" size={12} scaleWithSystem={false} />
+                    <span>Copy PNG</span>
+                  </Button>
+                </div>
+
                 {exportDelivery !== "preview" && onOpenPreviewModal && (
                   <button
                     type="button"
@@ -3500,10 +3724,8 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
             type="button"
             onClick={() => handleIconClick("export")}
             className={cn(
-              "w-full py-2 px-1 rounded-item flex flex-col items-center justify-center gap-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
-              isOpen && activeTab === "export"
-                ? "bg-primary-soft text-foreground font-medium"
-                : "text-muted-foreground hover:text-foreground hover:bg-accent/70"
+              "w-full py-2.5 px-1 rounded-item flex flex-col items-center justify-center gap-1 transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer bg-primary text-primary-foreground shadow-control hover:bg-primary-hover font-medium",
+              isOpen && activeTab === "export" && "ring-2 ring-ring ring-offset-1 ring-offset-sidebar"
             )}
             title="Export"
           >
@@ -3653,6 +3875,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   toast.success(
                     res.name ? `Applied preset "${res.name}"` : "Applied imported preset"
                   );
+                  if (res.warnings && res.warnings.length > 0) {
+                    toast.warning(`Imported with auto-fixes: ${res.warnings.join(" · ")}`, {
+                      duration: 6000,
+                    });
+                  }
                 }}
               >
                 Apply Preset
