@@ -9,6 +9,7 @@ export interface ConfigFieldSpec {
   min?: number;
   max?: number;
   round?: boolean;
+  decimals?: number;
   pillSnapAt?: number;
   maxLength?: number;
   snapTargets?: readonly number[];
@@ -297,6 +298,17 @@ export const CONFIG_SCHEMA = {
     inUid: true,
     inAiPrompt: true,
     aiPromptHint: "14 | 15 | 16",
+  },
+  typeScaleRatio: {
+    kind: "number",
+    min: 1.05,
+    max: 1.8,
+    round: false,
+    decimals: 3,
+    inUid: true,
+    uidDefault: 1.25,
+    inAiPrompt: true,
+    aiPromptHint: "1.067 | 1.125 | 1.2 | 1.25 | 1.333 | 1.414 | 1.5 | 1.618",
   },
   textCase: {
     kind: "enum",
@@ -721,7 +733,11 @@ export function sanitizeConfigRecord(
             const min = spec.min ?? -Infinity;
             const max = spec.max ?? Infinity;
             const n = spec.round ? Math.round(val) : val;
-            out[key] = Math.max(min, Math.min(max, n));
+            const clamped = Math.max(min, Math.min(max, n));
+            out[key] =
+              spec.decimals !== undefined
+                ? Number(clamped.toFixed(spec.decimals))
+                : clamped;
           }
         }
         break;

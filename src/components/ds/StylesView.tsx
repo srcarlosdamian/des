@@ -33,14 +33,16 @@ export const StylesView: React.FC<{ section?: string }> = ({ section }) => {
     { label: "Neutral", prefix: "neutral", entries: scales.neutral, activeStep: resolvedMode === "dark" ? "900" : "50" },
   ];
 
+  const ratio = config.typeScaleRatio ?? 1.25;
+  const base = config.baseFontSizePx;
   const typeScale = [
-    { token: "text-4xl", name: "Display", sizePx: Math.round(config.baseFontSizePx * 2.5), cls: "ds-heading", sample: "Design systems for vibe coding" },
-    { token: "text-3xl", name: "Heading 1", sizePx: Math.round(config.baseFontSizePx * 2), cls: "ds-heading", sample: "Token-driven interfaces" },
-    { token: "text-2xl", name: "Heading 2", sizePx: Math.round(config.baseFontSizePx * 1.5), cls: "ds-heading", sample: "Section hierarchy & rhythm" },
-    { token: "text-lg", name: "Heading 3", sizePx: Math.round(config.baseFontSizePx * 1.18), cls: "ds-heading font-semibold", sample: "Card title & group header" },
-    { token: "text-base", name: "Body", sizePx: config.baseFontSizePx, cls: "", sample: "Readable body copy bound to your base font size and line height." },
-    { token: "text-xs", name: "Caption", sizePx: Math.max(11, config.baseFontSizePx - 3), cls: "text-muted-foreground", sample: "Helper text, metadata, and table captions." },
-    { token: "font-mono", name: "Mono", sizePx: Math.max(12, config.baseFontSizePx - 2), cls: "font-mono", sample: "--primary: hsl(var(--primary-500));" },
+    { token: "text-4xl", name: "Display", sizePx: Math.round(base * ratio * ratio * ratio * ratio), cls: "ds-heading", sample: "Design systems for vibe coding" },
+    { token: "text-3xl", name: "Heading 1", sizePx: Math.round(base * ratio * ratio * ratio), cls: "ds-heading", sample: "Token-driven interfaces" },
+    { token: "text-2xl", name: "Heading 2", sizePx: Math.round(base * ratio * ratio), cls: "ds-heading", sample: "Section hierarchy & rhythm" },
+    { token: "text-lg", name: "Heading 3", sizePx: Math.round(base * ratio), cls: "ds-heading font-semibold", sample: "Card title & group header" },
+    { token: "text-base", name: "Body", sizePx: base, cls: "", sample: "Readable body copy bound to your base font size and line height." },
+    { token: "text-xs", name: "Caption", sizePx: Math.max(11, Math.round(base / ratio)), cls: "text-muted-foreground", sample: "Helper text, metadata, and table captions." },
+    { token: "font-mono", name: "Mono", sizePx: Math.max(12, base - 2), cls: "font-mono", sample: "--primary: hsl(var(--primary-500));" },
   ];
 
   const spacingSteps = [
@@ -189,8 +191,6 @@ export const StylesView: React.FC<{ section?: string }> = ({ section }) => {
               </div>
             ))}
           </div>
-
-          <SystemColorsGrid />
         </div>
       )}
 
