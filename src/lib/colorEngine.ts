@@ -178,7 +178,7 @@ export function resolveAccessiblePair(
       : lightInkHex;
 
   const initialRatio = fgHex === darkInkHex ? ratioWithDark : ratioWithLight;
-  if (initialRatio >= minRatio) {
+  if (inkMode !== "auto" || initialRatio >= minRatio) {
     return { bgHex, fgHex, ratio: initialRatio, adjusted: false };
   }
 
