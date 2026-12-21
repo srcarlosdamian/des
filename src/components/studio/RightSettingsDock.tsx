@@ -1998,6 +1998,27 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     />
 
                     <MinimalDropdown
+                      label="Type scale"
+                      value={String(config.typeScaleRatio ?? 1.25)}
+                      options={[
+                        { value: "1.067", label: "1.067 · Minor Second" },
+                        { value: "1.125", label: "1.125 · Major Second" },
+                        { value: "1.2", label: "1.200 · Minor Third" },
+                        { value: "1.25", label: "1.250 · Major Third" },
+                        { value: "1.333", label: "1.333 · Perfect Fourth" },
+                        { value: "1.414", label: "1.414 · Aug. Fourth" },
+                        { value: "1.5", label: "1.500 · Perfect Fifth" },
+                        { value: "1.618", label: "1.618 · Golden Ratio" },
+                      ]}
+                      onChange={(r) =>
+                        updateConfig({
+                          typeScaleRatio: Number(r),
+                          presetId: "custom",
+                        })
+                      }
+                    />
+
+                    <MinimalDropdown
                       label="Text case"
                       value={config.textCase ?? "natural"}
                       options={[
@@ -3331,15 +3352,15 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               />
               <p className="text-[11px] leading-snug text-muted-foreground -mt-1.5">
                 {exportFormat === "md"
-                  ? "Best for Cursor, Codex, Antigravity & Claude Code. Pair with the Visual PNG below for exact visual fidelity."
+                  ? "Best for coding agents and IDEs. Pair with the Visual PNG below for exact visual fidelity."
                   : exportFormat === "prompt"
-                  ? "Best for Gemini, ChatGPT, Lovable & v0. Paste this prompt and attach the Visual PNG below."
+                  ? "Best for AI chat and no-code builders. Paste this prompt and attach the Visual PNG below."
                   : exportFormat === "html"
                   ? "Self-contained interactive styleguide ready to open in any browser or share with your team."
                   : exportFormat === "css"
-                  ? "Drop directly into globals.css (:root + .dark) for Tailwind v3/v4 or vanilla CSS."
+                  ? "Drop directly into your global stylesheet (:root + .dark) for Tailwind or vanilla CSS."
                   : exportFormat === "figma"
-                  ? "W3C-compatible tokens JSON ready for Figma Variables or Tokens Studio."
+                  ? "W3C-compatible tokens JSON for design token pipelines and variable importers."
                   : exportFormat === "uid"
                   ? "Portable Des snapshot to reload or share this exact preset anytime."
                   : "Structured JSON tokens for custom build pipelines and scripts."}

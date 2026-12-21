@@ -117,6 +117,7 @@ export interface DesignSystemConfig {
   headingWeight: "300" | "400" | "500" | "600" | "700" | "800";
   headingTracking: "-0.04em" | "-0.03em" | "-0.02em" | "-0.01em" | "0em";
   baseFontSizePx: number;
+  typeScaleRatio?: number;
   textCase?: TextCaseMode;
 
   // Borders & Surfaces
@@ -222,6 +223,7 @@ export const DEFAULT_CONFIG: DesignSystemConfig = {
   headingWeight: "300",
   headingTracking: "-0.02em",
   baseFontSizePx: 16,
+  typeScaleRatio: 1.25,
 
   borderMode: "none",
   controlRadiusPx: 8,
@@ -3999,6 +4001,9 @@ export function sanitizePartialConfig(raw: Record<string, unknown>): Partial<Des
   if (typeof raw.baseFontSizePx === "number" && Number.isFinite(raw.baseFontSizePx)) {
     out.baseFontSizePx = Math.max(12, Math.min(20, Math.round(raw.baseFontSizePx)));
   }
+  if (typeof raw.typeScaleRatio === "number" && Number.isFinite(raw.typeScaleRatio)) {
+    out.typeScaleRatio = Math.max(1.05, Math.min(1.8, Number(raw.typeScaleRatio.toFixed(3))));
+  }
   if (VALID_BORDER_MODE.has(raw.borderMode as BorderMode)) out.borderMode = raw.borderMode as BorderMode;
   if (VALID_BORDER_CONTRAST.has(raw.borderContrast as BorderContrast)) out.borderContrast = raw.borderContrast as BorderContrast;
   if (VALID_COLOR_USAGE.has(raw.colorUsage as ColorUsage)) out.colorUsage = raw.colorUsage as ColorUsage;
@@ -4331,6 +4336,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
 
     for (const numKey of [
       "baseFontSizePx",
+      "typeScaleRatio",
       "borderWidthPx",
       "controlRadiusPx",
       "buttonRadiusPx",
@@ -5574,7 +5580,14 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     root.style.setProperty("--font-mono", getCssFontFamilyValue(config.monoFont, "mono"));
     root.style.setProperty("--heading-weight", config.headingWeight);
     root.style.setProperty("--heading-tracking", config.headingTracking);
-    root.style.setProperty("--base-font-size", `${config.baseFontSizePx}px`);
+    const ratio = config.typeScaleRatio ?? 1.25;
+    const basePx = config.baseFontSizePx;
+    root.style.setProperty("--base-font-size", `${basePx}px`);
+    root.style.setProperty("--type-scale-ratio", String(ratio));
+    root.style.setProperty("--text-h3-size", `${Math.round(basePx * ratio)}px`);
+    root.style.setProperty("--text-h2-size", `${Math.round(basePx * ratio * ratio)}px`);
+    root.style.setProperty("--text-h1-size", `${Math.round(basePx * ratio * ratio * ratio)}px`);
+    root.style.setProperty("--text-display-size", `${Math.round(basePx * ratio * ratio * ratio * ratio)}px`);
   }, [config, resolvedMode, scales]);
 
   return (

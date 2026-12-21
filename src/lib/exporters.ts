@@ -863,12 +863,12 @@ ${generateCssTokens(config, scales, true, mode).trim()}
       : 0.65;
 
   const typographyScaleSection = `
-## Typography Scale
-- **H1 / Display:** \`${Math.round(config.baseFontSizePx * 2.25)}px\` · font \`${config.displayFont}\` · weight \`${config.headingWeight}\` · tracking \`${config.headingTracking}\` · line-height \`1.15\`
-- **H2 / Section:** \`${Math.round(config.baseFontSizePx * 1.5)}px\` · font \`${config.displayFont}\` · weight \`${config.headingWeight}\` · tracking \`${config.headingTracking}\` · line-height \`1.25\`
-- **H3 / Card Title:** \`${Math.round(config.baseFontSizePx * 1.125)}px\` · font \`${config.displayFont}\` · weight \`600\` · line-height \`1.35\`
+## Typography Scale (${config.typeScaleRatio ?? 1.25} ratio)
+- **H1 / Display:** \`${Math.round(config.baseFontSizePx * Math.pow(config.typeScaleRatio ?? 1.25, 3))}px\` · font \`${config.displayFont}\` · weight \`${config.headingWeight}\` · tracking \`${config.headingTracking}\` · line-height \`1.15\`
+- **H2 / Section:** \`${Math.round(config.baseFontSizePx * Math.pow(config.typeScaleRatio ?? 1.25, 2))}px\` · font \`${config.displayFont}\` · weight \`${config.headingWeight}\` · tracking \`${config.headingTracking}\` · line-height \`1.25\`
+- **H3 / Card Title:** \`${Math.round(config.baseFontSizePx * (config.typeScaleRatio ?? 1.25))}px\` · font \`${config.displayFont}\` · weight \`600\` · line-height \`1.35\`
 - **Body:** \`${config.baseFontSizePx}px\` · font \`${config.bodyFont}\` · weight \`400\` · line-height \`1.55\`
-- **Caption / Meta:** \`${Math.max(11, config.baseFontSizePx - 3)}px\` · color \`hsl(var(--muted-foreground))\`
+- **Caption / Meta:** \`${Math.max(11, Math.round(config.baseFontSizePx / (config.typeScaleRatio ?? 1.25))) }px\` · color \`hsl(var(--muted-foreground))\`
 - **Code / Mono:** \`${Math.max(12, config.baseFontSizePx - 2)}px\` · font \`${config.monoFont}\` · \`tabular-nums\`
 - **Text Case Rule:** \`${config.textCase ?? "natural"}\`${
     config.textCase === "ui-upper"
@@ -1406,8 +1406,8 @@ export function buildExportArtifact(
           },
           fontSize: {
             base: { $value: `${config.baseFontSizePx}px`, $type: "dimension" },
-            h1: { $value: `${Math.round(config.baseFontSizePx * 2.25)}px`, $type: "dimension" },
-            h2: { $value: `${Math.round(config.baseFontSizePx * 1.5)}px`, $type: "dimension" },
+            h1: { $value: `${Math.round(config.baseFontSizePx * Math.pow(config.typeScaleRatio ?? 1.25, 3))}px`, $type: "dimension" },
+            h2: { $value: `${Math.round(config.baseFontSizePx * Math.pow(config.typeScaleRatio ?? 1.25, 2))}px`, $type: "dimension" },
           },
           shadow: {
             control: { $value: cssShadowToDtcg(shadows.control), $type: "shadow" },
