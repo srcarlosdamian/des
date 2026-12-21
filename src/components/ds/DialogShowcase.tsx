@@ -120,7 +120,7 @@ export const DialogShowcase: React.FC = () => {
                       borderWidth: "var(--control-border-width)",
                       backgroundColor: "var(--input-bg)",
                     }}
-                    className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 text-xs text-foreground focus:outline-none focus:border-primary"
+                    className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 text-xs text-foreground focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -134,7 +134,7 @@ export const DialogShowcase: React.FC = () => {
                       borderWidth: "var(--control-border-width)",
                       backgroundColor: "var(--input-bg)",
                     }}
-                    className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 font-mono text-[11px] text-foreground focus:outline-none focus:border-primary"
+                    className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 font-mono text-[11px] text-foreground focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
               </div>
@@ -150,7 +150,7 @@ export const DialogShowcase: React.FC = () => {
                     borderWidth: "var(--control-border-width)",
                     backgroundColor: "var(--input-bg)",
                   }}
-                  className="flex-1 min-w-0 h-9 px-3 rounded-control border-solid border-foreground/15 font-mono text-[11px] text-foreground focus:outline-none"
+                  className="flex-1 min-w-0 h-9 px-3 rounded-control border-solid border-foreground/15 font-mono text-[11px] text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 <Button
                   type="button"
