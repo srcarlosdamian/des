@@ -189,8 +189,6 @@ export const StylesView: React.FC<{ section?: string }> = ({ section }) => {
               </div>
             ))}
           </div>
-
-          <SystemColorsGrid />
         </div>
       )}
 
