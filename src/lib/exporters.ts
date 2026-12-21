@@ -10,6 +10,7 @@ import {
 import { ALL_CATALOG_ITEMS } from "@/components/ds/CatalogRegistry";
 import { buildStandaloneHtmlDocument } from "@/lib/htmlExporter";
 import {
+  computeShadows,
   resolveDualModeTokens,
   type DualModeResolvedTokens,
 } from "@/lib/tokenResolver";
@@ -65,6 +66,60 @@ const ICON_PACKAGE_MAP: Record<DesignSystemConfig["iconLibrary"], string> = {
   octicons: "react-icons/go",
   bootstrap: "react-icons/bs",
 };
+
+export function resolveExportGeometry(
+  config: DesignSystemConfig,
+  resolvedMode?: "light" | "dark"
+) {
+  const isDark = (resolvedMode ?? getFallbackMode(config)) === "dark";
+  const effectiveBorderMode =
+    config.borderMode === "none" || config.borderWidthPx === 0
+      ? "none"
+      : config.borderMode;
+  const effectiveWidthPx = config.borderWidthPx > 0 ? config.borderWidthPx : 1;
+  const activeWidth = effectiveBorderMode === "subtle" ? 0.5 : effectiveWidthPx;
+  const surfaceBorderPx =
+    config.borderCards !== undefined
+      ? config.borderCards
+        ? activeWidth
+        : 0
+      : effectiveBorderMode === "all" || effectiveBorderMode === "surfaces"
+      ? effectiveWidthPx
+      : effectiveBorderMode === "subtle"
+      ? 0.5
+      : 0;
+  const panelBorderPx =
+    config.borderPanels !== undefined
+      ? config.borderPanels
+        ? activeWidth
+        : 0
+      : surfaceBorderPx;
+  const controlBorderPx =
+    config.borderControls !== undefined
+      ? config.borderControls
+        ? activeWidth
+        : 0
+      : effectiveBorderMode === "none" || effectiveBorderMode === "surfaces"
+      ? 0
+      : effectiveBorderMode === "subtle"
+      ? 0.5
+      : effectiveWidthPx;
+  const shadows = computeShadows(
+    config.hasShadow,
+    config.shadowSize,
+    config.shadowStrength,
+    isDark,
+    surfaceBorderPx > 0
+  );
+  return {
+    effectiveBorderMode,
+    effectiveWidthPx,
+    surfaceBorderPx,
+    panelBorderPx,
+    controlBorderPx,
+    shadows,
+  };
+}
 
 export interface ModeSurfaces {
   bgHsl: string;
