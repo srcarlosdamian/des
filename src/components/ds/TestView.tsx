@@ -490,13 +490,14 @@ export const TestView: React.FC = () => {
                   <div className="space-y-3">
                     <span
                       className={cn(
-                        "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium",
+                        "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium",
                         config.colorUsage === "minimal"
                           ? "bg-muted text-muted-foreground"
                           : "bg-primary-foreground/15"
                       )}
                     >
-                      {config.systemName} · Vibe Coding Kit
+                      <span data-no-translate>{config.systemName}</span>
+                      <span>· Vibe Coding Kit</span>
                     </span>
                     <h2 className="ds-heading text-2xl sm:text-3xl font-bold tracking-tight">
                       Take control of your product UI
@@ -542,7 +543,7 @@ export const TestView: React.FC = () => {
                       <span className="h-7 w-7 shrink-0 rounded-control bg-primary text-primary-foreground ring-1 ring-white/15 flex items-center justify-center">
                         <LiveIcon name="layers" size={14} scaleWithSystem={false} />
                       </span>
-                      <span className="truncate">{config.systemName}</span>
+                      <span data-no-translate className="truncate">{config.systemName}</span>
                     </span>
                     <span className="font-mono text-[10px] text-white/60 shrink-0 whitespace-nowrap">DARK CARD</span>
                   </div>
@@ -848,7 +849,7 @@ export const TestView: React.FC = () => {
                     <span className="h-8 w-8 rounded-control bg-primary text-primary-foreground flex items-center justify-center">
                       <LiveIcon name="layers" size={16} scaleWithSystem={false} />
                     </span>
-                    <span className="ds-heading text-lg font-bold text-foreground truncate">
+                    <span data-no-translate className="ds-heading text-lg font-bold text-foreground truncate">
                       {config.systemName}
                     </span>
                   </div>
@@ -861,7 +862,7 @@ export const TestView: React.FC = () => {
                     <span className="h-8 w-8 rounded-control bg-primary-foreground/15 flex items-center justify-center">
                       <LiveIcon name="layers" size={16} scaleWithSystem={false} />
                     </span>
-                    <span className="ds-heading text-lg font-bold truncate">
+                    <span data-no-translate className="ds-heading text-lg font-bold truncate">
                       {config.systemName}
                     </span>
                   </div>
@@ -874,7 +875,7 @@ export const TestView: React.FC = () => {
                     <span className="h-8 w-8 rounded-control bg-primary text-primary-foreground ring-1 ring-white/15 flex items-center justify-center">
                       <LiveIcon name="layers" size={16} scaleWithSystem={false} />
                     </span>
-                    <span className="ds-heading text-lg font-bold truncate">
+                    <span data-no-translate className="ds-heading text-lg font-bold truncate">
                       {config.systemName}
                     </span>
                   </div>
@@ -927,7 +928,7 @@ export const TestView: React.FC = () => {
 
                   <div className="relative z-10 inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
                     <LiveIcon name="layers" size={14} className="text-primary" scaleWithSystem={false} />
-                    <span>{config.systemName}</span>
+                    <span data-no-translate>{config.systemName}</span>
                   </div>
 
                   <h3 className="relative z-10 ds-heading text-2xl font-bold leading-[1.1] tracking-tight text-foreground max-w-[210px] my-auto">
@@ -962,7 +963,7 @@ export const TestView: React.FC = () => {
                       <span className="h-5 w-5 rounded-[4px] bg-primary text-primary-foreground flex items-center justify-center">
                         <LiveIcon name="layers" size={11} scaleWithSystem={false} />
                       </span>
-                      <span className="ds-heading text-sm font-semibold tracking-tight text-white">
+                      <span data-no-translate className="ds-heading text-sm font-semibold tracking-tight text-white">
                         {config.systemName.toLowerCase()}
                       </span>
                     </div>
@@ -993,7 +994,7 @@ export const TestView: React.FC = () => {
                           <span className="h-3.5 w-3.5 rounded-[3px] bg-primary text-primary-foreground flex items-center justify-center">
                             <LiveIcon name="layers" size={8} scaleWithSystem={false} />
                           </span>
-                          <span>{config.systemName}</span>
+                          <span data-no-translate>{config.systemName}</span>
                         </span>
                         <span className="h-2 w-2 rounded-full bg-secondary" />
                       </div>
@@ -1034,7 +1035,7 @@ export const TestView: React.FC = () => {
                     <div className="flex items-center justify-between">
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
                         <LiveIcon name="layers" size={14} scaleWithSystem={false} />
-                        <span>{config.systemName}</span>
+                        <span data-no-translate>{config.systemName}</span>
                       </span>
                       <span className="font-mono text-[9px] opacity-80">MEMBER</span>
                     </div>
@@ -1063,19 +1064,19 @@ export const TestView: React.FC = () => {
                   <div className="grid grid-cols-2 gap-2 flex-1">
                     <div className="rounded-control bg-primary text-primary-foreground p-3 flex items-center justify-center gap-1.5 text-xs font-semibold">
                       <LiveIcon name="layers" size={13} scaleWithSystem={false} />
-                      <span>{config.systemName}</span>
+                      <span data-no-translate>{config.systemName}</span>
                     </div>
                     <div className="rounded-control bg-secondary text-secondary-foreground p-3 flex items-center justify-center gap-1.5 text-xs font-semibold">
                       <LiveIcon name="layers" size={13} scaleWithSystem={false} />
-                      <span>{config.systemName}</span>
+                      <span data-no-translate>{config.systemName}</span>
                     </div>
                     <div className="rounded-control bg-muted text-foreground p-3 flex items-center justify-center gap-1.5 text-xs font-semibold">
                       <LiveIcon name="layers" size={13} className="text-primary" scaleWithSystem={false} />
-                      <span>{config.systemName}</span>
+                      <span data-no-translate>{config.systemName}</span>
                     </div>
                     <div className="rounded-control bg-neutral-950 text-white p-3 flex items-center justify-center gap-1.5 text-xs font-semibold">
                       <LiveIcon name="layers" size={13} className="text-primary" scaleWithSystem={false} />
-                      <span>{config.systemName}</span>
+                      <span data-no-translate>{config.systemName}</span>
                     </div>
                   </div>
                 </div>
@@ -1730,7 +1731,7 @@ export const TestView: React.FC = () => {
                   Invite Collaborator
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Send an invite to review {config.systemName} tokens.
+                  Send an invite to review <span data-no-translate>{config.systemName}</span> tokens.
                 </p>
               </div>
               <Button

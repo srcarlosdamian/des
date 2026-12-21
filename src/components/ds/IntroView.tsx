@@ -311,7 +311,7 @@ export const IntroView: React.FC = () => {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="ds-heading text-base font-semibold">
-                          {config.systemName} Preview
+                          <span data-no-translate>{config.systemName}</span> Preview
                         </h3>
                         <Badge variant="soft">Active</Badge>
                       </div>

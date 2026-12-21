@@ -1,6 +1,11 @@
 const CACHE_KEY = "des_es_translate_cache_v2";
 const DELIM = "\n⟦D9⟧\n";
 
+interface TextNodeRecord {
+  sourceEn: string;
+  appliedEs: string | null;
+}
+
 const TECHNICAL_TERMS = [
   "Design System",
   "Hover Card",
@@ -121,12 +126,13 @@ function unmaskTechnicalTerms(text: string, tokens: string[]): string {
   });
 }
 
-const originalTextMap = new WeakMap<Text, string>();
+const textNodeStateMap = new WeakMap<Text, TextNodeRecord>();
 let translationCache: Record<string, string> = {};
 let cacheLoaded = false;
 let activeObserver: MutationObserver | null = null;
 let observerTimer: number | null = null;
 let translatingNow = false;
+let translationEpoch = 0;
 
 function loadCache() {
   if (cacheLoaded || typeof window === "undefined") return;
@@ -142,6 +148,11 @@ function loadCache() {
   } catch {
     // ignore storage errors
   }
+}
+
+export function getCachedSpanishTranslation(text: string): string | undefined {
+  loadCache();
+  return translationCache[text.trim()];
 }
 
 function saveCache() {
@@ -161,7 +172,7 @@ function shouldSkipElement(el: Element | null): boolean {
   if (!el) return true;
   if (
     el.closest(
-      'code, pre, kbd, script, style, textarea, input, select, svg, [translate="no"], .notranslate, .font-mono'
+      'code, pre, kbd, script, style, textarea, input, select, svg, [translate="no"], [data-no-translate], .notranslate, .font-mono'
     )
   ) {
     return true;
@@ -219,20 +230,17 @@ async function fetchSpanishBatch(texts: string[]): Promise<string[]> {
     for (let i = 0; i < maskedTexts.length; i++) {
       const single = maskedTexts[i];
       const tokens = maskedEntries[i].tokens;
-      try {
-        const r = await fetch(
-          `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=es&dt=t&q=${encodeURIComponent(
-            single
-          )}`
-        );
-        const d = await r.json();
-        const t = Array.isArray(d?.[0])
-          ? d[0].map((s: unknown[]) => (typeof s?.[0] === "string" ? s[0] : "")).join("")
-          : single;
-        out.push(unmaskTechnicalTerms(t || single, tokens));
-      } catch {
-        out.push(texts[i]);
-      }
+      const r = await fetch(
+        `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=es&dt=t&q=${encodeURIComponent(
+          single
+        )}`
+      );
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const d = await r.json();
+      const t = Array.isArray(d?.[0])
+        ? d[0].map((s: unknown[]) => (typeof s?.[0] === "string" ? s[0] : "")).join("")
+        : single;
+      out.push(unmaskTechnicalTerms(t || single, tokens));
     }
     return out;
   }
@@ -245,54 +253,81 @@ export async function translatePageToSpanish(): Promise<number> {
   loadCache();
   if (translatingNow) return 0;
   translatingNow = true;
+  const epoch = translationEpoch;
   try {
     const nodes = collectTextNodes();
     const missingSet = new Set<string>();
 
     for (const node of nodes) {
       const current = node.nodeValue ?? "";
-      const original = originalTextMap.get(node) ?? current;
-      if (!originalTextMap.has(node)) {
-        originalTextMap.set(node, current);
-      }
-      const key = original.trim();
-      if (translationCache[key]) {
-        const leading = original.match(/^\s*/)?.[0] ?? "";
-        const trailing = original.match(/\s*$/)?.[0] ?? "";
-        node.nodeValue = `${leading}${translationCache[key]}${trailing}`;
+      const existing = textNodeStateMap.get(node);
+      let record: TextNodeRecord;
+      if (existing && existing.appliedEs !== null && current === existing.appliedEs) {
+        record = existing;
       } else {
+        record = { sourceEn: current, appliedEs: null };
+        textNodeStateMap.set(node, record);
+      }
+
+      const key = record.sourceEn.trim();
+      if (!translationCache[key]) {
         missingSet.add(key);
       }
     }
 
     const missing = Array.from(missingSet);
     const BATCH_SIZE = 20;
-    for (let i = 0; i < missing.length; i += BATCH_SIZE) {
-      const chunk = missing.slice(i, i + BATCH_SIZE);
-      try {
+    let cacheDirty = false;
+    try {
+      for (let i = 0; i < missing.length; i += BATCH_SIZE) {
+        if (epoch !== translationEpoch) return 0;
+        const chunk = missing.slice(i, i + BATCH_SIZE);
         const translated = await fetchSpanishBatch(chunk);
         chunk.forEach((orig, idx) => {
           const t = translated[idx]?.trim();
-          if (t) translationCache[orig] = t;
+          if (t) {
+            translationCache[orig] = t;
+            cacheDirty = true;
+          }
         });
-      } catch {
-        // Ignore network error for this batch
+      }
+    } finally {
+      if (cacheDirty) {
+        saveCache();
       }
     }
 
-    if (missing.length > 0) {
-      saveCache();
-      for (const node of nodes) {
-        const original = originalTextMap.get(node);
-        if (!original) continue;
-        const key = original.trim();
-        if (translationCache[key]) {
-          const leading = original.match(/^\s*/)?.[0] ?? "";
-          const trailing = original.match(/\s*$/)?.[0] ?? "";
-          node.nodeValue = `${leading}${translationCache[key]}${trailing}`;
+    if (epoch !== translationEpoch) return 0;
+
+    for (const node of nodes) {
+      const record = textNodeStateMap.get(node);
+      if (!record) continue;
+      const current = node.nodeValue ?? "";
+      // Guard against concurrent React updates while async fetches were in flight
+      if (record.appliedEs !== null && current !== record.appliedEs) {
+        record.sourceEn = current;
+        record.appliedEs = null;
+        continue;
+      }
+      if (record.appliedEs === null && current !== record.sourceEn) {
+        record.sourceEn = current;
+        continue;
+      }
+      const key = record.sourceEn.trim();
+      const translatedText = translationCache[key];
+      if (translatedText) {
+        const leading = record.sourceEn.match(/^\s*/)?.[0] ?? "";
+        const trailing = record.sourceEn.match(/\s*$/)?.[0] ?? "";
+        const nextValue = `${leading}${translatedText}${trailing}`;
+        if (node.nodeValue !== nextValue) {
+          node.nodeValue = nextValue;
         }
+        record.appliedEs = nextValue;
       }
     }
+
+    // Drain synchronous mutation records caused by our own node.nodeValue writes
+    activeObserver?.takeRecords();
     return nodes.length;
   } finally {
     translatingNow = false;
@@ -300,15 +335,19 @@ export async function translatePageToSpanish(): Promise<number> {
 }
 
 export function restoreOriginalEnglish() {
+  translationEpoch += 1;
   stopAutoTranslateObserver();
   if (typeof document === "undefined") return;
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let node = walker.nextNode();
   while (node) {
     const textNode = node as Text;
-    const orig = originalTextMap.get(textNode);
-    if (orig !== undefined) {
-      textNode.nodeValue = orig;
+    const record = textNodeStateMap.get(textNode);
+    if (record) {
+      if (record.appliedEs !== null && textNode.nodeValue === record.appliedEs) {
+        textNode.nodeValue = record.sourceEn;
+      }
+      textNodeStateMap.delete(textNode);
     }
     node = walker.nextNode();
   }
@@ -321,12 +360,15 @@ export function startAutoTranslateObserver() {
     if (translatingNow) return;
     if (observerTimer) window.clearTimeout(observerTimer);
     observerTimer = window.setTimeout(() => {
-      void translatePageToSpanish();
+      void translatePageToSpanish().catch(() => {
+        // Background observer pass failed; keep UI stable without unhandled rejections
+      });
     }, 320);
   });
   activeObserver.observe(document.body, {
     childList: true,
     subtree: true,
+    characterData: true,
   });
 }
 

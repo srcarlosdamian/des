@@ -169,7 +169,7 @@ export const StylesView: React.FC<{ section?: string }> = ({ section }) => {
             ].map((item) => (
               <div key={item.role} className="ds-surface rounded-card border border-border bg-card p-4 space-y-1">
                 <div className="font-mono text-[10px] text-muted-foreground uppercase">{item.role}</div>
-                <div className="text-sm font-semibold text-foreground">{item.font}</div>
+                <div data-no-translate className="text-sm font-semibold text-foreground">{item.font}</div>
                 <div className="text-[11px] text-muted-foreground">{item.meta}</div>
               </div>
             ))}
