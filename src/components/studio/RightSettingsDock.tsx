@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { renderVisualSpecPng } from "@/lib/visualSpecPng";
 import {
   DESIGN_PRESETS,
   encodeShareConfigUrl,
@@ -3328,6 +3329,21 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   setExportUseCase("custom");
                 }}
               />
+              <p className="text-[11px] leading-snug text-muted-foreground -mt-1.5">
+                {exportFormat === "md"
+                  ? "Best for Cursor, Codex, Antigravity & Claude Code. Pair with the Visual PNG below for exact visual fidelity."
+                  : exportFormat === "prompt"
+                  ? "Best for Gemini, ChatGPT, Lovable & v0. Paste this prompt and attach the Visual PNG below."
+                  : exportFormat === "html"
+                  ? "Self-contained interactive styleguide ready to open in any browser or share with your team."
+                  : exportFormat === "css"
+                  ? "Drop directly into globals.css (:root + .dark) for Tailwind v3/v4 or vanilla CSS."
+                  : exportFormat === "figma"
+                  ? "W3C-compatible tokens JSON ready for Figma Variables or Tokens Studio."
+                  : exportFormat === "uid"
+                  ? "Portable Des snapshot to reload or share this exact preset anytime."
+                  : "Structured JSON tokens for custom build pipelines and scripts."}
+              </p>
 
               <div ref={includeRef} className={cn("space-y-1 relative", includeOpen ? "z-50" : "z-auto")}>
                 <label className="block text-[11px] font-medium text-muted-foreground">
@@ -3583,6 +3599,60 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       : `Download ${exportArtifact.formatLabel}`}
                   </span>
                 </Button>
+
+                <div className="grid grid-cols-2 gap-1.5">
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="outline"
+                    onClick={async () => {
+                      try {
+                        const { blob, filename } = await renderVisualSpecPng(config, scales);
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement("a");
+                        a.href = url;
+                        a.download = filename;
+                        a.click();
+                        URL.revokeObjectURL(url);
+                        toast.success(`Downloaded ${filename}`);
+                      } catch {
+                        toast.error("Could not generate Visual PNG");
+                      }
+                    }}
+                  >
+                    <LiveIcon name="image" size={12} scaleWithSystem={false} />
+                    <span>Visual PNG (L+D)</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="outline"
+                    onClick={async () => {
+                      try {
+                        const { blob, filename } = await renderVisualSpecPng(config, scales);
+                        if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+                          await navigator.clipboard.write([
+                            new ClipboardItem({ "image/png": blob }),
+                          ]);
+                          toast.success("Visual PNG copied to clipboard");
+                        } else {
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement("a");
+                          a.href = url;
+                          a.download = filename;
+                          a.click();
+                          URL.revokeObjectURL(url);
+                          toast.info("Clipboard image unsupported here — downloaded PNG instead");
+                        }
+                      } catch {
+                        toast.error("Could not copy image (try Download Visual PNG)");
+                      }
+                    }}
+                  >
+                    <LiveIcon name="copy" size={12} scaleWithSystem={false} />
+                    <span>Copy PNG</span>
+                  </Button>
+                </div>
 
                 {exportDelivery !== "preview" && onOpenPreviewModal && (
                   <button
