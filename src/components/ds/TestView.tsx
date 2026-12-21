@@ -5,14 +5,12 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useDesignSystem } from "@/context/DesignSystemContext";
 import { tr, trFormat } from "@/lib/i18n";
-import { resolveAccessiblePair, resolveModePrimary } from "@/lib/colorEngine";
-import { resolveExportSurfaces } from "@/lib/exporters";
 import { cn } from "@/lib/utils";
 import { Badge, Card, Input, RangeSlider, Select } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 
 type ViewportMode = "desktop" | "mobile";
-type TestSection = "all" | "cards" | "website" | "branding" | "dashboard" | "components" | "dual";
+type TestSection = "all" | "cards" | "website" | "branding" | "dashboard" | "components";
 
 const ORDERS_DATA = [
   { id: "#29788", date: "Today at 5:13 p.m.", status: "Shipped" as const, customer: "Lucas Johnson", total: "$226.16" },
@@ -170,11 +168,6 @@ export const TestView: React.FC = () => {
                 label: "Components",
                 tip: "Tests interactive forms, sliders, dialogs, and controls working together on one screen.",
               },
-              {
-                id: "dual",
-                label: "Dual L/D",
-                tip: "Compares Light (:root) and Dark (.dark) side-by-side at once to catch contrast or border issues before exporting.",
-              },
             ] as const
           ).map((tab) => (
             <Button
@@ -202,142 +195,6 @@ export const TestView: React.FC = () => {
         )}
       >
         <div className="space-y-10">
-          {show("dual") && (() => {
-            const surfaces = resolveExportSurfaces(config, scales);
-            const lightFg = scales.neutral[10]?.hsl ?? "0 0% 11%";
-            const lightMutedFg = scales.neutral[6]?.hsl ?? "0 0% 42%";
-            const darkFg = scales.neutral[0]?.hsl ?? "0 0% 96%";
-            const darkMutedFg = scales.neutral[3]?.hsl ?? "0 0% 66%";
-            const basePrimaryHex =
-              scales.primary.find((e) => e.step === config.primaryStepUsed)?.hex ??
-              config.primaryHex;
-            const modes = [
-              { id: "light" as const, label: "Light Mode (:root)", s: surfaces.light, fg: lightFg, mutedFg: lightMutedFg },
-              { id: "dark" as const, label: "Dark Mode (.dark)", s: surfaces.dark, fg: darkFg, mutedFg: darkMutedFg },
-            ];
-            return (
-              <section className="space-y-3">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 className="ds-heading text-lg text-foreground">
-                    {tr(lang, "Dual Light + Dark Validation")}
-                  </h2>
-                  <span className="font-mono text-[11px] text-muted-foreground">
-                    {tr(lang, "Both :root and .dark blocks are included in DESIGN.md & CSS export")}
-                  </span>
-                </div>
-                <div className={cn("grid gap-4", isMobile ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2")}>
-                  {modes.map(({ id, label, s, fg, mutedFg }) => {
-                    const darkInkHex =
-                      scales.neutral.find((e) => e.step === "950")?.hex ?? "#151617";
-                    const basePair = resolveAccessiblePair(
-                      basePrimaryHex,
-                      darkInkHex,
-                      config.primaryInkMode
-                    );
-                    const modePrimary = resolveModePrimary(
-                      scales.primary,
-                      basePair.bgHex,
-                      basePair.fgHex,
-                      s.bgHex,
-                      id
-                    );
-                    const ratio = modePrimary.ratio;
-                    const grade = ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : "Low";
-                    const isLow = ratio < 4.5;
-                    return (
-                      <div
-                        key={id}
-                        className={cn(
-                          id === "dark" && "dark",
-                          "rounded-card p-5 space-y-4 border border-border/70 transition-colors"
-                        )}
-                        style={{
-                          ["--background" as string]: s.bgHsl,
-                          ["--foreground" as string]: fg,
-                          ["--card" as string]: s.cardHsl,
-                          ["--card-foreground" as string]: fg,
-                          ["--primary" as string]: modePrimary.hsl,
-                          ["--primary-foreground" as string]: modePrimary.fgHsl,
-                          ["--muted" as string]: s.mutedHsl,
-                          ["--muted-foreground" as string]: mutedFg,
-                          ["--accent" as string]: s.accentHsl,
-                          ["--accent-foreground" as string]: fg,
-                          ["--secondary" as string]: s.mutedHsl,
-                          ["--secondary-foreground" as string]: fg,
-                          ["--primary-soft" as string]: s.mutedHsl,
-                          ["--primary-soft-fg" as string]: fg,
-                          ["--border" as string]: s.borderHsl,
-                          ["--input" as string]: s.borderHsl,
-                          ["--input-bg" as string]:
-                            config.inputVariant === "filled-underline"
-                              ? `hsl(${s.mutedHsl})`
-                              : "transparent",
-                          backgroundColor: `hsl(${s.bgHsl})`,
-                          color: `hsl(${fg})`,
-                        }}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[11px] font-semibold">
-                            {tr(lang, label)}
-                          </span>
-                          <span
-                            className={cn(
-                              "px-2 py-0.5 rounded-full font-mono text-[10px] font-medium",
-                              isLow
-                                ? "bg-amber-500/20 text-amber-500"
-                                : "bg-muted text-muted-foreground"
-                            )}
-                          >
-                            {grade === "Low" ? tr(lang, "Low") : grade} · {ratio}:1
-                          </span>
-                        </div>
-
-                        <div
-                          style={{
-                            borderWidth: "var(--border-width)",
-                            backgroundColor: `hsl(${s.cardHsl})`,
-                            borderColor: `hsl(${s.borderHsl})`,
-                          }}
-                          className="rounded-card border-solid p-4 shadow-card space-y-3"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <h3 className="ds-heading text-base font-semibold">
-                              {trFormat(lang, "{name} Preview", { name: config.systemName })}
-                            </h3>
-                            <Badge variant="soft">{tr(lang, "Active")}</Badge>
-                          </div>
-                          <p className="text-xs text-muted-foreground leading-relaxed">
-                            {trFormat(
-                              lang,
-                              "Body ink, card contrast, input border, and primary CTA rendered with your {mode} tokens.",
-                              { mode: tr(lang, id === "light" ? "light" : "dark") }
-                            )}
-                          </p>
-                          <Input
-                            readOnly
-                            value="design@carlosdamian.com"
-                            aria-label={`${id} sample input`}
-                            style={{ borderColor: `hsl(${s.borderHsl})` }}
-                          />
-                          <div className="flex flex-wrap items-center gap-2 pt-1">
-                            <Button size="sm">{tr(lang, "Primary CTA")}</Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              style={{ borderColor: `hsl(${s.borderHsl})` }}
-                            >
-                              {tr(lang, "Secondary")}
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })()}
-
           {/* 0. EDITORIAL & METRIC BENTO CARDS */}
           {show("cards") && (
             <section className="space-y-4">

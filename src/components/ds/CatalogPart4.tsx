@@ -248,7 +248,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                             borderWidth: "var(--control-border-width)",
                             backgroundColor: "var(--input-bg)",
                           }}
-                          className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 text-xs focus:outline-none focus:border-primary"
+                          className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 text-xs focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-ring"
                         />
                       </div>
                       <div className="space-y-1">
@@ -262,7 +262,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                             borderWidth: "var(--control-border-width)",
                             backgroundColor: "var(--input-bg)",
                           }}
-                          className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 font-mono text-xs focus:outline-none focus:border-primary"
+                          className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 font-mono text-xs focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-ring"
                         />
                       </div>
                     </div>
@@ -902,7 +902,8 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
               >
                 <span
                   className={cn(
-                    "block rounded-full bg-background shadow-control transition-transform",
+                    "block rounded-full shadow-control transition-transform",
+                    switchStates.airplane ? "bg-primary-foreground" : "bg-background",
                     switchSize === "sm" ? "h-3 w-3" : "h-4 w-4",
                     switchStates.airplane
                       ? switchSize === "sm"
@@ -966,7 +967,8 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     >
                       <span
                         className={cn(
-                          "block rounded-full bg-background shadow-control transition-transform",
+                          "block rounded-full shadow-control transition-transform",
+                          on ? "bg-primary-foreground" : "bg-background",
                           isSm ? "h-3 w-3" : "h-4 w-4",
                           on ? (isSm ? "translate-x-3" : "translate-x-4") : "translate-x-0"
                         )}

@@ -76,7 +76,7 @@ function buildComponentSnippet(
       className="w-full max-w-xs ${densityCls} rounded-[${config.controlRadiusPx}px] ${config.inputVariant === "filled-underline" ? "border-b bg-muted/60 rounded-b-none" : "border border-input bg-background"} focus:outline-none focus:ring-2 focus:ring-ring"
     />`,
     switch: `<button type="button" role="switch" aria-checked="true" className="w-9 h-5 rounded-full bg-primary p-0.5 flex justify-end">
-      <span className="h-4 w-4 rounded-full bg-white shadow" />
+      <span className="h-4 w-4 rounded-full bg-primary-foreground shadow" />
     </button>`,
     table: `<table className="w-full text-sm border-collapse">
       <thead><tr className="border-b border-border text-left text-muted-foreground"><th className="py-2">Token</th><th className="py-2">Value</th></tr></thead>

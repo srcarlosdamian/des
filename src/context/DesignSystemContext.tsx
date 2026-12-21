@@ -203,7 +203,7 @@ export const DEFAULT_CONFIG: DesignSystemConfig = {
   secondaryScaleKey: "custom",
   secondaryHex: "#308266",
   secondaryStepUsed: "500",
-  secondaryInkMode: "light",
+  secondaryInkMode: "auto",
   tertiaryScaleKey: "custom",
   tertiaryHex: "#E9D272",
   tertiaryStepUsed: "300",
@@ -3142,6 +3142,539 @@ export const DESIGN_PRESETS: DesignSystemPreset[] = [
       iconContainerStyle: "none",
     },
   },
+  {
+    id: "biotech",
+    name: "Biotech",
+    group: "Biotech",
+    config: {
+      mode: "dark",
+      colorCount: 2,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#203D41",
+      primaryStepUsed: "900",
+      primaryInkMode: "light",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#E4EE96",
+      secondaryStepUsed: "300",
+      secondaryInkMode: "dark",
+      neutralScaleKey: "custom",
+      neutralHex: "#71717A",
+      neutralTone: "balanced",
+      colorUsage: "balanced",
+      canvasPureWhite: true,
+      displayFont: "Plus Jakarta Sans",
+      bodyFont: "DM Sans",
+      monoFont: "IBM Plex Mono",
+      headingWeight: "500",
+      headingTracking: "-0.02em",
+      baseFontSizePx: 15,
+      textCase: "labels-upper",
+      surfaceStyle: "tonal",
+      fillCards: true,
+      fillInputs: true,
+      fillBadges: true,
+      fillTables: true,
+      borderMode: "controls",
+      borderCards: false,
+      borderPanels: false,
+      borderControls: true,
+      borderButtons: true,
+      borderBadges: true,
+      borderTables: false,
+      borderWidthPx: 1,
+      borderContrast: "balanced",
+      inputVariant: "outline-box",
+      density: "comfortable",
+      scrollbarStyle: "minimal",
+      controlRadiusPx: 10,
+      buttonRadiusPx: 9999,
+      cardRadiusPx: 12,
+      hasShadow: false,
+      shadowSize: "xs",
+      shadowStrength: "soft",
+      materialMode: "matte",
+      glassBlurPx: 8,
+      glassOpacity: "balanced",
+      buttonFillStyle: "solid",
+      buttonGlow: "none",
+      specularRim: "off",
+      ambientGlow: "none",
+      iconLibrary: "lucide",
+      iconSizePx: 16,
+      iconStrokeWidth: 1.5,
+      iconContainerStyle: "outline",
+    },
+  },
+  {
+    id: "cloudflare",
+    name: "Cloudflare",
+    group: "Developer",
+    config: {
+      mode: "dark",
+      colorCount: 3,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#F38020",
+      primaryStepUsed: "500",
+      primaryInkMode: "light",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#FAAD3F",
+      secondaryStepUsed: "400",
+      secondaryInkMode: "dark",
+      tertiaryScaleKey: "custom",
+      tertiaryHex: "#E11D48",
+      tertiaryStepUsed: "500",
+      neutralScaleKey: "custom",
+      neutralHex: "#71717A",
+      neutralTone: "obsidian",
+      colorUsage: "minimal",
+      canvasPureWhite: false,
+      displayFont: "Inter",
+      bodyFont: "Inter",
+      monoFont: "JetBrains Mono",
+      headingWeight: "600",
+      headingTracking: "-0.03em",
+      baseFontSizePx: 16,
+      textCase: "labels-upper",
+      surfaceStyle: "outline",
+      fillCards: true,
+      fillInputs: true,
+      fillBadges: true,
+      fillTables: true,
+      borderMode: "surfaces",
+      borderCards: true,
+      borderControls: true,
+      borderButtons: true,
+      borderBadges: true,
+      borderTables: true,
+      borderWidthPx: 1,
+      borderContrast: "hairline",
+      inputVariant: "outline-box",
+      density: "spacious",
+      scrollbarStyle: "minimal",
+      controlRadiusPx: 8,
+      buttonRadiusPx: 9999,
+      cardRadiusPx: 12,
+      hasShadow: false,
+      shadowSize: "sm",
+      shadowStrength: "soft",
+      materialMode: "matte",
+      glassBlurPx: 8,
+      glassOpacity: "dense",
+      buttonFillStyle: "solid",
+      buttonGlow: "none",
+      specularRim: "off",
+      ambientGlow: "none",
+      iconLibrary: "lucide",
+      iconStrokeWidth: 1.5,
+      iconContainerStyle: "none",
+    },
+  },
+  {
+    id: "whatsapp",
+    name: "WhatsApp",
+    group: "Messaging",
+    config: {
+      mode: "light",
+      colorCount: 3,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#25D366",
+      primaryStepUsed: "500",
+      primaryInkMode: "dark",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#111B21",
+      secondaryStepUsed: "900",
+      secondaryInkMode: "light",
+      tertiaryScaleKey: "custom",
+      tertiaryHex: "#128C7E",
+      tertiaryStepUsed: "600",
+      neutralScaleKey: "custom",
+      neutralHex: "#7A746E",
+      neutralTone: "elevated",
+      colorUsage: "minimal",
+      canvasPureWhite: false,
+      displayFont: "Plus Jakarta Sans",
+      bodyFont: "Inter",
+      monoFont: "IBM Plex Mono",
+      headingWeight: "500",
+      headingTracking: "-0.03em",
+      baseFontSizePx: 16,
+      textCase: "natural",
+      surfaceStyle: "outline",
+      fillCards: true,
+      fillInputs: true,
+      fillBadges: true,
+      fillTables: true,
+      borderMode: "controls",
+      borderCards: false,
+      borderControls: true,
+      borderButtons: true,
+      borderBadges: false,
+      borderTables: true,
+      borderWidthPx: 1,
+      borderContrast: "balanced",
+      inputVariant: "outline-box",
+      density: "spacious",
+      scrollbarStyle: "minimal",
+      controlRadiusPx: 12,
+      buttonRadiusPx: 9999,
+      cardRadiusPx: 24,
+      hasShadow: true,
+      shadowSize: "sm",
+      shadowStrength: "soft",
+      materialMode: "matte",
+      glassBlurPx: 8,
+      glassOpacity: "dense",
+      buttonFillStyle: "solid",
+      buttonGlow: "none",
+      specularRim: "off",
+      ambientGlow: "none",
+      iconLibrary: "lucide",
+      iconStrokeWidth: 1.75,
+      iconContainerStyle: "none",
+    },
+  },
+  {
+    id: "wise",
+    name: "Wise",
+    group: "Fintech",
+    config: {
+      mode: "light",
+      colorCount: 2,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#9FE870",
+      primaryStepUsed: "400",
+      primaryInkMode: "dark",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#163300",
+      secondaryStepUsed: "900",
+      secondaryInkMode: "light",
+      neutralScaleKey: "custom",
+      neutralHex: "#6A7368",
+      neutralTone: "balanced",
+      colorUsage: "balanced",
+      canvasPureWhite: true,
+      displayFont: "Plus Jakarta Sans",
+      bodyFont: "Inter",
+      monoFont: "IBM Plex Mono",
+      headingWeight: "800",
+      headingTracking: "-0.04em",
+      baseFontSizePx: 15,
+      textCase: "natural",
+      surfaceStyle: "flat",
+      fillCards: true,
+      fillInputs: true,
+      fillBadges: true,
+      fillTables: true,
+      borderMode: "controls",
+      borderCards: false,
+      borderPanels: true,
+      borderControls: true,
+      borderButtons: false,
+      borderBadges: false,
+      borderTables: true,
+      borderWidthPx: 1,
+      borderContrast: "balanced",
+      inputVariant: "outline-box",
+      density: "spacious",
+      scrollbarStyle: "minimal",
+      controlRadiusPx: 10,
+      buttonRadiusPx: 9999,
+      cardRadiusPx: 16,
+      hasShadow: false,
+      shadowSize: "xs",
+      shadowStrength: "soft",
+      materialMode: "matte",
+      glassBlurPx: 8,
+      glassOpacity: "balanced",
+      buttonFillStyle: "solid",
+      buttonGlow: "none",
+      specularRim: "off",
+      ambientGlow: "none",
+      iconLibrary: "lucide",
+      iconSizePx: 16,
+      iconStrokeWidth: 2,
+      iconContainerStyle: "soft",
+    },
+  },
+  {
+    id: "adobe",
+    name: "Adobe",
+    group: "Design",
+    config: {
+      mode: "dark",
+      colorCount: 3,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#EB1000",
+      primaryStepUsed: "500",
+      primaryInkMode: "light",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#1473E6",
+      secondaryStepUsed: "500",
+      secondaryInkMode: "light",
+      tertiaryScaleKey: "custom",
+      tertiaryHex: "#2C2C2C",
+      tertiaryStepUsed: "800",
+      tertiaryInkMode: "light",
+      neutralScaleKey: "custom",
+      neutralHex: "#747474",
+      neutralTone: "charcoal",
+      colorUsage: "minimal",
+      canvasPureWhite: true,
+      displayFont: "Inter",
+      bodyFont: "Inter",
+      monoFont: "JetBrains Mono",
+      headingWeight: "700",
+      headingTracking: "-0.02em",
+      baseFontSizePx: 14,
+      textCase: "natural",
+      surfaceStyle: "outline",
+      fillCards: true,
+      fillInputs: true,
+      fillBadges: true,
+      fillTables: true,
+      borderMode: "all",
+      borderCards: true,
+      borderPanels: true,
+      borderControls: true,
+      borderButtons: true,
+      borderBadges: true,
+      borderTables: true,
+      borderWidthPx: 1,
+      borderContrast: "balanced",
+      inputVariant: "outline-box",
+      density: "comfortable",
+      scrollbarStyle: "thin",
+      controlRadiusPx: 6,
+      buttonRadiusPx: 9999,
+      cardRadiusPx: 12,
+      hasShadow: true,
+      shadowSize: "sm",
+      shadowStrength: "normal",
+      materialMode: "matte",
+      glassBlurPx: 8,
+      glassOpacity: "balanced",
+      buttonFillStyle: "solid",
+      buttonGlow: "none",
+      specularRim: "off",
+      ambientGlow: "none",
+      iconLibrary: "lucide",
+      iconSizePx: 16,
+      iconStrokeWidth: 1.75,
+      iconContainerStyle: "none",
+    },
+  },
+  {
+    id: "ableton",
+    name: "Ableton",
+    group: "Audio",
+    config: {
+      mode: "dark",
+      colorCount: 3,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#FF764D",
+      primaryStepUsed: "500",
+      primaryInkMode: "dark",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#00D2D3",
+      secondaryStepUsed: "400",
+      secondaryInkMode: "dark",
+      tertiaryScaleKey: "custom",
+      tertiaryHex: "#FFE126",
+      tertiaryStepUsed: "400",
+      tertiaryInkMode: "dark",
+      neutralScaleKey: "custom",
+      neutralHex: "#7A7A7A",
+      neutralTone: "graphite",
+      colorUsage: "balanced",
+      canvasPureWhite: false,
+      displayFont: "Space Grotesk",
+      bodyFont: "Inter",
+      monoFont: "IBM Plex Mono",
+      headingWeight: "600",
+      headingTracking: "-0.02em",
+      baseFontSizePx: 14,
+      textCase: "labels-upper",
+      surfaceStyle: "flat",
+      fillCards: true,
+      fillInputs: true,
+      fillBadges: true,
+      fillTables: true,
+      borderMode: "all",
+      borderCards: true,
+      borderPanels: true,
+      borderControls: true,
+      borderButtons: true,
+      borderBadges: true,
+      borderTables: true,
+      borderWidthPx: 1,
+      borderContrast: "high",
+      inputVariant: "outline-box",
+      density: "compact",
+      controlHeightPx: 32,
+      scrollbarStyle: "minimal",
+      controlRadiusPx: 2,
+      buttonRadiusPx: 2,
+      cardRadiusPx: 2,
+      hasShadow: false,
+      shadowSize: "xs",
+      shadowStrength: "soft",
+      materialMode: "matte",
+      glassBlurPx: 8,
+      glassOpacity: "balanced",
+      buttonFillStyle: "solid",
+      buttonGlow: "none",
+      specularRim: "off",
+      ambientGlow: "none",
+      iconLibrary: "lucide",
+      iconSizePx: 14,
+      iconStrokeWidth: 1.75,
+      iconContainerStyle: "none",
+    },
+  },
+  {
+    id: "google",
+    name: "Google",
+    group: "Brand",
+    config: {
+      mode: "light",
+      colorCount: 3,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#1A73E8",
+      primaryStepUsed: "500",
+      primaryInkMode: "light",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#1E8E3E",
+      secondaryStepUsed: "600",
+      secondaryInkMode: "light",
+      tertiaryScaleKey: "custom",
+      tertiaryHex: "#F9AB00",
+      tertiaryStepUsed: "400",
+      tertiaryInkMode: "dark",
+      neutralScaleKey: "custom",
+      neutralHex: "#5F6368",
+      neutralTone: "balanced",
+      colorUsage: "balanced",
+      canvasPureWhite: true,
+      displayFont: "Plus Jakarta Sans",
+      bodyFont: "Inter",
+      monoFont: "JetBrains Mono",
+      headingWeight: "500",
+      headingTracking: "-0.02em",
+      baseFontSizePx: 15,
+      textCase: "natural",
+      surfaceStyle: "outline",
+      fillCards: true,
+      fillInputs: true,
+      fillBadges: true,
+      fillTables: true,
+      borderMode: "all",
+      borderCards: true,
+      borderPanels: true,
+      borderControls: true,
+      borderButtons: false,
+      borderBadges: true,
+      borderTables: true,
+      borderWidthPx: 1,
+      borderContrast: "balanced",
+      inputVariant: "outline-box",
+      density: "comfortable",
+      scrollbarStyle: "minimal",
+      controlRadiusPx: 12,
+      buttonRadiusPx: 9999,
+      cardRadiusPx: 16,
+      hasShadow: true,
+      shadowSize: "xs",
+      shadowStrength: "soft",
+      materialMode: "matte",
+      glassBlurPx: 8,
+      glassOpacity: "balanced",
+      buttonFillStyle: "solid",
+      buttonGlow: "none",
+      specularRim: "off",
+      ambientGlow: "none",
+      iconLibrary: "material",
+      iconStyle: "outline",
+      iconSizePx: 16,
+      iconStrokeWidth: 1.75,
+      iconContainerStyle: "none",
+    },
+  },
+  {
+    id: "winamp",
+    name: "Winamp",
+    group: "Retro",
+    config: {
+      mode: "dark",
+      colorCount: 3,
+      harmonyMode: "manual",
+      primaryScaleKey: "custom",
+      primaryHex: "#22FF33",
+      primaryStepUsed: "500",
+      primaryInkMode: "dark",
+      secondaryScaleKey: "custom",
+      secondaryHex: "#E89B24",
+      secondaryStepUsed: "500",
+      secondaryInkMode: "dark",
+      tertiaryScaleKey: "custom",
+      tertiaryHex: "#1E3AE6",
+      tertiaryStepUsed: "600",
+      tertiaryInkMode: "light",
+      neutralScaleKey: "custom",
+      neutralHex: "#5A607A",
+      neutralTone: "graphite",
+      colorUsage: "balanced",
+      canvasPureWhite: false,
+      displayFont: "Silkscreen",
+      bodyFont: "IBM Plex Mono",
+      monoFont: "IBM Plex Mono",
+      headingWeight: "400",
+      headingTracking: "-0.02em",
+      baseFontSizePx: 14,
+      textCase: "ui-upper",
+      surfaceStyle: "outline",
+      fillCards: true,
+      fillInputs: true,
+      fillBadges: true,
+      fillTables: true,
+      borderMode: "all",
+      borderCards: true,
+      borderPanels: true,
+      borderControls: true,
+      borderButtons: true,
+      borderBadges: true,
+      borderTables: true,
+      borderWidthPx: 2,
+      borderContrast: "high",
+      inputVariant: "bevel",
+      density: "compact",
+      controlHeightPx: 32,
+      scrollbarStyle: "classic",
+      controlRadiusPx: 0,
+      buttonRadiusPx: 0,
+      cardRadiusPx: 0,
+      hasShadow: true,
+      shadowSize: "inset",
+      shadowStrength: "strong",
+      materialMode: "matte",
+      glassBlurPx: 8,
+      glassOpacity: "balanced",
+      buttonFillStyle: "solid",
+      buttonGlow: "none",
+      specularRim: "off",
+      ambientGlow: "none",
+      iconLibrary: "lucide",
+      iconSizePx: 14,
+      iconStrokeWidth: 2,
+      iconContainerStyle: "none",
+    },
+  },
 ];
 
 export interface ComputedScales {
@@ -3176,6 +3709,7 @@ interface DesignSystemContextValue {
     ok: boolean;
     name?: string;
     summary?: ImportSummary;
+    warnings?: string[];
     error?: string;
   };
   revolveColors: () => void;
@@ -3757,9 +4291,113 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     });
   };
 
+  const coerceGeminiRawConfig = (
+    rawObj: Record<string, unknown>
+  ): { normalized: Record<string, unknown>; warnings: string[] } => {
+    const out: Record<string, unknown> = { ...rawObj };
+    const coerced: string[] = [];
+    const ignored: string[] = [];
+
+    const aliases: Record<string, string> = {
+      primaryColor: "primaryHex",
+      secondaryColor: "secondaryHex",
+      tertiaryColor: "tertiaryHex",
+      neutralColor: "neutralHex",
+      fontDisplay: "displayFont",
+      fontBody: "bodyFont",
+      fontMono: "monoFont",
+      radius: "controlRadiusPx",
+      controlHeight: "controlHeightPx",
+    };
+    for (const [alias, canonical] of Object.entries(aliases)) {
+      if (out[alias] !== undefined && out[canonical] === undefined) {
+        out[canonical] = out[alias];
+        delete out[alias];
+        coerced.push(`${alias}→${canonical}`);
+      }
+    }
+
+    for (const hexKey of ["primaryHex", "secondaryHex", "tertiaryHex", "neutralHex", "accentHex"]) {
+      const v = out[hexKey];
+      if (typeof v === "string") {
+        const t = v.trim();
+        if (/^[0-9a-fA-F]{6}$/.test(t) || /^[0-9a-fA-F]{3}$/.test(t)) {
+          out[hexKey] = `#${t}`;
+          coerced.push(hexKey);
+        }
+      }
+    }
+
+    for (const numKey of [
+      "baseFontSizePx",
+      "borderWidthPx",
+      "controlRadiusPx",
+      "buttonRadiusPx",
+      "cardRadiusPx",
+      "glassBlurPx",
+      "iconStrokeWidth",
+      "iconSizePx",
+      "colorCount",
+      "controlHeightPx",
+      "surfaceLightnessOffset",
+    ]) {
+      const v = out[numKey];
+      if (typeof v === "string") {
+        const n = parseFloat(v.replace(/px$/i, "").trim());
+        if (Number.isFinite(n)) {
+          out[numKey] = n;
+          coerced.push(numKey);
+        }
+      }
+    }
+
+    if (typeof out.headingWeight === "number") {
+      out.headingWeight = String(out.headingWeight);
+      coerced.push("headingWeight");
+    }
+    if (typeof out.primaryStepUsed === "number") {
+      out.primaryStepUsed = String(out.primaryStepUsed);
+    }
+    if (typeof out.secondaryStepUsed === "number") {
+      out.secondaryStepUsed = String(out.secondaryStepUsed);
+    }
+    if (typeof out.tertiaryStepUsed === "number") {
+      out.tertiaryStepUsed = String(out.tertiaryStepUsed);
+    }
+
+    if (out.density === "normal" || out.density === "default") {
+      out.density = "comfortable";
+      coerced.push("density");
+    } else if (out.density === "relaxed" || out.density === "loose") {
+      out.density = "spacious";
+      coerced.push("density");
+    }
+
+    if (out.shadowSize === "none") {
+      out.hasShadow = false;
+      delete out.shadowSize;
+      coerced.push("shadowSize");
+    }
+
+    for (const k of Object.keys(out)) {
+      if (!(k in DEFAULT_CONFIG) && k !== "name" && k !== "config" && k !== "_vision") {
+        ignored.push(k);
+      }
+    }
+
+    const warnings: string[] = [];
+    if (coerced.length > 0) {
+      warnings.push(`Adjusted: ${coerced.slice(0, 4).join(", ")}${coerced.length > 4 ? "…" : ""}`);
+    }
+    if (ignored.length > 0) {
+      warnings.push(`Ignored unknown: ${ignored.slice(0, 4).join(", ")}${ignored.length > 4 ? ` (+${ignored.length - 4})` : ""}`);
+    }
+    return { normalized: out, warnings };
+  };
+
   const importPresetJson = (
     raw: string
-  ): { ok: boolean; name?: string; summary?: ImportSummary; error?: string } => {
+  ): { ok: boolean; name?: string; summary?: ImportSummary; warnings?: string[]; error?: string } => {
     try {
       if (!raw || !raw.trim()) {
         return { ok: false, error: "Paste CSS, DESIGN.md, JSON, or upload a file before importing." };
@@ -3768,28 +4406,42 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         .trim()
         .replace(/[\u201C\u201D]/g, '"')
         .replace(/[\u2018\u2019]/g, "'");
-      const fenced = normalized.replace(/^```(?:json|uid)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      const fencedMatch = normalized.match(/```(?:json|uid)?\s*([\s\S]*?)```/i);
+      const fenced = (fencedMatch ? fencedMatch[1] : normalized).trim();
 
       let parsed: Record<string, unknown> | null = null;
       let cssSummary: ImportSummary | undefined;
       let cssName: string | undefined;
+      const warnings: string[] = [];
 
-      if (fenced.startsWith("{")) {
-        const firstBrace = fenced.indexOf("{");
-        const lastBrace = fenced.lastIndexOf("}");
-        const jsonSlice = (
-          firstBrace !== -1 && lastBrace > firstBrace
-            ? fenced.slice(firstBrace, lastBrace + 1)
-            : fenced
-        ).replace(/,\s*([}\]])/g, "$1");
-        parsed = JSON.parse(jsonSlice) as Record<string, unknown>;
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-          return { ok: false, error: "Expected a JSON object." };
+      const firstBrace = fenced.indexOf("{");
+      const lastBrace = fenced.lastIndexOf("}");
+      const looksLikeJson =
+        firstBrace !== -1 &&
+        lastBrace > firstBrace &&
+        (fenced.startsWith("{") || Boolean(fencedMatch));
+
+      if (looksLikeJson) {
+        try {
+          const jsonSlice = fenced
+            .slice(firstBrace, lastBrace + 1)
+            .replace(/\/\*[\s\S]*?\*\//g, "")
+            .replace(/^\s*\/\/.*$/gm, "")
+            .replace(/,\s*([}\]])/g, "$1");
+          const candidate = JSON.parse(jsonSlice) as Record<string, unknown>;
+          if (candidate && typeof candidate === "object" && !Array.isArray(candidate)) {
+            parsed = candidate;
+          }
+        } catch {
+          // Fall back to CSS / DESIGN.md parser if JSON was malformed
+          warnings.push("JSON syntax had issues — fell back to CSS/DESIGN.md parser");
         }
-      } else {
+      }
+
+      if (!parsed) {
         const cssRes = parseCssOrDesignMd(raw);
         if (!cssRes.ok || !cssRes.patch) {
-          return { ok: false, error: cssRes.error ?? "Could not parse CSS or DESIGN.md." };
+          return { ok: false, error: cssRes.error ?? "Could not parse CSS, DESIGN.md, or JSON." };
         }
         parsed = cssRes.patch as Record<string, unknown>;
         cssSummary = cssRes.summary;
@@ -3802,9 +4454,15 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         !Array.isArray(parsed.config)
           ? (parsed.config as Record<string, unknown>)
           : parsed;
-      const cleanCfg = sanitizePartialConfig(rawCfgObj);
+      const { normalized: coercedCfg, warnings: coerceWarnings } = coerceGeminiRawConfig(rawCfgObj);
+      warnings.push(...coerceWarnings);
+
+      const cleanCfg = sanitizePartialConfig(coercedCfg);
       if (Object.keys(cleanCfg).length === 0) {
-        return { ok: false, error: "No valid Des design tokens found in input." };
+        return {
+          ok: false,
+          error: "No valid Des design tokens found. Check that AI returned valid Des JSON or CSS.",
+        };
       }
 
       // Guard: if primaryHex is near-black/charcoal and AI left step at 400/500/600,
@@ -3880,7 +4538,12 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         }
         return next;
       });
-      return { ok: true, name: importedName, summary: cssSummary };
+      return {
+        ok: true,
+        name: importedName,
+        summary: cssSummary,
+        warnings: warnings.length > 0 ? warnings : undefined,
+      };
     } catch {
       return {
         ok: false,
@@ -4455,6 +5118,59 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       root.style.setProperty("--tertiary-soft", effectivePrimarySoft);
       root.style.setProperty("--tertiary-foreground", hexToHslCss(scales.primaryForegroundHex));
     }
+
+    const pickCanvasReadableInk = (
+      scale: ShadeEntry[],
+      preferredHex: string,
+      canvasHex: string
+    ): string => {
+      if (getContrastRatio(preferredHex, canvasHex) >= 4.5) {
+        return hexToHslCss(preferredHex);
+      }
+      const order: ShadeStep[] = isDark
+        ? ["300", "200", "100", "50", "400"]
+        : ["700", "800", "900", "950", "600"];
+      for (const st of order) {
+        const entry = scale.find((e) => e.step === st);
+        if (entry && getContrastRatio(entry.hex, canvasHex) >= 4.5) {
+          return entry.hsl;
+        }
+      }
+      return isDark ? n("100") : n("900");
+    };
+    const effectiveCanvasHex = isDark
+      ? activeCanvasHex
+      : config.canvasPureWhite
+      ? "#FFFFFF"
+      : activeCanvasHex;
+    root.style.setProperty(
+      "--primary-ink",
+      pickCanvasReadableInk(scales.primary, modePrimary.hex, effectiveCanvasHex)
+    );
+    root.style.setProperty(
+      "--secondary-ink",
+      pickCanvasReadableInk(
+        config.colorCount >= 2 ? scales.secondary : scales.neutral,
+        config.colorCount >= 2 ? scales.secondaryActiveHex : hslCssToHex(isDark ? n("300") : n("700")),
+        effectiveCanvasHex
+      )
+    );
+    root.style.setProperty(
+      "--tertiary-ink",
+      pickCanvasReadableInk(
+        config.colorCount === 3
+          ? scales.tertiary
+          : config.colorCount >= 2
+          ? scales.secondary
+          : scales.primary,
+        config.colorCount === 3
+          ? scales.tertiaryActiveHex
+          : config.colorCount >= 2
+          ? scales.secondaryActiveHex
+          : modePrimary.hex,
+        effectiveCanvasHex
+      )
+    );
 
     root.style.setProperty("--ring", isDarkAchromaticPrimary ? p("300") : p("400"));
     root.style.setProperty("--destructive", "4 74% 49%");

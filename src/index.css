@@ -593,18 +593,18 @@ html[data-btn-fill="gradient-blend"]:not([data-grad-primary="false"]) .ds-btn-pr
 html[data-btn-fill="gradient-blend"][data-grad-badges="true"] .ds-badge-primary,
 .ds-btn-explicit-gradient {
   background-image: var(--btn-blend-grad-primary);
-  color: #ffffff;
+  color: hsl(var(--primary-foreground));
   box-shadow: var(--btn-specular-rim), var(--shadow-control);
 }
 html[data-btn-fill="gradient-blend"]:not([data-grad-secondary="false"]) .ds-btn-secondary,
 html[data-btn-fill="gradient-blend"][data-grad-badges="true"] .ds-badge-secondary {
   background-image: var(--btn-blend-grad-secondary);
-  color: #ffffff;
+  color: hsl(var(--secondary-foreground));
   box-shadow: var(--btn-specular-rim), var(--shadow-control);
 }
 html[data-btn-fill="gradient-blend"]:not([data-grad-secondary="false"]) .ds-btn-tertiary {
   background-image: var(--btn-blend-grad-tertiary);
-  color: #ffffff;
+  color: hsl(var(--tertiary-foreground));
   box-shadow: var(--btn-specular-rim), var(--shadow-control);
 }
 html[data-btn-fill="gradient-blend"][data-grad-destructive="true"] .ds-btn-destructive {
@@ -708,18 +708,18 @@ html[data-btn-fill="ai-aurora"]:not([data-grad-primary="false"]) .ds-btn-primary
 html[data-btn-fill="ai-aurora"][data-grad-badges="true"] .ds-badge-primary,
 .ds-btn-explicit-aurora {
   background-image: var(--btn-aurora-grad-primary);
-  color: #ffffff;
+  color: hsl(var(--primary-foreground));
   box-shadow: var(--btn-specular-rim), var(--shadow-control);
 }
 html[data-btn-fill="ai-aurora"]:not([data-grad-secondary="false"]) .ds-btn-secondary,
 html[data-btn-fill="ai-aurora"][data-grad-badges="true"] .ds-badge-secondary {
   background-image: var(--btn-aurora-grad-secondary);
-  color: #ffffff;
+  color: hsl(var(--secondary-foreground));
   box-shadow: var(--btn-specular-rim), var(--shadow-control);
 }
 html[data-btn-fill="ai-aurora"]:not([data-grad-secondary="false"]) .ds-btn-tertiary {
   background-image: var(--btn-aurora-grad-tertiary);
-  color: #ffffff;
+  color: hsl(var(--tertiary-foreground));
   box-shadow: var(--btn-specular-rim), var(--shadow-control);
 }
 html[data-btn-fill="ai-aurora"][data-grad-destructive="true"] .ds-btn-destructive {
@@ -854,4 +854,17 @@ html[data-btn-glow="vivid"] .ds-btn-destructive {
 
 .ds-pop-in {
   animation: ds-pop-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-pop-in,
+  .ds-progress-indeterminate,
+  .animate-pulse {
+    animation: none !important;
+  }
+  .transition-transform,
+  .transition-colors,
+  .transition-all {
+    transition-duration: 0.01ms !important;
+  }
 }

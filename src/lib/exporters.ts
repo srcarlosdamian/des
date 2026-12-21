@@ -63,7 +63,7 @@ const ICON_PACKAGE_MAP: Record<DesignSystemConfig["iconLibrary"], string> = {
   bootstrap: "react-icons/bs",
 };
 
-function resolveExportGeometry(
+export function resolveExportGeometry(
   config: DesignSystemConfig,
   resolvedMode?: "light" | "dark"
 ) {

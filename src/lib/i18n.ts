@@ -741,6 +741,32 @@ const ES_DICT: Record<string, string> = {
   "Auto-completed:": "Autocompletado:",
   "Ignored {count} external CSS vars safely":
     "Se ignoraron {count} variables CSS externas de forma segura",
+
+  // Upstream dev additions (Visual PNG export, format recommendations, auto-fixes warning)
+  "Best for Cursor, Codex, Antigravity & Claude Code. Pair with the Visual PNG below for exact visual fidelity.":
+    "Ideal para Cursor, Codex, Antigravity y Claude Code. Combínalo con el PNG visual de abajo para máxima fidelidad.",
+  "Best for Gemini, ChatGPT, Lovable & v0. Paste this prompt and attach the Visual PNG below.":
+    "Ideal para Gemini, ChatGPT, Lovable y v0. Pega este prompt y adjunta el PNG visual de abajo.",
+  "Self-contained interactive styleguide ready to open in any browser or share with your team.":
+    "Guía de estilos interactiva autocontenida lista para abrir en cualquier navegador o compartir con tu equipo.",
+  "Drop directly into globals.css (:root + .dark) for Tailwind v3/v4 or vanilla CSS.":
+    "Pégalo directamente en globals.css (:root + .dark) para Tailwind v3/v4 o CSS puro.",
+  "W3C-compatible tokens JSON ready for Figma Variables or Tokens Studio.":
+    "JSON de tokens compatible con W3C listo para Figma Variables o Tokens Studio.",
+  "Portable Des snapshot to reload or share this exact preset anytime.":
+    "Instantánea portátil de Des para recargar o compartir este preset exacto en cualquier momento.",
+  "Structured JSON tokens for custom build pipelines and scripts.":
+    "Tokens JSON estructurados para flujos de compilación y scripts personalizados.",
+  "Could not generate Visual PNG": "No se pudo generar el PNG visual",
+  "Visual PNG (L+D)": "PNG visual (C+O)",
+  "Visual PNG copied to clipboard": "PNG visual copiado al portapapeles",
+  "Clipboard image unsupported here — downloaded PNG instead":
+    "El portapapeles de imágenes no está soportado aquí — se descargó el PNG en su lugar",
+  "Could not copy image (try Download Visual PNG)":
+    "No se pudo copiar la imagen (intenta descargar el PNG visual)",
+  "Copy PNG": "Copiar PNG",
+  "Imported with auto-fixes: {warnings}":
+    "Importado con correcciones automáticas: {warnings}",
 };
 
 export function tr(lang: AppLanguage, en: string): string {
