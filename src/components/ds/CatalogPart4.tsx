@@ -248,7 +248,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                             borderWidth: "var(--control-border-width)",
                             backgroundColor: "var(--input-bg)",
                           }}
-                          className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 text-xs focus:outline-none focus:border-primary"
+                          className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 text-xs focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-ring"
                         />
                       </div>
                       <div className="space-y-1">
@@ -262,7 +262,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                             borderWidth: "var(--control-border-width)",
                             backgroundColor: "var(--input-bg)",
                           }}
-                          className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 font-mono text-xs focus:outline-none focus:border-primary"
+                          className="w-full h-9 px-3 rounded-control border-solid border-foreground/15 font-mono text-xs focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-ring"
                         />
                       </div>
                     </div>

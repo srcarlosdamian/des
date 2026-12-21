@@ -1379,7 +1379,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                               borderWidth: "var(--control-border-width)",
                               backgroundColor: "var(--input-bg)",
                             }}
-                            className="h-7 ps-2.5 pe-7 rounded-control border-solid border-foreground/15 text-xs font-mono appearance-none cursor-pointer focus:outline-none focus:border-primary"
+                            className="h-7 ps-2.5 pe-7 rounded-control border-solid border-foreground/15 text-xs font-mono appearance-none cursor-pointer focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <option value="10">10</option>
                             <option value="25">25</option>
@@ -1511,7 +1511,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                             borderWidth: "var(--control-border-width)",
                             backgroundColor: "var(--input-bg)",
                           }}
-                          className="col-span-2 h-7 px-2.5 rounded-control border-solid border-foreground/15 font-mono text-[11px] focus:outline-none focus:border-primary"
+                          className="col-span-2 h-7 px-2.5 rounded-control border-solid border-foreground/15 font-mono text-[11px] focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-ring"
                         />
                       </div>
                     ))}
@@ -1924,7 +1924,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                                   borderWidth: "var(--control-border-width)",
                                   backgroundColor: "var(--input-bg)",
                                 }}
-                                className="w-full h-8 px-3 rounded-control border-solid border-foreground/15 text-xs focus:outline-none focus:border-primary"
+                                className="w-full h-8 px-3 rounded-control border-solid border-foreground/15 text-xs focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-ring"
                               />
                             )}
                           </div>
@@ -1957,7 +1957,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                         borderWidth: "var(--control-border-width)",
                         backgroundColor: "var(--input-bg)",
                       }}
-                      className="w-full min-h-[72px] px-3 py-2 rounded-control border-solid border-foreground/15 text-xs focus:outline-none focus:border-primary"
+                      className="w-full min-h-[72px] px-3 py-2 rounded-control border-solid border-foreground/15 text-xs focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-ring"
                     />
                   </div>
                 )}
