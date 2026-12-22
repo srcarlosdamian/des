@@ -31,13 +31,18 @@ import {
 } from "@/lib/colorEngine";
 import { buildAiPresetSchemaBlock } from "@/lib/configSchema";
 import { parseCssOrDesignMd } from "@/lib/cssImporter";
-import {
-  buildExportArtifact,
-  type ExportDelivery,
-  type ExportFormat,
-  type ExportScope,
+import type {
+  ExportDelivery,
+  ExportFormat,
+  ExportScope,
 } from "@/lib/exporters";
-import { ensureFontLoaded, FONT_CATALOG, getFontSupportedWeights } from "@/lib/fontCatalog";
+import {
+  ensureFontLoaded,
+  getFontSupportedWeights,
+  hasFontEntry,
+  type FontEntry,
+} from "@/lib/fontLoader";
+import { loadFontCatalog } from "@/lib/fontCatalog";
 import { ALL_CATALOG_ITEMS } from "@/components/ds/CatalogRegistry";
 import {
   ICON_CATEGORIES,
@@ -839,9 +844,67 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
     }
   };
 
+  const [fontCatalog, setFontCatalog] = useState<FontEntry[] | null>(null);
+  const [fontCatalogLoading, setFontCatalogLoading] = useState(false);
+  const [exportersMod, setExportersMod] = useState<
+    typeof import("@/lib/exporters") | null
+  >(null);
+
+  const needsUnlistedFontMetadata =
+    !hasFontEntry(config.displayFont) ||
+    !hasFontEntry(config.bodyFont) ||
+    !hasFontEntry(config.monoFont);
+
+  useEffect(() => {
+    if (fontCatalog !== null) return;
+    if (activeTab !== "typography" && !needsUnlistedFontMetadata) return;
+    let cancelled = false;
+    setFontCatalogLoading(true);
+    loadFontCatalog()
+      .then((entries) => {
+        if (cancelled) return;
+        setFontCatalog(entries);
+        setFontCatalogLoading(false);
+        if (needsUnlistedFontMetadata) {
+          ensureFontLoaded(config.displayFont);
+          ensureFontLoaded(config.bodyFont);
+          ensureFontLoaded(config.monoFont);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setFontCatalogLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    activeTab,
+    fontCatalog,
+    needsUnlistedFontMetadata,
+    config.displayFont,
+    config.bodyFont,
+    config.monoFont,
+  ]);
+
+  useEffect(() => {
+    if (activeTab !== "export" || exportersMod !== null) return;
+    let cancelled = false;
+    import("@/lib/exporters")
+      .then((mod) => {
+        if (!cancelled) setExportersMod(mod);
+      })
+      .catch(() => {
+        // ignore; handled on explicit export action
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, exportersMod]);
+
   const fontCounts = useMemo(() => {
+    const entries = fontCatalog ?? [];
     const counts: Record<string, number> = {
-      all: FONT_CATALOG.length,
+      all: entries.length,
       featured: 0,
       fontshare: 0,
       foundry: 0,
@@ -855,16 +918,17 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
       handwriting: 0,
       mono: 0,
     };
-    for (const f of FONT_CATALOG) {
+    for (const f of entries) {
       if (f.featured) counts.featured++;
       counts[f.foundry] = (counts[f.foundry] || 0) + 1;
       counts[f.category] = (counts[f.category] || 0) + 1;
     }
     return counts;
-  }, []);
+  }, [fontCatalog]);
 
   const fontOptions = useMemo<DropdownOption[]>(() => {
-    return FONT_CATALOG.filter((f) => {
+    const entries = fontCatalog ?? [];
+    return entries.filter((f) => {
       if (fontFilterGroup === "all") return true;
       if (fontFilterGroup === "featured") return f.featured;
       if (fontFilterGroup === "fontshare") return f.foundry === "fontshare";
@@ -878,18 +942,19 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
       fontPreview: f.name,
       meta: f.foundryLabel,
     }));
-  }, [fontFilterGroup]);
+  }, [fontCatalog, fontFilterGroup]);
 
   const monoFontOptions = useMemo<DropdownOption[]>(() => {
-    const monos = FONT_CATALOG.filter((f) => f.category === "mono");
-    const others = FONT_CATALOG.filter((f) => f.category !== "mono");
+    const entries = fontCatalog ?? [];
+    const monos = entries.filter((f) => f.category === "mono");
+    const others = entries.filter((f) => f.category !== "mono");
     return [...monos, ...others].map((f) => ({
       value: f.name,
       label: f.name,
       fontPreview: f.name,
       meta: f.category === "mono" ? "Mono" : f.foundryLabel,
     }));
-  }, []);
+  }, [fontCatalog]);
 
   const filteredPreviewIcons = useMemo(() => {
     if (config.iconCategory === "all") return UNIVERSAL_ICONS.slice(0, 18);
@@ -902,8 +967,8 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
       : tr(lang, RIGHT_TABS.find((t) => t.id === activeTab)?.label ?? "Settings");
 
   const exportArtifact = useMemo(() => {
-    if (activeTab !== "export") return null;
-    return buildExportArtifact(
+    if (activeTab !== "export" || !exportersMod) return null;
+    return exportersMod.buildExportArtifact(
       config,
       scales,
       exportFormat,
@@ -911,7 +976,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
       includedComponentIds,
       resolvedMode
     );
-  }, [activeTab, config, scales, exportFormat, exportScope, includedComponentIds, resolvedMode]);
+  }, [activeTab, exportersMod, config, scales, exportFormat, exportScope, includedComponentIds, resolvedMode]);
 
   const handleRunExport = async () => {
     if (exportDelivery === "share") {
@@ -928,9 +993,15 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
       setTimeout(() => setExportDone(false), 1400);
       return;
     }
+    if (exportDelivery === "preview") {
+      onOpenPreviewModal?.(exportFormat, exportScope, includedComponentIds);
+      return;
+    }
+    const mod = exportersMod ?? (await import("@/lib/exporters"));
+    if (!exportersMod) setExportersMod(mod);
     const artifact =
       exportArtifact ??
-      buildExportArtifact(
+      mod.buildExportArtifact(
         config,
         scales,
         exportFormat,
@@ -938,10 +1009,6 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
         includedComponentIds,
         resolvedMode
       );
-    if (exportDelivery === "preview") {
-      onOpenPreviewModal?.(exportFormat, exportScope, includedComponentIds);
-      return;
-    }
     if (exportDelivery === "copy") {
       await copyToClipboard(artifact.content);
       setExportDone(true);
@@ -1778,6 +1845,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 </button>
                 {openFontSection === "families" && (
                   <div className="pb-3.5 pt-1 px-1 space-y-2.5">
+                    {fontCatalogLoading && !fontCatalog ? (
+                      <div className="py-4 text-center text-[11px] font-mono text-muted-foreground">
+                        Loading font catalog...
+                      </div>
+                    ) : (
+                      <>
                     <MinimalDropdown
                       label={tr(lang, "Category")}
                       value={fontFilterGroup}
@@ -1880,6 +1953,8 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       searchPlaceholder={tr(lang, "Search mono font...")}
                       onChange={(font) => updateConfig({ monoFont: font })}
                     />
+                      </>
+                    )}
                   </div>
                 )}
               </div>
@@ -3268,6 +3343,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
           )}
 
           {/* 7. EXPORT */}
+          {activeTab === "export" && !exportArtifact && (
+            <div className="py-8 text-center text-xs font-mono text-muted-foreground">
+              Loading export tools...
+            </div>
+          )}
           {activeTab === "export" && exportArtifact && (
             <>
               <div className="space-y-1">

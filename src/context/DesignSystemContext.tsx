@@ -13,7 +13,7 @@ import {
   type ShadeEntry,
   type ShadeStep,
 } from "@/lib/colorEngine";
-import { ensureFontLoaded } from "@/lib/fontCatalog";
+import { ensureFontLoaded } from "@/lib/fontLoader";
 import { parseCssOrDesignMd, type ImportSummary } from "@/lib/cssImporter";
 import type { IconCategoryKey } from "@/components/ds/LiveIcon";
 import {
