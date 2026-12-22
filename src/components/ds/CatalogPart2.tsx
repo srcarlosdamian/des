@@ -1385,7 +1385,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                       backgroundColor: "var(--input-bg)",
                     }}
                     className={cn(
-                      "input-group-shell flex items-center h-9 rounded-control border-solid border-foreground/15 overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 transition-colors",
+                      "input-group-shell ds-field-control flex items-center h-9 rounded-control border-solid border-foreground/15 overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 transition-colors",
                       inputStatus === "focus" && "border-primary ring-2 ring-primary/25",
                       inputStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20",
                       inputStatus === "disabled" && "opacity-45 pointer-events-none"
@@ -1425,7 +1425,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                       backgroundColor: "var(--input-bg)",
                     }}
                     className={cn(
-                      "input-group-shell flex items-center h-9 px-3 gap-2 rounded-control border-solid border-foreground/15 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 transition-colors",
+                      "input-group-shell ds-field-control flex items-center h-9 px-3 gap-2 rounded-control border-solid border-foreground/15 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 transition-colors",
                       inputStatus === "disabled" && "opacity-45 pointer-events-none"
                     )}
                   >
@@ -1448,7 +1448,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                       backgroundColor: "var(--input-bg)",
                     }}
                     className={cn(
-                      "input-group-shell rounded-control border-solid border-foreground/15 overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 transition-colors",
+                      "input-group-shell ds-field-control rounded-control border-solid border-foreground/15 overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 transition-colors",
                       inputStatus === "disabled" && "opacity-45 pointer-events-none"
                     )}
                   >

@@ -259,7 +259,7 @@ export const Select: React.FC<{
           backgroundColor: "var(--input-bg)",
         }}
         className={cn(
-          "w-full rounded-control border-solid border-foreground/15 text-foreground flex items-center justify-between gap-2 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors cursor-pointer",
+          "ds-field-control w-full rounded-control border-solid border-foreground/15 text-foreground flex items-center justify-between gap-2 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors cursor-pointer",
           compact ? "h-7 px-2.5 text-[11px] font-medium" : "h-9 px-3 text-sm"
         )}
       >

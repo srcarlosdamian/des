@@ -1054,7 +1054,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     disabled={tabsDisabled}
                     onClick={() => setTabVal(t.id)}
                     className={cn(
-                      "font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer",
+                      "ds-tab font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer",
                       tabsVariant === "pill" && "px-3 py-1.5 rounded-item",
                       tabsVariant === "pill" &&
                         (active
