@@ -3341,7 +3341,14 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   const next = v as ExportUseCase;
                   setExportUseCase(next);
                   if (next === "code-agent") {
-                    setExportFormat("md");
+                    if (
+                      exportFormat !== "md" &&
+                      exportFormat !== "cursor" &&
+                      exportFormat !== "claude" &&
+                      exportFormat !== "agents"
+                    ) {
+                      setExportFormat("md");
+                    }
                     setExportScope("full");
                     setIncludedComponentIds(CORE_COMPONENT_IDS);
                     setExportDelivery("download");
@@ -3364,11 +3371,47 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 }}
               />
 
+              {exportUseCase === "code-agent" && (
+                <div className="space-y-1">
+                  <label className="block text-[11px] font-medium text-muted-foreground">
+                    Agent rule target
+                  </label>
+                  <div className="grid grid-cols-4 gap-1 p-1 rounded-control bg-muted/70">
+                    {(
+                      [
+                        { value: "md", label: "DESIGN", title: "DESIGN.md" },
+                        { value: "cursor", label: "Cursor", title: ".cursor/rules/design-system.mdc" },
+                        { value: "claude", label: "Claude", title: "CLAUDE.md" },
+                        { value: "agents", label: "Codex", title: "AGENTS.md" },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        title={opt.title}
+                        onClick={() => setExportFormat(opt.value)}
+                        className={cn(
+                          "h-7 px-1 rounded-sm text-[11px] font-medium transition-colors cursor-pointer truncate",
+                          exportFormat === opt.value
+                            ? "bg-background text-foreground shadow-control"
+                            : "text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <MinimalDropdown
                 label={tr(lang, "Format")}
                 value={exportFormat}
                 options={[
                   { value: "md", label: tr(lang, "DESIGN.md (Agents)"), meta: ".md" },
+                  { value: "cursor", label: "IDE Rule", meta: ".mdc" },
+                  { value: "claude", label: "Agent Instructions", meta: "CLAUDE.md" },
+                  { value: "agents", label: "Project Agents", meta: "AGENTS.md" },
                   { value: "prompt", label: tr(lang, "Chat AI Prompt"), meta: ".txt" },
                   { value: "html", label: tr(lang, "HTML Design System"), meta: ".html" },
                   { value: "css", label: tr(lang, "CSS Variables"), meta: ".css" },
@@ -3377,8 +3420,18 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   { value: "uid", label: tr(lang, "Des Preset (.uid)"), meta: ".uid" },
                 ]}
                 onChange={(v) => {
-                  setExportFormat(v as ExportFormat);
-                  setExportUseCase("custom");
+                  const nextFmt = v as ExportFormat;
+                  setExportFormat(nextFmt);
+                  if (
+                    nextFmt === "md" ||
+                    nextFmt === "cursor" ||
+                    nextFmt === "claude" ||
+                    nextFmt === "agents"
+                  ) {
+                    setExportUseCase("code-agent");
+                  } else {
+                    setExportUseCase("custom");
+                  }
                 }}
               />
               <p className="text-[11px] leading-snug text-muted-foreground -mt-1.5">
@@ -3416,7 +3469,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     onClick={() => setIncludeOpen((o) => !o)}
                     className="flex-1 min-w-0 text-left text-xs font-medium text-foreground truncate cursor-pointer"
                   >
-                    {exportFormat === "css"
+                    {exportFormat === "cursor" ||
+                    exportFormat === "claude" ||
+                    exportFormat === "agents"
+                      ? "Compact rules + Tailwind v4"
+                      : exportFormat === "css"
                       ? exportScope === "compact"
                         ? tr(lang, "Active tokens only")
                         : tr(lang, "Full 50–950 scales")
@@ -3524,7 +3581,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     {exportScope === "full" &&
                       exportFormat !== "css" &&
                       exportFormat !== "figma" &&
-                      exportFormat !== "uid" && (
+                      exportFormat !== "uid" &&
+                      exportFormat !== "cursor" &&
+                      exportFormat !== "claude" &&
+                      exportFormat !== "agents" && (
                         <div className="space-y-2 border-t border-border/60 pt-2.5">
                           <div className="flex items-center justify-between">
                             <span className="text-[11px] font-medium text-muted-foreground">

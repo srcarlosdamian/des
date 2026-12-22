@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   ALL_COLOR_SCALES,
   clampNeutralHex,
@@ -3684,6 +3684,9 @@ interface DesignSystemContextValue {
   config: DesignSystemConfig;
   resolvedMode: "light" | "dark";
   scales: ComputedScales;
+  isSharedPreview: boolean;
+  saveSharedPreview: () => void;
+  restoreSavedStudio: () => void;
   updateConfig: (partial: Partial<DesignSystemConfig>) => void;
   applyPreset: (presetId: string) => void;
   importPresetJson: (raw: string) => {
@@ -3707,19 +3710,93 @@ export function sanitizePartialConfig(
   return sanitizeConfigRecord(raw);
 }
 
+function resolveBasePresetConfig(presetId: string): DesignSystemConfig | null {
+  const preset = DESIGN_PRESETS.find((p) => p.id === presetId);
+  if (!preset) return null;
+  return {
+    ...DEFAULT_CONFIG,
+    ...preset.config,
+    presetMode: toPresetMode(preset.config.mode),
+    mode: "preset",
+    presetId: preset.id,
+  };
+}
+
+function computeConfigDiff(
+  config: DesignSystemConfig,
+  base: DesignSystemConfig
+): Record<string, unknown> {
+  const diff: Record<string, unknown> = {};
+  for (const key of Object.keys(config) as (keyof DesignSystemConfig)[]) {
+    const val = config[key];
+    if (val !== undefined && val !== base[key]) {
+      diff[key] = val;
+    }
+  }
+  return diff;
+}
+
+function buildCompactSharePayload(config: DesignSystemConfig): {
+  v: 2;
+  p?: string;
+  d?: Record<string, unknown>;
+} {
+  const defaultDiff = computeConfigDiff(config, DEFAULT_CONFIG);
+  let bestPayload: { v: 2; p?: string; d?: Record<string, unknown> } = {
+    v: 2,
+    ...(Object.keys(defaultDiff).length > 0 ? { d: defaultDiff } : {}),
+  };
+  let bestLen = JSON.stringify(bestPayload).length;
+
+  const tryPreset = (presetId: string) => {
+    const base = resolveBasePresetConfig(presetId);
+    if (!base) return;
+    const diff = computeConfigDiff(config, base);
+    const candidate: { v: 2; p?: string; d?: Record<string, unknown> } = {
+      v: 2,
+      p: presetId,
+      ...(Object.keys(diff).length > 0 ? { d: diff } : {}),
+    };
+    const len = JSON.stringify(candidate).length;
+    if (len < bestLen) {
+      bestLen = len;
+      bestPayload = candidate;
+    }
+  };
+
+  if (config.presetId && config.presetId !== "custom") {
+    tryPreset(config.presetId);
+  }
+  if (Object.keys(defaultDiff).length > 0) {
+    for (const preset of DESIGN_PRESETS) {
+      if (preset.id !== config.presetId) {
+        tryPreset(preset.id);
+      }
+    }
+  }
+
+  return bestPayload;
+}
+
 export function encodeShareConfigUrl(
   config: DesignSystemConfig,
   exportFormat?: string,
   exportScope?: "full" | "tokens" | "compact",
   includedComponentIds?: string[],
-  totalComponentCount?: number
+  totalComponentCount?: number,
+  baseUrl?: string
 ): string {
-  const payload = JSON.stringify(config);
+  const payload = JSON.stringify(buildCompactSharePayload(config));
   const bytes = new TextEncoder().encode(payload);
   let bin = "";
   for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
   const b64 = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  const url = new URL(window.location.href);
+  const href =
+    baseUrl ??
+    (typeof window !== "undefined"
+      ? window.location.href
+      : "https://srcarlosdamian.github.io/des/");
+  const url = new URL(href);
   url.searchParams.set("s", b64);
   if (exportFormat) {
     url.searchParams.set("export", exportFormat);
@@ -3741,12 +3818,8 @@ export function encodeShareConfigUrl(
   return url.toString();
 }
 
-export function decodeShareConfigFromLocation(): Partial<DesignSystemConfig> | null {
-  if (typeof window === "undefined") return null;
+export function decodeShareConfigParam(raw: string): Partial<DesignSystemConfig> | null {
   try {
-    const params = new URLSearchParams(window.location.search);
-    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-    const raw = params.get("s") || hashParams.get("s");
     if (!raw) return null;
     const norm = raw.replace(/-/g, "+").replace(/_/g, "/");
     const padded = norm + "=".repeat((4 - (norm.length % 4)) % 4);
@@ -3756,16 +3829,81 @@ export function decodeShareConfigFromLocation(): Partial<DesignSystemConfig> | n
     const json = new TextDecoder().decode(bytes);
     const parsed = JSON.parse(json) as Record<string, unknown>;
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+
+    if (parsed.v === 2) {
+      const basePreset =
+        typeof parsed.p === "string" ? resolveBasePresetConfig(parsed.p) : null;
+      const base: DesignSystemConfig = basePreset ?? { ...DEFAULT_CONFIG };
+      const rawDelta =
+        parsed.d && typeof parsed.d === "object" && !Array.isArray(parsed.d)
+          ? (parsed.d as Record<string, unknown>)
+          : {};
+      const sanitizedDelta = sanitizePartialConfig(rawDelta);
+      return {
+        ...base,
+        ...sanitizedDelta,
+      };
+    }
+
     return sanitizePartialConfig(parsed);
   } catch {
     return null;
   }
 }
 
+export function decodeShareConfigFromLocation(): Partial<DesignSystemConfig> | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const raw = params.get("s") || hashParams.get("s");
+    if (!raw) return null;
+    return decodeShareConfigParam(raw);
+  } catch {
+    return null;
+  }
+}
+
+function loadSavedConfigFromStorage(): DesignSystemConfig {
+  try {
+    for (const k of Object.keys(localStorage)) {
+      if (k.startsWith("des_") && k !== STORAGE_KEY) {
+        localStorage.removeItem(k);
+      }
+    }
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Record<string, unknown>;
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        if (parsed.presetId === "carlosdamian.com-preset") {
+          parsed.presetId = "des-preset";
+        }
+        const sanitized = sanitizePartialConfig(parsed);
+        const presetId = typeof parsed.presetId === "string" ? parsed.presetId : "custom";
+        const pm = DESIGN_PRESETS.find((pr) => pr.id === presetId)?.config.mode;
+        const fallbackPresetMode = pm === "dark" || pm === "light" ? pm : "light";
+        return {
+          ...DEFAULT_CONFIG,
+          ...sanitized,
+          presetId,
+          presetMode: sanitized.presetMode ?? fallbackPresetMode,
+          mode: sanitized.mode ?? "preset",
+        };
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return DEFAULT_CONFIG;
+}
+
 export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [config, setConfig] = useState<DesignSystemConfig>(() => {
+  const [initialState] = useState<{
+    config: DesignSystemConfig;
+    isSharedPreview: boolean;
+  }>(() => {
     const shared = decodeShareConfigFromLocation();
     if (shared) {
       const hydrated: DesignSystemConfig = {
@@ -3775,52 +3913,65 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         mode: shared.mode ?? "preset",
         presetId: shared.presetId ?? "custom",
       };
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(hydrated));
-        const cleanUrl = new URL(window.location.href);
-        cleanUrl.searchParams.delete("s");
-        if (cleanUrl.hash.includes("s=")) {
-          const hp = new URLSearchParams(cleanUrl.hash.replace(/^#/, ""));
-          hp.delete("s");
-          cleanUrl.hash = hp.toString() ? `#${hp.toString()}` : "";
-        }
-        window.history.replaceState({}, "", cleanUrl.toString());
-      } catch {
-        // ignore
-      }
-      return hydrated;
+      return { config: hydrated, isSharedPreview: true };
     }
+    return { config: loadSavedConfigFromStorage(), isSharedPreview: false };
+  });
+
+  const [config, setConfig] = useState<DesignSystemConfig>(initialState.config);
+  const [isSharedPreview, setIsSharedPreview] = useState<boolean>(
+    initialState.isSharedPreview
+  );
+  const isSharedPreviewRef = useRef<boolean>(initialState.isSharedPreview);
+  isSharedPreviewRef.current = isSharedPreview;
+
+  useEffect(() => {
+    if (!initialState.isSharedPreview || typeof window === "undefined") return;
     try {
-      for (const k of Object.keys(localStorage)) {
-        if (k.startsWith("des_") && k !== STORAGE_KEY) {
-          localStorage.removeItem(k);
-        }
+      const cleanUrl = new URL(window.location.href);
+      let changed = false;
+      if (cleanUrl.searchParams.has("s")) {
+        cleanUrl.searchParams.delete("s");
+        changed = true;
       }
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Record<string, unknown>;
-        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-          if (parsed.presetId === "carlosdamian.com-preset") {
-            parsed.presetId = "des-preset";
-          }
-          const sanitized = sanitizePartialConfig(parsed);
-          const presetId = typeof parsed.presetId === "string" ? parsed.presetId : "custom";
-          const pm = DESIGN_PRESETS.find((pr) => pr.id === presetId)?.config.mode;
-          const fallbackPresetMode = pm === "dark" || pm === "light" ? pm : "light";
-          return {
-            ...DEFAULT_CONFIG,
-            ...sanitized,
-            presetId,
-            presetMode: sanitized.presetMode ?? fallbackPresetMode,
-            mode: sanitized.mode ?? "preset",
-          };
-        }
+      if (cleanUrl.hash.includes("s=")) {
+        const hp = new URLSearchParams(cleanUrl.hash.replace(/^#/, ""));
+        hp.delete("s");
+        cleanUrl.hash = hp.toString() ? `#${hp.toString()}` : "";
+        changed = true;
+      }
+      if (changed) {
+        window.history.replaceState({}, "", cleanUrl.toString());
       }
     } catch {
       // ignore
     }
-    return DEFAULT_CONFIG;
-  });
+  }, [initialState.isSharedPreview]);
+
+  const persistConfig = (next: DesignSystemConfig) => {
+    if (isSharedPreviewRef.current) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  };
+
+  const saveSharedPreview = () => {
+    isSharedPreviewRef.current = false;
+    setIsSharedPreview(false);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+    } catch {
+      // ignore
+    }
+  };
+
+  const restoreSavedStudio = () => {
+    isSharedPreviewRef.current = false;
+    setIsSharedPreview(false);
+    setConfig(loadSavedConfigFromStorage());
+  };
 
   const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() => {
     if (typeof window === "undefined" || !window.matchMedia) return true;
@@ -3933,11 +4084,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         next.tertiaryHex = derived.tertiaryHex;
       }
 
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // ignore
-      }
+      persistConfig(next);
       return next;
     });
   };
@@ -3955,11 +4102,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         mode: "preset",
         presetId: preset.id,
       };
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // ignore
-      }
+      persistConfig(next);
       return next;
     });
   };
@@ -4205,11 +4348,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
           mode: "preset",
           presetId: "custom",
         };
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        } catch {
-          // ignore
-        }
+        persistConfig(next);
         return next;
       });
       return {
@@ -4260,11 +4399,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         };
       }
 
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // ignore
-      }
+      persistConfig(next);
       return next;
     });
   };
@@ -4285,11 +4420,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
             ...DEFAULT_CONFIG,
             language: prev.language,
           };
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // ignore
-      }
+      persistConfig(next);
       return next;
     });
   };
@@ -4613,6 +4744,9 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
         config,
         resolvedMode,
         scales,
+        isSharedPreview,
+        saveSharedPreview,
+        restoreSavedStudio,
         updateConfig,
         applyPreset,
         importPresetJson,

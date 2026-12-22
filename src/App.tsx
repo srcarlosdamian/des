@@ -1,6 +1,6 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import * as Sentry from "@sentry/react";
-import { Toaster } from "sonner";
+import { toast, Toaster } from "sonner";
 import { DesignSystemProvider, useDesignSystem } from "@/context/DesignSystemContext";
 import { RouterProvider, RouteLink, useRouter } from "@/lib/router";
 import { LeftDocsNav } from "@/components/studio/LeftDocsNav";
@@ -14,7 +14,11 @@ import { ComponentsIndexView } from "@/components/ds/ComponentsIndexView";
 import { TestView } from "@/components/ds/TestView";
 import { StylesView } from "@/components/ds/StylesView";
 import { ComponentDetailView } from "@/components/ds/ComponentDetailView";
-import type { ExportFormat, ExportScope } from "@/lib/exporters";
+import {
+  VALID_EXPORT_FORMATS,
+  type ExportFormat,
+  type ExportScope,
+} from "@/lib/exporters";
 import { tr, trFormat, type AppLanguage } from "@/lib/i18n";
 
 class ViewErrorBoundary extends React.Component<
@@ -112,7 +116,13 @@ class ViewErrorBoundary extends React.Component<
 
 const StudioWorkspace: React.FC = () => {
   const { pathname } = useRouter();
-  const { config, resolvedMode } = useDesignSystem();
+  const {
+    config,
+    resolvedMode,
+    isSharedPreview,
+    saveSharedPreview,
+    restoreSavedStudio,
+  } = useDesignSystem();
   const lang = config.language;
   const mainRef = useRef<HTMLElement>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -125,7 +135,7 @@ const StudioWorkspace: React.FC = () => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const exp = params.get("export") as ExportFormat | null;
-      const validFormats = new Set<ExportFormat>(["md", "html", "css", "json", "figma", "uid", "prompt"]);
+      const validFormats = new Set<ExportFormat>(VALID_EXPORT_FORMATS);
       const validScopes = new Set<ExportScope>(["full", "tokens", "compact"]);
       const rawScope = params.get("scope") as ExportScope | null;
       const parsedScope: ExportScope = rawScope && validScopes.has(rawScope) ? rawScope : "full";
@@ -243,14 +253,62 @@ const StudioWorkspace: React.FC = () => {
   }, [componentMatch, isStyles, styleSection, isComponentsIndex, isTestView, isUnknownRoute, lang]);
 
   return (
-    <div className="h-dvh w-full overflow-hidden flex bg-background text-foreground relative">
-      {/* Mobile-only floating sidebar trigger (no top header bar) */}
-      <button
-        type="button"
-        onClick={() => setMobileNavOpen((o) => !o)}
-        className="lg:hidden fixed top-3.5 start-3.5 z-30 h-8 w-8 rounded-item bg-sidebar/90 backdrop-blur-sm shadow-control flex items-center justify-center text-foreground cursor-pointer"
-        aria-label={tr(lang, "Toggle navigation")}
-      >
+    <div className="h-dvh w-full overflow-hidden flex flex-col bg-background text-foreground relative">
+      {isSharedPreview && (
+        <div
+          role="status"
+          className="shrink-0 z-40 w-full border-b border-border bg-muted/85 backdrop-blur-sm px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary/15 text-primary shrink-0">
+              <LiveIcon name="eye" size={12} scaleWithSystem={false} />
+            </span>
+            <p className="text-foreground truncate">
+              Previewing shared system{" "}
+              <span className="font-semibold">{config.systemName}</span>
+              <span className="hidden sm:inline text-muted-foreground">
+                {" "}
+                — your saved studio is untouched.
+              </span>
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                saveSharedPreview();
+                toast.success(`Saved "${config.systemName}" to your studio`);
+              }}
+              className="h-7 px-2.5 rounded-button bg-primary text-primary-foreground text-xs font-medium inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer"
+            >
+              <LiveIcon name="check" size={12} scaleWithSystem={false} />
+              <span>Save to my studio</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                restoreSavedStudio();
+                toast.success("Restored your saved studio");
+              }}
+              className="h-7 px-2.5 rounded-button border border-border bg-background/80 text-foreground text-xs font-medium inline-flex items-center gap-1.5 hover:bg-muted transition-colors cursor-pointer"
+            >
+              <LiveIcon name="rotate-ccw" size={12} scaleWithSystem={false} />
+              <span>Restore my studio</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="flex-1 min-h-0 w-full overflow-hidden flex relative">
+        {/* Mobile-only floating sidebar trigger (no top header bar) */}
+        <button
+          type="button"
+          onClick={() => setMobileNavOpen((o) => !o)}
+          className={`lg:hidden fixed start-3.5 z-30 h-8 w-8 rounded-item bg-sidebar/90 backdrop-blur-sm shadow-control flex items-center justify-center text-foreground cursor-pointer ${
+            isSharedPreview ? "top-14" : "top-3.5"
+          }`}
+          aria-label={tr(lang, "Toggle navigation")}
+        >
         <LiveIcon
           name={mobileNavOpen ? "x" : "menu"}
           size={15}
@@ -352,12 +410,13 @@ const StudioWorkspace: React.FC = () => {
         <BodyInspectorHelper mainRef={mainRef} />
       </div>
 
-      {/* Right Collapsible Configurator Rail & Bottom Export Tab */}
-      <RightSettingsDock
-        onOpenPreviewModal={(format, scope, includedComponentIds) =>
-          setExportModalState({ open: true, format, scope, includedComponentIds })
-        }
-      />
+        {/* Right Collapsible Configurator Rail & Bottom Export Tab */}
+        <RightSettingsDock
+          onOpenPreviewModal={(format, scope, includedComponentIds) =>
+            setExportModalState({ open: true, format, scope, includedComponentIds })
+          }
+        />
+      </div>
 
       {/* Optional Code Preview Modal (opened from bottom-right Export tab) */}
       <ExportModal
