@@ -3,7 +3,6 @@ import {
   type DesignSystemConfig,
 } from "@/context/DesignSystemContext";
 import {
-  getCssFontFamilyValue,
   getFontStylesheetUrls,
   getFontSupportedWeights,
 } from "@/lib/fontCatalog";
@@ -1242,13 +1241,11 @@ export function generateAgentRule(
   const iconPackage = ICON_PACKAGE_MAP[config.iconLibrary];
   const { effectiveBorderMode, surfaceBorderPx, controlBorderPx } =
     resolveExportGeometry(config, mode);
-  const surfaces = resolveExportSurfaces(config, scales);
+  const dual = resolveDualModeTokens(config, scales);
   const strictRulesSection = buildStrictComplianceRules(
     config,
-    surfaces,
-    mode,
-    surfaceBorderPx,
-    controlBorderPx
+    dual,
+    mode
   );
   const shadowLabel = config.hasShadow
     ? `${config.shadowSize} (${config.shadowStrength})`

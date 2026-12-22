@@ -40,7 +40,7 @@ const FAQ_ITEMS = [
 ];
 
 export const TestView: React.FC = () => {
-  const { config, scales } = useDesignSystem();
+  const { config } = useDesignSystem();
   const lang = config.language;
   const [viewport, setViewport] = useState<ViewportMode>("desktop");
   const [section, setSection] = useState<TestSection>("all");

@@ -561,7 +561,6 @@ export function buildStandaloneHtmlDocument(
     borderContrast = "balanced",
     inputVariant = "outline-box",
     density = "comfortable",
-    surfaceStyle,
     fillCards,
     fillInputs,
     fillTables,

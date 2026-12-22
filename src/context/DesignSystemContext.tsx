@@ -4,8 +4,6 @@ import {
   clampNeutralHex,
   deriveHarmonyHexes,
   generateScaleFromHex,
-  getContrastRatio,
-  hexToHslCss,
   hexToHslTuple,
   hslToHex,
   resolveAccessiblePair,

@@ -161,7 +161,7 @@ const StudioWorkspace: React.FC = () => {
       const rawComponents = params.get("components");
       let parsedComponents: string[] | undefined;
       if (rawComponents) {
-        const validIds = new Set(ALL_CATALOG_ITEMS.map((item) => item.id));
+        const validIds = new Set<string>(ALL_CATALOG_ITEMS.map((item) => item.id));
         const filtered = rawComponents
           .split(",")
           .map((id) => id.trim())
@@ -439,7 +439,7 @@ const StudioWorkspace: React.FC = () => {
 
       {/* Optional Code Preview Modal (opened from bottom-right Export tab) */}
       {exportModalState.open && (
-        <ViewErrorBoundary resetKey={`export-modal-${exportModalState.format}`}>
+        <ViewErrorBoundary resetKey={`export-modal-${exportModalState.format}`} lang={lang}>
           <Suspense fallback={null}>
             <ExportModal
               open={exportModalState.open}
