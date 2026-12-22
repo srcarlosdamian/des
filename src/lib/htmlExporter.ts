@@ -30,7 +30,7 @@ function renderComponentDemoHtml(
   comp: CatalogItem,
   config: DesignSystemConfig
 ): string {
-  switch (comp.id) {
+  switch (comp.id as string) {
     case "accordion":
       return `<div class="ds-stack" style="gap:8px;">
   <details class="ds-accordion" open>
