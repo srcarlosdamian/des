@@ -9,17 +9,20 @@ import { LiveIcon, UNIVERSAL_ICONS } from "./LiveIcon";
 import { Badge, Input } from "./DSShared";
 import { ALL_CATALOG_ITEMS } from "./CatalogRegistry";
 import { RouteLink } from "@/lib/router";
+import { tr, trFormat, type AppLanguage } from "@/lib/i18n";
 
 function CompactScale({
   label,
   baseHex,
   entries,
   activeStep,
+  lang,
 }: {
   label: string;
   baseHex: string;
   entries: ShadeEntry[];
   activeStep?: ShadeStep;
+  lang: AppLanguage;
 }) {
   return (
     <div className="space-y-2">
@@ -28,7 +31,7 @@ function CompactScale({
           <span className="text-xs font-medium text-foreground">{label}</span>
           <span className="font-mono text-[10px] text-muted-foreground">
             Base {baseHex.toUpperCase()}
-            {activeStep ? ` · Step ${activeStep}` : ""}
+            {activeStep ? ` · ${tr(lang, "Step")} ${activeStep}` : ""}
           </span>
         </div>
         <span className="font-mono text-[11px] text-muted-foreground">50 – 950</span>
@@ -42,7 +45,7 @@ function CompactScale({
               type="button"
               onClick={async () => {
                 await copyToClipboard(item.hex);
-                toast.success(`Copied ${item.hex}`);
+                toast.success(trFormat(lang, "Copied {name}", { name: item.hex }));
               }}
               title={`${item.step} · ${item.hex}`}
               className={cn(
@@ -107,6 +110,7 @@ const TAILWIND_TYPE_SCALE: TypeScaleItem[] = [
 
 export const IntroView: React.FC = () => {
   const { config, scales, updateConfig } = useDesignSystem();
+  const lang = config.language;
 
   const previewIcons =
     config.iconCategory === "all"
@@ -117,44 +121,59 @@ export const IntroView: React.FC = () => {
     <div className="space-y-14">
       <header className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="soft">Exclusively for Vibe Coding</Badge>
+          <Badge variant="soft">{tr(lang, "Exclusively for Vibe Coding")}</Badge>
           <a
             href="https://carlosdamian.com"
             target="_blank"
             rel="noopener noreferrer"
             className="font-mono text-[11px] text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
           >
-            <span>By Carlos Damian · UX Designer</span>
+            <span>{tr(lang, "By Carlos Damian · UX Designer")}</span>
             <LiveIcon name="arrow-up-right" size={11} scaleWithSystem={false} />
           </a>
         </div>
 
         <div className="space-y-2">
           <h1 className="ds-heading text-3xl sm:text-4xl text-foreground">
-            Introduction
+            {tr(lang, "Introduction")}
           </h1>
-          <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
-            <strong>Des</strong> is not a traditional developer-only
-            framework — it is designed exclusively for <strong>vibe coding</strong>.
-            Dial in your colors, typography, surfaces, borders, shadows, and effects
-            visually, select only the components your project needs, and export a
-            clean <code className="font-mono text-xs text-foreground">DESIGN.md</code>{" "}
-            or token spec ready for AI tools without prompt bloat.
-          </p>
-          <p className="text-xs text-muted-foreground/90 max-w-2xl leading-relaxed">
-            Built to style existing or new apps safely: exported specs preserve your
-            layout, sidebars, container widths, and architecture while homologating
-            visual tokens, spacing, and UI details (such as dropdown chevron padding,
-            hover states, and scrollbars).
-          </p>
+          {lang === "es" ? (
+            <>
+              <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
+                <strong>Des</strong> no es un framework tradicional solo para desarrolladores — está diseñado exclusivamente para <strong>vibe coding</strong>. Ajusta visualmente tus colores, tipografía, superficies, bordes, sombras y efectos, selecciona solo los componentes que necesita tu proyecto y exporta un{" "}
+                <code className="font-mono text-xs text-foreground">DESIGN.md</code>{" "}
+                o especificación de tokens lista para herramientas de IA sin saturar el prompt.
+              </p>
+              <p className="text-xs text-muted-foreground/90 max-w-2xl leading-relaxed">
+                Construido para estilizar apps existentes o nuevas de forma segura: las especificaciones exportadas preservan tu diseño, barras laterales, anchos de contenedor y arquitectura mientras homologan tokens visuales, espaciado y detalles de UI.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
+                <strong>Des</strong> is not a traditional developer-only
+                framework — it is designed exclusively for <strong>vibe coding</strong>.
+                Dial in your colors, typography, surfaces, borders, shadows, and effects
+                visually, select only the components your project needs, and export a
+                clean <code className="font-mono text-xs text-foreground">DESIGN.md</code>{" "}
+                or token spec ready for AI tools without prompt bloat.
+              </p>
+              <p className="text-xs text-muted-foreground/90 max-w-2xl leading-relaxed">
+                Built to style existing or new apps safely: exported specs preserve your
+                layout, sidebars, container widths, and architecture while homologating
+                visual tokens, spacing, and UI details (such as dropdown chevron padding,
+                hover states, and scrollbars).
+              </p>
+            </>
+          )}
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
           {[
-            { label: "Color", value: `${config.colorCount} ${config.colorCount === 1 ? "Role" : "Roles"}`, to: "/styles/color", icon: "palette" },
-            { label: "Typography", value: config.displayFont, to: "/styles/typography", icon: "type" },
-            { label: "Spacing & Radius", value: `${config.density ?? "comfortable"} · ${config.controlRadiusPx === 9999 ? "Pill" : `${config.controlRadiusPx}px`}`, to: "/styles/spacing", icon: "box" },
-            { label: "Elevation", value: `${config.materialMode} · ${config.borderWidthPx}px`, to: "/styles/elevation", icon: "layers" },
+            { label: tr(lang, "Color"), value: `${config.colorCount} ${tr(lang, config.colorCount === 1 ? "Role" : "Roles")}`, to: "/styles/color", icon: "palette" },
+            { label: tr(lang, "Typography"), value: config.displayFont, to: "/styles/typography", icon: "type" },
+            { label: tr(lang, "Spacing & Radius"), value: `${config.density ?? "comfortable"} · ${config.controlRadiusPx === 9999 ? tr(lang, "Pill") : `${config.controlRadiusPx}px`}`, to: "/styles/spacing", icon: "box" },
+            { label: tr(lang, "Elevation"), value: `${config.materialMode} · ${config.borderWidthPx}px`, to: "/styles/elevation", icon: "layers" },
           ].map((item) => (
             <RouteLink
               key={item.to}
@@ -174,39 +193,43 @@ export const IntroView: React.FC = () => {
 
       <section className="space-y-5">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="ds-heading text-lg text-foreground">Colors</h2>
+          <h2 className="ds-heading text-lg text-foreground">{tr(lang, "Colors")}</h2>
           <span className="font-mono text-[11px] text-muted-foreground">
-            Click any swatch to copy hex
+            {tr(lang, "Click any swatch to copy hex")}
           </span>
         </div>
 
         <div className="space-y-5">
           <CompactScale
-            label="Primary"
+            label={tr(lang, "Primary")}
             baseHex={config.primaryHex}
             entries={scales.primary}
             activeStep={config.primaryStepUsed}
+            lang={lang}
           />
           {config.colorCount >= 2 && (
             <CompactScale
-              label="Secondary"
+              label={tr(lang, "Secondary")}
               baseHex={config.secondaryHex}
               entries={scales.secondary}
               activeStep={config.secondaryStepUsed}
+              lang={lang}
             />
           )}
           {config.colorCount === 3 && (
             <CompactScale
-              label="Tertiary"
+              label={tr(lang, "Tertiary")}
               baseHex={config.tertiaryHex}
               entries={scales.tertiary}
               activeStep={config.tertiaryStepUsed}
+              lang={lang}
             />
           )}
           <CompactScale
-            label="Neutrals"
+            label={tr(lang, "Neutrals")}
             baseHex={config.neutralHex}
             entries={scales.neutral}
+            lang={lang}
           />
         </div>
       </section>
@@ -228,10 +251,10 @@ export const IntroView: React.FC = () => {
           <section className="space-y-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="ds-heading text-lg text-foreground">
-                Dual Light + Dark Validation
+                {tr(lang, "Dual Light + Dark Validation")}
               </h2>
               <span className="font-mono text-[11px] text-muted-foreground">
-                Both :root and .dark blocks are included in DESIGN.md &amp; CSS export
+                {tr(lang, "Both :root and .dark blocks are included in DESIGN.md & CSS export")}
               </span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -287,7 +310,7 @@ export const IntroView: React.FC = () => {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-[11px] font-semibold">
-                        {label}
+                        {tr(lang, label)}
                       </span>
                       <span
                         className={cn(
@@ -297,7 +320,7 @@ export const IntroView: React.FC = () => {
                             : "bg-muted text-muted-foreground"
                         )}
                       >
-                        {grade} · {ratio}:1
+                        {grade === "Low" ? tr(lang, "Low") : grade} · {ratio}:1
                       </span>
                     </div>
 
@@ -311,12 +334,16 @@ export const IntroView: React.FC = () => {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="ds-heading text-base font-semibold">
-                          {config.systemName} Preview
+                          {trFormat(lang, "{name} Preview", { name: config.systemName })}
                         </h3>
-                        <Badge variant="soft">Active</Badge>
+                        <Badge variant="soft">{tr(lang, "Active")}</Badge>
                       </div>
                       <p className="text-xs text-muted-foreground leading-relaxed">
-                        Body ink, card contrast, input border, and primary CTA rendered with your {id} tokens.
+                        {trFormat(
+                          lang,
+                          "Body ink, card contrast, input border, and primary CTA rendered with your {mode} tokens.",
+                          { mode: tr(lang, id === "light" ? "light" : "dark") }
+                        )}
                       </p>
                       <Input
                         readOnly
@@ -325,13 +352,13 @@ export const IntroView: React.FC = () => {
                         style={{ borderColor: `hsl(${s.borderHsl})` }}
                       />
                       <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <Button size="sm">Primary CTA</Button>
+                        <Button size="sm">{tr(lang, "Primary CTA")}</Button>
                         <Button
                           size="sm"
                           variant="outline"
                           style={{ borderColor: `hsl(${s.borderHsl})` }}
                         >
-                          Secondary
+                          {tr(lang, "Secondary")}
                         </Button>
                       </div>
                     </div>
@@ -345,7 +372,7 @@ export const IntroView: React.FC = () => {
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="ds-heading text-lg text-foreground">Typography</h2>
+          <h2 className="ds-heading text-lg text-foreground">{tr(lang, "Typography")}</h2>
           <span className="font-mono text-xs text-muted-foreground">
             {config.displayFont} · {config.bodyFont} · {config.monoFont} · Base {config.baseFontSizePx}px
           </span>
@@ -402,7 +429,7 @@ export const IntroView: React.FC = () => {
                   font-mono
                 </code>
                 <span className="text-[11px] text-muted-foreground">
-                  Code & Tokens
+                  {tr(lang, "Code & Tokens")}
                 </span>
               </div>
               <div className="font-mono text-[10px] text-muted-foreground tabular-nums">
@@ -418,7 +445,7 @@ export const IntroView: React.FC = () => {
 
       <section className="space-y-4">
         <div className="flex items-baseline justify-between">
-          <h2 className="ds-heading text-lg text-foreground">Icons</h2>
+          <h2 className="ds-heading text-lg text-foreground">{tr(lang, "Icons")}</h2>
           <span className="font-mono text-xs text-muted-foreground capitalize">
             {config.iconLibrary} · {config.iconSizePx}px
           </span>
@@ -452,19 +479,19 @@ export const IntroView: React.FC = () => {
 
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="ds-heading text-lg text-foreground">Elevation</h2>
+          <h2 className="ds-heading text-lg text-foreground">{tr(lang, "Elevation")}</h2>
           <div className="flex items-center gap-2">
             <span className="font-mono text-xs text-muted-foreground">
               {config.hasShadow
                 ? `${config.shadowSize.toUpperCase()} · ${config.shadowStrength}`
-                : "Flat · 0dp"}
+                : tr(lang, "Flat · 0dp")}
             </span>
             <Button
               size="xs"
               variant={config.hasShadow ? "tonal" : "subtle"}
               onClick={() => updateConfig({ hasShadow: !config.hasShadow })}
             >
-              {config.hasShadow ? "Enabled" : "Off"}
+              {tr(lang, config.hasShadow ? "Enabled" : "Off")}
             </Button>
           </div>
         </div>
@@ -490,7 +517,7 @@ export const IntroView: React.FC = () => {
                 {tier.level}
               </span>
               <span className="text-xs font-medium text-foreground">
-                {tier.role}
+                {tr(lang, tier.role)}
               </span>
             </div>
           ))}
@@ -500,13 +527,13 @@ export const IntroView: React.FC = () => {
       <section className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="ds-heading text-lg text-foreground">
-            Components Overview ({ALL_CATALOG_ITEMS.length})
+            {trFormat(lang, "Components Overview ({count})", { count: ALL_CATALOG_ITEMS.length })}
           </h2>
           <RouteLink
             to="/test"
             className="font-mono text-[11px] text-primary hover:underline inline-flex items-center gap-1"
           >
-            <span>Open Test Playground</span>
+            <span>{tr(lang, "Open Test Playground")}</span>
             <LiveIcon name="arrow-right" size={11} scaleWithSystem={false} />
           </RouteLink>
         </div>
@@ -517,7 +544,7 @@ export const IntroView: React.FC = () => {
             return (
               <div key={tier} className="space-y-2">
                 <div className="font-mono text-[11px] text-muted-foreground">
-                  {tier}s ({items.length})
+                  {tr(lang, `${tier}s`)} ({items.length})
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {items.map((c) => (
@@ -527,7 +554,7 @@ export const IntroView: React.FC = () => {
                       style={{ borderWidth: "var(--control-border-width)" }}
                       className="px-2.5 py-1 rounded-control border-solid border-foreground/15 bg-card hover:bg-accent/60 text-xs text-foreground transition-colors"
                     >
-                      {c.name}
+                      {tr(lang, c.name)}
                     </RouteLink>
                   ))}
                 </div>
@@ -540,13 +567,13 @@ export const IntroView: React.FC = () => {
       <footer className="pt-6 border-t border-border/50 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-muted-foreground">
         <span>Des v{typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "1.0.0"}</span>
         <span>
-          Updated{" "}
+          {tr(lang, "Updated")}{" "}
           {typeof __BUILD_TIME__ !== "undefined"
-            ? new Date(__BUILD_TIME__).toLocaleString(undefined, {
+            ? new Date(__BUILD_TIME__).toLocaleString(lang === "es" ? "es-ES" : undefined, {
                 dateStyle: "medium",
                 timeStyle: "short",
               })
-            : "just now"}
+            : tr(lang, "just now")}
         </span>
       </footer>
     </div>

@@ -3949,8 +3949,8 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
       const next: DesignSystemConfig = {
         ...DEFAULT_CONFIG,
         systemName: prev.systemName,
-        language: prev.language,
         ...preset.config,
+        language: prev.language,
         presetMode: toPresetMode(preset.config.mode),
         mode: "preset",
         presetId: preset.id,
@@ -4270,22 +4270,28 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const resetConfig = () => {
-    const uidPreset = DESIGN_PRESETS.find((p) => p.id === "uid");
-    const next: DesignSystemConfig = uidPreset
-      ? {
-          ...DEFAULT_CONFIG,
-          ...uidPreset.config,
-          presetMode: toPresetMode(uidPreset.config.mode),
-          mode: "preset",
-          presetId: "uid",
-        }
-      : DEFAULT_CONFIG;
-    setConfig(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // ignore
-    }
+    setConfig((prev) => {
+      const uidPreset = DESIGN_PRESETS.find((p) => p.id === "uid");
+      const next: DesignSystemConfig = uidPreset
+        ? {
+            ...DEFAULT_CONFIG,
+            ...uidPreset.config,
+            language: prev.language,
+            presetMode: toPresetMode(uidPreset.config.mode),
+            mode: "preset",
+            presetId: "uid",
+          }
+        : {
+            ...DEFAULT_CONFIG,
+            language: prev.language,
+          };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
   };
 
   const scales = useMemo<ComputedScales>(() => {
@@ -4452,6 +4458,7 @@ export const DesignSystemProvider: React.FC<{ children: React.ReactNode }> = ({
     const tokens = resolveModeTokens(config, scales, resolvedMode);
     root.classList.toggle("dark", tokens.isDark);
     root.dir = config.direction;
+    root.lang = config.language;
 
     const setScaleVars = (prefix: string, entries: ShadeEntry[]) => {
       for (const e of entries) {
