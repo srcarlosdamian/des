@@ -641,9 +641,12 @@ export interface CatalogItem {
   readonly isNew?: boolean;
 }
 
-export const ALL_66_COMPONENTS = ALL_CATALOG_ITEMS.map((c) => ({
+export const ALL_CATALOG_COMPONENTS = ALL_CATALOG_ITEMS.map((c) => ({
   id: c.id,
   name: c.name,
   group: c.atomic,
   isNew: "isNew" in c ? c.isNew : undefined,
 }));
+
+/** @deprecated Use `ALL_CATALOG_COMPONENTS` instead. */
+export const ALL_66_COMPONENTS = ALL_CATALOG_COMPONENTS;

@@ -228,8 +228,10 @@ export async function renderVisualSpecPng(
     cy += 98;
 
     // 2. Typography Preview
+    const typeRatio = config.typeScaleRatio ?? 1.25;
+    const h2Px = Math.max(20, Math.min(34, Math.round(config.baseFontSizePx * typeRatio * typeRatio)));
     ctx.fillStyle = fgHex;
-    ctx.font = `${config.headingWeight} 26px ${displayFont}`;
+    ctx.font = `${config.headingWeight} ${h2Px}px ${displayFont}`;
     drawLabel(`${config.systemName} Design Tokens`, ix, cy, uiUpper);
 
     cy += 24;

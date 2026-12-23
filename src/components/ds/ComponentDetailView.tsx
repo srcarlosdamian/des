@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useDesignSystem } from "@/context/DesignSystemContext";
 import { RouteLink } from "@/lib/router";
 import { copyToClipboard } from "@/lib/utils";
+import { tr, trFormat } from "@/lib/i18n";
 import {
   formatSnippet,
   getCachedSnippetBuilder,
@@ -21,6 +22,7 @@ import { CatalogPart4 } from "./CatalogPart4";
 
 export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
   const { config } = useDesignSystem();
+  const lang = config.language;
   const [copied, setCopied] = useState(false);
   const [copying, setCopying] = useState(false);
   const [snippetOpen, setSnippetOpen] = useState(false);
@@ -144,18 +146,22 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
   if (!current) {
     return (
       <div className="py-16 text-center space-y-4">
-        <Badge variant="muted">404 · Not found</Badge>
+        <Badge variant="muted">{tr(lang, "404 · Not found")}</Badge>
         <h1 className="ds-heading text-2xl sm:text-3xl text-foreground">
-          Component “{slug}” not found
+          {trFormat(lang, "Component “{slug}” not found", { slug })}
         </h1>
         <p className="text-sm text-muted-foreground max-w-md mx-auto">
-          This component slug does not exist in the {ALL_CATALOG_ITEMS.length}-component Des catalog.
+          {trFormat(
+            lang,
+            "This component slug does not exist in the {count}-component Des catalog.",
+            { count: ALL_CATALOG_ITEMS.length }
+          )}
         </p>
         <div className="pt-2">
           <RouteLink to="/components">
             <Button size="sm" variant="default">
               <LiveIcon name="arrow-left" size={14} />
-              <span>Browse all components</span>
+              <span>{tr(lang, "Browse all components")}</span>
             </Button>
           </RouteLink>
         </div>
@@ -163,13 +169,14 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
     );
   }
 
+  const currentName = tr(lang, current.name);
   return (
     <div className="space-y-8">
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <h1 className="ds-heading text-3xl sm:text-4xl text-foreground">
-              {current.name}
+              {currentName}
             </h1>
             <Badge
               variant={
@@ -180,7 +187,7 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
                   : "soft"
               }
             >
-              {current.atomic}
+              {tr(lang, current.atomic)}
             </Badge>
           </div>
           <p className="text-sm text-muted-foreground">{current.shortDesc}</p>
@@ -190,7 +197,7 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
           {prev && (
             <RouteLink
               to={`/components/${prev.id}`}
-              title={prev.name}
+              title={tr(lang, prev.name)}
               className="h-8 w-8 rounded-control bg-muted hover:bg-accent flex items-center justify-center text-foreground transition-colors"
             >
               <LiveIcon name="arrow-left" size={14} />
@@ -199,7 +206,7 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
           {next && (
             <RouteLink
               to={`/components/${next.id}`}
-              title={next.name}
+              title={tr(lang, next.name)}
               className="h-8 w-8 rounded-control bg-muted hover:bg-accent flex items-center justify-center text-foreground transition-colors"
             >
               <LiveIcon name="arrow-right" size={14} />
@@ -248,7 +255,10 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
               className={`transition-transform duration-150 ${snippetOpen ? "rotate-180" : ""}`}
             />
             <span>
-              Usage · {current.id}.{snippetFormat}
+              {trFormat(lang, "Usage · {id}.{format}", {
+                id: current.id,
+                format: snippetFormat,
+              })}
             </span>
           </span>
           <Button
@@ -261,7 +271,7 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
             }}
           >
             <LiveIcon name={copied ? "check" : "copy"} size={13} />
-            <span>{copying ? "Loading..." : copied ? "Copied" : "Copy"}</span>
+            <span>{copying ? tr(lang, "Loading...") : tr(lang, copied ? "Copied" : "Copy")}</span>
           </Button>
         </div>
         {snippetOpen && (
@@ -290,7 +300,7 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
                 ))}
               </div>
               <span className="font-mono text-[10px] text-muted-foreground hidden sm:inline">
-                Tokens applied · No CLI required
+                {tr(lang, "Tokens applied · No CLI required")}
               </span>
             </div>
             {loadingSnippet && !snippet ? (
@@ -342,10 +352,12 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
                 scaleWithSystem={false}
                 className={`transition-transform duration-150 ${examplesOpen ? "rotate-180" : ""}`}
               />
-              <span>Examples · When to use {current.name}</span>
+              <span>
+                {trFormat(lang, "Examples · When to use {name}", { name: currentName })}
+              </span>
             </span>
             <span className="font-mono text-[10px] text-muted-foreground">
-              {current.whenToUse.length} use cases
+              {trFormat(lang, "{count} use cases", { count: current.whenToUse.length })}
             </span>
           </button>
           {examplesOpen && (
@@ -374,7 +386,7 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
           >
             <LiveIcon name="arrow-left" size={14} />
-            <span>{prev.name}</span>
+            <span>{tr(lang, prev.name)}</span>
           </RouteLink>
         ) : (
           <span />
@@ -385,7 +397,7 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
             to={`/components/${next.id}`}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
           >
-            <span>{next.name}</span>
+            <span>{tr(lang, next.name)}</span>
             <LiveIcon name="arrow-right" size={14} />
           </RouteLink>
         ) : (

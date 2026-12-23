@@ -4,12 +4,7 @@ import { ALL_CATALOG_ITEMS } from "@/components/ds/CatalogRegistry";
 import { LiveIcon } from "@/components/ds/LiveIcon";
 import { useDesignSystem } from "@/context/DesignSystemContext";
 import { RouteLink, useRouter } from "@/lib/router";
-import { tr } from "@/lib/i18n";
-import {
-  restoreOriginalEnglish,
-  startAutoTranslateObserver,
-  translatePageToSpanish,
-} from "@/lib/autoTranslate";
+import { tr, trFormat, normalizeSearchText, type AppLanguage } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 interface LeftDocsNavProps {
@@ -22,101 +17,6 @@ const STYLE_LINKS: { to: string; label: string }[] = [
   { to: "/styles/typography", label: "Typography" },
   { to: "/styles/spacing", label: "Spacing & Radius" },
   { to: "/styles/elevation", label: "Elevation & Borders" },
-];
-
-interface NavGroupDef {
-  id: string;
-  label: string;
-  items: string[];
-}
-
-const COMPONENT_GROUPS: NavGroupDef[] = [
-  {
-    id: "inputs",
-    label: "Inputs & Forms",
-    items: [
-      "button",
-      "checkbox",
-      "combobox",
-      "date-picker",
-      "input",
-      "label",
-      "native-select",
-      "radio-group",
-      "select",
-      "slider",
-      "switch",
-      "textarea",
-      "toggle",
-    ],
-  },
-  {
-    id: "navigation",
-    label: "Navigation & Layout",
-    items: [
-      "breadcrumb",
-      "menubar",
-      "navigation-menu",
-      "pagination",
-      "resizable",
-      "scroll-area",
-      "separator",
-      "sidebar",
-      "tabs",
-    ],
-  },
-  {
-    id: "overlays",
-    label: "Overlays & Menus",
-    items: [
-      "alert-dialog",
-      "command",
-      "context-menu",
-      "dialog",
-      "drawer",
-      "dropdown-menu",
-      "hover-card",
-      "popover",
-      "sheet",
-      "tooltip",
-    ],
-  },
-  {
-    id: "data",
-    label: "Data & Surfaces",
-    items: [
-      "accordion",
-      "aspect-ratio",
-      "avatar",
-      "badge",
-      "calendar",
-      "card",
-      "chart",
-      "collapsible",
-      "empty",
-      "item",
-      "kbd",
-      "table",
-      "typography",
-    ],
-  },
-  {
-    id: "feedback",
-    label: "Feedback & Status",
-    items: ["alert", "progress", "skeleton", "spinner", "toast"],
-  },
-  {
-    id: "ai",
-    label: "AI & Chat",
-    items: [
-      "attachment",
-      "code-block",
-      "marker",
-      "message",
-      "questionnaire",
-      "trace",
-    ],
-  },
 ];
 
 const MODE_OPTIONS = [
@@ -160,9 +60,9 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
   );
   const modeRef = useRef<HTMLDivElement>(null);
   const [brandMenuOpen, setBrandMenuOpen] = useState(false);
-  const [isSpanish, setIsSpanish] = useState(false);
-  const [translating, setTranslating] = useState(false);
   const brandMenuRef = useRef<HTMLDivElement>(null);
+  const lang = config.language;
+  const isSpanish = lang === "es";
 
   useEffect(() => {
     if (!modeOpen && !brandMenuOpen) return;
@@ -185,64 +85,30 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
     };
   }, [modeOpen, brandMenuOpen]);
 
-  const handleTranslateEs = async () => {
-    setTranslating(true);
-    try {
-      await translatePageToSpanish();
-      startAutoTranslateObserver();
-      setIsSpanish(true);
-      toast.success("Traducido al español (automático)");
-    } catch {
-      toast.error("No se pudo traducir en este momento");
-    } finally {
-      setTranslating(false);
-      setBrandMenuOpen(false);
-    }
-  };
-
-  const handleRestoreEn = () => {
-    restoreOriginalEnglish();
-    setIsSpanish(false);
+  const handleSwitchLanguage = (nextLang: AppLanguage) => {
+    updateConfig({ language: nextLang, presetId: config.presetId });
     setBrandMenuOpen(false);
-    toast.info("Restored English");
-  };
-
-  const catalogById = useMemo(
-    () => new Map(ALL_CATALOG_ITEMS.map((item) => [item.id, item])),
-    []
-  );
-
-  const activeGroupId = useMemo(() => {
-    if (!pathname.startsWith("/components/")) return null;
-    const slug = pathname.slice("/components/".length);
-    return (
-      COMPONENT_GROUPS.find((g) => g.items.includes(slug))?.id ?? null
+    toast.success(
+      nextLang === "es"
+        ? "Idioma cambiado a español (Beta)"
+        : "Language switched to English"
     );
-  }, [pathname]);
-
-  const [openGroupId, setOpenGroupId] = useState<string | null>(
-    () => activeGroupId ?? "inputs"
-  );
-
-  useEffect(() => {
-    if (activeGroupId) {
-      setOpenGroupId(activeGroupId);
-    }
-  }, [activeGroupId]);
-
-  const toggleGroup = (id: string) => {
-    setOpenGroupId((prev) => (prev === id ? null : id));
   };
 
   const filteredComponents = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = normalizeSearchText(searchQuery);
     if (!q) return [];
-    return ALL_CATALOG_ITEMS.filter(
-      (item) =>
-        item.name.toLowerCase().includes(q) ||
-        item.id.toLowerCase().includes(q) ||
-        item.atomic.toLowerCase().includes(q)
-    );
+    return ALL_CATALOG_ITEMS.filter((item) => {
+      const esName = tr("es", item.name);
+      const esAtomic = tr("es", item.atomic);
+      return (
+        normalizeSearchText(item.name).includes(q) ||
+        normalizeSearchText(item.id).includes(q) ||
+        normalizeSearchText(item.atomic).includes(q) ||
+        normalizeSearchText(esName).includes(q) ||
+        normalizeSearchText(esAtomic).includes(q)
+      );
+    });
   }, [searchQuery]);
 
   const navItemClass = (isActive: boolean) =>
@@ -271,8 +137,8 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
               onClick={() => {
                 setModeOpen((o) => !o);
               }}
-              title={`Theme: ${MODE_OPTIONS.find((o) => o.id === config.mode)?.label ?? "Preset"}`}
-              aria-label="Theme mode"
+              title={`${tr(lang, "Theme:")} ${tr(lang, MODE_OPTIONS.find((o) => o.id === config.mode)?.label ?? "Preset")}`}
+              aria-label={tr(lang, "Theme mode")}
               aria-expanded={modeOpen}
               className="h-7 w-7 rounded-item text-muted-foreground hover:text-foreground hover:bg-accent/70 flex items-center justify-center transition-colors cursor-pointer"
             >
@@ -302,7 +168,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
                     >
                       <span className="inline-flex items-center gap-2">
                         <ModeGlyph mode={item.id} size={12} />
-                        <span>{item.label}</span>
+                        <span>{tr(lang, item.label)}</span>
                       </span>
                       {active && <LiveIcon name="check" size={12} scaleWithSystem={false} />}
                     </button>
@@ -314,12 +180,36 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
 
           <button
             type="button"
+            onClick={() =>
+              updateConfig({
+                direction: config.direction === "rtl" ? "ltr" : "rtl",
+              })
+            }
+            aria-pressed={config.direction === "rtl"}
+            aria-label="Toggle text direction"
+            title={
+              config.direction === "rtl"
+                ? "Text direction: RTL (click for LTR)"
+                : "Text direction: LTR (click for RTL)"
+            }
+            className={cn(
+              "h-7 px-1.5 rounded-item font-mono text-[10px] font-semibold tracking-tight flex items-center justify-center transition-colors cursor-pointer",
+              config.direction === "rtl"
+                ? "bg-primary-soft text-foreground"
+                : "text-muted-foreground hover:text-foreground hover:bg-accent/70"
+            )}
+          >
+            {config.direction === "rtl" ? "RTL" : "LTR"}
+          </button>
+
+          <button
+            type="button"
             onClick={() => {
               resetConfig();
-              toast.success("Reset to default preset");
+              toast.success(tr(lang, "Reset to default preset"));
             }}
-            title="Reset defaults"
-            aria-label="Reset defaults"
+            title={tr(lang, "Reset defaults")}
+            aria-label={tr(lang, "Reset defaults")}
             className="h-7 w-7 rounded-item text-muted-foreground hover:text-foreground hover:bg-accent/70 flex items-center justify-center transition-colors cursor-pointer"
           >
             <LiveIcon name="rotate-ccw" size={14} scaleWithSystem={false} />
@@ -363,7 +253,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              aria-label="Clear search"
+              aria-label={tr(lang, "Clear search")}
               className="absolute end-1.5 h-5 w-5 rounded flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
             >
               <LiveIcon name="x" size={12} scaleWithSystem={false} />
@@ -374,7 +264,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
 
       {/* Scrollable Documentation & Grouped Component Navigation */}
       <div className="flex-1 overflow-y-auto px-3.5 pb-5">
-        <nav className="space-y-1" aria-label="Documentation">
+        <nav className="space-y-1" aria-label={tr(lang, "Documentation")}>
           <RouteLink
             to="/"
             onClick={onNavigate}
@@ -382,7 +272,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
               pathname === "/" || pathname === "/ui" || pathname === "/ui/introduction"
             )}
           >
-            <span>{tr(config.language, "Introduction")}</span>
+            <span>{tr(lang, "Introduction")}</span>
           </RouteLink>
 
           <RouteLink
@@ -390,7 +280,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
             onClick={onNavigate}
             className={navItemClass(pathname === "/test" || pathname === "/ui/test")}
           >
-            <span>Test</span>
+            <span>{tr(lang, "Test")}</span>
           </RouteLink>
 
           {/* Expandable Styles Tab */}
@@ -404,7 +294,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
                 "w-full cursor-pointer"
               )}
             >
-              <span>Styles</span>
+              <span>{tr(lang, "Styles")}</span>
               <LiveIcon
                 name="chevron-down"
                 size={12}
@@ -426,7 +316,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
                       pathname === s.to || (s.to === "/styles/color" && pathname === "/styles")
                     )}
                   >
-                    <span>{s.label}</span>
+                    <span>{tr(lang, s.label)}</span>
                   </RouteLink>
                 ))}
               </div>
@@ -470,9 +360,9 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
                             onClick={onNavigate}
                             className={navItemClass(pathname === target)}
                           >
-                            <span className="truncate">{comp.name}</span>
+                            <span className="truncate">{tr(lang, comp.name)}</span>
                             <span className="font-mono text-[10px] text-muted-foreground/70 shrink-0">
-                              {comp.atomic}
+                              {tr(lang, comp.atomic)}
                             </span>
                           </RouteLink>
                         );
@@ -480,13 +370,17 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
                     </div>
                   ) : (
                     <div className="px-3 py-3 text-xs text-muted-foreground">
-                      No components match "{searchQuery.trim()}".
+                      {trFormat(lang, 'No components match "{query}".', {
+                        query: searchQuery.trim(),
+                      })}
                     </div>
                   )
                 ) : (
                   <div className="space-y-0.5">
                     {ALL_CATALOG_ITEMS.slice()
-                      .sort((a, b) => a.name.localeCompare(b.name))
+                      .sort((a, b) =>
+                        tr(lang, a.name).localeCompare(tr(lang, b.name), lang)
+                      )
                       .map((comp) => {
                         const target = `/components/${comp.id}`;
                         return (
@@ -496,7 +390,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
                             onClick={onNavigate}
                             className={navItemClass(pathname === target)}
                           >
-                            <span className="truncate">{comp.name}</span>
+                            <span className="truncate">{tr(lang, comp.name)}</span>
                           </RouteLink>
                         );
                       })}
@@ -508,13 +402,12 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
         </nav>
       </div>
 
-      {/* Bottom Des Brand + beta badge + quick menu (Translate / Reset) */}
+      {/* Bottom Des Brand + beta badge + quick menu (Language / Reset) */}
       <div ref={brandMenuRef} className="relative px-4 py-3.5 border-t border-border/50 shrink-0">
         {brandMenuOpen && (
           <div
-            translate="no"
             style={{ borderWidth: "var(--border-width)" }}
-            className="notranslate absolute left-3 bottom-full mb-2 w-56 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-1.5 shadow-elevated text-xs z-50 space-y-0.5"
+            className="absolute left-3 bottom-full mb-2 w-56 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-1.5 shadow-elevated text-xs z-50 space-y-0.5"
           >
             <div className="px-2.5 py-1.5 flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 font-display font-bold text-foreground">
@@ -524,7 +417,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
                 </span>
               </span>
               <span className="font-mono text-[10px] text-muted-foreground">
-                {isSpanish ? "ES · Auto" : "EN"}
+                {isSpanish ? "ES · Beta" : "EN"}
               </span>
             </div>
             <div className="my-1 h-px bg-border/60" />
@@ -538,41 +431,47 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
               className="w-full px-2.5 py-1.5 rounded-item flex items-center gap-2 text-foreground hover:bg-accent transition-colors"
             >
               <LiveIcon name="home" size={13} scaleWithSystem={false} className="text-muted-foreground" />
-              <span>Introduction</span>
+              <span>{tr(lang, "Introduction")}</span>
             </RouteLink>
 
-            <button
-              type="button"
-              disabled={translating}
-              onClick={handleTranslateEs}
-              className="w-full px-2.5 py-1.5 rounded-item flex items-center justify-between text-foreground hover:bg-accent transition-colors cursor-pointer disabled:opacity-50"
-            >
-              <span className="inline-flex items-center gap-2">
-                <LiveIcon
-                  name={translating ? "loader" : "globe"}
-                  size={13}
-                  scaleWithSystem={false}
-                  className={cn("text-primary", translating && "animate-spin")}
-                />
-                <span>
-                  {translating
-                    ? "Traduciendo..."
-                    : isSpanish
-                    ? "Re-traducir (ES)"
-                    : "Traducir al español"}
-                </span>
-              </span>
-              <span className="font-mono text-[10px] text-muted-foreground">ES</span>
-            </button>
-
-            {isSpanish && (
+            {!isSpanish ? (
               <button
                 type="button"
-                onClick={handleRestoreEn}
-                className="w-full px-2.5 py-1.5 rounded-item flex items-center gap-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
+                onClick={() => handleSwitchLanguage("es")}
+                className="w-full px-2.5 py-1.5 rounded-item flex items-center justify-between text-foreground hover:bg-accent transition-colors cursor-pointer"
               >
-                <LiveIcon name="arrow-left" size={13} scaleWithSystem={false} />
-                <span>Volver a inglés</span>
+                <span className="inline-flex items-center gap-2">
+                  <LiveIcon
+                    name="globe"
+                    size={13}
+                    scaleWithSystem={false}
+                    className="text-primary"
+                  />
+                  <span>Cambiar a español</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="px-1.5 py-0.5 rounded text-[9px] font-mono uppercase bg-muted text-muted-foreground">
+                    Beta
+                  </span>
+                  <span className="font-mono text-[10px] text-muted-foreground">ES</span>
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleSwitchLanguage("en")}
+                className="w-full px-2.5 py-1.5 rounded-item flex items-center justify-between text-foreground hover:bg-accent transition-colors cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <LiveIcon
+                    name="globe"
+                    size={13}
+                    scaleWithSystem={false}
+                    className="text-primary"
+                  />
+                  <span>Volver a inglés</span>
+                </span>
+                <span className="font-mono text-[10px] text-muted-foreground">EN</span>
               </button>
             )}
 
@@ -583,22 +482,21 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
               onClick={() => {
                 resetConfig();
                 setBrandMenuOpen(false);
-                toast.success("Reset to default preset");
+                toast.success(tr(lang, "Reset to default preset"));
               }}
               className="w-full px-2.5 py-1.5 rounded-item flex items-center gap-2 text-foreground hover:bg-accent transition-colors cursor-pointer"
             >
               <LiveIcon name="rotate-ccw" size={13} scaleWithSystem={false} className="text-muted-foreground" />
-              <span>Reset defaults</span>
+              <span>{tr(lang, "Reset defaults")}</span>
             </button>
           </div>
         )}
 
         <button
           type="button"
-          translate="no"
           aria-expanded={brandMenuOpen}
           onClick={() => setBrandMenuOpen((o) => !o)}
-          className="notranslate w-full flex items-center justify-between gap-2 font-display font-bold tracking-tight text-sm text-foreground leading-none hover:opacity-80 transition-opacity cursor-pointer"
+          className="w-full flex items-center justify-between gap-2 font-display font-bold tracking-tight text-sm text-foreground leading-none hover:opacity-80 transition-opacity cursor-pointer"
         >
           <span className="inline-flex items-center gap-1.5">
             <span>Des</span>

@@ -3,7 +3,12 @@ import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { ComponentDocCard, PlaygroundCheck, PlaygroundSelect } from "./DSShared";
+import {
+  ComponentDocCard,
+  PlaygroundCheck,
+  PlaygroundSelect,
+  useOverlayFocus,
+} from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 import { TableShowcase } from "./TableShowcase";
 
@@ -12,6 +17,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
   const [sepVariant, setSepVariant] = useState<"basic" | "vertical" | "menu" | "list" | "all">("basic");
   const [sheetOpen, setSheetOpen] = useState(false);
+  const sheetOverlayRef = useOverlayFocus(sheetOpen, () => setSheetOpen(false));
   const [sheetSide, setSheetSide] = useState<"right" | "left" | "top" | "bottom">("right");
   const [sidebarActive, setSidebarActive] = useState<string>("home");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -194,10 +200,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 aria-modal="true"
                 aria-label="Edit profile"
                 tabIndex={-1}
-                ref={(el) => el?.focus()}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") setSheetOpen(false);
-                }}
+                ref={sheetOverlayRef}
                 className={cn(
                   "fixed inset-0 z-[70] bg-black/40 ds-overlay flex",
                   sheetSide === "right" && "justify-end",
@@ -907,8 +910,8 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     switchSize === "sm" ? "h-3 w-3" : "h-4 w-4",
                     switchStates.airplane
                       ? switchSize === "sm"
-                        ? "translate-x-3"
-                        : "translate-x-4"
+                        ? "translate-x-3 rtl:-translate-x-3"
+                        : "translate-x-4 rtl:-translate-x-4"
                       : "translate-x-0"
                   )}
                 />
@@ -970,7 +973,11 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                           "block rounded-full shadow-control transition-transform",
                           on ? "bg-primary-foreground" : "bg-background",
                           isSm ? "h-3 w-3" : "h-4 w-4",
-                          on ? (isSm ? "translate-x-3" : "translate-x-4") : "translate-x-0"
+                          on
+                            ? isSm
+                              ? "translate-x-3 rtl:-translate-x-3"
+                              : "translate-x-4 rtl:-translate-x-4"
+                            : "translate-x-0"
                         )}
                       />
                     </button>
@@ -1054,7 +1061,7 @@ export const CatalogPart4: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     disabled={tabsDisabled}
                     onClick={() => setTabVal(t.id)}
                     className={cn(
-                      "font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer",
+                      "ds-tab font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer",
                       tabsVariant === "pill" && "px-3 py-1.5 rounded-item",
                       tabsVariant === "pill" &&
                         (active
