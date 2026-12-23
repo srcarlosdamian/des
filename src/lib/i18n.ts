@@ -135,6 +135,7 @@ const ES_DICT: Record<string, string> = {
   Reset: "Reiniciar",
   "Reset to defaults": "Restablecer valores",
   Collapse: "Contraer",
+  "Collapse design settings": "Contraer ajustes de diseño",
   Revolve: "Rotar",
   "Open design settings": "Abrir ajustes de diseño",
   "Search...": "Buscar...",
@@ -220,6 +221,7 @@ const ES_DICT: Record<string, string> = {
   Typefaces: "Tipografías",
   "Scale & Weight": "Escala y Peso",
   "Type Scale": "Escala tipográfica",
+  "Type scale": "Escala tipográfica",
   "Layout & Control Scale": "Diseño y escala de controles",
   "Control size": "Tamaño de controles",
   Category: "Categoría",
@@ -649,6 +651,7 @@ const ES_DICT: Record<string, string> = {
   "Invite Members": "Invitar miembros",
   Updating: "Actualizando",
   Loading: "Cargando",
+  "Loading...": "Cargando...",
   "Compute Environment": "Entorno de cómputo",
   "Select the cluster configuration.": "Selecciona la configuración del clúster.",
   "Number of GPUs": "Número de GPUs",
@@ -745,14 +748,22 @@ const ES_DICT: Record<string, string> = {
   // Upstream dev additions (Visual PNG export, format recommendations, auto-fixes warning)
   "Best for Cursor, Codex, Antigravity & Claude Code. Pair with the Visual PNG below for exact visual fidelity.":
     "Ideal para Cursor, Codex, Antigravity y Claude Code. Combínalo con el PNG visual de abajo para máxima fidelidad.",
+  "Best for coding agents and IDEs. Pair with the Visual PNG below for exact visual fidelity.":
+    "Ideal para agentes de código e IDEs. Combínalo con el PNG visual de abajo para máxima fidelidad.",
   "Best for Gemini, ChatGPT, Lovable & v0. Paste this prompt and attach the Visual PNG below.":
     "Ideal para Gemini, ChatGPT, Lovable y v0. Pega este prompt y adjunta el PNG visual de abajo.",
+  "Best for AI chat and no-code builders. Paste this prompt and attach the Visual PNG below.":
+    "Ideal para chats de IA y constructores sin código. Pega este prompt y adjunta el PNG visual de abajo.",
   "Self-contained interactive styleguide ready to open in any browser or share with your team.":
     "Guía de estilos interactiva autocontenida lista para abrir en cualquier navegador o compartir con tu equipo.",
   "Drop directly into globals.css (:root + .dark) for Tailwind v3/v4 or vanilla CSS.":
     "Pégalo directamente en globals.css (:root + .dark) para Tailwind v3/v4 o CSS puro.",
+  "Drop directly into your global stylesheet (:root + .dark) for Tailwind or vanilla CSS.":
+    "Pégalo directamente en tu hoja de estilos global (:root + .dark) para Tailwind o CSS puro.",
   "W3C-compatible tokens JSON ready for Figma Variables or Tokens Studio.":
     "JSON de tokens compatible con W3C listo para Figma Variables o Tokens Studio.",
+  "W3C-compatible tokens JSON for design token pipelines and variable importers.":
+    "JSON de tokens compatible con W3C para flujos de tokens de diseño e importadores de variables.",
   "Portable Des snapshot to reload or share this exact preset anytime.":
     "Instantánea portátil de Des para recargar o compartir este preset exacto en cualquier momento.",
   "Structured JSON tokens for custom build pipelines and scripts.":
