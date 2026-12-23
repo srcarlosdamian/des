@@ -111,4 +111,27 @@ describe("htmlExporter", () => {
     expect(tokensHtml.trimStart().startsWith("<!DOCTYPE html>")).toBe(true);
     expect(tokensHtml.length).toBeLessThan(fullHtml.length);
   });
+
+  it("uses dark-mode resolved primary hex for compact badges and ambient glow", () => {
+    const achromaticConfig: DesignSystemConfig = {
+      ...DEFAULT_CONFIG,
+      mode: "dark",
+      primaryHex: "#171717",
+      primaryStepUsed: "900",
+      ambientGlow: "subtle",
+    };
+    const scales = buildTestScales(achromaticConfig);
+
+    const html = buildStandaloneHtmlDocument(
+      achromaticConfig,
+      scales,
+      "compact",
+      undefined,
+      "dark"
+    );
+
+    // Achromatic step 900 inverts to step 100 in dark mode rather than raw #171717
+    expect(html).not.toContain(`Primary ${scales.primaryActiveHex}`);
+    expect(html).not.toContain(`${scales.primaryActiveHex}14`);
+  });
 });

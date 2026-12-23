@@ -737,8 +737,8 @@ html.dark {
       <div class="ds-section-head"><h2 class="ds-heading">Compact Token Summary</h2></div>
       <div class="ds-card ds-stack" style="gap:14px;">
         <div class="ds-row">
-          <span class="ds-badge ds-badge-primary">Primary ${scales.primaryActiveHex}</span>
-          ${config.colorCount >= 2 ? `<span class="ds-badge ds-badge-secondary">Secondary ${scales.secondaryActiveHex}</span>` : ""}
+          <span class="ds-badge ds-badge-primary">Primary ${activeTokens.primaryActiveHex}</span>
+          ${config.colorCount >= 2 ? `<span class="ds-badge ds-badge-secondary">Secondary ${activeTokens.secondaryActiveHex}</span>` : ""}
           <span class="ds-badge ds-badge-outline">Buttons ${btnRadius} · Inputs ${ctrlRadius}</span>
           <span class="ds-badge ds-badge-muted">${density} · ${inputVariant}</span>
         </div>
@@ -891,9 +891,9 @@ ${cssBlock}
       margin: 0;
       background: ${
         ambientGlow === "aurora"
-          ? `radial-gradient(circle at 12% 8%, ${scales.primaryActiveHex}22, transparent 42%), radial-gradient(circle at 88% 12%, ${scales.secondaryActiveHex}1e, transparent 40%), hsl(var(--background))`
+          ? `radial-gradient(circle at 12% 8%, ${activeTokens.primaryActiveHex}22, transparent 42%), radial-gradient(circle at 88% 12%, ${activeTokens.secondaryActiveHex}1e, transparent 40%), hsl(var(--background))`
           : ambientGlow === "subtle"
-          ? `radial-gradient(circle at 18% 6%, ${scales.primaryActiveHex}14, transparent 42%), hsl(var(--background))`
+          ? `radial-gradient(circle at 18% 6%, ${activeTokens.primaryActiveHex}14, transparent 42%), hsl(var(--background))`
           : "hsl(var(--background))"
       };
       color: hsl(var(--foreground));

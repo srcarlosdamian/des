@@ -165,13 +165,22 @@ export function resolveExportGeometry(
       : effectiveBorderMode === "subtle"
       ? 0.5
       : effectiveWidthPx;
-  const shadows = computeShadows(
+  const rawShadows = computeShadows(
     config.hasShadow,
     config.shadowSize,
     config.shadowStrength,
     isDark,
     surfaceBorderPx > 0
   );
+  const shadows = {
+    input: config.shadowInputs === false ? "none" : rawShadows.input,
+    control: config.shadowControls === false ? "none" : rawShadows.control,
+    card: config.shadowCards === false ? "none" : rawShadows.card,
+    raised: config.shadowCards === false ? "none" : rawShadows.raised,
+    elevated: config.shadowPopovers === false ? "none" : rawShadows.elevated,
+    floating: config.shadowPopovers === false ? "none" : rawShadows.floating,
+    modal: config.shadowPopovers === false ? "none" : rawShadows.modal,
+  };
   return {
     effectiveBorderMode,
     effectiveWidthPx,
@@ -1242,6 +1251,7 @@ export function generateAgentRule(
   const { effectiveBorderMode, surfaceBorderPx, controlBorderPx } =
     resolveExportGeometry(config, mode);
   const dual = resolveDualModeTokens(config, scales);
+  const active = mode === "dark" ? dual.dark : dual.light;
   const strictRulesSection = buildStrictComplianceRules(
     config,
     dual,
@@ -1275,13 +1285,13 @@ alwaysApply: true
 
 ## Core Tokens Summary
 - **Active Mode:** \`${mode}\` (Light & Dark tokens included)
-- **Colors (${config.colorCount} active):** Primary \`${scales.primaryActiveHex}\` (fg \`${scales.primaryForegroundHex}\`)${
+- **Colors (${config.colorCount} active):** Primary \`${active.primaryActiveHex}\` (fg \`${active.primaryForegroundHex}\`)${
     config.colorCount >= 2
-      ? `, Secondary \`${scales.secondaryActiveHex}\` (fg \`${scales.secondaryForegroundHex}\`)`
+      ? `, Secondary \`${active.secondaryActiveHex}\` (fg \`${active.secondaryForegroundHex}\`)`
       : ""
   }${
     config.colorCount === 3
-      ? `, Tertiary \`${scales.tertiaryActiveHex}\` (fg \`${scales.tertiaryForegroundHex}\`)`
+      ? `, Tertiary \`${active.tertiaryActiveHex}\` (fg \`${active.tertiaryForegroundHex}\`)`
       : ""
   }, Neutral \`${config.neutralScaleKey}\`.
 - **Typography:** Display \`${config.displayFont}\` (\`${config.headingWeight}\`), Body \`${config.bodyFont}\` (\`${config.baseFontSizePx}px\`), Mono \`${config.monoFont}\`.

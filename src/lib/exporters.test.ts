@@ -8,6 +8,8 @@ import {
 import { generateScaleFromHex, resolveAccessiblePair } from "@/lib/colorEngine";
 import {
   buildExportArtifact,
+  generateAgentRule,
+  resolveExportGeometry,
   type ExportFormat,
   type ExportScope,
 } from "@/lib/exporters";
@@ -301,6 +303,47 @@ describe("exporters", () => {
       expect(parsed.config).not.toHaveProperty("tertiaryHex");
       expect(parsed.config.textCase).toBe("natural");
       expect(sanitized.textCase).toBe("natural");
+    });
+  });
+
+  describe("mode-aware geometry and agent rules exports", () => {
+    it("gates per-surface shadows in resolveExportGeometry when flags are false", () => {
+      const config: DesignSystemConfig = {
+        ...DEFAULT_CONFIG,
+        hasShadow: true,
+        shadowInputs: false,
+        shadowControls: false,
+        shadowCards: false,
+        shadowPopovers: false,
+      };
+
+      const { shadows } = resolveExportGeometry(config, "light");
+      expect(shadows.input).toBe("none");
+      expect(shadows.control).toBe("none");
+      expect(shadows.card).toBe("none");
+      expect(shadows.raised).toBe("none");
+      expect(shadows.elevated).toBe("none");
+      expect(shadows.floating).toBe("none");
+      expect(shadows.modal).toBe("none");
+    });
+
+    it("uses dark-mode resolved primary colors in generateAgentRule", () => {
+      const achromaticConfig: DesignSystemConfig = {
+        ...DEFAULT_CONFIG,
+        mode: "dark",
+        primaryHex: "#171717",
+        primaryStepUsed: "900",
+      };
+      const scales = buildTestScales(achromaticConfig);
+
+      const rules = generateAgentRule(
+        achromaticConfig,
+        scales,
+        "agents",
+        "dark"
+      );
+
+      expect(rules).not.toContain(`Primary \`${scales.primaryActiveHex}\``);
     });
   });
 });
