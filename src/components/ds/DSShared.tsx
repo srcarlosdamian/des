@@ -6,6 +6,49 @@ import { ALL_CATALOG_ITEMS } from "./CatalogRegistry";
 import { LiveIcon } from "./LiveIcon";
 import { TAILWIND_SCALES, SHADE_STEPS } from "@/lib/colorEngine";
 
+export function useOverlayFocus<T extends HTMLElement = HTMLDivElement>(
+  open: boolean,
+  onClose: () => void,
+  initialFocusRef?: React.RefObject<HTMLElement>
+): React.RefObject<T> {
+  const overlayRef = useRef<T>(null);
+  const wasOpenRef = useRef(false);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (open && !wasOpenRef.current) {
+      previousFocusRef.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
+      const target = initialFocusRef?.current ?? overlayRef.current;
+      target?.focus();
+    } else if (!open && wasOpenRef.current) {
+      const previousEl = previousFocusRef.current;
+      previousFocusRef.current = null;
+      if (previousEl && previousEl.isConnected) {
+        previousEl.focus();
+      }
+    }
+    wasOpenRef.current = open;
+  }, [open, initialFocusRef]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onCloseRef.current();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  return overlayRef;
+}
+
 export const Badge: React.FC<{
   variant?:
     | "default"
@@ -199,7 +242,7 @@ export const Input: React.FC<
         <LiveIcon
           name={leadingIcon}
           size={15}
-          className="text-muted-foreground absolute left-3 pointer-events-none"
+          className="text-muted-foreground absolute start-3 pointer-events-none"
         />
       )}
       <input

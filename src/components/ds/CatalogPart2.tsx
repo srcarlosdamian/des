@@ -2,9 +2,14 @@ import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { useDesignSystem } from "@/context/DesignSystemContext";
 import { cn } from "@/lib/utils";
-import { Badge, ComponentDocCard, PlaygroundCheck, PlaygroundSelect } from "./DSShared";
+import {
+  Badge,
+  ComponentDocCard,
+  PlaygroundCheck,
+  PlaygroundSelect,
+  useOverlayFocus,
+} from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 import { ColorInputControl } from "./ColorPickerShowcase";
 import { DatePickerShowcase } from "./DatePickerShowcase";
@@ -22,7 +27,6 @@ const FRAMEWORKS = [
 
 export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds }) => {
   const show = (id: string) => visibleIds.has(id);
-  const { config } = useDesignSystem();
 
   const [collapsibleOpen, setCollapsibleOpen] = useState(false);
   const [collapsibleDisabled, setCollapsibleDisabled] = useState(false);
@@ -69,6 +73,12 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
   const comboRef = useRef<HTMLDivElement>(null);
   const cmdSearchRef = useRef<HTMLDivElement>(null);
+  const cmdInputRef = useRef<HTMLInputElement>(null);
+  const cmdOverlayRef = useOverlayFocus(
+    cmdDialogOpen && cmdTrigger === "button",
+    () => setCmdDialogOpen(false),
+    cmdInputRef
+  );
 
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
@@ -555,6 +565,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 <div className="flex items-center gap-2 px-3 h-9 border-b border-border/70">
                   <LiveIcon name="search" size={14} className="text-muted-foreground shrink-0" />
                   <input
+                    ref={inDialog && cmdTrigger === "button" ? cmdInputRef : undefined}
                     type="text"
                     value={cmdQuery}
                     onChange={(e) => setCmdQuery(e.target.value)}
@@ -673,10 +684,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 <div
                   className="fixed inset-0 z-[70] bg-black/45 ds-overlay flex items-start justify-center pt-24 p-4"
                   tabIndex={-1}
-                  ref={(el) => el?.focus()}
-                  onKeyDown={(e) => {
-                    if (e.key === "Escape") setCmdDialogOpen(false);
-                  }}
+                  ref={cmdOverlayRef}
                   onClick={() => setCmdDialogOpen(false)}
                 >
                   <div
@@ -1528,7 +1536,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     <LiveIcon
                       name="mail"
                       size={15}
-                      className="text-muted-foreground absolute left-3 pointer-events-none"
+                      className="text-muted-foreground absolute start-3 pointer-events-none"
                     />
                   )}
                   <input

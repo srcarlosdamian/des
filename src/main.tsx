@@ -1,18 +1,8 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import * as Sentry from "@sentry/react";
 import App from "./App";
+import { captureException, scheduleTelemetryInit } from "./lib/telemetry";
 import "./index.css";
-
-Sentry.init({
-  dsn:
-    import.meta.env.VITE_SENTRY_DSN ||
-    "https://e2b0fb148af7da4ee63379b4d9b76a6c@o4512519461863424.ingest.us.sentry.io/4512604879585280",
-  release: `des@${typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "1.0.0"}`,
-  environment: import.meta.env.MODE,
-  integrations: [Sentry.browserTracingIntegration()],
-  tracesSampleRate: import.meta.env.PROD ? 0.2 : 1.0,
-});
 
 if (typeof window !== "undefined") {
   const triggerSafeChunkReload = (): boolean => {
@@ -36,7 +26,7 @@ if (typeof window !== "undefined") {
       event.preventDefault();
       return;
     }
-    Sentry.captureException(
+    captureException(
       (event as unknown as { payload?: unknown })?.payload ??
         new Error("Vite preloadError")
     );
@@ -92,3 +82,5 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <App />
   </React.StrictMode>
 );
+
+scheduleTelemetryInit();
