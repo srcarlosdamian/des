@@ -4,40 +4,49 @@ slug: "des"
 schema: "designmd/v2"
 default_mode: "light"
 direction: "ltr"
+color_usage: "minimal"
 
 fonts:
-  display: "Sora"
-  body: "Archivo"
+  display: "Inter"
+  body: "Inter"
   mono: "JetBrains Mono"
-  heading_weight: 300
+  heading_weight: 600
   heading_tracking: "-0.02em"
-  base_size_px: 16
+  base_size_px: 15
+  text_case: "natural"
 
 geometry:
+  borders: "subtle"
+  border_width: "0.5px"
+  control_border_width: "0.5px"
+  border_contrast: "balanced"
+  input_variant: "outline-box"
+  density: "comfortable"
+  scrollbar_style: "minimal"
   control_radius: "8px"
-  card_radius: "16px"
-  border_width: "1px"
+  card_radius: "12px"
   surface_style: "flat"
   has_shadow: false
-  shadow: "none"
+  shadow_profile: "none"
+  shadow_intensity: "none"
 
 iconography:
-  library: "phosphor"
-  package: "@phosphor-icons/react"
-  size_px: 16
+  library: "lucide"
+  package: "lucide-react"
+  style: "outline"
+  size_px: 15
   stroke_width: 1.75
-  phosphor_weight: "regular"
-  container: "shell"
+  container: "soft"
 
 colors:
+  color_roles: 1
+  harmony: "manual"
   active:
-    primary: "#A9ADE2"
-    primary_step: "300"
-    primary_foreground: "#171717"
-    secondary: "#97D2BD"
-    secondary_step: "300"
-    secondary_foreground: "#171717"
-    neutral_scale: "neutral"
+    primary: "#171717"
+    primary_step: "900"
+    primary_foreground: "#FFFFFF"
+    neutral_scale: "custom"
+    neutral_tone: "balanced"
     canvas_pure_white: true
 ---
 
