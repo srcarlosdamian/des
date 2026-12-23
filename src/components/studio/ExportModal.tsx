@@ -86,7 +86,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               {tr(lang, "Preview")}
             </h3>
             <span className="font-mono text-[11px] text-muted-foreground">
-              {artifact.filename}
+              {format === "cursor" ? ".cursor/rules/design-system.mdc" : artifact.filename}
             </span>
           </div>
           <button
@@ -104,6 +104,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             {(
               [
                 { id: "md", label: "DESIGN.md", icon: "file" },
+                { id: "cursor", label: "Cursor", icon: "sparkles" },
+                { id: "claude", label: "CLAUDE.md", icon: "cpu" },
+                { id: "agents", label: "AGENTS.md", icon: "terminal" },
                 { id: "prompt", label: "Prompt", icon: "message-square" },
                 { id: "html", label: "HTML", icon: "file-code" },
                 { id: "css", label: "CSS", icon: "code" },
@@ -116,7 +119,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => setFormat(item.id)}
-                className={`px-2.5 py-1 rounded-sm text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-sm text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                   format === item.id
                     ? "bg-background text-foreground shadow-control"
                     : "text-muted-foreground hover:text-foreground"

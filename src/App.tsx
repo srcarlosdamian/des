@@ -1,21 +1,44 @@
-import React, { Suspense, useEffect, useRef, useState } from "react";
-import * as Sentry from "@sentry/react";
-import { Toaster } from "sonner";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { toast, Toaster } from "sonner";
 import { DesignSystemProvider, useDesignSystem } from "@/context/DesignSystemContext";
 import { RouterProvider, RouteLink, useRouter } from "@/lib/router";
+import { captureException } from "@/lib/telemetry";
 import { LeftDocsNav } from "@/components/studio/LeftDocsNav";
 import { RightSettingsDock } from "@/components/studio/RightSettingsDock";
-import { ExportModal } from "@/components/studio/ExportModal";
 import { BodyInspectorHelper } from "@/components/studio/BodyInspectorHelper";
 import { ALL_CATALOG_ITEMS } from "@/components/ds/CatalogRegistry";
 import { LiveIcon } from "@/components/ds/LiveIcon";
-import { IntroView } from "@/components/ds/IntroView";
-import { ComponentsIndexView } from "@/components/ds/ComponentsIndexView";
-import { TestView } from "@/components/ds/TestView";
-import { StylesView } from "@/components/ds/StylesView";
-import { ComponentDetailView } from "@/components/ds/ComponentDetailView";
-import type { ExportFormat, ExportScope } from "@/lib/exporters";
+import {
+  VALID_EXPORT_FORMATS,
+  type ExportFormat,
+  type ExportScope,
+} from "@/lib/exporters";
 import { tr, trFormat, type AppLanguage } from "@/lib/i18n";
+
+const ExportModal = lazy(() =>
+  import("@/components/studio/ExportModal").then((m) => ({
+    default: m.ExportModal,
+  }))
+);
+const IntroView = lazy(() =>
+  import("@/components/ds/IntroView").then((m) => ({ default: m.IntroView }))
+);
+const ComponentsIndexView = lazy(() =>
+  import("@/components/ds/ComponentsIndexView").then((m) => ({
+    default: m.ComponentsIndexView,
+  }))
+);
+const TestView = lazy(() =>
+  import("@/components/ds/TestView").then((m) => ({ default: m.TestView }))
+);
+const StylesView = lazy(() =>
+  import("@/components/ds/StylesView").then((m) => ({ default: m.StylesView }))
+);
+const ComponentDetailView = lazy(() =>
+  import("@/components/ds/ComponentDetailView").then((m) => ({
+    default: m.ComponentDetailView,
+  }))
+);
 
 class ViewErrorBoundary extends React.Component<
   { children: React.ReactNode; resetKey: string; lang: AppLanguage },
@@ -51,7 +74,7 @@ class ViewErrorBoundary extends React.Component<
         // fall through to Sentry if sessionStorage/reload fails
       }
     }
-    Sentry.captureException(error, {
+    captureException(error, {
       extra: { componentStack: errorInfo.componentStack },
     });
   }
@@ -112,7 +135,13 @@ class ViewErrorBoundary extends React.Component<
 
 const StudioWorkspace: React.FC = () => {
   const { pathname } = useRouter();
-  const { config, resolvedMode } = useDesignSystem();
+  const {
+    config,
+    resolvedMode,
+    isSharedPreview,
+    saveSharedPreview,
+    restoreSavedStudio,
+  } = useDesignSystem();
   const lang = config.language;
   const mainRef = useRef<HTMLElement>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -125,16 +154,38 @@ const StudioWorkspace: React.FC = () => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const exp = params.get("export") as ExportFormat | null;
-      const validFormats = new Set<ExportFormat>(["md", "html", "css", "json", "figma", "uid", "prompt"]);
+      const validFormats = new Set<ExportFormat>(VALID_EXPORT_FORMATS);
+      const validScopes = new Set<ExportScope>(["full", "tokens", "compact"]);
+      const rawScope = params.get("scope") as ExportScope | null;
+      const parsedScope: ExportScope = rawScope && validScopes.has(rawScope) ? rawScope : "full";
+      const rawComponents = params.get("components");
+      let parsedComponents: string[] | undefined;
+      if (rawComponents) {
+        const validIds = new Set<string>(ALL_CATALOG_ITEMS.map((item) => item.id));
+        const filtered = rawComponents
+          .split(",")
+          .map((id) => id.trim())
+          .filter((id) => validIds.has(id));
+        if (filtered.length > 0) {
+          parsedComponents = filtered;
+        }
+      }
       if (exp && validFormats.has(exp)) {
         try {
           const cleanUrl = new URL(window.location.href);
           cleanUrl.searchParams.delete("export");
+          cleanUrl.searchParams.delete("scope");
+          cleanUrl.searchParams.delete("components");
           window.history.replaceState({}, "", cleanUrl.toString());
         } catch {
           // ignore
         }
-        return { open: true, format: exp, scope: "full" };
+        return {
+          open: true,
+          format: exp,
+          scope: parsedScope,
+          includedComponentIds: parsedComponents,
+        };
       }
     }
     return { open: false, format: "md", scope: "full" };
@@ -221,14 +272,62 @@ const StudioWorkspace: React.FC = () => {
   }, [componentMatch, isStyles, styleSection, isComponentsIndex, isTestView, isUnknownRoute, lang]);
 
   return (
-    <div className="h-dvh w-full overflow-hidden flex bg-background text-foreground relative">
-      {/* Mobile-only floating sidebar trigger (no top header bar) */}
-      <button
-        type="button"
-        onClick={() => setMobileNavOpen((o) => !o)}
-        className="lg:hidden fixed top-3.5 start-3.5 z-30 h-8 w-8 rounded-item bg-sidebar/90 backdrop-blur-sm shadow-control flex items-center justify-center text-foreground cursor-pointer"
-        aria-label={tr(lang, "Toggle navigation")}
-      >
+    <div className="h-dvh w-full overflow-hidden flex flex-col bg-background text-foreground relative">
+      {isSharedPreview && (
+        <div
+          role="status"
+          className="shrink-0 z-40 w-full border-b border-border bg-muted/85 backdrop-blur-sm px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary/15 text-primary shrink-0">
+              <LiveIcon name="eye" size={12} scaleWithSystem={false} />
+            </span>
+            <p className="text-foreground truncate">
+              Previewing shared system{" "}
+              <span className="font-semibold">{config.systemName}</span>
+              <span className="hidden sm:inline text-muted-foreground">
+                {" "}
+                — your saved studio is untouched.
+              </span>
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                saveSharedPreview();
+                toast.success(`Saved "${config.systemName}" to your studio`);
+              }}
+              className="h-7 px-2.5 rounded-button bg-primary text-primary-foreground text-xs font-medium inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer"
+            >
+              <LiveIcon name="check" size={12} scaleWithSystem={false} />
+              <span>Save to my studio</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                restoreSavedStudio();
+                toast.success("Restored your saved studio");
+              }}
+              className="h-7 px-2.5 rounded-button border border-border bg-background/80 text-foreground text-xs font-medium inline-flex items-center gap-1.5 hover:bg-muted transition-colors cursor-pointer"
+            >
+              <LiveIcon name="rotate-ccw" size={12} scaleWithSystem={false} />
+              <span>Restore my studio</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="flex-1 min-h-0 w-full overflow-hidden flex relative">
+        {/* Mobile-only floating sidebar trigger (no top header bar) */}
+        <button
+          type="button"
+          onClick={() => setMobileNavOpen((o) => !o)}
+          className={`lg:hidden fixed start-3.5 z-30 h-8 w-8 rounded-item bg-sidebar/90 backdrop-blur-sm shadow-control flex items-center justify-center text-foreground cursor-pointer ${
+            isSharedPreview ? "top-14" : "top-3.5"
+          }`}
+          aria-label={tr(lang, "Toggle navigation")}
+        >
         <LiveIcon
           name={mobileNavOpen ? "x" : "menu"}
           size={15}
@@ -330,21 +429,28 @@ const StudioWorkspace: React.FC = () => {
         <BodyInspectorHelper mainRef={mainRef} />
       </div>
 
-      {/* Right Collapsible Configurator Rail & Bottom Export Tab */}
-      <RightSettingsDock
-        onOpenPreviewModal={(format, scope, includedComponentIds) =>
-          setExportModalState({ open: true, format, scope, includedComponentIds })
-        }
-      />
+        {/* Right Collapsible Configurator Rail & Bottom Export Tab */}
+        <RightSettingsDock
+          onOpenPreviewModal={(format, scope, includedComponentIds) =>
+            setExportModalState({ open: true, format, scope, includedComponentIds })
+          }
+        />
+      </div>
 
       {/* Optional Code Preview Modal (opened from bottom-right Export tab) */}
-      <ExportModal
-        open={exportModalState.open}
-        initialFormat={exportModalState.format}
-        initialScope={exportModalState.scope}
-        includedComponentIds={exportModalState.includedComponentIds}
-        onClose={() => setExportModalState((s) => ({ ...s, open: false }))}
-      />
+      {exportModalState.open && (
+        <ViewErrorBoundary resetKey={`export-modal-${exportModalState.format}`} lang={lang}>
+          <Suspense fallback={null}>
+            <ExportModal
+              open={exportModalState.open}
+              initialFormat={exportModalState.format}
+              initialScope={exportModalState.scope}
+              includedComponentIds={exportModalState.includedComponentIds}
+              onClose={() => setExportModalState((s) => ({ ...s, open: false }))}
+            />
+          </Suspense>
+        </ViewErrorBoundary>
+      )}
 
       <Toaster
         position="bottom-center"

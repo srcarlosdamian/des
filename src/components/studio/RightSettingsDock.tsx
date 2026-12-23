@@ -5,9 +5,7 @@ import {
   DESIGN_PRESETS,
   encodeShareConfigUrl,
   useDesignSystem,
-  type AmbientGlow,
   type BorderContrast,
-  type BorderMode,
   type ButtonFillStyle,
   type ButtonGlow,
   type ColorCount,
@@ -20,7 +18,6 @@ import {
   type IconLibraryChoice,
   type IconVariantStyle,
   type InputVariant,
-  type MaterialMode,
   type PrimaryInkMode,
   type ScrollbarStyle,
   type ShadowSize,
@@ -29,19 +26,23 @@ import {
   type SurfaceStyle,
 } from "@/context/DesignSystemContext";
 import {
-  ALL_COLOR_SCALES,
   getContrastRatio,
-  type ColorHarmonyMode,
   type ShadeStep,
 } from "@/lib/colorEngine";
+import { buildAiPresetSchemaBlock } from "@/lib/configSchema";
 import { parseCssOrDesignMd } from "@/lib/cssImporter";
-import {
-  buildExportArtifact,
-  type ExportDelivery,
-  type ExportFormat,
-  type ExportScope,
+import type {
+  ExportDelivery,
+  ExportFormat,
+  ExportScope,
 } from "@/lib/exporters";
-import { ensureFontLoaded, FONT_CATALOG, getFontSupportedWeights } from "@/lib/fontCatalog";
+import {
+  ensureFontLoaded,
+  getFontSupportedWeights,
+  hasFontEntry,
+  type FontEntry,
+} from "@/lib/fontLoader";
+import { loadFontCatalog } from "@/lib/fontCatalog";
 import { ALL_CATALOG_ITEMS } from "@/components/ds/CatalogRegistry";
 import {
   ICON_CATEGORIES,
@@ -148,7 +149,7 @@ SOURCE INSPECTION (do this BEFORE filling "_vision"):
 First, record the extracted properties into "_vision" (canvas background, neutral temperature warm/cool/pure, primary CTA button fill/text, secondary CTA/accent, tertiary illustration/badge accent, heading font style, and light/dark mode) BEFORE mapping them into "config".
 
 STRICT VISUAL RULES (read carefully before choosing values):
-1. Mode (Light vs Dark): Inspect the main canvas/page background of the reference. If the UI is dark-themed (dark background with light text), YOU MUST set "mode": "dark" and pick a dark neutralTone ("oled", "obsidian", "carbon", "charcoal", or "graphite"). If light-themed, set "mode": "light" (use "elevated" for warm/off-white cream canvases like #FAF8F2 and set "canvasPureWhite": false; use "balanced" + "canvasPureWhite": true only for pure #FFFFFF). Match "neutralHex" to _vision.neutralTemperature (e.g. warm "#7A746E", cool "#64748B", pure "#71717A").
+1. Mode (Light vs Dark): Inspect the main canvas/page background of the reference. If the UI is dark-themed (dark background with light text), YOU MUST set "mode": "dark" and pick a dark neutralTone ("oled", "carbon", "onyx", "obsidian", "charcoal", "graphite", or "deep"). If light-themed, set "mode": "light" and pick a light neutralTone ("balanced", "elevated", "soft", or "mist"; use "elevated" for warm/off-white cream canvases like #FAF8F2 and set "canvasPureWhite": false; use "balanced" + "canvasPureWhite": true only for pure #FFFFFF). Match "neutralHex" to _vision.neutralTemperature (e.g. warm "#7A746E", cool "#64748B", pure "#71717A").
 2. Color Role Separation & Steps (CRITICAL):
    - "primaryHex" MUST match the main CTA button / primary brand action (from _vision.primaryCtaBgHex).
    - If the main CTA is black/near-black (#000000–#262626), set "primaryHex" to that exact dark hex, MUST set "primaryStepUsed": "950" or "900", and "primaryInkMode": "light" (NEVER use "500" or "600" for black/charcoal, because 500 turns it medium gray!).
@@ -187,59 +188,7 @@ Return this exact JSON structure using the closest matching values:
   },
   "name": "Short 1-2 word name (max 20 chars, e.g. 'Daylit', 'Astramind')",
   "config": {
-    "mode": "light" | "dark",
-    "colorCount": 1 | 2 | 3,
-    "primaryHex": "#HEX",
-    "primaryStepUsed": "50" | "100" | "300" | "400" | "500" | "600" | "800" | "900" | "950",
-    "primaryInkMode": "auto" | "light" | "dark",
-    "secondaryHex": "#HEX",
-    "secondaryStepUsed": "300" | "400" | "500" | "600" | "900",
-    "secondaryInkMode": "auto" | "light" | "dark",
-    "tertiaryHex": "#HEX",
-    "tertiaryStepUsed": "300" | "400" | "500" | "600" | "900",
-    "neutralHex": "#HEX",
-    "neutralTone": "balanced" | "elevated" | "oled" | "obsidian" | "soft",
-    "colorUsage": "minimal" | "balanced" | "expressive",
-    "canvasPureWhite": true | false,
-    "displayFont": "Any Google Font (e.g. Inter, Plus Jakarta Sans, Sora, DM Sans, Space Grotesk, Manrope, Outfit, Newsreader, Playfair Display, Fraunces, Instrument Serif, Lora) | Apple SF Pro | Segoe UI | System UI",
-    "bodyFont": "Any Google Font (e.g. Inter, Roboto, DM Sans, Plus Jakarta Sans, IBM Plex Sans, Manrope, Archivo) | Apple SF Pro | Segoe UI | System UI",
-    "monoFont": "Any Google Font Mono (e.g. JetBrains Mono, IBM Plex Mono, Roboto Mono, Space Mono, Share Tech Mono) | System Mono",
-    "headingWeight": "300" | "400" | "500" | "600" | "700",
-    "headingTracking": "-0.04em" | "-0.03em" | "-0.02em" | "-0.01em" | "0em",
-    "baseFontSizePx": 14 | 15 | 16,
-    "textCase": "natural" | "labels-upper" | "ui-upper" | "lowercase",
-    "surfaceStyle": "flat" | "outline" | "tonal",
-    "fillCards": true | false,
-    "fillInputs": true | false,
-    "fillBadges": true | false,
-    "fillTables": true | false,
-    "borderMode": "none" | "subtle" | "controls" | "surfaces" | "all",
-    "borderCards": true | false,
-    "borderControls": true | false,
-    "borderButtons": true | false,
-    "borderBadges": true | false,
-    "borderTables": true | false,
-    "borderWidthPx": 0 | 0.5 | 1 | 1.5 | 2,
-    "borderContrast": "hairline" | "balanced" | "high",
-    "inputVariant": "outline-box" | "filled-underline" | "bevel",
-    "density": "compact" | "comfortable" | "spacious",
-    "scrollbarStyle": "minimal" | "thin" | "classic",
-    "controlRadiusPx": 0 | 4 | 6 | 8 | 10 | 12 | 16 | 20 | 9999,
-    "buttonRadiusPx": 0 | 4 | 6 | 8 | 10 | 12 | 16 | 20 | 9999,
-    "cardRadiusPx": 0 | 4 | 8 | 12 | 16 | 20 | 24,
-    "hasShadow": true | false,
-    "shadowSize": "xs" | "sm" | "md" | "lg" | "hard",
-    "shadowStrength": "soft" | "normal" | "medium" | "strong",
-    "materialMode": "matte" | "glass" | "liquid",
-    "glassBlurPx": 8 | 14 | 22 | 32,
-    "glassOpacity": "dense" | "balanced" | "sheer",
-    "buttonFillStyle": "solid" | "glossy" | "gradient-tonal" | "gradient-blend" | "ai-aurora" | "gradient-border" | "gradient-soft" | "glass",
-    "buttonGlow": "none" | "soft" | "vivid",
-    "specularRim": "off" | "subtle" | "crisp",
-    "ambientGlow": "none" | "subtle" | "aurora",
-    "iconLibrary": "lucide" | "phosphor" | "material" | "ionicons" | "remix" | "tabler" | "carbon",
-    "iconStrokeWidth": 1.25 | 1.5 | 1.75 | 2 | 2.25,
-    "iconContainerStyle": "none" | "soft" | "outline" | "circle"
+${buildAiPresetSchemaBlock()}
   }
 }`;
 
@@ -336,13 +285,16 @@ const MinimalDropdown: React.FC<{
       }
     };
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        setOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleOutside);
-    document.addEventListener("keydown", handleKey);
+    document.addEventListener("keydown", handleKey, true);
     return () => {
       document.removeEventListener("mousedown", handleOutside);
-      document.removeEventListener("keydown", handleKey);
+      document.removeEventListener("keydown", handleKey, true);
     };
   }, [open]);
 
@@ -709,7 +661,6 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
     updateConfig,
     applyPreset,
     importPresetJson,
-    revolveColors,
     resetConfig,
   } = useDesignSystem();
   const lang = config.language;
@@ -723,6 +674,20 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
       return false;
     }
   });
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(max-width: 1023px)").matches
+      : false
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
   const [activeTab, setActiveTab] = useState<RightTabId>(() => {
     try {
       const saved = localStorage.getItem("des_right_dock_tab") as RightTabId | null;
@@ -854,6 +819,22 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
     };
   }, [includeOpen]);
 
+  useEffect(() => {
+    if (!isOpen || !isMobile) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (importModalOpen) {
+        setImportModalOpen(false);
+        return;
+      }
+      if (includeOpen) return;
+      if (document.querySelectorAll('[role="dialog"]').length > 1) return;
+      setIsOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [isOpen, isMobile, importModalOpen, includeOpen]);
+
   const handleIconClick = (tabId: RightTabId) => {
     if (activeTab === tabId && isOpen) {
       setIsOpen(false);
@@ -863,9 +844,67 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
     }
   };
 
+  const [fontCatalog, setFontCatalog] = useState<FontEntry[] | null>(null);
+  const [fontCatalogLoading, setFontCatalogLoading] = useState(false);
+  const [exportersMod, setExportersMod] = useState<
+    typeof import("@/lib/exporters") | null
+  >(null);
+
+  const needsUnlistedFontMetadata =
+    !hasFontEntry(config.displayFont) ||
+    !hasFontEntry(config.bodyFont) ||
+    !hasFontEntry(config.monoFont);
+
+  useEffect(() => {
+    if (fontCatalog !== null) return;
+    if (activeTab !== "typography" && !needsUnlistedFontMetadata) return;
+    let cancelled = false;
+    setFontCatalogLoading(true);
+    loadFontCatalog()
+      .then((entries) => {
+        if (cancelled) return;
+        setFontCatalog(entries);
+        setFontCatalogLoading(false);
+        if (needsUnlistedFontMetadata) {
+          ensureFontLoaded(config.displayFont);
+          ensureFontLoaded(config.bodyFont);
+          ensureFontLoaded(config.monoFont);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setFontCatalogLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    activeTab,
+    fontCatalog,
+    needsUnlistedFontMetadata,
+    config.displayFont,
+    config.bodyFont,
+    config.monoFont,
+  ]);
+
+  useEffect(() => {
+    if (activeTab !== "export" || exportersMod !== null) return;
+    let cancelled = false;
+    import("@/lib/exporters")
+      .then((mod) => {
+        if (!cancelled) setExportersMod(mod);
+      })
+      .catch(() => {
+        // ignore; handled on explicit export action
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, exportersMod]);
+
   const fontCounts = useMemo(() => {
+    const entries = fontCatalog ?? [];
     const counts: Record<string, number> = {
-      all: FONT_CATALOG.length,
+      all: entries.length,
       featured: 0,
       fontshare: 0,
       foundry: 0,
@@ -879,16 +918,17 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
       handwriting: 0,
       mono: 0,
     };
-    for (const f of FONT_CATALOG) {
+    for (const f of entries) {
       if (f.featured) counts.featured++;
       counts[f.foundry] = (counts[f.foundry] || 0) + 1;
       counts[f.category] = (counts[f.category] || 0) + 1;
     }
     return counts;
-  }, []);
+  }, [fontCatalog]);
 
   const fontOptions = useMemo<DropdownOption[]>(() => {
-    return FONT_CATALOG.filter((f) => {
+    const entries = fontCatalog ?? [];
+    return entries.filter((f) => {
       if (fontFilterGroup === "all") return true;
       if (fontFilterGroup === "featured") return f.featured;
       if (fontFilterGroup === "fontshare") return f.foundry === "fontshare";
@@ -902,50 +942,19 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
       fontPreview: f.name,
       meta: f.foundryLabel,
     }));
-  }, [fontFilterGroup]);
+  }, [fontCatalog, fontFilterGroup]);
 
   const monoFontOptions = useMemo<DropdownOption[]>(() => {
-    const monos = FONT_CATALOG.filter((f) => f.category === "mono");
-    const others = FONT_CATALOG.filter((f) => f.category !== "mono");
+    const entries = fontCatalog ?? [];
+    const monos = entries.filter((f) => f.category === "mono");
+    const others = entries.filter((f) => f.category !== "mono");
     return [...monos, ...others].map((f) => ({
       value: f.name,
       label: f.name,
       fontPreview: f.name,
       meta: f.category === "mono" ? "Mono" : f.foundryLabel,
     }));
-  }, []);
-
-  const colorPaletteOptions = useMemo<DropdownOption[]>(() => {
-    return [
-      ...ALL_COLOR_SCALES.map((s) => ({
-        value: s.key,
-        label: s.name,
-        swatchHex: s.shades["300"],
-      })),
-      {
-        value: "custom",
-        label: "Custom (HEX)",
-        swatchHex: config.primaryHex,
-      },
-    ];
-  }, [config.primaryHex]);
-
-  const neutralOptions = useMemo<DropdownOption[]>(() => {
-    return [
-      ...ALL_COLOR_SCALES.filter(
-        (s) => s.category === "neutral" || s.key === "coffee"
-      ).map((s) => ({
-        value: s.key,
-        label: s.name,
-        swatchHex: s.shades["200"],
-      })),
-      {
-        value: "custom",
-        label: "Custom (HEX)",
-        swatchHex: config.neutralHex,
-      },
-    ];
-  }, [config.neutralHex]);
+  }, [fontCatalog]);
 
   const filteredPreviewIcons = useMemo(() => {
     if (config.iconCategory === "all") return UNIVERSAL_ICONS.slice(0, 18);
@@ -958,8 +967,8 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
       : tr(lang, RIGHT_TABS.find((t) => t.id === activeTab)?.label ?? "Settings");
 
   const exportArtifact = useMemo(() => {
-    if (activeTab !== "export") return null;
-    return buildExportArtifact(
+    if (activeTab !== "export" || !exportersMod) return null;
+    return exportersMod.buildExportArtifact(
       config,
       scales,
       exportFormat,
@@ -967,20 +976,32 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
       includedComponentIds,
       resolvedMode
     );
-  }, [activeTab, config, scales, exportFormat, exportScope, includedComponentIds, resolvedMode]);
+  }, [activeTab, exportersMod, config, scales, exportFormat, exportScope, includedComponentIds, resolvedMode]);
 
   const handleRunExport = async () => {
     if (exportDelivery === "share") {
-      const shareUrl = encodeShareConfigUrl(config, exportFormat);
+      const shareUrl = encodeShareConfigUrl(
+        config,
+        exportFormat,
+        exportScope,
+        includedComponentIds,
+        ALL_CATALOG_ITEMS.length
+      );
       await copyToClipboard(shareUrl);
       setExportDone(true);
       toast.success(tr(lang, "Copied shareable preset link"));
       setTimeout(() => setExportDone(false), 1400);
       return;
     }
+    if (exportDelivery === "preview") {
+      onOpenPreviewModal?.(exportFormat, exportScope, includedComponentIds);
+      return;
+    }
+    const mod = exportersMod ?? (await import("@/lib/exporters"));
+    if (!exportersMod) setExportersMod(mod);
     const artifact =
       exportArtifact ??
-      buildExportArtifact(
+      mod.buildExportArtifact(
         config,
         scales,
         exportFormat,
@@ -988,10 +1009,6 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
         includedComponentIds,
         resolvedMode
       );
-    if (exportDelivery === "preview") {
-      onOpenPreviewModal?.(exportFormat, exportScope, includedComponentIds);
-      return;
-    }
     if (exportDelivery === "copy") {
       await copyToClipboard(artifact.content);
       setExportDone(true);
@@ -1026,6 +1043,9 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
         )}
         <div
           data-sidebar-panel="right"
+          role={isOpen && isMobile ? "dialog" : undefined}
+          aria-modal={isOpen && isMobile ? true : undefined}
+          aria-label={isOpen && isMobile ? "Design settings" : undefined}
           aria-hidden={!isOpen}
           {...(!isOpen ? ({ inert: "" } as Record<string, string>) : {})}
           className={cn(
@@ -1073,6 +1093,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
               onClick={() => setIsOpen(false)}
               className="h-7 w-7 rounded-item hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
               title={tr(lang, "Collapse")}
+              aria-label={tr(lang, "Collapse design settings")}
             >
               <LiveIcon name="panel-right-close" size={14} scaleWithSystem={false} />
             </button>
@@ -1824,6 +1845,12 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 </button>
                 {openFontSection === "families" && (
                   <div className="pb-3.5 pt-1 px-1 space-y-2.5">
+                    {fontCatalogLoading && !fontCatalog ? (
+                      <div className="py-4 text-center text-[11px] font-mono text-muted-foreground">
+                        Loading font catalog...
+                      </div>
+                    ) : (
+                      <>
                     <MinimalDropdown
                       label={tr(lang, "Category")}
                       value={fontFilterGroup}
@@ -1926,6 +1953,8 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       searchPlaceholder={tr(lang, "Search mono font...")}
                       onChange={(font) => updateConfig({ monoFont: font })}
                     />
+                      </>
+                    )}
                   </div>
                 )}
               </div>
@@ -2016,6 +2045,27 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       ]}
                       onChange={(px) =>
                         updateConfig({ baseFontSizePx: Number(px) })
+                      }
+                    />
+
+                    <MinimalDropdown
+                      label={tr(lang, "Type scale")}
+                      value={String(config.typeScaleRatio ?? 1.25)}
+                      options={[
+                        { value: "1.067", label: "1.067 · Minor Second" },
+                        { value: "1.125", label: "1.125 · Major Second" },
+                        { value: "1.2", label: "1.200 · Minor Third" },
+                        { value: "1.25", label: "1.250 · Major Third" },
+                        { value: "1.333", label: "1.333 · Perfect Fourth" },
+                        { value: "1.414", label: "1.414 · Aug. Fourth" },
+                        { value: "1.5", label: "1.500 · Perfect Fifth" },
+                        { value: "1.618", label: "1.618 · Golden Ratio" },
+                      ]}
+                      onChange={(r) =>
+                        updateConfig({
+                          typeScaleRatio: Number(r),
+                          presetId: "custom",
+                        })
                       }
                     />
 
@@ -3293,6 +3343,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
           )}
 
           {/* 7. EXPORT */}
+          {activeTab === "export" && !exportArtifact && (
+            <div className="py-8 text-center text-xs font-mono text-muted-foreground">
+              Loading export tools...
+            </div>
+          )}
           {activeTab === "export" && exportArtifact && (
             <>
               <div className="space-y-1">
@@ -3328,7 +3383,14 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   const next = v as ExportUseCase;
                   setExportUseCase(next);
                   if (next === "code-agent") {
-                    setExportFormat("md");
+                    if (
+                      exportFormat !== "md" &&
+                      exportFormat !== "cursor" &&
+                      exportFormat !== "claude" &&
+                      exportFormat !== "agents"
+                    ) {
+                      setExportFormat("md");
+                    }
                     setExportScope("full");
                     setIncludedComponentIds(CORE_COMPONENT_IDS);
                     setExportDelivery("download");
@@ -3351,11 +3413,47 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                 }}
               />
 
+              {exportUseCase === "code-agent" && (
+                <div className="space-y-1">
+                  <label className="block text-[11px] font-medium text-muted-foreground">
+                    Agent rule target
+                  </label>
+                  <div className="grid grid-cols-4 gap-1 p-1 rounded-control bg-muted/70">
+                    {(
+                      [
+                        { value: "md", label: "DESIGN", title: "DESIGN.md" },
+                        { value: "cursor", label: "Cursor", title: ".cursor/rules/design-system.mdc" },
+                        { value: "claude", label: "Claude", title: "CLAUDE.md" },
+                        { value: "agents", label: "Codex", title: "AGENTS.md" },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        title={opt.title}
+                        onClick={() => setExportFormat(opt.value)}
+                        className={cn(
+                          "h-7 px-1 rounded-sm text-[11px] font-medium transition-colors cursor-pointer truncate",
+                          exportFormat === opt.value
+                            ? "bg-background text-foreground shadow-control"
+                            : "text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <MinimalDropdown
                 label={tr(lang, "Format")}
                 value={exportFormat}
                 options={[
                   { value: "md", label: tr(lang, "DESIGN.md (Agents)"), meta: ".md" },
+                  { value: "cursor", label: "IDE Rule", meta: ".mdc" },
+                  { value: "claude", label: "Agent Instructions", meta: "CLAUDE.md" },
+                  { value: "agents", label: "Project Agents", meta: "AGENTS.md" },
                   { value: "prompt", label: tr(lang, "Chat AI Prompt"), meta: ".txt" },
                   { value: "html", label: tr(lang, "HTML Design System"), meta: ".html" },
                   { value: "css", label: tr(lang, "CSS Variables"), meta: ".css" },
@@ -3364,23 +3462,33 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                   { value: "uid", label: tr(lang, "Des Preset (.uid)"), meta: ".uid" },
                 ]}
                 onChange={(v) => {
-                  setExportFormat(v as ExportFormat);
-                  setExportUseCase("custom");
+                  const nextFmt = v as ExportFormat;
+                  setExportFormat(nextFmt);
+                  if (
+                    nextFmt === "md" ||
+                    nextFmt === "cursor" ||
+                    nextFmt === "claude" ||
+                    nextFmt === "agents"
+                  ) {
+                    setExportUseCase("code-agent");
+                  } else {
+                    setExportUseCase("custom");
+                  }
                 }}
               />
               <p className="text-[11px] leading-snug text-muted-foreground -mt-1.5">
                 {tr(
                   lang,
                   exportFormat === "md"
-                    ? "Best for Cursor, Codex, Antigravity & Claude Code. Pair with the Visual PNG below for exact visual fidelity."
+                    ? "Best for coding agents and IDEs. Pair with the Visual PNG below for exact visual fidelity."
                     : exportFormat === "prompt"
-                    ? "Best for Gemini, ChatGPT, Lovable & v0. Paste this prompt and attach the Visual PNG below."
+                    ? "Best for AI chat and no-code builders. Paste this prompt and attach the Visual PNG below."
                     : exportFormat === "html"
                     ? "Self-contained interactive styleguide ready to open in any browser or share with your team."
                     : exportFormat === "css"
-                    ? "Drop directly into globals.css (:root + .dark) for Tailwind v3/v4 or vanilla CSS."
+                    ? "Drop directly into your global stylesheet (:root + .dark) for Tailwind or vanilla CSS."
                     : exportFormat === "figma"
-                    ? "W3C-compatible tokens JSON ready for Figma Variables or Tokens Studio."
+                    ? "W3C-compatible tokens JSON for design token pipelines and variable importers."
                     : exportFormat === "uid"
                     ? "Portable Des snapshot to reload or share this exact preset anytime."
                     : "Structured JSON tokens for custom build pipelines and scripts."
@@ -3403,7 +3511,11 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     onClick={() => setIncludeOpen((o) => !o)}
                     className="flex-1 min-w-0 text-left text-xs font-medium text-foreground truncate cursor-pointer"
                   >
-                    {exportFormat === "css"
+                    {exportFormat === "cursor" ||
+                    exportFormat === "claude" ||
+                    exportFormat === "agents"
+                      ? "Compact rules + Tailwind v4"
+                      : exportFormat === "css"
                       ? exportScope === "compact"
                         ? tr(lang, "Active tokens only")
                         : tr(lang, "Full 50–950 scales")
@@ -3511,7 +3623,10 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                     {exportScope === "full" &&
                       exportFormat !== "css" &&
                       exportFormat !== "figma" &&
-                      exportFormat !== "uid" && (
+                      exportFormat !== "uid" &&
+                      exportFormat !== "cursor" &&
+                      exportFormat !== "claude" &&
+                      exportFormat !== "agents" && (
                         <div className="space-y-2 border-t border-border/60 pt-2.5">
                           <div className="flex items-center justify-between">
                             <span className="text-[11px] font-medium text-muted-foreground">
@@ -3845,6 +3960,7 @@ export const RightSettingsDock: React.FC<RightSettingsDockProps> = ({
                       }
                     };
                     reader.readAsText(file);
+                    e.target.value = "";
                   }}
                 />
               </label>

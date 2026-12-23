@@ -19,101 +19,6 @@ const STYLE_LINKS: { to: string; label: string }[] = [
   { to: "/styles/elevation", label: "Elevation & Borders" },
 ];
 
-interface NavGroupDef {
-  id: string;
-  label: string;
-  items: string[];
-}
-
-const COMPONENT_GROUPS: NavGroupDef[] = [
-  {
-    id: "inputs",
-    label: "Inputs & Forms",
-    items: [
-      "button",
-      "checkbox",
-      "combobox",
-      "date-picker",
-      "input",
-      "label",
-      "native-select",
-      "radio-group",
-      "select",
-      "slider",
-      "switch",
-      "textarea",
-      "toggle",
-    ],
-  },
-  {
-    id: "navigation",
-    label: "Navigation & Layout",
-    items: [
-      "breadcrumb",
-      "menubar",
-      "navigation-menu",
-      "pagination",
-      "resizable",
-      "scroll-area",
-      "separator",
-      "sidebar",
-      "tabs",
-    ],
-  },
-  {
-    id: "overlays",
-    label: "Overlays & Menus",
-    items: [
-      "alert-dialog",
-      "command",
-      "context-menu",
-      "dialog",
-      "drawer",
-      "dropdown-menu",
-      "hover-card",
-      "popover",
-      "sheet",
-      "tooltip",
-    ],
-  },
-  {
-    id: "data",
-    label: "Data & Surfaces",
-    items: [
-      "accordion",
-      "aspect-ratio",
-      "avatar",
-      "badge",
-      "calendar",
-      "card",
-      "chart",
-      "collapsible",
-      "empty",
-      "item",
-      "kbd",
-      "table",
-      "typography",
-    ],
-  },
-  {
-    id: "feedback",
-    label: "Feedback & Status",
-    items: ["alert", "progress", "skeleton", "spinner", "toast"],
-  },
-  {
-    id: "ai",
-    label: "AI & Chat",
-    items: [
-      "attachment",
-      "code-block",
-      "marker",
-      "message",
-      "questionnaire",
-      "trace",
-    ],
-  },
-];
-
 const MODE_OPTIONS = [
   { id: "preset", label: "Preset" },
   { id: "dark", label: "Dark" },
@@ -185,36 +90,9 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
     setBrandMenuOpen(false);
     toast.success(
       nextLang === "es"
-        ? "Idioma cambiado a español"
+        ? "Idioma cambiado a español (Beta)"
         : "Language switched to English"
     );
-  };
-
-  const catalogById = useMemo(
-    () => new Map(ALL_CATALOG_ITEMS.map((item) => [item.id, item])),
-    []
-  );
-
-  const activeGroupId = useMemo(() => {
-    if (!pathname.startsWith("/components/")) return null;
-    const slug = pathname.slice("/components/".length);
-    return (
-      COMPONENT_GROUPS.find((g) => g.items.includes(slug))?.id ?? null
-    );
-  }, [pathname]);
-
-  const [openGroupId, setOpenGroupId] = useState<string | null>(
-    () => activeGroupId ?? "inputs"
-  );
-
-  useEffect(() => {
-    if (activeGroupId) {
-      setOpenGroupId(activeGroupId);
-    }
-  }, [activeGroupId]);
-
-  const toggleGroup = (id: string) => {
-    setOpenGroupId((prev) => (prev === id ? null : id));
   };
 
   const filteredComponents = useMemo(() => {
@@ -299,6 +177,30 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
               </div>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              updateConfig({
+                direction: config.direction === "rtl" ? "ltr" : "rtl",
+              })
+            }
+            aria-pressed={config.direction === "rtl"}
+            aria-label="Toggle text direction"
+            title={
+              config.direction === "rtl"
+                ? "Text direction: RTL (click for LTR)"
+                : "Text direction: LTR (click for RTL)"
+            }
+            className={cn(
+              "h-7 px-1.5 rounded-item font-mono text-[10px] font-semibold tracking-tight flex items-center justify-center transition-colors cursor-pointer",
+              config.direction === "rtl"
+                ? "bg-primary-soft text-foreground"
+                : "text-muted-foreground hover:text-foreground hover:bg-accent/70"
+            )}
+          >
+            {config.direction === "rtl" ? "RTL" : "LTR"}
+          </button>
 
           <button
             type="button"
@@ -515,7 +417,7 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
                 </span>
               </span>
               <span className="font-mono text-[10px] text-muted-foreground">
-                {isSpanish ? "ES" : "EN"}
+                {isSpanish ? "ES · Beta" : "EN"}
               </span>
             </div>
             <div className="my-1 h-px bg-border/60" />
@@ -547,7 +449,12 @@ export const LeftDocsNav: React.FC<LeftDocsNavProps> = ({
                   />
                   <span>Cambiar a español</span>
                 </span>
-                <span className="font-mono text-[10px] text-muted-foreground">ES</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="px-1.5 py-0.5 rounded text-[9px] font-mono uppercase bg-muted text-muted-foreground">
+                    Beta
+                  </span>
+                  <span className="font-mono text-[10px] text-muted-foreground">ES</span>
+                </span>
               </button>
             ) : (
               <button

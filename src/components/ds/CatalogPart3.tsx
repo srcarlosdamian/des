@@ -2375,7 +2375,7 @@ export const CatalogPart3: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 backgroundColor: "var(--input-bg)",
               }}
               className={cn(
-                "w-full px-3.5 rounded-control border-solid border-foreground/15 shadow-input flex items-center justify-between font-medium cursor-pointer transition-colors",
+                "ds-field-control w-full px-3.5 rounded-control border-solid border-foreground/15 shadow-input flex items-center justify-between font-medium cursor-pointer transition-colors",
                 selectSize === "sm" ? "h-8" : "h-9",
                 selectInvalid && "border-red-500 ring-2 ring-red-500/20"
               )}
