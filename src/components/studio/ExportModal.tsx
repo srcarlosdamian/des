@@ -9,6 +9,7 @@ import {
 import { copyToClipboard, downloadTextFile } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { LiveIcon } from "@/components/ds/LiveIcon";
+import { tr, trFormat } from "@/lib/i18n";
 
 interface ExportModalProps {
   open: boolean;
@@ -26,6 +27,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   onClose,
 }) => {
   const { config, resolvedMode, scales } = useDesignSystem();
+  const lang = config.language;
   const [format, setFormat] = useState<ExportFormat>(initialFormat);
   const [scope, setScope] = useState<ExportScope>(initialScope);
   const [copied, setCopied] = useState(false);
@@ -57,13 +59,13 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const handleCopy = async () => {
     await copyToClipboard(artifact.content);
     setCopied(true);
-    toast.success(`Copied ${artifact.filename}`);
+    toast.success(trFormat(lang, "Copied {name}", { name: artifact.filename }));
     setTimeout(() => setCopied(false), 1500);
   };
 
   const handleDownload = () => {
     downloadTextFile(artifact.filename, artifact.content, artifact.mimeType);
-    toast.success(`Downloaded ${artifact.filename}`);
+    toast.success(trFormat(lang, "Downloaded {name}", { name: artifact.filename }));
   };
 
   return (
@@ -80,15 +82,17 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       >
         <div className="px-5 py-3.5 border-b border-border/60 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <h3 id="export-modal-title" className="ds-heading text-base font-medium">Preview</h3>
+            <h3 id="export-modal-title" className="ds-heading text-base font-medium">
+              {tr(lang, "Preview")}
+            </h3>
             <span className="font-mono text-[11px] text-muted-foreground">
-              {artifact.filename}
+              {format === "cursor" ? ".cursor/rules/design-system.mdc" : artifact.filename}
             </span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={tr(lang, "Close")}
             className="h-7 w-7 rounded-item hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
           >
             <LiveIcon name="x" size={16} scaleWithSystem={false} />
@@ -100,6 +104,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             {(
               [
                 { id: "md", label: "DESIGN.md", icon: "file" },
+                { id: "cursor", label: "Cursor", icon: "sparkles" },
+                { id: "claude", label: "CLAUDE.md", icon: "cpu" },
+                { id: "agents", label: "AGENTS.md", icon: "terminal" },
                 { id: "prompt", label: "Prompt", icon: "message-square" },
                 { id: "html", label: "HTML", icon: "file-code" },
                 { id: "css", label: "CSS", icon: "code" },
@@ -112,7 +119,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => setFormat(item.id)}
-                className={`px-2.5 py-1 rounded-sm text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-sm text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                   format === item.id
                     ? "bg-background text-foreground shadow-control"
                     : "text-muted-foreground hover:text-foreground"
@@ -127,7 +134,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           <div className="flex items-center gap-2">
             <Button size="xs" variant="surface" onClick={handleDownload}>
               <LiveIcon name="download" size={14} scaleWithSystem={false} />
-              <span>Download</span>
+              <span>{tr(lang, "Download")}</span>
             </Button>
             <Button size="xs" variant="default" onClick={handleCopy}>
               <LiveIcon
@@ -135,7 +142,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 size={14}
                 scaleWithSystem={false}
               />
-              <span>{copied ? "Copied" : "Copy"}</span>
+              <span>{tr(lang, copied ? "Copied" : "Copy")}</span>
             </Button>
           </div>
         </div>

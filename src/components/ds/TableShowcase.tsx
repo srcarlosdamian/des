@@ -208,7 +208,7 @@ export const TableShowcase: React.FC = () => {
                     borderWidth: "var(--control-border-width)",
                     backgroundColor: "var(--input-bg)",
                   }}
-                  className="h-8 pl-8 pr-7 rounded-control border-solid border-foreground/15 text-xs text-foreground placeholder:text-muted-foreground w-56 focus:outline-none focus:border-primary"
+                  className="h-8 pl-8 pr-7 rounded-control border-solid border-foreground/15 text-xs text-foreground placeholder:text-muted-foreground w-56 focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 {query && (
                   <button

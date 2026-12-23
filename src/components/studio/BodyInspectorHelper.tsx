@@ -507,7 +507,7 @@ export const BodyInspectorHelper: React.FC<{
             className={cn(
               "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-control font-mono font-medium shrink-0",
               enabled
-                ? "bg-primary/15 text-primary"
+                ? "bg-primary/15 text-[hsl(var(--primary-ink))]"
                 : "bg-muted text-muted-foreground"
             )}
           >
