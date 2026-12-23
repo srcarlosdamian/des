@@ -7,22 +7,19 @@ import {
   type ButtonProps,
   type SimulatedControlState,
 } from "@/components/ui/button";
-import {
-  useDesignSystem,
-  type ButtonFillStyle,
-} from "@/context/DesignSystemContext";
+import { useDesignSystem } from "@/context/DesignSystemContext";
 import { copyToClipboard } from "@/lib/utils";
 import {
-  Badge,
   ComponentDocCard,
   PlaygroundCheck,
   PlaygroundSelect,
+  useOverlayFocus,
 } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 
 export const CatalogPart1: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds }) => {
   const show = (id: string) => visibleIds.has(id);
-  const { config, scales, updateConfig } = useDesignSystem();
+  const { config, scales } = useDesignSystem();
 
   const [accVariant, setAccVariant] = useState<"basic" | "borders" | "card">("basic");
   const [accType, setAccType] = useState<"single" | "multiple">("single");
@@ -30,6 +27,9 @@ export const CatalogPart1: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [openAccMulti, setOpenAccMulti] = useState<string[]>(["item-1", "item-2"]);
   const [accDisabled, setAccDisabled] = useState(false);
   const [alertDialogOpen, setAlertDialogOpen] = useState(false);
+  const alertDialogOverlayRef = useOverlayFocus(alertDialogOpen, () =>
+    setAlertDialogOpen(false)
+  );
   const [alertDialogStatus, setAlertDialogStatus] = useState<"default" | "destructive">("destructive");
   const [alertDialogIcon, setAlertDialogIcon] = useState(true);
   const [aspectRatio, setAspectRatio] = useState<
@@ -67,11 +67,6 @@ export const CatalogPart1: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [btnLeadingIcon, setBtnLeadingIcon] = useState(true);
   const [btnTrailingIcon, setBtnTrailingIcon] = useState(false);
 
-  const [btnGroupIcons, setBtnGroupIcons] = useState(false);
-  const [btnGroupDisabled, setBtnGroupDisabled] = useState(false);
-  const [btnGroupType, setBtnGroupType] = useState<"default" | "split" | "nested" | "input">("default");
-  const [btnGroupOrientation, setBtnGroupOrientation] = useState<"horizontal" | "vertical">("horizontal");
-  const [btnGroupSize, setBtnGroupSize] = useState<"sm" | "default" | "lg">("default");
   const [calMode, setCalMode] = useState<"single" | "range" | "presets" | "time">("single");
   const [calHeader, setCalHeader] = useState<"split" | "centered">("split");
   const [calDropdowns, setCalDropdowns] = useState(true);
@@ -87,10 +82,7 @@ export const CatalogPart1: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [checkboxStatus, setCheckboxStatus] = useState<"default" | "indeterminate" | "invalid">("default");
   const [checkboxGroup, setCheckboxGroup] = useState(true);
   const [checkboxDesc, setCheckboxDesc] = useState(false);
-  const [checkboxRadius, setCheckboxRadius] = useState<"system" | "0px" | "4px" | "9999px">("system");
-  const [btnGroupAlign, setBtnGroupAlign] = useState<"left" | "center" | "right">("left");
   const [selectedDay, setSelectedDay] = useState<number>(18);
-  const [slideIdx, setSlideIdx] = useState(0);
   const [chartType, setChartType] = useState<"area" | "bar" | "line" | "step">("area");
   const [chartLegend, setChartLegend] = useState(true);
   const [chartStacked, setChartStacked] = useState(false);
@@ -365,10 +357,7 @@ export function QuickActions() {
                 role="alertdialog"
                 aria-modal="true"
                 tabIndex={-1}
-                ref={(el) => el?.focus()}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") setAlertDialogOpen(false);
-                }}
+                ref={alertDialogOverlayRef}
                 onClick={() => setAlertDialogOpen(false)}
               >
               <div
@@ -932,17 +921,23 @@ export function QuickActions() {
                       {row.role}
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
-                      {row.items.map((item) => (
-                        <span
-                          key={`${row.role}-${item.label}`}
-                          className={cn(
-                            "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium leading-5",
-                            item.cls
-                          )}
-                        >
-                          {renderBadgeContent(item.label, item.dot)}
-                        </span>
-                      ))}
+                      {row.items.map((item) => {
+                        const badgesFilled = config.fillBadges !== false;
+                        return (
+                          <span
+                            key={`${row.role}-${item.label}`}
+                            className={cn(
+                              "ds-badge inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-item text-[11px] font-medium leading-5",
+                              item.cls,
+                              !badgesFilled &&
+                                item.label !== "Outline" &&
+                                "!bg-transparent !text-foreground border border-solid border-foreground/25"
+                            )}
+                          >
+                            {renderBadgeContent(item.label, item.dot)}
+                          </span>
+                        );
+                      })}
                     </div>
                   </div>
                 ))}

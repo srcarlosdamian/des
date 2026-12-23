@@ -1,10 +1,10 @@
-import {
-  computeShadows,
-  type ComputedScales,
-  type DesignSystemConfig,
+import type {
+  ComputedScales,
+  DesignSystemConfig,
 } from "@/context/DesignSystemContext";
 import { getCssFontFamilyValue, getFontStylesheetUrls } from "@/lib/fontCatalog";
 import { ALL_CATALOG_ITEMS, type CatalogItem } from "@/components/ds/CatalogRegistry";
+import { resolveDualModeTokens } from "@/lib/tokenResolver";
 
 export type HtmlExportScope = "full" | "tokens" | "compact";
 
@@ -30,7 +30,7 @@ function renderComponentDemoHtml(
   comp: CatalogItem,
   config: DesignSystemConfig
 ): string {
-  switch (comp.id) {
+  switch (comp.id as string) {
     case "accordion":
       return `<div class="ds-stack" style="gap:8px;">
   <details class="ds-accordion" open>
@@ -558,34 +558,16 @@ export function buildStandaloneHtmlDocument(
   const startDark = (resolvedMode ?? (config.mode === "dark" ? "dark" : "light")) === "dark";
 
   const {
-    borderWidthPx,
-    borderMode,
-    borderCards,
-    borderControls,
-    borderButtons,
-    borderBadges,
-    borderTables,
-    controlRadiusPx,
-    buttonRadiusPx,
-    cardRadiusPx,
     borderContrast = "balanced",
     inputVariant = "outline-box",
     density = "comfortable",
-    surfaceStyle,
     fillCards,
     fillInputs,
     fillTables,
-    hasShadow,
-    shadowSize,
-    shadowStrength,
-    shadowCards,
-    shadowControls,
-    shadowPopovers,
     materialMode,
     materialCards,
     materialButtons,
     glassBlurPx,
-    glassOpacity,
     buttonFillStyle,
     buttonGlow,
     gradientAngle,
@@ -593,54 +575,28 @@ export function buildStandaloneHtmlDocument(
     ambientGlow,
   } = config;
 
-  const effectiveMode = borderMode === "none" || borderWidthPx === 0 ? "none" : borderMode;
-  const widthPx = borderWidthPx > 0 ? borderWidthPx : 1;
-  const activeWidth = effectiveMode === "subtle" ? 0.5 : widthPx;
-  const baseSurf =
-    effectiveMode === "all" || effectiveMode === "surfaces"
-      ? widthPx
-      : effectiveMode === "subtle"
-      ? 0.5
-      : 0;
-  const baseCtrl =
-    effectiveMode === "none" || effectiveMode === "surfaces"
-      ? 0
-      : effectiveMode === "subtle"
-      ? 0.5
-      : widthPx;
+  const dual = resolveDualModeTokens(config, scales);
+  const lightTokens = dual.light;
+  const darkTokens = dual.dark;
+  const activeTokens = startDark ? darkTokens : lightTokens;
 
-  const surfBorderPx = borderCards !== undefined ? (borderCards ? activeWidth : 0) : baseSurf;
-  const ctrlBorderPx = borderControls !== undefined ? (borderControls ? activeWidth : 0) : baseCtrl;
-  const btnBorderPx = borderButtons !== undefined ? (borderButtons ? activeWidth : 0) : ctrlBorderPx;
-  const badgeBorderPx = borderBadges !== undefined ? (borderBadges ? activeWidth : 0) : surfBorderPx;
-  const tableBorderPx = borderTables !== undefined ? (borderTables ? activeWidth : 0) : surfBorderPx;
+  const surfBorderPx = lightTokens.surfaceBorderPx;
+  const panelBorderPx = lightTokens.panelBorderPx;
+  const ctrlBorderPx = lightTokens.controlBorderPx;
+  const btnBorderPx = lightTokens.buttonBorderPx;
+  const badgeBorderPx = lightTokens.badgeBorderPx;
+  const tableBorderPx = lightTokens.tableBorderPx;
+  const cardRadiusPx = config.cardRadiusPx;
+  const textCase = config.textCase ?? "natural";
+  const scrollbarStyle = lightTokens.scrollbarStyle;
+  const colorUsage = lightTokens.colorUsage;
 
-  const lightShadows = computeShadows(hasShadow, shadowSize, shadowStrength, false, surfBorderPx > 0);
-  const darkShadows = computeShadows(hasShadow, shadowSize, shadowStrength, true, surfBorderPx > 0);
-
-  const nLight = (step: string) => scales.neutral.find((s) => s.step === step)?.hsl ?? "0 0% 50%";
-  const lightBgHsl = config.canvasPureWhite ? "0 0% 100%" : nLight("50");
-  const lightCardHsl =
-    surfaceStyle === "tonal"
-      ? scales.primary[0].hsl
-      : surfaceStyle === "flat"
-      ? nLight("50")
-      : "0 0% 100%";
-
-  const borderAlpha =
-    borderContrast === "hairline" ? 0.06 : borderContrast === "high" ? 0.36 : 0.16;
-  const glassSurfaceAlpha =
-    glassOpacity === "dense" ? 0.8 : glassOpacity === "sheer" ? 0.44 : 0.64;
-
-  const densityHeight = density === "compact" ? "32px" : density === "spacious" ? "42px" : "36px";
+  const densityHeight = `${lightTokens.densityControlHeightPx}px`;
   const densityPadX = density === "compact" ? "10px" : density === "spacious" ? "16px" : "13px";
   const rowPadY = density === "compact" ? "7px" : density === "spacious" ? "13px" : "10px";
 
-  const ctrlRadius = controlRadiusPx >= 999 ? "9999px" : `${controlRadiusPx}px`;
-  const btnRadius =
-    (buttonRadiusPx ?? controlRadiusPx) >= 999
-      ? "9999px"
-      : `${buttonRadiusPx ?? controlRadiusPx}px`;
+  const ctrlRadius = lightTokens.controlRadiusCss;
+  const btnRadius = lightTokens.buttonRadiusCss;
 
   const scaleVars = (prefix: string, arr: typeof scales.primary) =>
     arr.map((s) => `  --${prefix}-${s.step}: ${s.hsl};`).join("\n");
@@ -678,46 +634,60 @@ export function buildStandaloneHtmlDocument(
 
   const safeCssFont = (val: string) =>
     val.replace(/[<>{};\\\n\r]/g, "").trim();
-  const darkAchromaticPrimary =
-    scales.primary[5].hex.toLowerCase() === scales.neutral[5].hex.toLowerCase();
-  const darkPrimaryCss = darkAchromaticPrimary ? `hsl(${nLight("50")})` : scales.primaryActiveHex;
-  const darkPrimaryFgCss = darkAchromaticPrimary ? `hsl(${nLight("950")})` : scales.primaryForegroundHex;
 
   const cssBlock = `:root {
 ${scaleVars("primary", scales.primary)}
 ${config.colorCount >= 2 ? scaleVars("secondary", scales.secondary) : ""}
 ${config.colorCount === 3 ? scaleVars("tertiary", scales.tertiary) : ""}
 ${scaleVars("neutral", scales.neutral)}
-  --background: ${lightBgHsl};
-  --foreground: ${nLight("950")};
-  --card: ${lightCardHsl};
-  --muted: ${nLight("50")};
-  --muted-foreground: ${nLight("600")};
-  --accent: ${nLight("100")};
-  --border-color: hsl(${nLight("950")} / ${borderAlpha});
-  --primary: ${scales.primaryActiveHex};
-  --primary-foreground: ${scales.primaryForegroundHex};
-  --primary-soft: ${scales.primary[1].hex};
-  --secondary: ${config.colorCount >= 2 ? scales.secondaryActiveHex : `hsl(${nLight("200")})`};
-  --secondary-foreground: ${config.colorCount >= 2 ? scales.secondaryForegroundHex : `hsl(${nLight("950")})`};
-  --tertiary: ${scales.tertiaryActiveHex};
-  --tertiary-foreground: ${scales.tertiaryForegroundHex};
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
+  --background: ${lightTokens.backgroundHsl};
+  --sidebar-bg: ${lightTokens.sidebarBgHsl};
+  --foreground: ${lightTokens.foregroundHsl};
+  --card: ${lightTokens.cardHsl};
+  --muted: ${lightTokens.mutedHsl};
+  --muted-foreground: ${lightTokens.mutedForegroundHsl};
+  --accent: ${lightTokens.accentHsl};
+  --border-color: hsl(${lightTokens.borderHsl});
+  --input-bg: ${lightTokens.inputBg};
+  --primary: ${lightTokens.primaryActiveHex};
+  --primary-hover: ${lightTokens.primaryHoverHex};
+  --primary-foreground: ${lightTokens.primaryForegroundHex};
+  --primary-soft: hsl(${lightTokens.primarySoftHsl});
+  --secondary: ${lightTokens.secondaryActiveHex};
+  --secondary-foreground: ${lightTokens.secondaryForegroundHex};
+  --secondary-soft: hsl(${lightTokens.secondarySoftHsl});
+  --tertiary: ${lightTokens.tertiaryActiveHex};
+  --tertiary-foreground: ${lightTokens.tertiaryForegroundHex};
+  --tertiary-soft: hsl(${lightTokens.tertiarySoftHsl});
+  --destructive: ${lightTokens.destructiveHex};
+  --destructive-foreground: ${lightTokens.destructiveForegroundHex};
+  --ring: hsl(${lightTokens.ringHsl});
+  --expressive-card-tint: ${lightTokens.expressiveCardTint};
+  --expressive-border: ${lightTokens.expressiveBorder};
+  --expressive-tab-bg: ${lightTokens.expressiveTabBg};
+  --expressive-tab-fg: ${lightTokens.expressiveTabFg};
+  --btn-blend-grad-primary: ${lightTokens.btnBlendGradPrimary};
+  --btn-blend-fg-primary: ${lightTokens.btnBlendFgPrimaryHex};
   --radius: ${ctrlRadius};
   --radius-button: ${btnRadius};
   --radius-card: ${cardRadiusPx}px;
   --border-width: ${surfBorderPx}px;
+  --panel-border-width: ${panelBorderPx}px;
   --control-border-width: ${ctrlBorderPx}px;
   --button-border-width: ${btnBorderPx}px;
   --badge-border-width: ${badgeBorderPx}px;
   --table-border-width: ${tableBorderPx}px;
-  --shadow-control: ${shadowControls === false ? "none" : lightShadows.control};
-  --shadow-card: ${shadowCards === false ? "none" : lightShadows.card};
-  --shadow-modal: ${shadowPopovers === false ? "none" : lightShadows.modal};
-  --glass-alpha: ${glassSurfaceAlpha};
+  --shadow-input: ${lightTokens.shadows.input};
+  --shadow-control: ${lightTokens.shadows.control};
+  --shadow-card: ${lightTokens.shadows.card};
+  --shadow-raised: ${lightTokens.shadows.raised};
+  --shadow-elevated: ${lightTokens.shadows.elevated};
+  --shadow-floating: ${lightTokens.shadows.floating};
+  --shadow-modal: ${lightTokens.shadows.modal};
+  --glass-alpha: ${lightTokens.glassSurfaceAlpha};
   --glass-blur: ${glassBlurPx}px;
   --gradient-angle: ${gradientAngle};
+  --scrollbar-size: ${lightTokens.scrollbarSizeCss};
   --control-h: ${densityHeight};
   --control-px: ${densityPadX};
   --row-py: ${rowPadY};
@@ -726,21 +696,40 @@ ${scaleVars("neutral", scales.neutral)}
   --font-mono: ${safeCssFont(getCssFontFamilyValue(config.monoFont, "mono"))};
 }
 html.dark {
-  --background: ${nLight("950")};
-  --foreground: ${nLight("50")};
-  --card: ${surfaceStyle === "tonal" ? scales.primary[10].hsl : nLight("900")};
-  --muted: ${nLight("900")};
-  --muted-foreground: ${nLight("300")};
-  --accent: ${nLight("800")};
-  --border-color: hsl(${nLight("50")} / ${borderAlpha});
-  --primary: ${darkPrimaryCss};
-  --primary-foreground: ${darkPrimaryFgCss};
-  --primary-soft: hsl(${scales.primary[9].hsl});
-  --secondary-soft: hsl(${scales.secondary[9].hsl});
-  --tertiary-soft: hsl(${scales.tertiary[9].hsl});
-  --shadow-control: ${shadowControls === false ? "none" : darkShadows.control};
-  --shadow-card: ${shadowCards === false ? "none" : darkShadows.card};
-  --shadow-modal: ${shadowPopovers === false ? "none" : darkShadows.modal};
+  --background: ${darkTokens.backgroundHsl};
+  --sidebar-bg: ${darkTokens.sidebarBgHsl};
+  --foreground: ${darkTokens.foregroundHsl};
+  --card: ${darkTokens.cardHsl};
+  --muted: ${darkTokens.mutedHsl};
+  --muted-foreground: ${darkTokens.mutedForegroundHsl};
+  --accent: ${darkTokens.accentHsl};
+  --border-color: hsl(${darkTokens.borderHsl});
+  --input-bg: ${darkTokens.inputBg};
+  --primary: ${darkTokens.primaryActiveHex};
+  --primary-hover: ${darkTokens.primaryHoverHex};
+  --primary-foreground: ${darkTokens.primaryForegroundHex};
+  --primary-soft: hsl(${darkTokens.primarySoftHsl});
+  --secondary: ${darkTokens.secondaryActiveHex};
+  --secondary-foreground: ${darkTokens.secondaryForegroundHex};
+  --secondary-soft: hsl(${darkTokens.secondarySoftHsl});
+  --tertiary: ${darkTokens.tertiaryActiveHex};
+  --tertiary-foreground: ${darkTokens.tertiaryForegroundHex};
+  --tertiary-soft: hsl(${darkTokens.tertiarySoftHsl});
+  --ring: hsl(${darkTokens.ringHsl});
+  --expressive-card-tint: ${darkTokens.expressiveCardTint};
+  --expressive-border: ${darkTokens.expressiveBorder};
+  --expressive-tab-bg: ${darkTokens.expressiveTabBg};
+  --expressive-tab-fg: ${darkTokens.expressiveTabFg};
+  --btn-blend-grad-primary: ${darkTokens.btnBlendGradPrimary};
+  --btn-blend-fg-primary: ${darkTokens.btnBlendFgPrimaryHex};
+  --glass-alpha: ${darkTokens.glassSurfaceAlpha};
+  --shadow-input: ${darkTokens.shadows.input};
+  --shadow-control: ${darkTokens.shadows.control};
+  --shadow-card: ${darkTokens.shadows.card};
+  --shadow-raised: ${darkTokens.shadows.raised};
+  --shadow-elevated: ${darkTokens.shadows.elevated};
+  --shadow-floating: ${darkTokens.shadows.floating};
+  --shadow-modal: ${darkTokens.shadows.modal};
 }`;
 
   const compactSummaryHtml = `
@@ -858,13 +847,13 @@ html.dark {
 
   const btnBgOverride =
     buttonFillStyle === "gradient-blend" || buttonFillStyle === "ai-aurora"
-      ? `linear-gradient(${gradientAngle}, ${scales.primaryActiveHex}, ${scales.secondaryActiveHex})`
+      ? "var(--btn-blend-grad-primary)"
       : buttonFillStyle === "gradient-tonal"
       ? `linear-gradient(${gradientAngle}, ${scales.primary[5].hex}, ${scales.primary[7].hex})`
       : buttonFillStyle === "gradient-soft"
       ? `linear-gradient(${gradientAngle}, color-mix(in srgb, var(--primary) 16%, transparent), color-mix(in srgb, var(--secondary) 16%, transparent))`
       : buttonFillStyle === "gradient-border"
-      ? `linear-gradient(hsl(var(--card)), hsl(var(--card))) padding-box, linear-gradient(${gradientAngle}, ${scales.primaryActiveHex}, ${scales.secondaryActiveHex}) border-box`
+      ? `linear-gradient(hsl(var(--card)), hsl(var(--card))) padding-box, var(--btn-blend-grad-primary) border-box`
       : buttonFillStyle === "glossy"
       ? `linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(0,0,0,0.08) 100%), var(--primary)`
       : buttonFillStyle === "glass"
@@ -875,19 +864,21 @@ html.dark {
     (buttonFillStyle === "glass" ||
       buttonFillStyle === "gradient-soft" ||
       buttonFillStyle === "gradient-border");
+  const btnUsesBlendFg =
+    primaryGetsGrad && buttonFillStyle === "gradient-blend";
 
   const btnGlowShadow =
     buttonGlow === "vivid"
-      ? `, 0 8px 24px -4px ${scales.primaryActiveHex}88`
+      ? `, 0 8px 24px -4px ${activeTokens.primaryActiveHex}88`
       : buttonGlow === "soft"
-      ? `, 0 4px 14px -2px ${scales.primaryActiveHex}55`
+      ? `, 0 4px 14px -2px ${activeTokens.primaryActiveHex}55`
       : "";
 
   const safeCssForScript = cssBlock.replace(/<\/script/gi, "<\\/script");
 
   return `<!DOCTYPE html>
 <!-- Des Design System · Created by Carlos Damian (https://carlosdamian.com) -->
-<html lang="en" dir="${config.direction}" class="${startDark ? "dark" : ""}" data-input-variant="${inputVariant}">
+<html lang="en" dir="${config.direction}" class="${startDark ? "dark" : ""}" data-input-variant="${inputVariant}" data-text-case="${textCase}" data-scrollbar-style="${scrollbarStyle}" data-color-usage="${colorUsage}" data-density="${density}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -922,7 +913,7 @@ ${cssBlock}
     .ds-nav-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .ds-nav-dot { width: 10px; height: 10px; border-radius: 9999px; background: var(--primary); }
     .ds-nav-group { display: flex; flex-direction: column; gap: 2px; }
-    .ds-nav-label { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: hsl(var(--muted-foreground)); padding: 6px 8px 2px; }
+    .ds-nav-label { font-size: 10px; letter-spacing: .06em; color: hsl(var(--muted-foreground)); padding: 6px 8px 2px; }
     .ds-nav a { text-decoration: none; color: hsl(var(--foreground)); font-size: 13px; padding: 6px 8px; border-radius: var(--radius); }
     .ds-nav a:hover { background: hsl(var(--accent)); }
     .ds-main { padding: 28px 36px 80px; max-width: 1060px; width: 100%; margin: 0 auto; }
@@ -965,7 +956,7 @@ ${cssBlock}
     }
     .ds-btn:hover { filter: brightness(1.05); }
     .ds-btn-sm { height: calc(var(--control-h) - 6px); padding-inline: 10px; font-size: 12px; }
-    .ds-btn-primary { background: ${primaryGetsGrad ? btnBgOverride : "var(--primary)"}; color: ${btnUsesDarkText ? "hsl(var(--foreground))" : "var(--primary-foreground)"}; ${primaryGetsGrad && buttonFillStyle === "gradient-border" ? "border: 1.5px solid transparent;" : ""} box-shadow: ${rimCss}var(--shadow-control)${btnGlowShadow}; }
+    .ds-btn-primary { background: ${primaryGetsGrad ? btnBgOverride : "var(--primary)"}; color: ${btnUsesDarkText ? "hsl(var(--foreground))" : btnUsesBlendFg ? "var(--btn-blend-fg-primary)" : "var(--primary-foreground)"}; ${primaryGetsGrad && buttonFillStyle === "gradient-border" ? "border: 1.5px solid transparent;" : ""} box-shadow: ${rimCss}var(--shadow-control)${btnGlowShadow}; }
     .ds-btn-secondary { background: var(--secondary); color: var(--secondary-foreground); box-shadow: var(--shadow-control); }
     .ds-btn-tertiary { background: var(--tertiary); color: var(--tertiary-foreground); box-shadow: var(--shadow-control); }
     .ds-btn-surface { background: hsl(var(--accent)); color: hsl(var(--foreground)); }
@@ -978,7 +969,8 @@ ${cssBlock}
       width: 100%; min-height: var(--control-h); padding: 6px 12px; font-family: var(--font-sans); font-size: 13px;
       color: hsl(var(--foreground)); border-radius: var(--radius);
       border: var(--control-border-width) solid var(--border-color);
-      background: ${fillInputs === false ? "transparent" : "hsl(var(--muted))"};
+      background: ${fillInputs === false ? "transparent" : "var(--input-bg)"};
+      box-shadow: var(--shadow-input);
       outline: none;
     }
     .ds-input:focus { border-color: var(--primary); }
@@ -1028,7 +1020,7 @@ ${cssBlock}
     .ds-accordion { border: var(--border-width) solid var(--border-color); border-radius: var(--radius); background: ${cardBgCss}; }
     .ds-accordion summary { padding: 10px 14px; font-size: 13px; font-weight: 500; cursor: pointer; }
     .ds-accordion-body { padding: 0 14px 12px; font-size: 12px; color: hsl(var(--muted-foreground)); }
-    .ds-dialog { border: var(--border-width) solid var(--border-color); border-radius: var(--radius-card); background: hsl(var(--card)); color: hsl(var(--foreground)); box-shadow: var(--shadow-modal); max-width: 400px; width: 92%; padding: 20px; }
+    .ds-dialog { border: var(--panel-border-width) solid var(--border-color); border-radius: var(--radius-card); background: hsl(var(--card)); color: hsl(var(--foreground)); box-shadow: var(--shadow-modal); max-width: 400px; width: 92%; padding: 20px; }
     .ds-dialog::backdrop { background: rgba(0,0,0,0.45); }
     .ds-drawer-bottom { margin-top: auto; margin-bottom: 0; max-width: 520px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
     .ds-sheet-end { margin-inline-start: auto; margin-inline-end: 0; height: 100vh; max-height: 100vh; border-radius: 0; }
@@ -1048,6 +1040,52 @@ ${cssBlock}
     .ds-kbd { padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border-color); background: hsl(var(--muted)); font-family: var(--font-mono); font-size: 11px; }
     .ds-menu-item { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 7px 10px; border: none; background: transparent; color: hsl(var(--foreground)); font-size: 12px; border-radius: calc(var(--radius) - 2px); cursor: pointer; text-align: start; text-decoration: none; }
     .ds-menu-item:hover { background: hsl(var(--accent)); }
+    /* Scrollbar styles matching studio token */
+    * { scrollbar-width: thin; scrollbar-color: hsl(var(--foreground) / 0.18) transparent; }
+    ::-webkit-scrollbar { width: var(--scrollbar-size); height: var(--scrollbar-size); }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: hsl(var(--foreground) / 0.18); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: hsl(var(--foreground) / 0.36); }
+    html[data-scrollbar-style="thin"] * { scrollbar-color: hsl(var(--foreground) / 0.22) transparent; }
+    html[data-scrollbar-style="thin"] ::-webkit-scrollbar-thumb { background: hsl(var(--foreground) / 0.22); }
+    html[data-scrollbar-style="classic"] * { scrollbar-width: auto; scrollbar-color: hsl(var(--foreground) / 0.35) hsl(var(--muted)); }
+    html[data-scrollbar-style="classic"] ::-webkit-scrollbar-track { background: hsl(var(--muted)); }
+    html[data-scrollbar-style="classic"] ::-webkit-scrollbar-thumb { background: hsl(var(--foreground) / 0.3); border-radius: min(var(--radius), 9999px); border: 2px solid hsl(var(--muted)); }
+    /* Text-case rules matching studio token */
+    html[data-text-case="labels-upper"] label,
+    html[data-text-case="labels-upper"] .ds-badge,
+    html[data-text-case="labels-upper"] .ds-nav-label,
+    html[data-text-case="labels-upper"] th { text-transform: uppercase; letter-spacing: 0.05em; }
+    html[data-text-case="ui-upper"] .ds-heading,
+    html[data-text-case="ui-upper"] .ds-btn,
+    html[data-text-case="ui-upper"] .ds-badge,
+    html[data-text-case="ui-upper"] .ds-nav-label,
+    html[data-text-case="ui-upper"] label,
+    html[data-text-case="ui-upper"] .ds-tab,
+    html[data-text-case="ui-upper"] [role="tab"],
+    html[data-text-case="ui-upper"] th { text-transform: uppercase; letter-spacing: 0.04em; }
+    html[data-text-case="lowercase"] .ds-heading,
+    html[data-text-case="lowercase"] .ds-btn,
+    html[data-text-case="lowercase"] .ds-badge,
+    html[data-text-case="lowercase"] .ds-nav-label,
+    html[data-text-case="lowercase"] label,
+    html[data-text-case="lowercase"] .ds-tab,
+    html[data-text-case="lowercase"] [role="tab"],
+    html[data-text-case="lowercase"] th { text-transform: lowercase; }
+    /* Expressive color usage rules */
+    html[data-color-usage="expressive"] .ds-card,
+    html[data-color-usage="expressive"] .ds-doc-card {
+      background-image: linear-gradient(180deg, var(--expressive-card-tint) 0%, transparent 100%);
+      border-color: var(--expressive-border);
+    }
+    html[data-color-usage="expressive"] .ds-tab.is-active,
+    html[data-color-usage="expressive"] [role="tab"][aria-selected="true"] {
+      background: var(--expressive-tab-bg);
+      color: var(--expressive-tab-fg);
+    }
+    html[data-color-usage="expressive"] .ds-badge {
+      box-shadow: inset 0 0 0 1px var(--expressive-border);
+    }
     .ds-dropdown-panel { position: absolute; top: 100%; inset-inline-start: 0; margin-top: 6px; padding: 6px; min-width: 160px; z-index: 20; }
     .ds-skel { background: hsl(var(--accent)); border-radius: var(--radius); animation: dsPulse 1.4s ease-in-out infinite; }
     .ds-spinner { width: 18px; height: 18px; border-radius: 9999px; border: 2px solid var(--border-color); border-top-color: var(--primary); animation: dsSpin .7s linear infinite; display: inline-block; }

@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "ds-btn inline-flex items-center justify-center whitespace-nowrap rounded-button font-medium ring-offset-background transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-45 cursor-pointer select-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "ds-btn inline-flex items-center justify-center whitespace-nowrap rounded-button font-medium ring-offset-background transition-[color,background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-45 cursor-pointer select-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -12,37 +12,37 @@ const buttonVariants = cva(
         default:
           "ds-btn-primary bg-primary text-primary-foreground shadow-control hover:bg-primary-hover hover:brightness-[1.03] active:scale-[0.98]",
         tonal:
-          "bg-primary-soft text-primary-700 dark:text-primary-200 shadow-none hover:bg-primary-200/80 dark:hover:bg-primary-800/80 active:scale-[0.98]",
+          "bg-primary-soft text-[hsl(var(--primary-ink))] shadow-none hover:bg-primary-200/80 dark:hover:bg-primary-800/80 active:scale-[0.98]",
         "outline-primary":
-          "ds-btn-outline border-solid border-[length:var(--button-border-width)] border-primary/50 bg-transparent text-primary-600 dark:text-primary-300 shadow-control hover:bg-primary-soft/55 active:scale-[0.98]",
+          "ds-btn-outline border-solid border-[length:var(--button-border-width)] border-primary/50 bg-transparent text-[hsl(var(--primary-ink))] shadow-control hover:bg-primary-soft/55 active:scale-[0.98]",
         "ghost-primary":
-          "bg-transparent text-primary-600 dark:text-primary-300 shadow-none hover:bg-primary-soft/60 active:scale-[0.98]",
+          "bg-transparent text-[hsl(var(--primary-ink))] shadow-none hover:bg-primary-soft/60 active:scale-[0.98]",
         link:
-          "bg-transparent text-primary-600 dark:text-primary-300 underline-offset-4 hover:underline shadow-none px-1",
+          "bg-transparent text-[hsl(var(--primary-ink))] underline-offset-4 hover:underline shadow-none px-1",
 
         // 2. Secondary Role
         secondary:
           "ds-btn-secondary bg-secondary text-secondary-foreground shadow-control hover:bg-secondary-hover hover:brightness-[1.03] active:scale-[0.98]",
         soft:
-          "bg-secondary-soft text-secondary-800 dark:text-secondary-200 shadow-none hover:bg-secondary-200/80 dark:hover:bg-secondary-800/80 active:scale-[0.98]",
+          "bg-secondary-soft text-[hsl(var(--secondary-ink))] shadow-none hover:bg-secondary-200/80 dark:hover:bg-secondary-800/80 active:scale-[0.98]",
         "outline-secondary":
-          "ds-btn-outline border-solid border-[length:var(--button-border-width)] border-secondary/50 bg-transparent text-secondary-700 dark:text-secondary-300 shadow-control hover:bg-secondary-soft/55 active:scale-[0.98]",
+          "ds-btn-outline border-solid border-[length:var(--button-border-width)] border-secondary/50 bg-transparent text-[hsl(var(--secondary-ink))] shadow-control hover:bg-secondary-soft/55 active:scale-[0.98]",
         "ghost-secondary":
-          "bg-transparent text-secondary-700 dark:text-secondary-300 shadow-none hover:bg-secondary-soft/60 active:scale-[0.98]",
+          "bg-transparent text-[hsl(var(--secondary-ink))] shadow-none hover:bg-secondary-soft/60 active:scale-[0.98]",
         "link-secondary":
-          "bg-transparent text-secondary-700 dark:text-secondary-300 underline-offset-4 hover:underline shadow-none px-1",
+          "bg-transparent text-[hsl(var(--secondary-ink))] underline-offset-4 hover:underline shadow-none px-1",
 
         // 3. Tertiary Role
         tertiary:
           "ds-btn-tertiary bg-tertiary text-tertiary-foreground shadow-control hover:bg-tertiary-hover hover:brightness-[1.03] active:scale-[0.98]",
         "tertiary-soft":
-          "bg-tertiary-soft text-tertiary-800 dark:text-tertiary-200 shadow-none hover:bg-tertiary-200/80 dark:hover:bg-tertiary-800/80 active:scale-[0.98]",
+          "bg-tertiary-soft text-[hsl(var(--tertiary-ink))] shadow-none hover:bg-tertiary-200/80 dark:hover:bg-tertiary-800/80 active:scale-[0.98]",
         "outline-tertiary":
-          "ds-btn-outline border-solid border-[length:var(--button-border-width)] border-tertiary/50 bg-transparent text-tertiary-700 dark:text-tertiary-300 shadow-control hover:bg-tertiary-soft/55 active:scale-[0.98]",
+          "ds-btn-outline border-solid border-[length:var(--button-border-width)] border-tertiary/50 bg-transparent text-[hsl(var(--tertiary-ink))] shadow-control hover:bg-tertiary-soft/55 active:scale-[0.98]",
         "ghost-tertiary":
-          "bg-transparent text-tertiary-700 dark:text-tertiary-300 shadow-none hover:bg-tertiary-soft/60 active:scale-[0.98]",
+          "bg-transparent text-[hsl(var(--tertiary-ink))] shadow-none hover:bg-tertiary-soft/60 active:scale-[0.98]",
         "link-tertiary":
-          "bg-transparent text-tertiary-700 dark:text-tertiary-300 underline-offset-4 hover:underline shadow-none px-1",
+          "bg-transparent text-[hsl(var(--tertiary-ink))] underline-offset-4 hover:underline shadow-none px-1",
 
         // 4. Neutral Role
         surface:
@@ -92,13 +92,13 @@ const buttonVariants = cva(
       },
       size: {
         xs: "h-7 px-2.5 text-xs gap-1.5",
-        sm: "h-8 px-3 text-xs gap-1.5",
+        sm: "ds-btn-sm h-8 px-3 text-xs gap-1.5",
         default: "ds-btn-density h-9 px-3.5 text-[13px] gap-2",
-        lg: "h-10 px-5 text-sm gap-2",
+        lg: "ds-btn-lg h-10 px-5 text-sm gap-2",
         "icon-xs": "h-7 w-7 p-0",
-        "icon-sm": "h-8 w-8 p-0",
-        icon: "h-9 w-9 p-0",
-        "icon-lg": "h-10 w-10 p-0",
+        "icon-sm": "ds-btn-sm h-8 w-8 p-0",
+        icon: "ds-btn-icon h-9 w-9 p-0",
+        "icon-lg": "ds-btn-lg h-10 w-10 p-0",
       },
     },
     defaultVariants: {
