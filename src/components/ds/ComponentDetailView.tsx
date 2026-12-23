@@ -1,125 +1,32 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ALL_CATALOG_ITEMS } from "./CatalogRegistry";
 import { Badge } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 import { Button } from "@/components/ui/button";
-import { useDesignSystem, type DesignSystemConfig } from "@/context/DesignSystemContext";
+import { useDesignSystem } from "@/context/DesignSystemContext";
 import { RouteLink } from "@/lib/router";
 import { copyToClipboard } from "@/lib/utils";
+import { tr, trFormat } from "@/lib/i18n";
+import {
+  formatSnippet,
+  getCachedSnippetBuilder,
+  loadSnippetBuilder,
+  type SnippetBuilder,
+  type SnippetFormat,
+} from "@/lib/snippets";
 import { CatalogPart1 } from "./CatalogPart1";
 import { CatalogPart2 } from "./CatalogPart2";
 import { CatalogPart3 } from "./CatalogPart3";
 import { CatalogPart4 } from "./CatalogPart4";
 
-function buildComponentSnippet(
-  id: string,
-  name: string,
-  config: DesignSystemConfig,
-  format: "tsx" | "html" = "tsx"
-): string {
-  const tag = name.replace(/[^a-zA-Z0-9]/g, "") || "Component";
-  const btnRadius = config.buttonRadiusPx ?? config.controlRadiusPx;
-  const surfaceCls =
-    config.materialMode !== "matte"
-      ? "ds-surface backdrop-blur-md"
-      : config.surfaceStyle === "tonal"
-      ? "bg-primary-soft/60"
-      : "bg-card border border-border";
-  const densityCls =
-    config.density === "compact" ? "h-8 px-3 text-xs" : config.density === "spacious" ? "h-10 px-5 text-sm" : "h-9 px-4 text-xs";
-
-  const bodies: Record<string, string> = {
-    accordion: `<div className="${surfaceCls} rounded-[${config.cardRadiusPx}px] divide-y divide-border">
-      <details open className="p-4">
-        <summary className="font-medium cursor-pointer">Accessible by default</summary>
-        <p className="mt-2 text-sm text-muted-foreground">Built with ${config.bodyFont} and ${config.borderWidthPx}px borders.</p>
-      </details>
-    </div>`,
-    alert: `<div role="alert" className="flex items-start gap-3 p-3.5 rounded-[${config.cardRadiusPx}px] bg-muted border border-border">
-      <span className="text-primary font-semibold">Heads up!</span>
-      <p className="text-sm text-muted-foreground">Tokens synced for ${config.systemName}.</p>
-    </div>`,
-    "alert-dialog": `<div role="alertdialog" aria-modal="true" className="${surfaceCls} rounded-[${config.cardRadiusPx}px] p-6 max-w-md space-y-4">
-      <h3 className="font-semibold text-base">Delete preset?</h3>
-      <p className="text-sm text-muted-foreground">This action cannot be undone.</p>
-      <div className="flex justify-end gap-2">
-        <button className="${densityCls} rounded-[${btnRadius}px] border border-border">Cancel</button>
-        <button className="${densityCls} rounded-[${btnRadius}px] bg-red-600 text-white">Delete</button>
-      </div>
-    </div>`,
-    attachment: `<div className="flex items-center gap-3 p-3 rounded-[${config.cardRadiusPx}px] bg-muted border border-border max-w-xs">
-      <div className="h-9 w-9 rounded bg-accent flex items-center justify-center text-xs font-mono">MD</div>
-      <div className="min-w-0 flex-1">
-        <div className="text-xs font-medium truncate">DESIGN.md</div>
-        <div className="text-[11px] text-muted-foreground font-mono">18 KB · Ready</div>
-      </div>
-    </div>`,
-    avatar: `<div className="h-10 w-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-semibold">
-      DS
-    </div>`,
-    badge: `<span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary text-primary-foreground">
-      Active · ${config.textCase ?? "natural"}
-    </span>`,
-    button: `<div className="flex items-center gap-2">
-      <button className="${densityCls} rounded-[${btnRadius}px] bg-primary text-primary-foreground font-medium">Primary (${config.buttonFillStyle})</button>
-      <button className="${densityCls} rounded-[${btnRadius}px] border border-border bg-transparent">Outline</button>
-    </div>`,
-    card: `<div className="${surfaceCls} rounded-[${config.cardRadiusPx}px] p-5 space-y-2">
-      <h3 className="font-semibold text-base">Card Title</h3>
-      <p className="text-sm text-muted-foreground">Surface: ${config.surfaceStyle} · Material: ${config.materialMode}</p>
-    </div>`,
-    input: `<input
-      type="email"
-      placeholder="hello@carlosdamian.com"
-      className="w-full max-w-xs ${densityCls} rounded-[${config.controlRadiusPx}px] ${config.inputVariant === "filled-underline" ? "border-b bg-muted/60 rounded-b-none" : "border border-input bg-background"} focus:outline-none focus:ring-2 focus:ring-ring"
-    />`,
-    switch: `<button type="button" role="switch" aria-checked="true" className="w-9 h-5 rounded-full bg-primary p-0.5 flex justify-end">
-      <span className="h-4 w-4 rounded-full bg-white shadow" />
-    </button>`,
-    table: `<table className="w-full text-sm border-collapse">
-      <thead><tr className="border-b border-border text-left text-muted-foreground"><th className="py-2">Token</th><th className="py-2">Value</th></tr></thead>
-      <tbody><tr className="border-b border-border/50"><td className="py-2.5 font-mono">density</td><td className="py-2.5">${config.density ?? "comfortable"}</td></tr></tbody>
-    </table>`,
-    tabs: `<div role="tablist" className="inline-flex p-1 rounded-[${config.controlRadiusPx}px] bg-muted gap-1">
-      <button role="tab" aria-selected="true" className="px-3 py-1.5 rounded bg-background text-xs font-medium shadow-sm">Overview</button>
-      <button role="tab" aria-selected="false" className="px-3 py-1.5 text-xs text-muted-foreground">Tokens</button>
-    </div>`,
-  };
-
-  const body =
-    bodies[id] ??
-    `<div className="${surfaceCls} rounded-[${config.cardRadiusPx}px] p-4 space-y-2">
-      <div className="flex items-center justify-between">
-        <span className="font-medium text-sm">${name}</span>
-        <span className="text-xs font-mono text-muted-foreground">${config.iconLibrary} · ${config.density ?? "comfortable"}</span>
-      </div>
-      <button className="${densityCls} rounded-[${btnRadius}px] bg-primary text-primary-foreground font-medium">
-        Trigger ${tag}
-      </button>
-    </div>`;
-
-  if (format === "html") {
-    const htmlBody = body
-      .replace(/\bclassName=/g, "class=")
-      .replace(/\bhtmlFor=/g, "for=")
-      .replace(/^\s{4}/gm, "");
-    return `<!-- ${name} · ${config.systemName} (${config.density ?? "comfortable"}, ${config.surfaceStyle}) -->\n${htmlBody}`;
-  }
-
-  return `// ${name} · ${config.systemName} (${config.density ?? "comfortable"}, ${config.surfaceStyle}, ${config.iconLibrary})
-export function Example${tag}() {
-  return (
-    ${body}
-  );
-}`;
-}
-
 export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
   const { config } = useDesignSystem();
+  const lang = config.language;
   const [copied, setCopied] = useState(false);
+  const [copying, setCopying] = useState(false);
   const [snippetOpen, setSnippetOpen] = useState(false);
-  const [snippetFormat, setSnippetFormat] = useState<"tsx" | "html">("tsx");
+  const [snippetFormat, setSnippetFormat] = useState<SnippetFormat>("tsx");
   const [examplesOpen, setExamplesOpen] = useState(false);
   const index = ALL_CATALOG_ITEMS.findIndex((c) => c.id === slug);
   const current = index >= 0 ? ALL_CATALOG_ITEMS[index] : null;
@@ -129,26 +36,132 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
       ? ALL_CATALOG_ITEMS[index + 1]
       : null;
 
+  const [loadedBuilder, setLoadedBuilder] = useState<{
+    id: string;
+    builder: SnippetBuilder;
+  } | null>(() => {
+    if (!current) return null;
+    const cached = getCachedSnippetBuilder(current.id);
+    return cached ? { id: current.id, builder: cached } : null;
+  });
+  const [loadingSnippet, setLoadingSnippet] = useState(false);
+  const [snippetError, setSnippetError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
+
   const visibleSet = useMemo(
     () => (current ? new Set([current.id]) : new Set<string>()),
     [current]
   );
 
+  // Sync cached builder or reset error when switching components
+  useEffect(() => {
+    if (!current) {
+      setLoadedBuilder(null);
+      setSnippetError(null);
+      setLoadingSnippet(false);
+      return;
+    }
+    const cached = getCachedSnippetBuilder(current.id);
+    setLoadedBuilder(cached ? { id: current.id, builder: cached } : null);
+    setSnippetError(null);
+  }, [current]);
+
+  // Lazy-load snippet chunk on demand when the Usage panel is expanded
+  useEffect(() => {
+    if (!current || !snippetOpen) return;
+    const cached = getCachedSnippetBuilder(current.id);
+    if (cached) {
+      setLoadedBuilder({ id: current.id, builder: cached });
+      setSnippetError(null);
+      setLoadingSnippet(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLoadingSnippet(true);
+    setSnippetError(null);
+
+    loadSnippetBuilder(current.id)
+      .then((builder) => {
+        if (cancelled) return;
+        setLoadedBuilder({ id: current.id, builder });
+        setLoadingSnippet(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setSnippetError("Could not load this code snippet. Check your connection and try again.");
+        setLoadingSnippet(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [current, snippetOpen, retryCount]);
+
+  const activeBuilder = useMemo(() => {
+    if (!current) return null;
+    if (loadedBuilder?.id === current.id) return loadedBuilder.builder;
+    return getCachedSnippetBuilder(current.id);
+  }, [current, loadedBuilder]);
+
+  const snippet = useMemo(() => {
+    if (!activeBuilder || !current) return null;
+    return formatSnippet(activeBuilder(config), snippetFormat, {
+      name: current.name,
+      systemName: config.systemName,
+    });
+  }, [activeBuilder, config, current, snippetFormat]);
+
+  const handleCopySnippet = useCallback(async () => {
+    if (!current || copying) return;
+    setCopying(true);
+    try {
+      const builder = activeBuilder ?? (await loadSnippetBuilder(current.id));
+      setLoadedBuilder({ id: current.id, builder });
+      setSnippetError(null);
+      const code = formatSnippet(builder(config), snippetFormat, {
+        name: current.name,
+        systemName: config.systemName,
+      });
+      await copyToClipboard(code);
+      setCopied(true);
+      toast.success(`Copied ${current.name} (${snippetFormat.toUpperCase()})`);
+      setTimeout(() => setCopied(false), 1400);
+    } catch {
+      const message = `Failed to load ${current.name} snippet. Check your connection and try again.`;
+      setSnippetError(message);
+      toast.error(message, {
+        action: {
+          label: "Retry",
+          onClick: () => {
+            void handleCopySnippet();
+          },
+        },
+      });
+    } finally {
+      setCopying(false);
+    }
+  }, [activeBuilder, config, copying, current, snippetFormat]);
+
   if (!current) {
     return (
       <div className="py-16 text-center space-y-4">
-        <Badge variant="muted">404 · Not found</Badge>
+        <Badge variant="muted">{tr(lang, "404 · Not found")}</Badge>
         <h1 className="ds-heading text-2xl sm:text-3xl text-foreground">
-          Component “{slug}” not found
+          {trFormat(lang, "Component “{slug}” not found", { slug })}
         </h1>
         <p className="text-sm text-muted-foreground max-w-md mx-auto">
-          This component slug does not exist in the {ALL_CATALOG_ITEMS.length}-component Des catalog.
+          {trFormat(
+            lang,
+            "This component slug does not exist in the {count}-component Des catalog.",
+            { count: ALL_CATALOG_ITEMS.length }
+          )}
         </p>
         <div className="pt-2">
           <RouteLink to="/components">
             <Button size="sm" variant="default">
               <LiveIcon name="arrow-left" size={14} />
-              <span>Browse all components</span>
+              <span>{tr(lang, "Browse all components")}</span>
             </Button>
           </RouteLink>
         </div>
@@ -156,22 +169,14 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
     );
   }
 
-  const snippet = buildComponentSnippet(current.id, current.name, config, snippetFormat);
-
-  const handleCopySnippet = async () => {
-    await copyToClipboard(snippet);
-    setCopied(true);
-    toast.success(`Copied ${current.name} (${snippetFormat.toUpperCase()})`);
-    setTimeout(() => setCopied(false), 1400);
-  };
-
+  const currentName = tr(lang, current.name);
   return (
     <div className="space-y-8">
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <h1 className="ds-heading text-3xl sm:text-4xl text-foreground">
-              {current.name}
+              {currentName}
             </h1>
             <Badge
               variant={
@@ -182,7 +187,7 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
                   : "soft"
               }
             >
-              {current.atomic}
+              {tr(lang, current.atomic)}
             </Badge>
           </div>
           <p className="text-sm text-muted-foreground">{current.shortDesc}</p>
@@ -192,7 +197,7 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
           {prev && (
             <RouteLink
               to={`/components/${prev.id}`}
-              title={prev.name}
+              title={tr(lang, prev.name)}
               className="h-8 w-8 rounded-control bg-muted hover:bg-accent flex items-center justify-center text-foreground transition-colors"
             >
               <LiveIcon name="arrow-left" size={14} />
@@ -201,7 +206,7 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
           {next && (
             <RouteLink
               to={`/components/${next.id}`}
-              title={next.name}
+              title={tr(lang, next.name)}
               className="h-8 w-8 rounded-control bg-muted hover:bg-accent flex items-center justify-center text-foreground transition-colors"
             >
               <LiveIcon name="arrow-right" size={14} />
@@ -234,6 +239,9 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
               setSnippetOpen((v) => !v);
             }
           }}
+          data-inspect-badge="Code Snippet"
+          data-inspect-title={`Usage · ${current.id}.${snippetFormat}`}
+          data-inspect="Expands copy-paste React TSX or HTML+Tailwind code already wired to your active tokens — no CLI required."
           className={
             "px-4 py-2.5 flex items-center justify-between text-xs cursor-pointer select-none hover:bg-muted/40 transition-colors" +
             (snippetOpen ? " border-b border-border/60" : "")
@@ -247,19 +255,23 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
               className={`transition-transform duration-150 ${snippetOpen ? "rotate-180" : ""}`}
             />
             <span>
-              Usage · {current.id}.{snippetFormat}
+              {trFormat(lang, "Usage · {id}.{format}", {
+                id: current.id,
+                format: snippetFormat,
+              })}
             </span>
           </span>
           <Button
             size="xs"
             variant="ghost"
+            disabled={copying}
             onClick={(e) => {
               e.stopPropagation();
-              handleCopySnippet();
+              void handleCopySnippet();
             }}
           >
             <LiveIcon name={copied ? "check" : "copy"} size={13} />
-            <span>{copied ? "Copied" : "Copy"}</span>
+            <span>{copying ? tr(lang, "Loading...") : tr(lang, copied ? "Copied" : "Copy")}</span>
           </Button>
         </div>
         {snippetOpen && (
@@ -288,12 +300,29 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
                 ))}
               </div>
               <span className="font-mono text-[10px] text-muted-foreground hidden sm:inline">
-                Tokens applied · No CLI required
+                {tr(lang, "Tokens applied · No CLI required")}
               </span>
             </div>
-            <pre className="p-4 text-xs font-mono text-foreground overflow-x-auto leading-relaxed">
-              <code>{snippet}</code>
-            </pre>
+            {loadingSnippet && !snippet ? (
+              <div className="p-4 text-xs font-mono text-muted-foreground">
+                Loading {current.name} snippet...
+              </div>
+            ) : snippetError && !snippet ? (
+              <div className="p-4 flex items-center justify-between gap-3 text-xs">
+                <span className="text-destructive">{snippetError}</span>
+                <Button
+                  size="xs"
+                  variant="outline"
+                  onClick={() => setRetryCount((c) => c + 1)}
+                >
+                  Retry
+                </Button>
+              </div>
+            ) : snippet ? (
+              <pre className="p-4 text-xs font-mono text-foreground overflow-x-auto leading-relaxed">
+                <code>{snippet}</code>
+              </pre>
+            ) : null}
           </div>
         )}
       </div>
@@ -308,6 +337,9 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
             type="button"
             aria-expanded={examplesOpen}
             onClick={() => setExamplesOpen((v) => !v)}
+            data-inspect-badge="UX Guidance"
+            data-inspect-title={`When to use ${current.name}`}
+            data-inspect="Lists practical scenarios for choosing this component over similar alternatives."
             className={
               "w-full px-4 py-2.5 flex items-center justify-between text-xs cursor-pointer select-none hover:bg-muted/40 transition-colors" +
               (examplesOpen ? " border-b border-border/60" : "")
@@ -320,10 +352,12 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
                 scaleWithSystem={false}
                 className={`transition-transform duration-150 ${examplesOpen ? "rotate-180" : ""}`}
               />
-              <span>Examples · When to use {current.name}</span>
+              <span>
+                {trFormat(lang, "Examples · When to use {name}", { name: currentName })}
+              </span>
             </span>
             <span className="font-mono text-[10px] text-muted-foreground">
-              {current.whenToUse.length} use cases
+              {trFormat(lang, "{count} use cases", { count: current.whenToUse.length })}
             </span>
           </button>
           {examplesOpen && (
@@ -352,7 +386,7 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
           >
             <LiveIcon name="arrow-left" size={14} />
-            <span>{prev.name}</span>
+            <span>{tr(lang, prev.name)}</span>
           </RouteLink>
         ) : (
           <span />
@@ -363,7 +397,7 @@ export const ComponentDetailView: React.FC<{ slug: string }> = ({ slug }) => {
             to={`/components/${next.id}`}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
           >
-            <span>{next.name}</span>
+            <span>{tr(lang, next.name)}</span>
             <LiveIcon name="arrow-right" size={14} />
           </RouteLink>
         ) : (

@@ -206,7 +206,7 @@ export const DropdownMenuShowcase: React.FC = () => {
 
         {open && (
           <div
-            style={{ borderWidth: "var(--border-width)" }}
+            style={{ borderWidth: "var(--panel-border-width)" }}
             className="absolute left-0 top-full mt-1.5 w-56 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-1.5 shadow-elevated text-xs space-y-0.5 z-50"
           >
             {variant === "checkboxes" && (
@@ -321,7 +321,7 @@ export const DropdownMenuShowcase: React.FC = () => {
 
                     {subOpen && (
                       <div
-                        style={{ borderWidth: "var(--border-width)" }}
+                        style={{ borderWidth: "var(--panel-border-width)" }}
                         className="absolute left-full top-0 ml-1 w-44 rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-1.5 shadow-elevated space-y-0.5 z-40"
                       >
                         {renderItem("Email", { icon: "mail" })}
