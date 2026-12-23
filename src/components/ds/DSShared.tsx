@@ -6,6 +6,49 @@ import { ALL_CATALOG_ITEMS } from "./CatalogRegistry";
 import { LiveIcon } from "./LiveIcon";
 import { TAILWIND_SCALES, SHADE_STEPS } from "@/lib/colorEngine";
 
+export function useOverlayFocus<T extends HTMLElement = HTMLDivElement>(
+  open: boolean,
+  onClose: () => void,
+  initialFocusRef?: React.RefObject<HTMLElement>
+): React.RefObject<T> {
+  const overlayRef = useRef<T>(null);
+  const wasOpenRef = useRef(false);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (open && !wasOpenRef.current) {
+      previousFocusRef.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
+      const target = initialFocusRef?.current ?? overlayRef.current;
+      target?.focus();
+    } else if (!open && wasOpenRef.current) {
+      const previousEl = previousFocusRef.current;
+      previousFocusRef.current = null;
+      if (previousEl && previousEl.isConnected) {
+        previousEl.focus();
+      }
+    }
+    wasOpenRef.current = open;
+  }, [open, initialFocusRef]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onCloseRef.current();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  return overlayRef;
+}
+
 export const Badge: React.FC<{
   variant?:
     | "default"
@@ -102,7 +145,7 @@ export const Card: React.FC<{
   return (
     <div
       className={cn(
-        "ds-surface rounded-card shadow-card border-solid border-[length:var(--border-width)] border-border transition-all",
+        "ds-surface rounded-card shadow-card border-solid border-[length:var(--border-width)] border-border transition-[color,background-color,border-color,box-shadow]",
         resolved === "glass"
           ? "ds-glass-panel"
           : config.fillCards === false
@@ -259,7 +302,7 @@ export const Select: React.FC<{
           backgroundColor: "var(--input-bg)",
         }}
         className={cn(
-          "w-full rounded-control border-solid border-foreground/15 text-foreground flex items-center justify-between gap-2 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors cursor-pointer",
+          "ds-field-control w-full rounded-control border-solid border-foreground/15 text-foreground flex items-center justify-between gap-2 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors cursor-pointer",
           compact ? "h-7 px-2.5 text-[11px] font-medium" : "h-9 px-3 text-sm"
         )}
       >
@@ -276,7 +319,7 @@ export const Select: React.FC<{
       </button>
       {open && (
         <div
-          style={{ borderWidth: "var(--border-width)" }}
+          style={{ borderWidth: "var(--panel-border-width)" }}
           className="absolute left-0 top-full mt-1.5 min-w-full w-max max-w-[260px] rounded-card border-solid border-foreground/15 bg-popover text-popover-foreground p-1 shadow-elevated text-xs z-40 space-y-0.5"
         >
           {options.map((opt) => {

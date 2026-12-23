@@ -157,7 +157,7 @@ export const DatePickerShowcase: React.FC = () => {
                 borderWidth: "var(--control-border-width)",
                 backgroundColor: "var(--input-bg)",
               }}
-              className="w-full h-7 ps-2.5 pe-6 rounded-control border-solid border-foreground/15 text-xs text-foreground appearance-none cursor-pointer focus:outline-none"
+              className="w-full h-7 ps-2.5 pe-6 rounded-control border-solid border-foreground/15 text-xs text-foreground appearance-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {MONTHS.map((m, idx) => (
                 <option key={m} value={idx}>
@@ -181,7 +181,7 @@ export const DatePickerShowcase: React.FC = () => {
                 borderWidth: "var(--control-border-width)",
                 backgroundColor: "var(--input-bg)",
               }}
-              className="w-full h-7 ps-2.5 pe-6 rounded-control border-solid border-foreground/15 text-xs font-mono text-foreground appearance-none cursor-pointer focus:outline-none"
+              className="w-full h-7 ps-2.5 pe-6 rounded-control border-solid border-foreground/15 text-xs font-mono text-foreground appearance-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {Array.from({ length: 45 }, (_, i) => 2026 - i).map((yr) => (
                 <option key={yr} value={yr}>
@@ -332,7 +332,7 @@ export const DatePickerShowcase: React.FC = () => {
                 variant="outline"
                 disabled={disabled}
                 onClick={() => setOpen((o) => !o)}
-                className="w-full justify-between font-normal"
+                className="ds-field-control w-full justify-between font-normal"
               >
                 <span className="inline-flex items-center gap-2">
                   <LiveIcon name="calendar" size={14} className="text-muted-foreground" />
@@ -356,7 +356,7 @@ export const DatePickerShowcase: React.FC = () => {
                   borderWidth: "var(--control-border-width)",
                   backgroundColor: "var(--input-bg)",
                 }}
-                className="w-full h-9 px-2.5 rounded-control border-solid border-foreground/15 text-xs font-mono text-foreground focus:outline-none focus:border-primary"
+                className="ds-field-control w-full h-9 px-2.5 rounded-control border-solid border-foreground/15 text-xs font-mono text-foreground focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
           </div>
@@ -367,7 +367,7 @@ export const DatePickerShowcase: React.FC = () => {
                 borderWidth: "var(--control-border-width)",
                 backgroundColor: "var(--input-bg)",
               }}
-              className="w-full h-9 pl-3 pr-1.5 rounded-control border-solid border-foreground/15 flex items-center gap-2 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 transition-colors"
+              className="ds-field-control w-full h-9 pl-3 pr-1.5 rounded-control border-solid border-foreground/15 flex items-center gap-2 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 transition-colors"
             >
               <input
                 type="text"
@@ -423,7 +423,7 @@ export const DatePickerShowcase: React.FC = () => {
               variant="outline"
               disabled={disabled}
               onClick={() => setOpen((o) => !o)}
-              className="w-full max-w-[260px] justify-between font-normal"
+              className="ds-field-control w-full max-w-[260px] justify-between font-normal"
             >
               <span className="inline-flex items-center gap-2">
                 <LiveIcon name="calendar" size={14} className="text-muted-foreground" />
