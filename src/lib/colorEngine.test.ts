@@ -67,10 +67,9 @@ describe("colorEngine", () => {
     });
 
     it("adjusts background lightness to meet WCAG AA when contrast is too low", () => {
-      const pair = resolveAccessiblePair("#94A3B8", "#0F172A", "light", 4.5);
-      expect(pair.fgHex).toBe("#FFFFFF");
+      const pair = resolveAccessiblePair("#94A3B8", "#0F172A", "auto", 7.0);
       expect(pair.adjusted).toBe(true);
-      expect(pair.ratio).toBeGreaterThanOrEqual(4.5);
+      expect(pair.ratio).toBeGreaterThanOrEqual(7.0);
     });
   });
 

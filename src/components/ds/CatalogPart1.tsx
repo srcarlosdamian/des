@@ -13,6 +13,7 @@ import {
   ComponentDocCard,
   PlaygroundCheck,
   PlaygroundSelect,
+  useOverlayFocus,
 } from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 
@@ -26,6 +27,9 @@ export const CatalogPart1: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
   const [openAccMulti, setOpenAccMulti] = useState<string[]>(["item-1", "item-2"]);
   const [accDisabled, setAccDisabled] = useState(false);
   const [alertDialogOpen, setAlertDialogOpen] = useState(false);
+  const alertDialogOverlayRef = useOverlayFocus(alertDialogOpen, () =>
+    setAlertDialogOpen(false)
+  );
   const [alertDialogStatus, setAlertDialogStatus] = useState<"default" | "destructive">("destructive");
   const [alertDialogIcon, setAlertDialogIcon] = useState(true);
   const [aspectRatio, setAspectRatio] = useState<
@@ -353,10 +357,7 @@ export function QuickActions() {
                 role="alertdialog"
                 aria-modal="true"
                 tabIndex={-1}
-                ref={(el) => el?.focus()}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") setAlertDialogOpen(false);
-                }}
+                ref={alertDialogOverlayRef}
                 onClick={() => setAlertDialogOpen(false)}
               >
               <div
@@ -920,17 +921,23 @@ export function QuickActions() {
                       {row.role}
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
-                      {row.items.map((item) => (
-                        <span
-                          key={`${row.role}-${item.label}`}
-                          className={cn(
-                            "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium leading-5",
-                            item.cls
-                          )}
-                        >
-                          {renderBadgeContent(item.label, item.dot)}
-                        </span>
-                      ))}
+                      {row.items.map((item) => {
+                        const badgesFilled = config.fillBadges !== false;
+                        return (
+                          <span
+                            key={`${row.role}-${item.label}`}
+                            className={cn(
+                              "ds-badge inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-item text-[11px] font-medium leading-5",
+                              item.cls,
+                              !badgesFilled &&
+                                item.label !== "Outline" &&
+                                "!bg-transparent !text-foreground border border-solid border-foreground/25"
+                            )}
+                          >
+                            {renderBadgeContent(item.label, item.dot)}
+                          </span>
+                        );
+                      })}
                     </div>
                   </div>
                 ))}

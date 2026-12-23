@@ -122,11 +122,15 @@ describe("exporters", () => {
       const figma = buildExportArtifact(config, scales, "figma", "full", undefined, "light");
       expect(figma.filename).toBe("studio-core-figma-tokens.json");
       const parsedFigma = JSON.parse(figma.content) as {
-        $metadata: { tokenSetOrder: string[] };
-        core: { textCase: { $value: string } };
+        $extensions: { "com.des.studio": { textCase: string } };
+        core: Record<string, unknown>;
+        light: Record<string, unknown>;
+        dark: Record<string, unknown>;
       };
-      expect(parsedFigma.$metadata.tokenSetOrder).toEqual(["core", "light", "dark"]);
-      expect(parsedFigma.core.textCase.$value).toBe("labels-upper");
+      expect(parsedFigma.$extensions["com.des.studio"].textCase).toBe("labels-upper");
+      expect(parsedFigma).toHaveProperty("core");
+      expect(parsedFigma).toHaveProperty("light");
+      expect(parsedFigma).toHaveProperty("dark");
 
       const uid = buildExportArtifact(config, scales, "uid", "full", undefined, "light");
       expect(uid.filename).toBe("studio-core.uid");

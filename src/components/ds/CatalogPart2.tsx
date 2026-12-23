@@ -3,7 +3,13 @@ import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Badge, ComponentDocCard, PlaygroundCheck, PlaygroundSelect } from "./DSShared";
+import {
+  Badge,
+  ComponentDocCard,
+  PlaygroundCheck,
+  PlaygroundSelect,
+  useOverlayFocus,
+} from "./DSShared";
 import { LiveIcon } from "./LiveIcon";
 import { ColorInputControl } from "./ColorPickerShowcase";
 import { DatePickerShowcase } from "./DatePickerShowcase";
@@ -67,6 +73,12 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
 
   const comboRef = useRef<HTMLDivElement>(null);
   const cmdSearchRef = useRef<HTMLDivElement>(null);
+  const cmdInputRef = useRef<HTMLInputElement>(null);
+  const cmdOverlayRef = useOverlayFocus(
+    cmdDialogOpen && cmdTrigger === "button",
+    () => setCmdDialogOpen(false),
+    cmdInputRef
+  );
 
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
@@ -553,6 +565,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 <div className="flex items-center gap-2 px-3 h-9 border-b border-border/70">
                   <LiveIcon name="search" size={14} className="text-muted-foreground shrink-0" />
                   <input
+                    ref={inDialog && cmdTrigger === "button" ? cmdInputRef : undefined}
                     type="text"
                     value={cmdQuery}
                     onChange={(e) => setCmdQuery(e.target.value)}
@@ -671,10 +684,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                 <div
                   className="fixed inset-0 z-[70] bg-black/45 ds-overlay flex items-start justify-center pt-24 p-4"
                   tabIndex={-1}
-                  ref={(el) => el?.focus()}
-                  onKeyDown={(e) => {
-                    if (e.key === "Escape") setCmdDialogOpen(false);
-                  }}
+                  ref={cmdOverlayRef}
                   onClick={() => setCmdDialogOpen(false)}
                 >
                   <div
@@ -1383,7 +1393,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                       backgroundColor: "var(--input-bg)",
                     }}
                     className={cn(
-                      "input-group-shell flex items-center h-9 rounded-control border-solid border-foreground/15 overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 transition-colors",
+                      "input-group-shell ds-field-control flex items-center h-9 rounded-control border-solid border-foreground/15 overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 transition-colors",
                       inputStatus === "focus" && "border-primary ring-2 ring-primary/25",
                       inputStatus === "invalid" && "border-red-500 ring-2 ring-red-500/20",
                       inputStatus === "disabled" && "opacity-45 pointer-events-none"
@@ -1423,7 +1433,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                       backgroundColor: "var(--input-bg)",
                     }}
                     className={cn(
-                      "input-group-shell flex items-center h-9 px-3 gap-2 rounded-control border-solid border-foreground/15 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 transition-colors",
+                      "input-group-shell ds-field-control flex items-center h-9 px-3 gap-2 rounded-control border-solid border-foreground/15 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 transition-colors",
                       inputStatus === "disabled" && "opacity-45 pointer-events-none"
                     )}
                   >
@@ -1446,7 +1456,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                       backgroundColor: "var(--input-bg)",
                     }}
                     className={cn(
-                      "input-group-shell rounded-control border-solid border-foreground/15 overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 transition-colors",
+                      "input-group-shell ds-field-control rounded-control border-solid border-foreground/15 overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 transition-colors",
                       inputStatus === "disabled" && "opacity-45 pointer-events-none"
                     )}
                   >
@@ -1526,7 +1536,7 @@ export const CatalogPart2: React.FC<{ visibleIds: Set<string> }> = ({ visibleIds
                     <LiveIcon
                       name="mail"
                       size={15}
-                      className="text-muted-foreground absolute left-3 pointer-events-none"
+                      className="text-muted-foreground absolute start-3 pointer-events-none"
                     />
                   )}
                   <input
