@@ -1027,9 +1027,9 @@ ${cssVarsScale("neutral", scales.neutral)}
   --shadow-modal: ${light.shadows.modal};
   --glass-blur: ${config.glassBlurPx}px;
   --gradient-angle: ${config.gradientAngle};
-  --font-display: ${light.fontDisplayCss};
-  --font-sans: ${light.fontSansCss};
-  --font-mono: ${light.fontMonoCss};
+  --ds-font-display: ${light.fontDisplayCss};
+  --ds-font-sans: ${light.fontSansCss};
+  --ds-font-mono: ${light.fontMonoCss};
 }
 
 .dark {
